@@ -111,4 +111,44 @@ defmodule PremiereEcouteWeb.Accounts.AuthControllerTest do
       assert %{spotify: nil} = Accounts.get_user!(user.id)
     end
   end
+
+  describe "Twitch OAuth state" do
+    test "stores a random state in the session and sends it to Twitch", %{conn: conn} do
+      conn = get(conn, ~p"/auth/twitch?role=viewer")
+      state = state_from_redirect(conn)
+
+      assert byte_size(state) >= 16
+      assert get_session(conn, :twitch_oauth_state) == state
+    end
+
+    test "rejects a callback without a state in session", %{conn: conn} do
+      conn = get(conn, ~p"/auth/twitch/callback?code=code&state=anything")
+
+      assert redirected_to(conn) == ~p"/"
+      assert Phoenix.Flash.get(conn.assigns.flash, :error) == "Twitch authentication failed"
+      refute get_session(conn, :user_token)
+    end
+
+    test "rejects a callback without a state param", %{conn: conn} do
+      conn =
+        conn
+        |> init_test_session(%{twitch_oauth_state: "state"})
+        |> get(~p"/auth/twitch/callback?code=code")
+
+      assert redirected_to(conn) == ~p"/"
+      assert Phoenix.Flash.get(conn.assigns.flash, :error) == "Twitch authentication failed"
+      refute get_session(conn, :user_token)
+      refute get_session(conn, :twitch_oauth_state)
+    end
+
+    test "rejects a mismatching state", %{conn: conn} do
+      conn = get(conn, ~p"/auth/twitch?role=viewer")
+      conn = get(conn, ~p"/auth/twitch/callback?code=code&state=forged")
+
+      assert redirected_to(conn) == ~p"/"
+      assert Phoenix.Flash.get(conn.assigns.flash, :error) == "Twitch authentication failed"
+      refute get_session(conn, :user_token)
+      refute get_session(conn, :twitch_oauth_state)
+    end
+  end
 end

@@ -28,9 +28,12 @@ defmodule PremiereEcouteWeb.Accounts.AuthController do
     redirect_uri = Application.get_env(:premiere_ecoute, :twitch_redirect_uri)
 
     if client_id && redirect_uri && role in ~w(viewer streamer admin bot) do
+      state = 16 |> :crypto.strong_rand_bytes() |> Base.url_encode64(padding: false)
+
       conn
       |> store_return_to(params["return_to"])
-      |> redirect(external: TwitchApi.authorization_url(String.to_existing_atom(role)))
+      |> put_session(:twitch_oauth_state, state)
+      |> redirect(external: TwitchApi.authorization_url(String.to_existing_atom(role), state))
     else
       conn
       |> put_flash(:error, "Twitch login not configured")
@@ -81,7 +84,52 @@ defmodule PremiereEcouteWeb.Accounts.AuthController do
   Exchanges authorization code for access tokens, registers or updates user with provider data, creates session, and handles terms acceptance flow for new users.
   """
   @spec callback(Plug.Conn.t(), map()) :: Plug.Conn.t()
-  def callback(conn, %{"provider" => "twitch", "code" => code}) do
+  def callback(conn, %{"provider" => "twitch", "code" => code} = params) do
+    expected_state = get_session(conn, :twitch_oauth_state)
+    conn = delete_session(conn, :twitch_oauth_state)
+
+    if valid_state?(expected_state, params["state"]) do
+      twitch_callback(conn, code)
+    else
+      Logger.warning("Twitch callback rejected: invalid OAuth state")
+
+      conn
+      |> put_flash(:error, "Twitch authentication failed")
+      |> redirect(to: ~p"/")
+    end
+  end
+
+  def callback(conn, %{"provider" => "spotify", "code" => code, "state" => state}) do
+    expected_state = get_session(conn, :spotify_oauth_state)
+    conn = delete_session(conn, :spotify_oauth_state)
+
+    with true <- valid_state?(expected_state, state),
+         %{user: %User{id: id}} <- conn.assigns.current_scope,
+         {:ok, auth_data} <- SpotifyApi.authorization_code(code, state),
+         {:ok, _user} <- AccountRegistration.register_spotify_user(auth_data, id) do
+      redirect(conn, to: ~p"/")
+    else
+      _ ->
+        conn
+        |> put_flash(:error, "Failed to connect Spotify account")
+        |> redirect(to: ~p"/")
+    end
+  end
+
+  def callback(conn, %{"provider" => provider, "error" => error}) do
+    Logger.error("OAuth #{provider} error: #{inspect(error)}")
+
+    conn
+    |> put_flash(:info, "#{String.capitalize(provider)} authentication failed")
+    |> redirect(to: ~p"/")
+  end
+
+  defp valid_state?(expected, received) when is_binary(expected) and is_binary(received),
+    do: Plug.Crypto.secure_compare(expected, received)
+
+  defp valid_state?(_, _), do: false
+
+  defp twitch_callback(conn, code) do
     with {:ok, auth_data} <- TwitchApi.authorization_code(code),
          {user, auth_data} when not is_nil(user) <- {User.get_user_by_email(auth_data.email), auth_data},
          {:ok, user} <- AccountRegistration.register_twitch_user(auth_data) do
@@ -101,31 +149,6 @@ defmodule PremiereEcouteWeb.Accounts.AuthController do
         |> put_flash(:error, "Twitch authentication failed")
         |> redirect(to: ~p"/")
     end
-  end
-
-  def callback(conn, %{"provider" => "spotify", "code" => code, "state" => state}) do
-    expected_state = get_session(conn, :spotify_oauth_state)
-    conn = delete_session(conn, :spotify_oauth_state)
-
-    with true <- is_binary(expected_state) and Plug.Crypto.secure_compare(expected_state, state),
-         %{user: %User{id: id}} <- conn.assigns.current_scope,
-         {:ok, auth_data} <- SpotifyApi.authorization_code(code, state),
-         {:ok, _user} <- AccountRegistration.register_spotify_user(auth_data, id) do
-      redirect(conn, to: ~p"/")
-    else
-      _ ->
-        conn
-        |> put_flash(:error, "Failed to connect Spotify account")
-        |> redirect(to: ~p"/")
-    end
-  end
-
-  def callback(conn, %{"provider" => provider, "error" => error}) do
-    Logger.error("OAuth #{provider} error: #{inspect(error)}")
-
-    conn
-    |> put_flash(:info, "#{String.capitalize(provider)} authentication failed")
-    |> redirect(to: ~p"/")
   end
 
   @doc """

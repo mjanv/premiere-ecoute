@@ -80,11 +80,8 @@ defmodule PremiereEcouteWeb.Wrapped.WrappedLiveTest do
       status: 200
     )
 
-    conn
-    |> get(~p"/wrapped/#{@year}")
-    |> get(~p"/")
-    |> get(~p"/auth/twitch?role=viewer")
-    |> get(~p"/auth/twitch/callback?code=code")
+    conn = conn |> get(~p"/wrapped/#{@year}") |> get(~p"/") |> get(~p"/auth/twitch?role=viewer")
+    get(conn, ~p"/auth/twitch/callback?code=code&state=#{get_session(conn, :twitch_oauth_state)}")
   end
 
   describe "own Wrapped" do
