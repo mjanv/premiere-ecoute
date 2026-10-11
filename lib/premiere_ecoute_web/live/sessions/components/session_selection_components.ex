@@ -1094,6 +1094,40 @@ defmodule PremiereEcouteWeb.Sessions.Components.SessionSelectionComponents do
     """
   end
 
+  @doc "Renders the toggle creating a Twitch stream marker at each track change"
+  attr :twitch_markers, :boolean, required: true
+
+  @spec twitch_markers_toggle(map()) :: Phoenix.LiveView.Rendered.t()
+  def twitch_markers_toggle(assigns) do
+    ~H"""
+    <div class="flex items-center space-x-3 px-4 py-3 bg-gray-900/50 rounded-lg border border-gray-700">
+      <button
+        type="button"
+        phx-click="toggle_twitch_markers"
+        class={[
+          "relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors",
+          if(@twitch_markers, do: "bg-purple-600", else: "bg-gray-700")
+        ]}
+      >
+        <span class={[
+          "pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out",
+          if(@twitch_markers, do: "translate-x-5", else: "translate-x-0")
+        ]} />
+      </button>
+      <div class="flex-1">
+        <label class="text-sm font-medium text-gray-200 cursor-pointer">
+          {gettext("Twitch markers")}
+        </label>
+        <p class="text-xs text-gray-400 mt-0.5">
+          {gettext(
+            "Add a stream marker at each track change to find them later in your VOD. Requires a live stream with VODs enabled."
+          )}
+        </p>
+      </div>
+    </div>
+    """
+  end
+
   @doc "Renders the degraded-mode toggle disabling Spotify play/pause/next/previous commands"
   attr :spotify_commands_disabled, :boolean, required: true
 

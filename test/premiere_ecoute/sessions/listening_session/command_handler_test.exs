@@ -45,6 +45,47 @@ defmodule PremiereEcoute.Sessions.ListeningSession.CommandHandlerTest do
   end
 
   describe "handle/1 - PrepareListeningSession" do
+    test "stores the Twitch markers option on the session" do
+      user = user_fixture(%{twitch: %{user_id: "1234"}})
+      album = album_fixture()
+
+      expect(SpotifyApi, :get_album, fn _ -> {:ok, album} end)
+
+      assert {:ok, session, _events} =
+               CommandBus.apply(%PrepareListeningSession{
+                 source: :album,
+                 user_id: user.id,
+                 album_id: Map.get(album.provider_ids, :spotify),
+                 vote_options: ["0", "1"],
+                 twitch_markers: true
+               })
+
+      assert ListeningSession.option(session, "twitch_markers") == true
+    end
+
+    test "stores the Twitch markers option on a free session" do
+      user = user_fixture(%{twitch: %{user_id: "1234"}})
+
+      assert {:ok, session, _events} =
+               CommandBus.apply(%PrepareListeningSession{
+                 source: :free,
+                 user_id: user.id,
+                 vote_options: ["0", "1"],
+                 twitch_markers: true
+               })
+
+      assert ListeningSession.option(session, "twitch_markers") == true
+    end
+
+    test "turns Twitch markers off by default" do
+      user = user_fixture(%{twitch: %{user_id: "1234"}})
+
+      assert {:ok, session, _events} =
+               CommandBus.apply(%PrepareListeningSession{source: :free, user_id: user.id, vote_options: ["0", "1"]})
+
+      assert ListeningSession.option(session, "twitch_markers") == false
+    end
+
     test "successfully creates album session and returns SessionPrepared event" do
       user = user_fixture(%{twitch: %{user_id: "1234"}})
       album = album_fixture()

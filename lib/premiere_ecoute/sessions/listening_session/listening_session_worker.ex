@@ -13,6 +13,8 @@ defmodule PremiereEcoute.Sessions.ListeningSessionWorker do
 
   use Gettext, backend: PremiereEcoute.Gettext
 
+  require Logger
+
   alias PremiereEcoute.Accounts.Scope
   alias PremiereEcoute.Accounts.User
   alias PremiereEcoute.Apis
@@ -32,6 +34,18 @@ defmodule PremiereEcoute.Sessions.ListeningSessionWorker do
         )
       end)
     )
+
+    :ok
+  end
+
+  @impl Oban.Worker
+  def perform(%Oban.Job{args: %{"action" => "create_twitch_marker", "user_id" => user_id, "description" => description}}) do
+    scope = Scope.for_user(User.get(user_id))
+
+    case Apis.twitch().create_marker(scope, description) do
+      {:ok, _marker} -> :ok
+      {:error, reason} -> Logger.warning("Cannot create Twitch marker for user #{user_id}: #{inspect(reason)}")
+    end
 
     :ok
   end

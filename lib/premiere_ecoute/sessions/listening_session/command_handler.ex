@@ -54,6 +54,7 @@ defmodule PremiereEcoute.Sessions.ListeningSession.CommandHandler do
         album_id: album_id,
         vote_options: vote_options,
         autostart: autostart,
+        twitch_markers: twitch_markers,
         interlude_threshold_ms: interlude_threshold_ms,
         spotify_commands_disabled: spotify_commands_disabled,
         vote_scope: vote_scope
@@ -70,6 +71,7 @@ defmodule PremiereEcoute.Sessions.ListeningSession.CommandHandler do
                "scores" => 0,
                "next_track" => 0,
                "autostart" => autostart,
+               "twitch_markers" => twitch_markers,
                "interlude_threshold_ms" => interlude_threshold_ms,
                "spotify_commands_disabled" => spotify_commands_disabled,
                "vote_scope" => Atom.to_string(vote_scope)
@@ -98,6 +100,7 @@ defmodule PremiereEcoute.Sessions.ListeningSession.CommandHandler do
         track_id: track_id,
         vote_options: vote_options,
         autostart: autostart,
+        twitch_markers: twitch_markers,
         submitter: submitter,
         spotify_commands_disabled: spotify_commands_disabled
       }) do
@@ -113,6 +116,7 @@ defmodule PremiereEcoute.Sessions.ListeningSession.CommandHandler do
                "scores" => 0,
                "next_track" => 0,
                "autostart" => autostart,
+               "twitch_markers" => twitch_markers,
                "submitter" => submitter,
                "spotify_commands_disabled" => spotify_commands_disabled
              }
@@ -138,7 +142,8 @@ defmodule PremiereEcoute.Sessions.ListeningSession.CommandHandler do
         user_id: user_id,
         youtube_video_id: youtube_video_id,
         vote_options: vote_options,
-        autostart: autostart
+        autostart: autostart,
+        twitch_markers: twitch_markers
       }) do
     with {:ok, single, thumbnail_url} <- EnrichClip.resolve_single(youtube_video_id),
          {:ok, session} <-
@@ -152,6 +157,7 @@ defmodule PremiereEcoute.Sessions.ListeningSession.CommandHandler do
                "scores" => 0,
                "next_track" => 0,
                "autostart" => autostart,
+               "twitch_markers" => twitch_markers,
                "clip_thumbnail_url" => thumbnail_url
              }
            }) do
@@ -177,6 +183,7 @@ defmodule PremiereEcoute.Sessions.ListeningSession.CommandHandler do
         playlist_id: playlist_id,
         vote_options: vote_options,
         autostart: autostart,
+        twitch_markers: twitch_markers,
         interlude_threshold_ms: interlude_threshold_ms,
         spotify_commands_disabled: spotify_commands_disabled
       }) do
@@ -193,6 +200,7 @@ defmodule PremiereEcoute.Sessions.ListeningSession.CommandHandler do
                "scores" => 0,
                "next_track" => 0,
                "autostart" => autostart,
+               "twitch_markers" => twitch_markers,
                "interlude_threshold_ms" => interlude_threshold_ms,
                "spotify_commands_disabled" => spotify_commands_disabled
              }
@@ -540,6 +548,7 @@ defmodule PremiereEcoute.Sessions.ListeningSession.CommandHandler do
         vote_options: vote_options,
         vote_mode: vote_mode,
         autostart: autostart,
+        twitch_markers: twitch_markers,
         spotify_commands_disabled: spotify_commands_disabled
       }) do
     resolved_options = vote_options
@@ -555,6 +564,7 @@ defmodule PremiereEcoute.Sessions.ListeningSession.CommandHandler do
              "scores" => 0,
              "next_track" => 0,
              "autostart" => autostart,
+             "twitch_markers" => twitch_markers,
              "spotify_commands_disabled" => spotify_commands_disabled
            }
          }) do

@@ -8,6 +8,7 @@ defmodule PremiereEcouteWeb.Sessions.SessionSelectionLiveTest do
   alias PremiereEcoute.Apis.MusicProvider.SpotifyApi
   alias PremiereEcoute.Apis.Video.YoutubeApi
   alias PremiereEcoute.Discography.Album.Track
+  alias PremiereEcoute.Sessions.ListeningSession
   alias PremiereEcoute.Youtube.Video
 
   setup :verify_on_exit!
@@ -15,6 +16,35 @@ defmodule PremiereEcouteWeb.Sessions.SessionSelectionLiveTest do
   setup do
     user = user_fixture(%{role: :streamer, spotify: %{user_id: "spotify_user_123", username: "spotifyuser"}})
     {:ok, user: user}
+  end
+
+  describe "Twitch markers option" do
+    setup do
+      FunWithFlags.enable(:listening_session_free)
+      on_exit(fn -> FunWithFlags.disable(:listening_session_free) end)
+      :ok
+    end
+
+    test "is off by default and carried to the prepared session once toggled", %{conn: conn, user: user} do
+      conn = log_in_user(conn, user)
+      {:ok, view, _html} = live(conn, ~p"/sessions/new")
+
+      view |> element("button[phx-value-source='free']") |> render_click()
+      view |> render_hook("update_free_session_name", %{"name" => "Crate digging"})
+
+      view
+      |> element("form[phx-change='vote_options_preset_change']")
+      |> render_change(%{"preset" => "0-10"})
+
+      view |> element("[phx-click='select_free_vote_mode'][phx-value-mode='chat']") |> render_click()
+      view |> element("[phx-click='toggle_twitch_markers']") |> render_click()
+
+      {:error, {:live_redirect, %{to: "/sessions/" <> rest}}} =
+        view |> element("[phx-click='prepare_session']") |> render_click()
+
+      [share_token, "dashboard"] = String.split(rest, "/")
+      assert ListeningSession.option(ListeningSession.get_by_share_token(share_token), "twitch_markers") == true
+    end
   end
 
   describe "clip source button" do
