@@ -45,10 +45,18 @@ defmodule PremiereEcoute.Sessions.ListeningSession.StartStopGuardTest do
     test "stops the session even when the Twitch unsubscribe fails" do
       user = user_fixture(%{twitch: %{user_id: "1234"}})
       scope = user_scope_fixture(user)
-      session = session_fixture(%{user_id: user.id, status: :active, source: :free, name: "Jam"})
+
+      session =
+        session_fixture(%{
+          user_id: user.id,
+          status: :active,
+          source: :free,
+          name: "Jam",
+          options: %{"spotify_commands_disabled" => true}
+        })
 
       expect(TwitchApi, :unsubscribe, fn _scope, "channel.chat.message" -> {:error, :boom} end)
-      expect(TwitchApi, :send_chat_message, fn _scope, _message -> :ok end)
+      stub(TwitchApi, :send_chat_message, fn _scope, _message -> :ok end)
 
       assert {:ok, stopped, [%SessionStopped{}]} =
                CommandBus.apply(%StopListeningSession{source: session.source, session_id: session.id, scope: scope})
