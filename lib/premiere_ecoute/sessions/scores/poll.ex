@@ -7,7 +7,6 @@ defmodule PremiereEcoute.Sessions.Scores.Poll do
 
   use PremiereEcouteCore.Aggregate
 
-  alias PremiereEcoute.Discography.Album.Track
   alias PremiereEcoute.Repo
   alias PremiereEcoute.Sessions.ListeningSession
 
@@ -19,7 +18,7 @@ defmodule PremiereEcoute.Sessions.Scores.Poll do
           votes: map() | nil,
           ended_at: NaiveDateTime.t() | nil,
           session: entity(ListeningSession.t()),
-          track: entity(Track.t()),
+          track_id: integer() | nil,
           inserted_at: NaiveDateTime.t() | nil,
           updated_at: NaiveDateTime.t() | nil
         }
@@ -32,7 +31,8 @@ defmodule PremiereEcoute.Sessions.Scores.Poll do
     field :ended_at, :naive_datetime
 
     belongs_to :session, ListeningSession
-    belongs_to :track, Track
+    # Polymorphic like votes.track_id: album_tracks.id or singles.id (free mode), no FK
+    field :track_id, :id
 
     timestamps()
   end
@@ -40,7 +40,7 @@ defmodule PremiereEcoute.Sessions.Scores.Poll do
   @doc """
   Creates changeset for poll with vote validation.
 
-  Validates poll_id, total_votes, votes map, session and track references, ensuring votes sum equals total_votes and poll_id uniqueness per session-track combination.
+  Validates poll_id, total_votes, votes map, session reference, ensuring votes sum equals total_votes and poll_id uniqueness per session-track combination.
   """
   @spec changeset(Ecto.Schema.t(), map()) :: Ecto.Changeset.t()
   def changeset(poll, attrs) do
@@ -52,7 +52,6 @@ defmodule PremiereEcoute.Sessions.Scores.Poll do
     |> unique_constraint([:poll_id])
     |> unique_constraint([:session_id, :track_id], name: :polls_session_track_index)
     |> foreign_key_constraint(:session_id)
-    |> foreign_key_constraint(:track_id)
   end
 
   defp validate_votes(changeset) do
