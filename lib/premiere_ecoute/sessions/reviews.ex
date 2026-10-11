@@ -101,33 +101,37 @@ defmodule PremiereEcoute.Sessions.Reviews do
   @doc """
   Creates a new review by a user.
 
-  Pass `session_id:` to link to a session, `album_id:` to link to an album, or both
-  (when writing in a session retrospective context). At least one must be provided.
+  `attrs` holds content fields. `links` holds the server-trusted `role`, `session_id` and
+  `album_id` (at least one of the two ids is required). When `links` is omitted (server-side
+  callers only), those three keys are read from `attrs` instead; with explicit `links`, they are
+  dropped from `attrs`, so client params can be passed as `attrs` safely.
   One review per user per session and one review per user per album are enforced.
 
   Returns `{:ok, review}` on success or `{:error, changeset}` on failure.
   """
-  @spec create(User.t(), map()) :: {:ok, Review.t()} | {:error, Ecto.Changeset.t()}
-  def create(%User{id: user_id}, attrs) do
-    attrs =
-      attrs
-      |> Map.new(fn {k, v} -> {to_string(k), v} end)
-      |> Map.put("user_id", user_id)
+  @spec create(User.t(), map(), map() | nil) :: {:ok, Review.t()} | {:error, Ecto.Changeset.t()}
+  def create(%User{id: user_id}, attrs, links \\ nil) do
+    {attrs, links} = split_links(attrs, links)
 
     %Review{}
     |> Review.changeset(attrs)
+    |> Review.internal_changeset(Map.put(links, :user_id, user_id))
     |> Repo.insert()
   end
 
   @doc """
   Updates an existing review.
 
+  `attrs` holds content fields only: `user_id`, `session_id`, `album_id` and `role` in it are
+  ignored. Server-trusted `role`, `session_id` and `album_id` go through `links`.
+
   Returns `{:ok, review}` on success or `{:error, changeset}` on failure.
   """
-  @spec update(Review.t(), map()) :: {:ok, Review.t()} | {:error, Ecto.Changeset.t()}
-  def update(%Review{} = review, attrs) do
+  @spec update(Review.t(), map(), map()) :: {:ok, Review.t()} | {:error, Ecto.Changeset.t()}
+  def update(%Review{} = review, attrs, links \\ %{}) do
     review
     |> Review.changeset(attrs)
+    |> Review.internal_changeset(Map.take(links, [:role, :session_id, :album_id]))
     |> Repo.update()
   end
 
@@ -143,6 +147,28 @@ defmodule PremiereEcoute.Sessions.Reviews do
       review -> Repo.delete(review)
     end
   end
+
+  defp split_links(attrs, nil) do
+    attrs = Map.new(attrs, fn {k, v} -> {to_string(k), v} end)
+
+    links =
+      for {key, name} <- [role: "role", session_id: "session_id", album_id: "album_id"],
+          Map.has_key?(attrs, name),
+          into: %{},
+          do: {key, attrs[name]}
+
+    {attrs, links |> Map.update(:role, nil, &to_role/1) |> reject_nil_role()}
+  end
+
+  defp split_links(attrs, links), do: {attrs, Map.take(links, [:role, :session_id, :album_id])}
+
+  defp to_role(role) when role in [:streamer, :viewer], do: role
+  defp to_role("streamer"), do: :streamer
+  defp to_role("viewer"), do: :viewer
+  defp to_role(_), do: nil
+
+  defp reject_nil_role(%{role: nil} = links), do: Map.delete(links, :role)
+  defp reject_nil_role(links), do: links
 
   defp with_likes_count(query) do
     subquery =

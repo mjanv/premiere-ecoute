@@ -76,7 +76,7 @@ defmodule PremiereEcouteWeb.Discography.AlbumLive do
       if existing do
         Review.changeset(existing, Map.from_struct(existing))
       else
-        Review.changeset(%Review{}, %{watched_on: Date.utc_today(), album_id: album.id})
+        Review.changeset(%Review{}, %{watched_on: Date.utc_today()})
       end
 
     {:noreply,
@@ -131,7 +131,7 @@ defmodule PremiereEcouteWeb.Discography.AlbumLive do
       result =
         case socket.assigns.editing_review do
           nil ->
-            Reviews.create(current_scope.user, Map.merge(params, %{"album_id" => album.id}))
+            Reviews.create(current_scope.user, params, %{album_id: album.id})
 
           review ->
             Reviews.update(review, params)

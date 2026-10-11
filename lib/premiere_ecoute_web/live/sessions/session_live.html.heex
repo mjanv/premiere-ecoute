@@ -703,8 +703,6 @@
         <.modal id="review-modal" show on_cancel="close_review_modal" size="lg">
           <:header>{if @editing_review, do: gettext("Edit your review"), else: gettext("Write a review")}</:header>
           <.form for={@review_form} phx-submit="save_review" phx-change="update_review_form" class="space-y-4">
-            <input type="hidden" name="review[role]" value={@review_form[:role].value} />
-
             <%!-- Line 1: Watched on + Watched before --%>
             <div class="flex items-end gap-4">
               <div class="flex items-center gap-3">

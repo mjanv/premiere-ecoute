@@ -127,19 +127,11 @@ defmodule PremiereEcouteWeb.Sessions.SessionLive do
         Reviews.get_for_user_and_session(session_id, current_scope.user.id)
       end
 
-    role =
-      if current_scope && current_scope.user do
-        session = socket.assigns.listening_session
-        if current_scope.user.id == session.user_id, do: :streamer, else: :viewer
-      else
-        :viewer
-      end
-
     changeset =
       if existing do
         Review.changeset(existing, Map.from_struct(existing))
       else
-        Review.changeset(%Review{}, %{role: role, watched_on: Date.utc_today()})
+        Review.changeset(%Review{}, %{watched_on: Date.utc_today()})
       end
 
     {:noreply,
@@ -183,8 +175,7 @@ defmodule PremiereEcouteWeb.Sessions.SessionLive do
         :watched_on,
         :watched_before,
         :rating,
-        :like,
-        :role
+        :like
       ])
 
     {:noreply, assign(socket, :review_form, Phoenix.Component.to_form(changeset, as: :review))}
@@ -205,8 +196,8 @@ defmodule PremiereEcouteWeb.Sessions.SessionLive do
         case socket.assigns.editing_review do
           nil ->
             # Link review to both the session and its album (when album-sourced).
-            extra = %{"session_id" => session_id, "album_id" => session.album_id}
-            Reviews.create(current_scope.user, Map.merge(params, extra))
+            links = %{role: review_role(session, current_scope.user), session_id: session_id, album_id: session.album_id}
+            Reviews.create(current_scope.user, params, links)
 
           review ->
             Reviews.update(review, params)
@@ -443,6 +434,9 @@ defmodule PremiereEcouteWeb.Sessions.SessionLive do
     |> assign(:reviews, reviews)
     |> assign(:liked_ids, ReviewLikes.liked_review_ids(review_ids, user.id))
   end
+
+  # The review role is derived from ownership of the session, never from client params.
+  defp review_role(session, user), do: if(user.id == session.user_id, do: :streamer, else: :viewer)
 
   defp normalize_review_params(params) do
     tags =

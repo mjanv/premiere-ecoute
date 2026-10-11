@@ -102,8 +102,6 @@ defmodule PremiereEcouteWeb.Sessions.RetrospectiveLive do
     current_scope = socket.assigns[:current_scope]
     session = socket.assigns.listening_session
 
-    role = if current_scope && current_scope.user && current_scope.user.id == session.user_id, do: :streamer, else: :viewer
-
     existing =
       if current_scope && current_scope.user do
         # Prefer session review; fall back to album review so users who reviewed
@@ -116,7 +114,7 @@ defmodule PremiereEcouteWeb.Sessions.RetrospectiveLive do
       if existing do
         Review.changeset(existing, Map.from_struct(existing))
       else
-        Review.changeset(%Review{}, %{role: role})
+        Review.changeset(%Review{}, %{})
       end
 
     {:noreply,
@@ -144,8 +142,7 @@ defmodule PremiereEcouteWeb.Sessions.RetrospectiveLive do
         :watched_on,
         :watched_before,
         :rating,
-        :like,
-        :role
+        :like
       ])
 
     {:noreply, assign(socket, :review_form, Phoenix.Component.to_form(changeset, as: :review))}
@@ -163,15 +160,19 @@ defmodule PremiereEcouteWeb.Sessions.RetrospectiveLive do
       params = normalize_review_params(params)
 
       # Always inject session_id/album_id so album-only reviews get linked to the session on save.
-      extra = %{"session_id" => session.id, "album_id" => session.album_id}
+      links = %{
+        role: if(user.id == session.user_id, do: :streamer, else: :viewer),
+        session_id: session.id,
+        album_id: session.album_id
+      }
 
       result =
         case socket.assigns[:editing_review] do
           nil ->
-            Reviews.create(user, Map.merge(params, extra))
+            Reviews.create(user, params, links)
 
           review ->
-            Reviews.update(review, Map.merge(params, extra))
+            Reviews.update(review, params, links)
         end
 
       case result do

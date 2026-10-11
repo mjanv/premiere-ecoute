@@ -56,27 +56,32 @@ defmodule PremiereEcoute.Sessions.ListeningSession.Review do
     |> Repo.paginate(page: page_number, page_size: page_size)
   end
 
-  @doc "Review changeset."
+  @doc """
+  User-facing changeset. Casts only content fields, so it is safe to feed with client params.
+
+  `role`, `user_id`, `session_id` and `album_id` are ignored; set them with `internal_changeset/2`.
+  """
   @spec changeset(Ecto.Schema.t(), map()) :: Ecto.Changeset.t()
   def changeset(review, attrs) do
     review
-    |> cast(attrs, [
-      :role,
-      :watched_on,
-      :watched_before,
-      :content,
-      :tags,
-      :tags_input,
-      :rating,
-      :like,
-      :session_id,
-      :album_id,
-      :user_id
-    ])
-    |> validate_required([:user_id])
-    |> validate_inclusion(:role, [:streamer, :viewer])
+    |> cast(attrs, [:watched_on, :watched_before, :content, :tags, :tags_input, :rating, :like])
     |> validate_length(:content, max: 5000)
     |> validate_number(:rating, greater_than_or_equal_to: 0.0, less_than_or_equal_to: 5.0)
+  end
+
+  @doc """
+  Internal changeset for server-trusted fields (`role`, `user_id`, `session_id`, `album_id`).
+
+  Values are applied with `put_change` and must never come from client params. Only keys present
+  in `attrs` are changed. Also runs the ownership validations and constraints.
+  """
+  @spec internal_changeset(Ecto.Schema.t() | Ecto.Changeset.t(), map()) :: Ecto.Changeset.t()
+  def internal_changeset(review_or_changeset, attrs) do
+    attrs
+    |> Map.take([:role, :user_id, :session_id, :album_id])
+    |> Enum.reduce(change(review_or_changeset), fn {key, value}, changeset -> put_change(changeset, key, value) end)
+    |> validate_required([:user_id])
+    |> validate_inclusion(:role, [:streamer, :viewer])
     |> validate_at_least_one_target()
     |> unique_constraint([:session_id, :user_id], name: :reviews_session_id_user_id_index)
     |> unique_constraint([:album_id, :user_id], name: :reviews_album_id_user_id_index)
