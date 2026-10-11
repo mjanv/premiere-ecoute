@@ -92,6 +92,7 @@
                 :if={@source_type in ["album", "playlist", "track", "free"]}
                 spotify_commands_disabled={@spotify_commands_disabled}
               />
+              <.twitch_markers_toggle twitch_markers={@twitch_markers} />
             </div>
           </div>
         <% end %>

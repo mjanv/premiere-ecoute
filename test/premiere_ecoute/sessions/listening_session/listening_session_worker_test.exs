@@ -22,6 +22,40 @@ defmodule PremiereEcoute.Sessions.ListeningSessionWorkerTest do
     :ok
   end
 
+  describe "perform/1 - create_twitch_marker" do
+    test "creates a Twitch marker with the given description" do
+      user = user_fixture(%{twitch: %{user_id: "1234"}})
+
+      expect(TwitchApi, :create_marker, fn scope, description ->
+        assert scope.user.id == user.id
+        assert description == "Track 1"
+        {:ok, %PremiereEcoute.Twitch.Marker{id: "m1", created_at: "2026-10-11T10:00:00Z", position_seconds: 12}}
+      end)
+
+      assert :ok =
+               perform_job(ListeningSessionWorker, %{
+                 "action" => "create_twitch_marker",
+                 "user_id" => user.id,
+                 "session_id" => 1,
+                 "description" => "Track 1"
+               })
+    end
+
+    test "does not fail when Twitch refuses the marker" do
+      user = user_fixture(%{twitch: %{user_id: "1234"}})
+
+      expect(TwitchApi, :create_marker, fn _scope, _description -> {:error, :offline} end)
+
+      assert :ok =
+               perform_job(ListeningSessionWorker, %{
+                 "action" => "create_twitch_marker",
+                 "user_id" => user.id,
+                 "session_id" => 1,
+                 "description" => "Track 1"
+               })
+    end
+  end
+
   describe "perform/1 - open_clip" do
     test "opens the vote window and sends the chat message" do
       user = user_fixture(%{twitch: %{user_id: "1234"}})

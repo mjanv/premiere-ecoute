@@ -2863,6 +2863,8 @@ msgstr[1] "artisti"
 
 #: lib/premiere_ecoute/sessions/listening_session/command_handler.ex:494
 #: lib/premiere_ecoute/sessions/listening_session/command_handler.ex:518
+#: lib/premiere_ecoute/sessions/listening_session/command_handler.ex:500
+#: lib/premiere_ecoute/sessions/listening_session/command_handler.ex:524
 #, elixir-autogen, elixir-format
 msgid "The premiere of %{name} is over"
 msgstr "La prima di %{name} è finita"
@@ -2871,6 +2873,10 @@ msgstr "La prima di %{name} è finita"
 #: lib/premiere_ecoute/sessions/listening_session/listening_session_worker.ex:66
 #: lib/premiere_ecoute/sessions/listening_session/listening_session_worker.ex:92
 #: lib/premiere_ecoute/sessions/listening_session/listening_session_worker.ex:155
+#: lib/premiere_ecoute/sessions/listening_session/listening_session_worker.ex:62
+#: lib/premiere_ecoute/sessions/listening_session/listening_session_worker.ex:80
+#: lib/premiere_ecoute/sessions/listening_session/listening_session_worker.ex:106
+#: lib/premiere_ecoute/sessions/listening_session/listening_session_worker.ex:150
 #, elixir-autogen, elixir-format
 msgid "Votes are open !"
 msgstr "Le votazioni sono aperte!"
@@ -2878,6 +2884,9 @@ msgstr "Le votazioni sono aperte!"
 #: lib/premiere_ecoute/sessions/listening_session/command_handler.ex:224
 #: lib/premiere_ecoute/sessions/listening_session/command_handler.ex:248
 #: lib/premiere_ecoute/sessions/listening_session/listening_session_worker.ex:129
+#: lib/premiere_ecoute/sessions/listening_session/command_handler.ex:230
+#: lib/premiere_ecoute/sessions/listening_session/command_handler.ex:254
+#: lib/premiere_ecoute/sessions/listening_session/listening_session_worker.ex:124
 #, elixir-autogen, elixir-format
 msgid "Welcome to the premiere of %{name} by %{artist}"
 msgstr "Benvenuti alla prima di %{name} di %{artist}"
@@ -2888,11 +2897,13 @@ msgid "Deactivate"
 msgstr "Disattiva"
 
 #: lib/premiere_ecoute/sessions/listening_session/listening_session_worker.ex:170
+#: lib/premiere_ecoute/sessions/listening_session/listening_session_worker.ex:165
 #, elixir-autogen, elixir-format
 msgid "Votes close in 30 seconds !"
 msgstr "I voti si chiudono tra 30 secondi!"
 
 #: lib/premiere_ecoute/sessions/listening_session/listening_session_worker.ex:215
+#: lib/premiere_ecoute/sessions/listening_session/listening_session_worker.ex:210
 #, elixir-autogen, elixir-format
 msgid "You can retrieve all your notes by registering to premiere-ecoute.fr using your Twitch account"
 msgstr "Puoi recuperare tutte le tue note registrandoti su premiere-ecoute.fr usando il tuo account Twitch"
@@ -3420,6 +3431,8 @@ msgstr "Impossibile caricare i brani migliori"
 
 #: lib/premiere_ecoute/sessions/listening_session/command_handler.ex:459
 #: lib/premiere_ecoute/sessions/listening_session/command_handler.ex:476
+#: lib/premiere_ecoute/sessions/listening_session/command_handler.ex:465
+#: lib/premiere_ecoute/sessions/listening_session/command_handler.ex:482
 #, elixir-autogen, elixir-format
 msgid "%{name} by %{artist} is over"
 msgstr "%{name} di %{artist} è finita"
@@ -3452,6 +3465,7 @@ msgid "Currently playing"
 msgstr "In riproduzione"
 
 #: lib/premiere_ecoute_web/live/sessions/session_selection_live.ex:543
+#: lib/premiere_ecoute_web/live/sessions/session_selection_live.ex:547
 #, elixir-autogen, elixir-format
 msgid "No track currently playing on Spotify."
 msgstr "Nessun brano in riproduzione su Spotify."
@@ -3648,6 +3662,7 @@ msgid "Manage picks"
 msgstr "Gestisci i pick"
 
 #: lib/premiere_ecoute_web/live/sessions/session_selection_live.ex:457
+#: lib/premiere_ecoute_web/live/sessions/session_selection_live.ex:461
 #, elixir-autogen, elixir-format
 msgid "No album selected"
 msgstr "Nessun album selezionato"
@@ -3658,6 +3673,7 @@ msgid "No albums in the list yet"
 msgstr "Nessun album nella lista"
 
 #: lib/premiere_ecoute_web/live/sessions/session_selection_live.ex:632
+#: lib/premiere_ecoute_web/live/sessions/session_selection_live.ex:636
 #, elixir-autogen, elixir-format
 msgid "No albums in the pick list yet!"
 msgstr "Nessun album nella lista dei pick!"
@@ -3718,6 +3734,7 @@ msgid "Spin again"
 msgstr "Rilancia"
 
 #: lib/premiere_ecoute_web/live/sessions/session_selection_live.ex:646
+#: lib/premiere_ecoute_web/live/sessions/session_selection_live.ex:650
 #, elixir-autogen, elixir-format
 msgid "Spin failed. Please try again."
 msgstr "Estrazione fallita. Riprova."
@@ -3848,6 +3865,7 @@ msgid "Cannot close vote window"
 msgstr "Impossibile chiudere la votazione"
 
 #: lib/premiere_ecoute_web/live/sessions/session_selection_live.ex:300
+#: lib/premiere_ecoute_web/live/sessions/session_selection_live.ex:303
 #, elixir-autogen, elixir-format
 msgid "Cannot create the listening session"
 msgstr "Impossibile creare la sessione di ascolto"
@@ -3990,6 +4008,7 @@ msgid "Stop radio"
 msgstr "Ferma la radio"
 
 #: lib/premiere_ecoute/sessions/listening_session/command_handler.ex:668
+#: lib/premiere_ecoute/sessions/listening_session/command_handler.ex:676
 #, elixir-autogen, elixir-format
 msgid "The free session %{name} is over"
 msgstr "La prima di %{name} è finita"
@@ -4015,11 +4034,13 @@ msgid "Use the \"Capture current song\" button to add tracks."
 msgstr "Usa il pulsante \"Cattura brano attuale\" per aggiungere brani."
 
 #: lib/premiere_ecoute/sessions/listening_session/listening_session_worker.ex:282
+#: lib/premiere_ecoute/sessions/listening_session/listening_session_worker.ex:277
 #, elixir-autogen, elixir-format
 msgid "Vote in the poll for %{name}!"
 msgstr "Vota nel sondaggio per %{name}!"
 
 #: lib/premiere_ecoute/sessions/listening_session/listening_session_worker.ex:250
+#: lib/premiere_ecoute/sessions/listening_session/listening_session_worker.ex:245
 #, elixir-autogen, elixir-format
 msgid "Votes are open for %{name}!"
 msgstr "Le votazioni sono aperte!"
@@ -4702,7 +4723,7 @@ msgstr "recensione sessione"
 msgid "votes"
 msgstr "I miei voti"
 
-#: lib/premiere_ecoute/sessions/listening_session/listening_session_worker.ex:30
+#: lib/premiere_ecoute/sessions/listening_session/listening_session_worker.ex:32
 #, elixir-autogen, elixir-format
 msgid "You can vote between 0 and 10 included and without comma. The note is a single message or at the end of a message"
 msgstr "Puoi votare tra 0 e 10 inclusi e senza virgola. Il voto è un singolo messaggio o alla fine di un messaggio"
@@ -4745,6 +4766,7 @@ msgid "Not following anyone yet"
 msgstr "Non stai ancora seguendo nessuno"
 
 #: lib/premiere_ecoute/sessions/listening_session/command_handler.ex:284
+#: lib/premiere_ecoute/sessions/listening_session/command_handler.ex:290
 #, elixir-autogen, elixir-format
 msgid "Welcome to the premiere of %{name} by %{artist} (%{tracks} tracks - %{timer})"
 msgstr "Benvenuti alla prima ascolto di %{name} di %{artist} (%{tracks} tracce - %{timer})"
@@ -5727,6 +5749,8 @@ msgstr "Recensioni totali"
 
 #: lib/premiere_ecoute/sessions/listening_session/listening_session_worker.ex:84
 #: lib/premiere_ecoute/sessions/listening_session/listening_session_worker.ex:142
+#: lib/premiere_ecoute/sessions/listening_session/listening_session_worker.ex:98
+#: lib/premiere_ecoute/sessions/listening_session/listening_session_worker.ex:137
 #, elixir-autogen, elixir-format
 msgid "Interlude — no vote for this track"
 msgstr "Interlude — nessun voto per questo brano"
@@ -6229,6 +6253,7 @@ msgid "Subscriptions"
 msgstr "Abbonamenti"
 
 #: lib/premiere_ecoute/sessions/listening_session/listening_session_worker.ex:231
+#: lib/premiere_ecoute/sessions/listening_session/listening_session_worker.ex:226
 #, elixir-autogen, elixir-format
 msgid "Check out the session summary at %{url}"
 msgstr "Dai un'occhiata al riepilogo della sessione su %{url}"
@@ -8284,3 +8309,13 @@ msgstr "Leggi di più"
 #, elixir-autogen, elixir-format
 msgid "What's new"
 msgstr "Novità"
+
+#: lib/premiere_ecoute_web/live/sessions/components/session_selection_components.ex:1080
+#, elixir-autogen, elixir-format
+msgid "Add a stream marker at each track change to find them later in your VOD. Requires a live stream with VODs enabled."
+msgstr "Aggiunge un marcatore dello stream a ogni cambio di brano per ritrovarlo nella tua VOD. Richiede una diretta con le VOD attivate."
+
+#: lib/premiere_ecoute_web/live/sessions/components/session_selection_components.ex:1077
+#, elixir-autogen, elixir-format
+msgid "Twitch markers"
+msgstr "Marcatori Twitch"
