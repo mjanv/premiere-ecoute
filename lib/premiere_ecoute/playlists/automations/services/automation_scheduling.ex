@@ -15,10 +15,13 @@ defmodule PremiereEcoute.Playlists.Automations.Services.AutomationScheduling do
   alias PremiereEcoute.Playlists.Automations.Workers.AutomationRunWorker
   alias PremiereEcoute.Repo
 
+  # One pending scheduled job per automation; manual runs (manual: true) never conflict.
+  @unique [unique: [period: :infinity, keys: [:automation_id, :manual], states: [:scheduled, :available, :retryable]]]
+
   @doc "Inserts a job to run the automation immediately, regardless of schedule or enabled state."
   @spec run_now(Automation.t()) :: {:ok, Oban.Job.t()} | {:error, term()}
   def run_now(%Automation{id: id}) do
-    %{automation_id: id}
+    %{automation_id: id, manual: true}
     |> AutomationRunWorker.new()
     |> Oban.insert()
   end
@@ -32,14 +35,14 @@ defmodule PremiereEcoute.Playlists.Automations.Services.AutomationScheduling do
   def schedule(%Automation{schedule: :once, scheduled_at: nil}), do: :ok
 
   def schedule(%Automation{id: id, schedule: :once, scheduled_at: at}) do
-    %{automation_id: id}
-    |> AutomationRunWorker.new(scheduled_at: at)
+    %{automation_id: id, manual: false}
+    |> AutomationRunWorker.new([scheduled_at: at] ++ @unique)
     |> Oban.insert()
   end
 
   def schedule(%Automation{id: id, schedule: :recurring, cron_expression: expr}) do
-    %{automation_id: id}
-    |> AutomationRunWorker.new(scheduled_at: next_run_at(expr))
+    %{automation_id: id, manual: false}
+    |> AutomationRunWorker.new([scheduled_at: next_run_at(expr)] ++ @unique)
     |> Oban.insert()
   end
 

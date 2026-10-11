@@ -9,7 +9,7 @@ defmodule PremiereEcoute.Sessions.ListeningSessionWorker do
     queue: :sessions,
     max_attempts: 1,
     timeout: :timer.seconds(60),
-    unique: [period: 5, keys: [:action, :session_id]]
+    unique: [period: 5, keys: [:action, :session_id, :user_id], states: [:available, :scheduled, :executing, :retryable]]
 
   use Gettext, backend: PremiereEcoute.Gettext
 

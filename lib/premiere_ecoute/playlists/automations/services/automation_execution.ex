@@ -23,8 +23,8 @@ defmodule PremiereEcoute.Playlists.Automations.Services.AutomationExecution do
   alias PremiereEcoute.Repo
 
   @doc "Runs all steps of an automation, writes a run record, returns `:ok`."
-  @spec run(Automation.t(), integer()) :: :ok
-  def run(%Automation{} = automation, job_id) do
+  @spec run(Automation.t(), integer(), :manual | :scheduled) :: :ok
+  def run(%Automation{} = automation, job_id, trigger \\ :scheduled) do
     user = Repo.preload(Repo.get!(User, automation.user_id), [:spotify, :twitch])
 
     scope =
@@ -38,7 +38,7 @@ defmodule PremiereEcoute.Playlists.Automations.Services.AutomationExecution do
         automation_id: automation.id,
         oban_job_id: job_id,
         status: :running,
-        trigger: :scheduled,
+        trigger: trigger,
         started_at: DateTime.utc_now(:second)
       })
 

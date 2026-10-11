@@ -33,7 +33,8 @@ defmodule PremiereEcoute.Playlists.Automations.Services.AutomationCreation do
   @doc "Enables an automation and reschedules."
   @spec enable(Automation.t()) :: {:ok, Automation.t()} | {:error, term()}
   def enable(%Automation{} = automation) do
-    with {:ok, updated} <- Automation.update(automation, %{enabled: true}),
+    with _ <- AutomationScheduling.cancel(automation),
+         {:ok, updated} <- Automation.update(automation, %{enabled: true}),
          _ <- AutomationScheduling.schedule(updated) do
       {:ok, updated}
     end

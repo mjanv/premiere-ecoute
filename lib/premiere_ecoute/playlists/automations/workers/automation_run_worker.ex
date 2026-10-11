@@ -22,9 +22,19 @@ defmodule PremiereEcoute.Playlists.Automations.Workers.AutomationRunWorker do
   alias PremiereEcoute.Repo
 
   @impl Oban.Worker
-  def perform(%Oban.Job{id: job_id, args: %{"automation_id" => automation_id}}) do
+  def perform(%Oban.Job{id: job_id, args: %{"automation_id" => automation_id} = args}) do
+    manual? = args["manual"] == true
+
     case Repo.get(Automation, automation_id) do
       nil ->
+        :ok
+
+      # A manual run ("Run now") never touches the schedule or the enabled flag.
+      automation when manual? ->
+        AutomationExecution.run(automation, job_id, :manual)
+        :ok
+
+      %Automation{enabled: false} ->
         :ok
 
       %Automation{schedule: :recurring} = automation ->

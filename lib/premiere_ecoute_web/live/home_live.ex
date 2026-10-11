@@ -347,7 +347,7 @@ defmodule PremiereEcouteWeb.HomeLive do
   @impl true
   def handle_event("stop_radio", _params, %{assigns: %{current_scope: %{user: user}}} = socket) do
     case Radio.stop_radio(user) do
-      {:ok, 1} -> {:noreply, assign_radio(socket, user)}
+      {:ok, _} -> {:noreply, assign_radio(socket, user)}
       _ -> {:noreply, put_flash(socket, :error, gettext("Failed to stop radio"))}
     end
   end

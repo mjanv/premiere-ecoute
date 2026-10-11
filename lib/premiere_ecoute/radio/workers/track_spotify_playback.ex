@@ -7,7 +7,10 @@ defmodule PremiereEcoute.Radio.Workers.TrackSpotifyPlayback do
   successful execution.
   """
 
-  use PremiereEcouteCore.Worker, queue: :spotify, max_attempts: 3
+  use PremiereEcouteCore.Worker,
+    queue: :spotify,
+    max_attempts: 3,
+    unique: [period: :infinity, keys: [:user_id], states: [:available, :scheduled, :retryable]]
 
   require Logger
 
