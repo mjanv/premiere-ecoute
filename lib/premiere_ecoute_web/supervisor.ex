@@ -1,14 +1,13 @@
 defmodule PremiereEcouteWeb.Supervisor do
   @moduledoc """
   Premiere Ecoute Web service
+
+  Started after the backend. PubSub and Presence are started by the application.
   """
 
   use PremiereEcouteCore.Supervisor,
     children: [
       PremiereEcouteWeb.Telemetry,
-      # {DNSCluster, query: Application.get_env(:premiere_ecoute, :dns_cluster_query) || :ignore},
-      {Phoenix.PubSub, name: PremiereEcoute.PubSub},
-      PremiereEcoute.Presence,
       PremiereEcouteWeb.Endpoint,
       PremiereEcouteWeb.Mcp.Supervisor
     ]

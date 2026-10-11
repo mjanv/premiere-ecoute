@@ -15,8 +15,10 @@ defmodule PremiereEcoute.Application do
   def start(_type, _args) do
     mandatory = [
       {Task, &PremiereEcouteCore.Registry.init/0},
-      PremiereEcouteWeb.Supervisor,
-      PremiereEcoute.Supervisor
+      {Phoenix.PubSub, name: PremiereEcoute.PubSub},
+      PremiereEcoute.Presence,
+      PremiereEcoute.Supervisor,
+      PremiereEcouteWeb.Supervisor
     ]
 
     optionals =

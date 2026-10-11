@@ -17,7 +17,8 @@ defmodule PremiereEcoute.Supervisor do
       PremiereEcoute.Collections.Supervisor,
       PremiereEcoute.Models.Supervisor,
       PremiereEcoute.Radio.EventHandler,
-      PremiereEcoute.Discography.Supervisor
+      PremiereEcoute.Discography.Supervisor,
+      {Oban, Application.fetch_env!(:premiere_ecoute, Oban)}
     ],
     optionals: [PremiereEcoute.Wrapped.Subscriber]
 end

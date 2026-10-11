@@ -6,7 +6,6 @@ defmodule PremiereEcoute.Repo.Supervisor do
   use PremiereEcouteCore.Supervisor,
     children: [
       PremiereEcoute.Repo,
-      PremiereEcoute.Repo.Vault,
-      {Oban, Application.fetch_env!(:premiere_ecoute, Oban)}
+      PremiereEcoute.Repo.Vault
     ]
 end

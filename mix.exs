@@ -94,7 +94,6 @@ defmodule PremiereEcoute.MixProject do
       {:tailwind, "~> 0.5", runtime: Mix.env() == :dev},
       {:heroicons, github: "tailwindlabs/heroicons", tag: "v2.1.1", sparse: "optimized", app: false, compile: false, depth: 1},
       {:gettext, "~> 1.0", override: true},
-      {:dns_cluster, "~> 0.3"},
       {:plug_content_security_policy, "~> 0.2"},
       {:cors_plug, "~> 3.0"},
       {:open_api_spex, "~> 3.22"},
