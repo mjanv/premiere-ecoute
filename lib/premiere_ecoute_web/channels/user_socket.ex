@@ -2,13 +2,12 @@ defmodule PremiereEcouteWeb.UserSocket do
   @moduledoc """
   Phoenix Socket for user connections.
 
-  Manages WebSocket connections with session and lobby channels, assigns unique UUID to each connection on connect, and provides socket identification for broadcasting disconnect events to specific users.
+  Manages WebSocket connections with session channels, assigns unique UUID to each connection on connect, and provides socket identification for broadcasting disconnect events to specific users.
   """
 
   use Phoenix.Socket
 
   channel "session:*", PremiereEcouteWeb.SessionChannel
-  channel "sessions:lobby", PremiereEcouteWeb.SessionsChannel
 
   # Socket params are passed from the client and can
   # be used to verify and authenticate a user. After
