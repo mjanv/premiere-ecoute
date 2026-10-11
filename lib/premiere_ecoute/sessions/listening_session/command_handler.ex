@@ -454,12 +454,12 @@ defmodule PremiereEcoute.Sessions.ListeningSession.CommandHandler do
   def handle(%StopListeningSession{source: :track, session_id: session_id, scope: scope}) do
     with session <- ListeningSession.get(session_id),
          {:ok, _} <- Report.generate(session),
+         {:ok, session} <- ListeningSession.stop(session),
          message <-
            PremiereEcoute.Gettext.t(scope, fn ->
              gettext("%{name} by %{artist} is over", name: session.single.name, artist: session.single.artist)
            end),
-         :ok <- Apis.twitch().send_chat_message(scope, message),
-         {:ok, session} <- ListeningSession.stop(session) do
+         :ok <- notify_stop(scope, message, false) do
       {:ok, session, [%SessionStopped{session_id: session.id, user_id: scope.user.id}]}
     else
       reason ->
@@ -471,12 +471,12 @@ defmodule PremiereEcoute.Sessions.ListeningSession.CommandHandler do
   def handle(%StopListeningSession{source: :clip, session_id: session_id, scope: scope}) do
     with session <- ListeningSession.get(session_id),
          {:ok, _} <- Report.generate(session),
+         {:ok, session} <- ListeningSession.stop(session),
          message <-
            PremiereEcoute.Gettext.t(scope, fn ->
              gettext("%{name} by %{artist} is over", name: session.single.name, artist: session.single.artist)
            end),
-         :ok <- Apis.twitch().send_chat_message(scope, message),
-         {:ok, session} <- ListeningSession.stop(session) do
+         :ok <- notify_stop(scope, message, false) do
       {:ok, session, [%SessionStopped{session_id: session.id, user_id: scope.user.id}]}
     else
       reason ->
@@ -489,11 +489,10 @@ defmodule PremiereEcoute.Sessions.ListeningSession.CommandHandler do
     with session <- ListeningSession.get(session_id),
          spotify_disabled <- ListeningSession.option(session, "spotify_commands_disabled", false),
          {:ok, _} <- Report.generate(session),
-         {:ok, _} <- Apis.twitch().unsubscribe(scope, "channel.chat.message"),
+         {:ok, session} <- ListeningSession.stop(session),
          message <-
            PremiereEcoute.Gettext.t(scope, fn -> gettext("The premiere of %{name} is over", name: session.album.name) end),
-         :ok <- Apis.twitch().send_chat_message(scope, message),
-         {:ok, session} <- ListeningSession.stop(session) do
+         :ok <- notify_stop(scope, message, true) do
       {:ok, session,
        [
          %SessionStopped{
@@ -513,11 +512,10 @@ defmodule PremiereEcoute.Sessions.ListeningSession.CommandHandler do
     with session <- ListeningSession.get(session_id),
          spotify_disabled <- ListeningSession.option(session, "spotify_commands_disabled", false),
          {:ok, _} <- Report.generate(session),
-         {:ok, _} <- Apis.twitch().unsubscribe(scope, "channel.chat.message"),
+         {:ok, session} <- ListeningSession.stop(session),
          message <-
            PremiereEcoute.Gettext.t(scope, fn -> gettext("The premiere of %{name} is over", name: session.playlist.title) end),
-         :ok <- Apis.twitch().send_chat_message(scope, message),
-         {:ok, session} <- ListeningSession.stop(session) do
+         :ok <- notify_stop(scope, message, true) do
       {:ok, session,
        [
          %SessionStopped{
@@ -662,13 +660,12 @@ defmodule PremiereEcoute.Sessions.ListeningSession.CommandHandler do
     with session <- ListeningSession.get(session_id),
          spotify_disabled <- ListeningSession.option(session, "spotify_commands_disabled", false),
          {:ok, _} <- Report.generate(session),
-         {:ok, _} <- Apis.twitch().unsubscribe(scope, "channel.chat.message"),
+         {:ok, session} <- ListeningSession.stop(session),
          message <-
            PremiereEcoute.Gettext.t(scope, fn ->
              gettext("The free session %{name} is over", name: session.name || "Free session")
            end),
-         :ok <- Apis.twitch().send_chat_message(scope, message),
-         {:ok, session} <- ListeningSession.stop(session) do
+         :ok <- notify_stop(scope, message, true) do
       {:ok, session,
        [
          %SessionStopped{
@@ -682,6 +679,24 @@ defmodule PremiereEcoute.Sessions.ListeningSession.CommandHandler do
         Logger.error("Cannot stop free listening session due to: #{inspect(reason)}")
         {:error, []}
     end
+  end
+
+  # Twitch side effects of a stop run after the state change and are best-effort:
+  # a failure is logged and never leaves the session stuck active.
+  defp notify_stop(scope, message, unsubscribe?) do
+    if unsubscribe? do
+      case Apis.twitch().unsubscribe(scope, "channel.chat.message") do
+        {:ok, _} -> :ok
+        reason -> Logger.warning("Cannot unsubscribe from chat on stop: #{inspect(reason)}")
+      end
+    end
+
+    case Apis.twitch().send_chat_message(scope, message) do
+      :ok -> :ok
+      reason -> Logger.warning("Cannot send stop message to chat: #{inspect(reason)}")
+    end
+
+    :ok
   end
 
   defp get_or_create_playlist(playlist) do

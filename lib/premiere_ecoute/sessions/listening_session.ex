@@ -179,10 +179,10 @@ defmodule PremiereEcoute.Sessions.ListeningSession do
   @doc """
   Starts a listening session.
 
-  Transitions session from preparing to active status, sets started timestamp, and ensures user has no other active sessions.
+  Transitions session from preparing to active status, sets started timestamp, and ensures user has no other active sessions. Returns `{:error, :invalid_status}` if the session is not preparing.
   """
   @spec start(t()) :: {:ok, t()} | {:error, atom() | Ecto.Changeset.t()}
-  def start(%__MODULE__{id: session_id, user_id: user_id} = session) do
+  def start(%__MODULE__{status: :preparing, id: session_id, user_id: user_id} = session) do
     case has_active_session?(user_id, session_id) do
       true ->
         {:error, :active_session_exists}
@@ -194,6 +194,10 @@ defmodule PremiereEcoute.Sessions.ListeningSession do
         |> put_change(:started_at, DateTime.utc_now(:second))
         |> Repo.update()
     end
+  end
+
+  def start(%__MODULE__{} = _session) do
+    {:error, :invalid_status}
   end
 
   @doc """
