@@ -9,7 +9,6 @@ defmodule PremiereEcouteWeb.Sessions.SessionsLive do
 
   import PremiereEcouteWeb.Sessions.Components.ReplaySlots
 
-  alias PremiereEcoute.Discography.Playlist
   alias PremiereEcoute.Sessions
   alias PremiereEcoute.Sessions.Backlog
   alias PremiereEcoute.Sessions.ListeningSession
@@ -106,10 +105,6 @@ defmodule PremiereEcouteWeb.Sessions.SessionsLive do
     socket =
       case ListeningSession.delete(session) do
         {:ok, deleted_session} ->
-          if deleted_session.playlist do
-            Playlist.delete(deleted_session.playlist)
-          end
-
           socket
           |> put_flash(:info, "Session deleted successfully")
           |> stream_delete(:sessions, deleted_session)
