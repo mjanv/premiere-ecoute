@@ -28,6 +28,7 @@ defmodule PremiereEcoute.Apis.PlayerSupervisor do
     case DynamicSupervisor.start_child(__MODULE__, {PremiereEcoute.Apis.Players.SpotifyPlayer, args}) do
       {:ok, pid} -> {:ok, pid}
       {:error, {:already_started, pid}} -> {:ok, pid}
+      :ignore -> {:error, :not_connected}
       {:error, reason} -> {:error, reason}
     end
   end

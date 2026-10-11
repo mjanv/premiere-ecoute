@@ -625,4 +625,31 @@ defmodule PremiereEcoute.Apis.Players.SpotifyPlayerTest do
       GenServer.stop(pid)
     end
   end
+
+  describe "disconnected Spotify account" do
+    test "init ignores the start when the Spotify API reports no connection", %{user: user} do
+      expect(SpotifyApi, :get_playback_state, fn _scope, _state ->
+        raise PremiereEcoute.Apis.MusicProvider.SpotifyApi.NotConnectedError
+      end)
+
+      assert :ignore = SpotifyPlayer.start_link(user.id)
+      assert [] = Registry.lookup(PremiereEcoute.Apis.Players.PlayerRegistry, user.id)
+    end
+
+    test "poll publishes :disconnected and stops normally when the token was revoked", %{user: user} do
+      scope = user_scope_fixture(user)
+      %{user: %{spotify: nil}} = disconnected = %{scope | user: %{scope.user | spotify: nil}}
+
+      Phoenix.PubSub.subscribe(PremiereEcoute.PubSub, "playback:#{user.id}")
+
+      expect(SpotifyApi, :get_playback_state, fn _scope, _state ->
+        raise PremiereEcoute.Apis.MusicProvider.SpotifyApi.NotConnectedError
+      end)
+
+      data = %{scope: disconnected, state: %PlaybackState{}, polls: 10, failures: 0}
+
+      assert {:stop, :normal, ^data} = SpotifyPlayer.handle_info(:poll, data)
+      assert_receive {:player, :disconnected, %PlaybackState{}}
+    end
+  end
 end

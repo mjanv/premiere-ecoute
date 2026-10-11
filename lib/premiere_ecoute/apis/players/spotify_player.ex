@@ -13,6 +13,7 @@ defmodule PremiereEcoute.Apis.Players.SpotifyPlayer do
   alias PremiereEcoute.Accounts.Scope
   alias PremiereEcoute.Accounts.User
   alias PremiereEcoute.Apis
+  alias PremiereEcoute.Apis.MusicProvider.SpotifyApi
   alias PremiereEcoute.Apis.Players.PlaybackState
   alias PremiereEcoute.Presence
 
@@ -36,7 +37,7 @@ defmodule PremiereEcoute.Apis.Players.SpotifyPlayer do
   end
 
   @doc false
-  @spec init(integer()) :: {:ok, map()}
+  @spec init(integer()) :: {:ok, map()} | :ignore
   @impl true
   def init(args) do
     scope = Scope.for_user(User.get(args))
@@ -44,10 +45,14 @@ defmodule PremiereEcoute.Apis.Players.SpotifyPlayer do
 
     with {:ok, phx_ref} <- Presence.join(scope.user.id, :player),
          :ok <- PremiereEcoute.PubSub.subscribe("player:#{scope.user.id}"),
-         {:ok, state} <- Apis.spotify().get_playback_state(scope, PlaybackState.default()) do
+         {:ok, state} <- playback_state(scope, PlaybackState.default()) do
       Process.send_after(self(), :poll, @poll_interval)
       {:ok, Map.merge(data, %{phx_ref: phx_ref, state: state})}
     else
+      {:error, :not_connected} ->
+        Logger.warning("Spotify player not started for user #{scope.user.id}: Spotify is disconnected")
+        :ignore
+
       {:error, reason} ->
         data = register_failure(Map.put(data, :phx_ref, nil), reason)
         Process.send_after(self(), :poll, poll_interval(data.failures))
@@ -63,12 +68,17 @@ defmodule PremiereEcoute.Apis.Players.SpotifyPlayer do
 
   def handle_info(:poll, %{scope: scope, state: old_state, polls: polls} = data) do
     with {:ok, scope} <- maybe_renew_token(scope),
-         {:ok, new_state} <- Apis.spotify().get_playback_state(scope, old_state),
+         {:ok, new_state} <- playback_state(scope, old_state),
          {:ok, state, events} <- handle(old_state, %{new_state | status: :normal}),
          :ok <- Enum.each(events, fn event -> publish(scope, event, state) end) do
       Process.send_after(self(), :poll, @poll_interval)
       {:noreply, %{data | scope: scope, state: state, polls: polls - 1, failures: 0}}
     else
+      {:error, :not_connected} ->
+        Logger.warning("Spotify player stopping for user #{scope.user.id}: Spotify is disconnected")
+        publish(scope, :disconnected, old_state)
+        {:stop, :normal, data}
+
       {:error, reason} ->
         data = register_failure(%{data | scope: scope}, reason)
         Process.send_after(self(), :poll, poll_interval(data.failures))
@@ -96,6 +106,13 @@ defmodule PremiereEcoute.Apis.Players.SpotifyPlayer do
     scope = Accounts.maybe_renew_token(old_scope, :spotify)
     if at(scope) != at(old_scope), do: publish(scope, :token_refreshed, scope)
     {:ok, scope}
+  end
+
+  # A revoked token leaves the scope without Spotify credentials, and the API raises instead of returning an error.
+  defp playback_state(scope, state) do
+    Apis.spotify().get_playback_state(scope, state)
+  rescue
+    SpotifyApi.NotConnectedError -> {:error, :not_connected}
   end
 
   defp at(%Scope{user: %{spotify: %{access_token: access_token}}}), do: access_token
