@@ -79,6 +79,62 @@ defmodule PremiereEcoute.Radio.Workers.LinkProviderTrackTest do
     end
   end
 
+  describe "perform/1 match validation" do
+    alias PremiereEcoute.Discography.Album.Track
+
+    test "ignores a hit with a dissimilar title" do
+      track = radio_track_fixture("spotify", %{spotify: "1pKYYY0dkg23sQQXi0Q5zN"})
+
+      expect(DeezerApi, :search_tracks, fn _query ->
+        {:ok, [%Track{provider_ids: %{deezer: "999"}, name: "Completely Different Song"}]}
+      end)
+
+      :ok = perform_job(LinkProviderTrack, %{radio_track_id: track.id, provider: "spotify"})
+
+      assert Radio.get_track(track.id).provider_ids == %{spotify: "1pKYYY0dkg23sQQXi0Q5zN"}
+    end
+
+    test "ignores a hit whose duration is far from the track" do
+      track = radio_track_fixture("spotify", %{spotify: "1pKYYY0dkg23sQQXi0Q5zN"})
+
+      expect(DeezerApi, :search_tracks, fn _query ->
+        {:ok, [%Track{provider_ids: %{deezer: "999"}, name: "Around the World", duration_ms: 200_000}]}
+      end)
+
+      :ok = perform_job(LinkProviderTrack, %{radio_track_id: track.id, provider: "spotify"})
+
+      assert Radio.get_track(track.id).provider_ids == %{spotify: "1pKYYY0dkg23sQQXi0Q5zN"}
+    end
+
+    test "does not store nil when the hit has no id for the provider" do
+      track = radio_track_fixture("spotify", %{spotify: "1pKYYY0dkg23sQQXi0Q5zN"})
+
+      expect(DeezerApi, :search_tracks, fn _query ->
+        {:ok, [%Track{provider_ids: %{spotify: "other"}, name: "Around the World"}]}
+      end)
+
+      :ok = perform_job(LinkProviderTrack, %{radio_track_id: track.id, provider: "spotify"})
+
+      assert Radio.get_track(track.id).provider_ids == %{spotify: "1pKYYY0dkg23sQQXi0Q5zN"}
+    end
+
+    test "skips a bad first hit and stores the next valid one" do
+      track = radio_track_fixture("spotify", %{spotify: "1pKYYY0dkg23sQQXi0Q5zN"})
+
+      expect(DeezerApi, :search_tracks, fn _query ->
+        {:ok,
+         [
+           %Track{provider_ids: %{deezer: "bad"}, name: "Other"},
+           %Track{provider_ids: %{deezer: "3135556"}, name: "Around the World", duration_ms: 429_000}
+         ]}
+      end)
+
+      :ok = perform_job(LinkProviderTrack, %{radio_track_id: track.id, provider: "spotify"})
+
+      assert Radio.get_track(track.id).provider_ids[:deezer] == "3135556"
+    end
+  end
+
   describe "scheduling" do
     test "is scheduled 15 seconds after a track is inserted" do
       user = user_fixture()

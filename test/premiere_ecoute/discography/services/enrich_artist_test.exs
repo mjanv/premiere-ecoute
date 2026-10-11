@@ -253,13 +253,14 @@ defmodule PremiereEcoute.Discography.Services.EnrichArtistTest do
       assert Artist.get(artist.id).provider_ids[:spotify] == "5OlAhdgR13gu6r0MZU8eKj"
     end
 
-    test "overwrites existing spotify ID with freshly fetched value" do
+    test "keeps an existing spotify ID instead of the freshly fetched value" do
       artist = artist_fixture()
       expect_all()
 
       {:ok, returned} = EnrichArtist.enrich_artist(artist)
 
-      assert returned.provider_ids[:spotify] == "5OlAhdgR13gu6r0MZU8eKj"
+      assert returned.provider_ids[:spotify] == artist.provider_ids[:spotify]
+      refute returned.provider_ids[:spotify] == "5OlAhdgR13gu6r0MZU8eKj"
     end
 
     test "stores nil when spotify has no results" do
