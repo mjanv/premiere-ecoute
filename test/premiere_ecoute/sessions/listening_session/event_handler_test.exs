@@ -1,12 +1,18 @@
 defmodule PremiereEcoute.Sessions.ListeningSession.EventHandlerTest do
   use PremiereEcoute.DataCase, async: true
 
+  import PremiereEcoute.Discography.SingleFixtures
+
   alias PremiereEcoute.Accounts
   alias PremiereEcoute.Accounts.User
+  alias PremiereEcoute.Discography.Album.Track
+  alias PremiereEcoute.Discography.Single
   alias PremiereEcoute.Sessions.ListeningSession.EventHandler
   alias PremiereEcoute.Sessions.ListeningSession.Events.NextTrackStarted
   alias PremiereEcoute.Sessions.ListeningSession.Events.SessionPrepared
   alias PremiereEcoute.Sessions.ListeningSession.Events.SessionStarted
+  alias PremiereEcoute.Sessions.ListeningSession.Events.SessionStopped
+  alias PremiereEcoute.Sessions.ListeningSession.Events.TrackCaptured
   alias PremiereEcoute.Sessions.ListeningSession.Workers.MissedSessionNotificationWorker
   alias PremiereEcoute.Sessions.ListeningSessionWorker
   alias PremiereEcoute.Sessions.Workers.CheckUploadWorker
@@ -248,6 +254,91 @@ defmodule PremiereEcoute.Sessions.ListeningSession.EventHandlerTest do
         assert_enqueued worker: ListeningSessionWorker,
                         args: %{"action" => "open_album", "session_id" => session.id},
                         scheduled_at: DateTime.add(DateTime.utc_now(), 5, :second)
+      end)
+    end
+  end
+
+  describe "dispatch/1 - Twitch markers" do
+    test "numbers the Twitch marker of an album track" do
+      user = user_fixture()
+      session = session_fixture(%{user_id: user.id, status: :active, options: %{"twitch_markers" => true}})
+
+      Oban.Testing.with_testing_mode(:manual, fn ->
+        EventHandler.dispatch(%NextTrackStarted{
+          source: :album,
+          session_id: session.id,
+          user_id: user.id,
+          track: %Track{name: "Come Together", track_number: 1, duration_ms: 259_000}
+        })
+
+        assert_enqueued worker: ListeningSessionWorker,
+                        args: %{
+                          "action" => "create_twitch_marker",
+                          "user_id" => user.id,
+                          "session_id" => session.id,
+                          "description" => "#1 - Come Together"
+                        }
+      end)
+    end
+
+    test "names the Twitch marker of a track other than an album track after its name only" do
+      user = user_fixture()
+      {:ok, single} = single_fixture(%{name: "Come Together"}) |> Single.create()
+
+      session =
+        session_fixture(%{
+          user_id: user.id,
+          source: :free,
+          single_id: single.id,
+          status: :active,
+          options: %{"twitch_markers" => true}
+        })
+
+      Oban.Testing.with_testing_mode(:manual, fn ->
+        EventHandler.dispatch(%TrackCaptured{session_id: session.id, user_id: user.id, single_id: single.id})
+
+        assert_enqueued worker: ListeningSessionWorker,
+                        args: %{
+                          "action" => "create_twitch_marker",
+                          "user_id" => user.id,
+                          "session_id" => session.id,
+                          "description" => "Come Together"
+                        }
+      end)
+    end
+
+    test "creates no Twitch marker when the option is off" do
+      user = user_fixture()
+      session = session_fixture(%{user_id: user.id, status: :active})
+
+      Oban.Testing.with_testing_mode(:manual, fn ->
+        EventHandler.dispatch(%NextTrackStarted{
+          source: :album,
+          session_id: session.id,
+          user_id: user.id,
+          track: %{name: "Come Together", duration_ms: 259_000}
+        })
+
+        refute_enqueued worker: ListeningSessionWorker, args: %{"action" => "create_twitch_marker"}
+      end)
+    end
+
+    test "creates a Twitch marker when the session starts and when it stops" do
+      user = user_fixture()
+      session = session_fixture(%{user_id: user.id, status: :active, options: %{"twitch_markers" => true}})
+
+      Oban.Testing.with_testing_mode(:manual, fn ->
+        EventHandler.dispatch(%SessionStarted{source: :track, session_id: session.id, user_id: user.id})
+
+        assert_enqueued worker: ListeningSessionWorker,
+                        args: %{"action" => "create_twitch_marker", "session_id" => session.id}
+      end)
+
+      Oban.Testing.with_testing_mode(:manual, fn ->
+        EventHandler.dispatch(%SessionStopped{session_id: session.id, user_id: user.id})
+
+        assert_enqueued worker: ListeningSessionWorker,
+                        args: %{"action" => "create_twitch_marker", "session_id" => session.id}
       end)
     end
   end

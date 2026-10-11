@@ -46,6 +46,7 @@ defmodule PremiereEcouteWeb.Sessions.SessionSelectionLive do
     |> assign(:submitter_enabled, false)
     |> assign(:track_submitter, "")
     |> assign(:autostart, true)
+    |> assign(:twitch_markers, false)
     |> assign(:spotify_commands_disabled, false)
     |> assign(:album_vote, false)
     |> assign(:interlude_skip, true)
@@ -248,6 +249,7 @@ defmodule PremiereEcouteWeb.Sessions.SessionSelectionLive do
     |> assign(:free_vote_mode, nil)
     # Reset autostart and interlude to defaults
     |> assign(:autostart, true)
+    |> assign(:twitch_markers, false)
     |> assign(:spotify_commands_disabled, false)
     |> assign(:album_vote, false)
     |> assign(:interlude_skip, true)
@@ -314,6 +316,7 @@ defmodule PremiereEcouteWeb.Sessions.SessionSelectionLive do
       track_id: Map.get(track.provider_ids, :spotify),
       vote_options: get_vote_options(socket.assigns),
       autostart: socket.assigns.autostart,
+      twitch_markers: socket.assigns.twitch_markers,
       spotify_commands_disabled: socket.assigns.spotify_commands_disabled,
       submitter: submitter_value(socket.assigns)
     }
@@ -336,7 +339,8 @@ defmodule PremiereEcouteWeb.Sessions.SessionSelectionLive do
       user_id: get_user_id(socket),
       youtube_video_id: video.id,
       vote_options: get_vote_options(socket.assigns),
-      autostart: socket.assigns.autostart
+      autostart: socket.assigns.autostart,
+      twitch_markers: socket.assigns.twitch_markers
     }
     |> PremiereEcoute.apply()
     |> case do
@@ -354,6 +358,7 @@ defmodule PremiereEcouteWeb.Sessions.SessionSelectionLive do
       vote_options: get_vote_options(socket.assigns),
       vote_mode: String.to_existing_atom(socket.assigns.free_vote_mode),
       autostart: socket.assigns.autostart,
+      twitch_markers: socket.assigns.twitch_markers,
       spotify_commands_disabled: socket.assigns.spotify_commands_disabled
     }
     |> PremiereEcoute.apply()
@@ -407,6 +412,7 @@ defmodule PremiereEcouteWeb.Sessions.SessionSelectionLive do
       album_id: Map.get(album.provider_ids, :spotify),
       vote_options: vote_options,
       autostart: socket.assigns.autostart,
+      twitch_markers: socket.assigns.twitch_markers,
       spotify_commands_disabled: socket.assigns.spotify_commands_disabled,
       interlude_threshold_ms: interlude_threshold_ms(socket.assigns),
       vote_scope: if(socket.assigns.album_vote, do: :album, else: :track)
@@ -431,6 +437,7 @@ defmodule PremiereEcouteWeb.Sessions.SessionSelectionLive do
       playlist_id: playlist.playlist_id,
       vote_options: get_vote_options(socket.assigns),
       autostart: socket.assigns.autostart,
+      twitch_markers: socket.assigns.twitch_markers,
       spotify_commands_disabled: socket.assigns.spotify_commands_disabled,
       interlude_threshold_ms: interlude_threshold_ms(socket.assigns)
     }
@@ -448,6 +455,10 @@ defmodule PremiereEcouteWeb.Sessions.SessionSelectionLive do
 
   def handle_event("select_free_vote_mode", %{"mode" => mode}, socket) do
     {:noreply, socket |> assign(:free_vote_mode, mode) |> update_state()}
+  end
+
+  def handle_event("toggle_twitch_markers", _params, socket) do
+    {:noreply, socket |> assign(:twitch_markers, !socket.assigns.twitch_markers)}
   end
 
   def handle_event("toggle_autostart", _params, socket) do

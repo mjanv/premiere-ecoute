@@ -28,6 +28,7 @@ defmodule PremiereEcoute.Sessions.ListeningSession.EventHandler do
   alias PremiereEcoute.Sessions.ListeningSession.Events.VoteWindowOpened
   alias PremiereEcoute.Sessions.ListeningSessionWorker
   alias PremiereEcoute.Sessions.Services.MissedSessionNotification
+  alias PremiereEcoute.Sessions.Services.StreamMarker
 
   event(PremiereEcoute.Sessions.ListeningSession.Events.SessionPrepared)
   event(PremiereEcoute.Sessions.ListeningSession.Events.SessionStarted)
@@ -94,6 +95,7 @@ defmodule PremiereEcoute.Sessions.ListeningSession.EventHandler do
       ListeningSessionWorker.in_seconds(%{action: "open_album_vote", session_id: session_id, user_id: user_id}, 10)
     end
 
+    StreamMarker.schedule(session, :start)
     ListeningSessionWorker.in_seconds(%{action: "send_instructions", user_id: user_id}, 15)
     ListeningSessionWorker.in_seconds(%{action: "send_promo_message", user_id: user_id}, 30)
     PremiereEcoute.PubSub.broadcast("playback:#{user_id}", {:session_started, session_id})
@@ -101,6 +103,7 @@ defmodule PremiereEcoute.Sessions.ListeningSession.EventHandler do
   end
 
   def dispatch(%SessionStarted{source: :track, session_id: session_id, user_id: user_id} = event) do
+    StreamMarker.schedule(ListeningSession.get(session_id), :start)
     notify_playback_failure(event)
     ListeningSessionWorker.in_seconds(%{action: "open_track", session_id: session_id, user_id: user_id}, 0)
     ListeningSessionWorker.in_seconds(%{action: "send_instructions", user_id: user_id}, 15)
@@ -110,6 +113,7 @@ defmodule PremiereEcoute.Sessions.ListeningSession.EventHandler do
   end
 
   def dispatch(%SessionStarted{source: :clip, session_id: session_id, user_id: user_id}) do
+    StreamMarker.schedule(ListeningSession.get(session_id), :start)
     ListeningSessionWorker.in_seconds(%{action: "open_clip", session_id: session_id, user_id: user_id}, 0)
     ListeningSessionWorker.in_seconds(%{action: "send_instructions", user_id: user_id}, 15)
     ListeningSessionWorker.in_seconds(%{action: "send_promo_message", user_id: user_id}, 30)
@@ -121,6 +125,7 @@ defmodule PremiereEcoute.Sessions.ListeningSession.EventHandler do
     notify_playback_failure(event)
     session = ListeningSession.get(session_id)
     ListeningSession.add_track_marker(session)
+    StreamMarker.schedule(session, :start)
     ListeningSessionWorker.in_seconds(%{action: "close", session_id: session_id, user_id: user_id}, 0)
     ListeningSessionWorker.in_seconds(%{action: "open_playlist", session_id: session_id, user_id: user_id}, @cooldown)
     ListeningSessionWorker.in_seconds(%{action: "send_instructions", user_id: user_id}, 15)
@@ -133,6 +138,7 @@ defmodule PremiereEcoute.Sessions.ListeningSession.EventHandler do
     notify_playback_failure(event)
     session = ListeningSession.get(session_id)
     ListeningSession.add_track_marker(session)
+    StreamMarker.schedule(session, track)
     reopen_track_vote(session, track)
     PremiereEcoute.PubSub.broadcast("session:#{session_id}", {:next_track, track})
     :ok
@@ -142,6 +148,7 @@ defmodule PremiereEcoute.Sessions.ListeningSession.EventHandler do
     notify_playback_failure(event)
     session = ListeningSession.get(session_id)
     ListeningSession.add_track_marker(session)
+    StreamMarker.schedule(session, track)
     ListeningSessionWorker.in_seconds(%{action: "close", session_id: session_id, user_id: user_id}, 0)
     open_delay = if track.duration_ms <= @cooldown * 2 * 1000, do: 5, else: @cooldown
     ListeningSessionWorker.in_seconds(%{action: "open_playlist", session_id: session_id, user_id: user_id}, open_delay)
@@ -153,6 +160,7 @@ defmodule PremiereEcoute.Sessions.ListeningSession.EventHandler do
     notify_playback_failure(event)
     session = ListeningSession.get(session_id)
     ListeningSession.add_track_marker(session)
+    StreamMarker.schedule(session, track)
     reopen_track_vote(session, track)
     PremiereEcoute.PubSub.broadcast("session:#{session_id}", {:previous_track, track})
     :ok
@@ -160,6 +168,7 @@ defmodule PremiereEcoute.Sessions.ListeningSession.EventHandler do
 
   def dispatch(%SessionStopped{session_id: session_id, user_id: user_id} = event) do
     notify_playback_failure(event)
+    StreamMarker.schedule(ListeningSession.get(session_id), :stop)
     ListeningSessionWorker.in_seconds(%{action: "close", session_id: session_id, user_id: user_id}, 0)
     ListeningSessionWorker.in_seconds(%{action: "send_promo_message", user_id: user_id}, 10)
     ListeningSessionWorker.in_seconds(%{action: "send_session_link", session_id: session_id, user_id: user_id}, 20)
@@ -173,6 +182,7 @@ defmodule PremiereEcoute.Sessions.ListeningSession.EventHandler do
   end
 
   def dispatch(%SessionStarted{source: :free, session_id: session_id, user_id: user_id}) do
+    StreamMarker.schedule(ListeningSession.get(session_id), :start)
     ListeningSessionWorker.in_minutes(%{action: "send_promo_message", user_id: user_id}, 1)
     PremiereEcoute.PubSub.broadcast("playback:#{user_id}", {:session_started, session_id})
     :ok
@@ -181,6 +191,7 @@ defmodule PremiereEcoute.Sessions.ListeningSession.EventHandler do
   def dispatch(%TrackCaptured{session_id: session_id, user_id: _user_id}) do
     session = ListeningSession.get(session_id)
     ListeningSession.add_track_marker(session)
+    StreamMarker.schedule(session, session.single)
     PremiereEcoute.PubSub.broadcast("session:#{session_id}", {:track_captured, session.single})
     :ok
   end
