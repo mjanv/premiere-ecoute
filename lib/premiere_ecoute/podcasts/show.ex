@@ -68,19 +68,43 @@ defmodule PremiereEcoute.Podcasts.Show do
   @spec categories() :: [String.t()]
   def categories, do: @categories
 
-  @doc "Creates changeset for a podcast show."
+  @doc """
+  Internal changeset (creation, cover upload, publishing). `user_id` is only cast on a new
+  (unsaved) show: ownership is immutable once persisted. Never pass user-supplied params here,
+  use `metadata_changeset/2`.
+  """
   @spec changeset(Ecto.Schema.t(), map()) :: Ecto.Changeset.t()
   def changeset(show, attrs) do
     show
-    |> cast(attrs, [:title, :description, :author, :language, :category, :explicit, :cover_key, :published, :user_id])
+    |> metadata_changeset(attrs)
+    |> cast(attrs, [:cover_key])
+    |> cast_owner(attrs)
+    |> validate_required([:user_id])
+    |> foreign_key_constraint(:user_id)
+  end
+
+  @doc """
+  User-facing changeset: title, description, author, language, category, explicit, published.
+  Safe to call with raw form params.
+  """
+  @spec metadata_changeset(Ecto.Schema.t(), map()) :: Ecto.Changeset.t()
+  def metadata_changeset(show, attrs) do
+    show
+    |> cast(attrs, [:title, :description, :author, :language, :category, :explicit, :published])
     |> update_change(:category, fn cat -> if cat in [nil, ""], do: nil, else: cat end)
-    |> validate_required([:title, :user_id, :language])
+    |> validate_required([:title, :language])
     |> validate_inclusion(:category, @categories, message: "is not a valid Apple Podcasts category")
     |> Slug.maybe_generate_slug()
     # Attach the per-user uniqueness error to :slug (the conflicting field) for clearer UX.
     |> unique_constraint(:slug, name: :podcasts_shows_user_id_slug_index)
-    |> foreign_key_constraint(:user_id)
   end
+
+  @doc "Updates the user-editable metadata of a show (ignores every other key)."
+  @spec update_metadata(t(), map()) :: {:ok, t()} | {:error, Ecto.Changeset.t()}
+  def update_metadata(%__MODULE__{} = show, attrs), do: preload(Repo.update(metadata_changeset(show, attrs)))
+
+  defp cast_owner(%{data: %{__meta__: %{state: :built}}} = changeset, attrs), do: cast(changeset, attrs, [:user_id])
+  defp cast_owner(changeset, _attrs), do: changeset
 
   @doc "Lists all shows owned by a user, most recently updated first."
   @spec all_for_user(User.t()) :: [t()]

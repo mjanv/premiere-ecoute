@@ -62,32 +62,55 @@ defmodule PremiereEcoute.Podcasts.Episode do
     def to_string(%{title: title}), do: title || ""
   end
 
-  @doc "Creates changeset for a podcast episode. Generates a permanent GUID when absent."
+  @doc """
+  Internal changeset for server-set fields (ingestion, publishing, creation).
+
+  `guid`, `audio_key` and `show_id` are only cast on a new (unsaved) episode: once persisted they
+  are immutable. Never pass user-supplied params here, use `metadata_changeset/2`.
+  """
   @spec changeset(Ecto.Schema.t(), map()) :: Ecto.Changeset.t()
   def changeset(episode, attrs) do
     episode
-    |> cast(attrs, [
-      :guid,
-      :title,
-      :description,
-      :audio_key,
-      :audio_byte_size,
-      :duration_seconds,
-      :season,
-      :episode_number,
-      :episode_type,
-      :status,
-      :published_at,
-      :show_id
-    ])
+    |> cast(attrs, [:audio_byte_size, :duration_seconds, :status, :published_at])
+    |> cast_metadata(attrs)
+    |> cast_write_once(attrs)
     |> maybe_put_guid()
     |> validate_required([:guid, :title, :show_id])
+    |> validate_numbers()
+    |> unique_constraint(:guid)
+    |> foreign_key_constraint(:show_id)
+  end
+
+  @doc """
+  User-facing changeset: only title, description, season, episode number and episode type.
+  Safe to call with raw form params.
+  """
+  @spec metadata_changeset(Ecto.Schema.t(), map()) :: Ecto.Changeset.t()
+  def metadata_changeset(episode, attrs) do
+    episode
+    |> cast_metadata(attrs)
+    |> validate_required([:title])
+    |> validate_numbers()
+  end
+
+  @doc "Updates the user-editable metadata of an episode (ignores every other key)."
+  @spec update_metadata(t(), map()) :: {:ok, t()} | {:error, Ecto.Changeset.t()}
+  def update_metadata(%__MODULE__{} = episode, attrs), do: preload(Repo.update(metadata_changeset(episode, attrs)))
+
+  defp cast_metadata(changeset, attrs),
+    do: cast(changeset, attrs, [:title, :description, :season, :episode_number, :episode_type])
+
+  defp cast_write_once(%{data: %{__meta__: %{state: :built}}} = changeset, attrs),
+    do: cast(changeset, attrs, [:guid, :audio_key, :show_id])
+
+  defp cast_write_once(changeset, _attrs), do: changeset
+
+  defp validate_numbers(changeset) do
+    changeset
     |> validate_number(:audio_byte_size, greater_than: 0)
     |> validate_number(:duration_seconds, greater_than: 0)
     |> validate_number(:season, greater_than: 0)
     |> validate_number(:episode_number, greater_than: 0)
-    |> unique_constraint(:guid)
-    |> foreign_key_constraint(:show_id)
   end
 
   @doc "Returns the valid Apple episode types."

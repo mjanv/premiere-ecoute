@@ -23,27 +23,27 @@ defmodule PremiereEcoute.Podcasts do
   @min_cover 1400
   @max_cover 3000
 
-  # Shows
+  # Shows. update_*/change_* take user params and only touch user-facing metadata.
   defdelegate create_show(attrs), to: Show, as: :create
   defdelegate get_show(id), to: Show, as: :get
-  defdelegate update_show(show, attrs), to: Show, as: :update
+  defdelegate update_show(show, attrs), to: Show, as: :update_metadata
   defdelegate publish_show(show), to: Show, as: :publish
   defdelegate shows_for_user(user), to: Show, as: :all_for_user
   defdelegate published_shows_by_users(user_ids), to: Show, as: :published_by_users
   defdelegate get_published_show(username, slug), to: Show, as: :get_published
-  defdelegate change_show(show, attrs \\ %{}), to: Show, as: :form
+  defdelegate change_show(show, attrs \\ %{}), to: Show, as: :metadata_changeset
 
   # Episodes
   defdelegate create_episode(attrs), to: Episode, as: :create
   defdelegate get_episode(id), to: Episode, as: :get
-  defdelegate update_episode(episode, attrs), to: Episode, as: :update
+  defdelegate update_episode(episode, attrs), to: Episode, as: :update_metadata
   defdelegate episodes_for_show(show), to: Episode, as: :all_for_show
   defdelegate feed_episodes(show), to: Episode
   defdelegate get_published_episode(show_id, guid), to: Episode, as: :get_published
   defdelegate mark_episode_ready(episode, attrs), to: Episode, as: :mark_ready
   defdelegate mark_episode_failed(episode), to: Episode, as: :mark_failed
   defdelegate publish_episode(episode), to: Episode, as: :publish
-  defdelegate change_episode(episode, attrs \\ %{}), to: Episode, as: :form
+  defdelegate change_episode(episode, attrs \\ %{}), to: Episode, as: :metadata_changeset
 
   @doc "Renders the RSS feed XML for a show and its publishable episodes."
   @spec render_feed(Show.t(), map()) :: String.t()
@@ -70,11 +70,11 @@ defmodule PremiereEcoute.Podcasts do
 
   @doc "Unpublishes a show (admin takedown / streamer toggle)."
   @spec unpublish_show(Show.t()) :: {:ok, Show.t()} | {:error, Ecto.Changeset.t()}
-  def unpublish_show(%Show{} = show), do: update_show(show, %{published: false})
+  def unpublish_show(%Show{} = show), do: Show.update(show, %{published: false})
 
   @doc "Removes an episode from its feed by clearing its publish date."
   @spec unpublish_episode(Episode.t()) :: {:ok, Episode.t()} | {:error, Ecto.Changeset.t()}
-  def unpublish_episode(%Episode{} = episode), do: update_episode(episode, %{published_at: nil})
+  def unpublish_episode(%Episode{} = episode), do: Episode.update(episode, %{published_at: nil})
 
   @doc "Counts recorded downloads for an episode from the event store."
   @spec download_count(Episode.t() | integer()) :: non_neg_integer()
@@ -146,7 +146,7 @@ defmodule PremiereEcoute.Podcasts do
       key = Storage.cover_key(show_id, ext)
 
       with :ok <- Storage.put(key, bytes) do
-        update_show(show, %{cover_key: key})
+        Show.update(show, %{cover_key: key})
       end
     end
   end
