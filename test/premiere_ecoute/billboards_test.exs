@@ -253,4 +253,22 @@ defmodule PremiereEcoute.BillboardsTest do
       assert still_stopped_billboard.id == stopped_billboard.id
     end
   end
+
+  describe "deletion tokens" do
+    test "new tokens are unguessable and unique", %{billboard: billboard} do
+      {:ok, b1, t1} = Billboards.add_submission(billboard, "https://open.spotify.com/playlist/a1", "a")
+      {:ok, _b2, t2} = Billboards.add_submission(b1, "https://open.spotify.com/playlist/a2", "b")
+
+      assert t1 != t2
+      assert t1 =~ ~r/^[a-z]+-[a-z2-7]{13}$/
+    end
+
+    test "a token with the right word but a wrong suffix does not delete", %{billboard: billboard} do
+      {:ok, b1, token} = Billboards.add_submission(billboard, "https://open.spotify.com/playlist/a1", "a")
+      [word | _] = String.split(token, "-")
+
+      assert {:error, :token_not_found} = Billboards.remove_submission_by_token(b1, word <> "-aaaaaaaaaaaaa")
+      assert {:ok, %{submissions: []}} = Billboards.remove_submission_by_token(b1, token)
+    end
+  end
 end

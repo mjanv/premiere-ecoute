@@ -7,8 +7,13 @@ defmodule PremiereEcouteWeb.Billboards.SubmissionLive do
 
   use PremiereEcouteWeb, :live_view
 
+  alias PremiereEcoute.Apis.RateLimit.RateLimiter
   alias PremiereEcoute.Billboards
   alias PremiereEcoute.Billboards.Billboard
+
+  @delete_window_ms :timer.minutes(1)
+  @delete_max_per_socket 5
+  @delete_max_per_billboard 30
 
   @impl true
   def mount(%{"id" => billboard_id}, _session, socket) do
@@ -103,6 +108,37 @@ defmodule PremiereEcouteWeb.Billboards.SubmissionLive do
     deletion_token = Map.get(params, "deletion_token", "")
     billboard = socket.assigns.billboard
 
+    with :allow <- delete_rate_limit(socket),
+         true <- is_binary(deletion_token) do
+      delete_submission(socket, billboard, deletion_token)
+    else
+      :deny ->
+        {:noreply, assign(socket, deletion_error: gettext("Too many attempts. Please wait a minute and try again."))}
+
+      false ->
+        {:noreply, assign(socket, deletion_error: gettext("Invalid deletion code. Please check your code and try again."))}
+    end
+  end
+
+  # Deletion codes are bearer secrets: limit guesses per connection and per billboard.
+  # Fail open if the limiter is unavailable.
+  defp delete_rate_limit(socket) do
+    billboard_id = socket.assigns.billboard.id
+
+    with {:allow, _} <- RateLimiter.hit("billboard_delete:socket:#{socket.id}", @delete_window_ms, @delete_max_per_socket),
+         {:allow, _} <-
+           RateLimiter.hit("billboard_delete:billboard:#{billboard_id}", @delete_window_ms, @delete_max_per_billboard) do
+      :allow
+    else
+      {:deny, _} -> :deny
+    end
+  rescue
+    _ -> :allow
+  catch
+    :exit, _ -> :allow
+  end
+
+  defp delete_submission(socket, billboard, deletion_token) do
     case Billboards.remove_submission_by_token(billboard, deletion_token) do
       {:ok, updated_billboard} ->
         socket

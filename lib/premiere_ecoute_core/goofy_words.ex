@@ -131,4 +131,22 @@ defmodule PremiereEcouteCore.GoofyWords do
     number = Enum.random(1..999)
     "#{word}#{number}"
   end
+
+  @doc """
+  Generates a high-entropy token made of a goofy word and 64 random bits.
+
+  The word keeps the token recognisable, the suffix (cryptographically strong, base32) makes it
+  infeasible to guess.
+
+  ## Examples
+
+      iex> PremiereEcoute.Utils.GoofyWords.generate_token()
+      "banana-k3j9x0q2m7a4b"
+
+  """
+  @spec generate_token() :: String.t()
+  def generate_token do
+    suffix = 8 |> :crypto.strong_rand_bytes() |> Base.encode32(case: :lower, padding: false)
+    "#{generate()}-#{suffix}"
+  end
 end

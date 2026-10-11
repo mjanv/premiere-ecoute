@@ -41,7 +41,7 @@ defmodule PremiereEcoute.Billboards do
         "url" => url,
         "pseudo" => pseudo,
         "submitted_at" => DateTime.utc_now(),
-        "deletion_token" => GoofyWords.generate_with_number()
+        "deletion_token" => GoofyWords.generate_token()
       }
 
       case update_billboard(billboard, %{submissions: [submission | billboard.submissions]}) do
@@ -89,8 +89,8 @@ defmodule PremiereEcoute.Billboards do
   def remove_submission_by_token(%Billboard{} = billboard, token) when is_binary(token) do
     case Enum.find_index(billboard.submissions, fn submission ->
            case submission do
-             %{deletion_token: ^token} -> true
-             %{"deletion_token" => ^token} -> true
+             %{deletion_token: stored} when is_binary(stored) -> Plug.Crypto.secure_compare(stored, token)
+             %{"deletion_token" => stored} when is_binary(stored) -> Plug.Crypto.secure_compare(stored, token)
              _ -> false
            end
          end) do
