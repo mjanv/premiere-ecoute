@@ -576,10 +576,16 @@ defmodule PremiereEcouteWeb.Sessions.DashboardLive do
     next_track = Map.get(session.options, "next_track", 0)
 
     if next_track > 0 do
-      action = if session.source == :album, do: "next_track", else: "next_playlist_track"
+      {action, track_id} =
+        if session.source == :album,
+          do: {"next_track", session.current_track_id},
+          else: {"next_playlist_track", session.current_playlist_track_id}
 
       {:ok, job} =
-        ListeningSessionWorker.in_seconds(%{action: action, session_id: session.id, user_id: scope.user.id}, next_track)
+        ListeningSessionWorker.in_seconds(
+          %{action: action, session_id: session.id, user_id: scope.user.id, track_id: track_id},
+          next_track
+        )
 
       assign(socket, :next_track_at, job.scheduled_at)
     else

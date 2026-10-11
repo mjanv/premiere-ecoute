@@ -39,7 +39,7 @@ defmodule PremiereEcoute.Sessions.ListeningSessionWorker do
   @impl Oban.Worker
   def perform(%Oban.Job{args: %{"action" => "open_track", "user_id" => user_id, "session_id" => session_id}}) do
     with scope <- Scope.for_user(User.get(user_id)),
-         session <- ListeningSession.get(session_id),
+         %ListeningSession{status: :active} = session <- ListeningSession.get(session_id),
          cache_entry <- %{id: session.id, vote_options: session.vote_options, current_track_id: session.single_id},
          {:ok, _} <- Cache.put(:sessions, scope.user.twitch.user_id, cache_entry),
          :ok <- PremiereEcoute.PubSub.broadcast("session:#{session_id}", :vote_open) do
@@ -57,7 +57,7 @@ defmodule PremiereEcoute.Sessions.ListeningSessionWorker do
   @impl Oban.Worker
   def perform(%Oban.Job{args: %{"action" => "open_clip", "user_id" => user_id, "session_id" => session_id}}) do
     with scope <- Scope.for_user(User.get(user_id)),
-         session <- ListeningSession.get(session_id),
+         %ListeningSession{status: :active} = session <- ListeningSession.get(session_id),
          cache_entry <- %{id: session.id, vote_options: session.vote_options, current_track_id: session.single_id},
          {:ok, _} <- Cache.put(:sessions, scope.user.twitch.user_id, cache_entry),
          :ok <- PremiereEcoute.PubSub.broadcast("session:#{session_id}", :vote_open) do
@@ -75,27 +75,11 @@ defmodule PremiereEcoute.Sessions.ListeningSessionWorker do
   @impl Oban.Worker
   def perform(%Oban.Job{args: %{"action" => "open_album", "user_id" => user_id, "session_id" => session_id}}) do
     scope = Scope.for_user(User.get(user_id))
-    session = ListeningSession.get(session_id)
 
-    if interlude?(session.current_track, session) do
-      Apis.twitch().send_chat_message(
-        scope,
-        Gettext.with_locale(Atom.to_string(scope.user.profile.language), fn ->
-          gettext("Interlude — no vote for this track")
-        end)
-      )
-    else
-      with {:ok, _} <- Cache.put(:sessions, scope.user.twitch.user_id, Map.take(session, [:id, :vote_options, :current_track_id])),
-           :ok <-
-             Apis.twitch().send_chat_message(
-               scope,
-               Gettext.with_locale(Atom.to_string(scope.user.profile.language), fn -> gettext("Votes are open !") end)
-             ) do
-        PremiereEcoute.PubSub.broadcast("session:#{session_id}", :vote_open)
-      end
+    case ListeningSession.get(session_id) do
+      %ListeningSession{status: :active} = session -> open_album(scope, session)
+      _ -> :ok
     end
-
-    :ok
   end
 
   @impl Oban.Worker
@@ -120,45 +104,11 @@ defmodule PremiereEcoute.Sessions.ListeningSessionWorker do
   @impl Oban.Worker
   def perform(%Oban.Job{args: %{"action" => "open_playlist", "user_id" => user_id, "session_id" => session_id}}) do
     scope = Scope.for_user(User.get(user_id))
-    session = ListeningSession.get(session_id)
-    first_track? = is_nil(session.current_playlist_track_id)
 
-    if first_track? do
-      welcome =
-        Gettext.with_locale(Atom.to_string(scope.user.profile.language), fn ->
-          gettext("Welcome to the premiere of %{name} by %{artist}",
-            name: session.playlist.title,
-            artist: session.playlist.owner_name
-          )
-        end)
-
-      Apis.twitch().send_chat_message(scope, welcome)
+    case ListeningSession.get(session_id) do
+      %ListeningSession{status: :active} = session -> open_playlist(scope, session)
+      _ -> :ok
     end
-
-    if interlude?(session.current_playlist_track, session) do
-      Apis.twitch().send_chat_message(
-        scope,
-        Gettext.with_locale(Atom.to_string(scope.user.profile.language), fn ->
-          gettext("Interlude — no vote for this track")
-        end)
-      )
-    else
-      with cache_entry <- %{
-             id: session.id,
-             vote_options: session.vote_options,
-             current_track_id: session.current_playlist_track_id
-           },
-           {:ok, _} <- Cache.put(:sessions, scope.user.twitch.user_id, cache_entry),
-           :ok <-
-             Apis.twitch().send_chat_message(
-               scope,
-               Gettext.with_locale(Atom.to_string(scope.user.profile.language), fn -> gettext("Votes are open !") end)
-             ) do
-        PremiereEcoute.PubSub.broadcast("session:#{session_id}", :vote_open)
-      end
-    end
-
-    :ok
   end
 
   @impl Oban.Worker
@@ -184,25 +134,13 @@ defmodule PremiereEcoute.Sessions.ListeningSessionWorker do
   end
 
   @impl Oban.Worker
-  def perform(%Oban.Job{args: %{"action" => "next_track", "user_id" => user_id, "session_id" => session_id}}) do
-    with scope <- Scope.for_user(User.get(user_id)),
-         {:ok, session, _} <-
-           PremiereEcoute.apply(%SkipNextTrackListeningSession{source: :album, session_id: session_id, scope: scope}) do
-      PremiereEcoute.PubSub.broadcast("session:#{session_id}", {:next_track_started, session})
-    end
-
-    :ok
+  def perform(%Oban.Job{args: %{"action" => "next_track", "user_id" => user_id, "session_id" => session_id} = args}) do
+    skip_next(:album, user_id, session_id, args)
   end
 
   @impl Oban.Worker
-  def perform(%Oban.Job{args: %{"action" => "next_playlist_track", "user_id" => user_id, "session_id" => session_id}}) do
-    with scope <- Scope.for_user(User.get(user_id)),
-         {:ok, session, _} <-
-           PremiereEcoute.apply(%SkipNextTrackListeningSession{source: :playlist, session_id: session_id, scope: scope}) do
-      PremiereEcoute.PubSub.broadcast("session:#{session_id}", {:next_track_started, session})
-    end
-
-    :ok
+  def perform(%Oban.Job{args: %{"action" => "next_playlist_track", "user_id" => user_id, "session_id" => session_id} = args}) do
+    skip_next(:playlist, user_id, session_id, args)
   end
 
   @impl Oban.Worker
@@ -298,6 +236,108 @@ defmodule PremiereEcoute.Sessions.ListeningSessionWorker do
     end
 
     :ok
+  end
+
+  defp open_album(scope, session) do
+    session_id = session.id
+
+    if interlude?(session.current_track, session) do
+      Apis.twitch().send_chat_message(
+        scope,
+        Gettext.with_locale(Atom.to_string(scope.user.profile.language), fn ->
+          gettext("Interlude — no vote for this track")
+        end)
+      )
+    else
+      with {:ok, _} <- Cache.put(:sessions, scope.user.twitch.user_id, Map.take(session, [:id, :vote_options, :current_track_id])),
+           :ok <-
+             Apis.twitch().send_chat_message(
+               scope,
+               Gettext.with_locale(Atom.to_string(scope.user.profile.language), fn -> gettext("Votes are open !") end)
+             ) do
+        PremiereEcoute.PubSub.broadcast("session:#{session_id}", :vote_open)
+      end
+    end
+
+    :ok
+  end
+
+  defp open_playlist(scope, session) do
+    session_id = session.id
+    first_track? = is_nil(session.current_playlist_track_id)
+
+    if first_track? do
+      welcome =
+        Gettext.with_locale(Atom.to_string(scope.user.profile.language), fn ->
+          gettext("Welcome to the premiere of %{name} by %{artist}",
+            name: session.playlist.title,
+            artist: session.playlist.owner_name
+          )
+        end)
+
+      Apis.twitch().send_chat_message(scope, welcome)
+    end
+
+    if interlude?(session.current_playlist_track, session) do
+      Apis.twitch().send_chat_message(
+        scope,
+        Gettext.with_locale(Atom.to_string(scope.user.profile.language), fn ->
+          gettext("Interlude — no vote for this track")
+        end)
+      )
+    else
+      with cache_entry <- %{
+             id: session.id,
+             vote_options: session.vote_options,
+             current_track_id: session.current_playlist_track_id
+           },
+           {:ok, _} <- Cache.put(:sessions, scope.user.twitch.user_id, cache_entry),
+           :ok <-
+             Apis.twitch().send_chat_message(
+               scope,
+               Gettext.with_locale(Atom.to_string(scope.user.profile.language), fn -> gettext("Votes are open !") end)
+             ) do
+        PremiereEcoute.PubSub.broadcast("session:#{session_id}", :vote_open)
+      end
+    end
+
+    :ok
+  end
+
+  # No-op unless the session is still active and, when the job carries the track it was scheduled for,
+  # that track is still the current one (a manual skip or a stop happened in between).
+  defp skip_next(source, user_id, session_id, args) do
+    with %ListeningSession{status: :active} = session <- ListeningSession.get(session_id),
+         true <- expected_track?(session, source, Map.get(args, "track_id")),
+         scope <- Scope.for_user(User.get(user_id)),
+         {:ok, session, _} <-
+           PremiereEcoute.apply(%SkipNextTrackListeningSession{source: source, session_id: session_id, scope: scope}) do
+      PremiereEcoute.PubSub.broadcast("session:#{session_id}", {:next_track_started, session})
+    end
+
+    :ok
+  end
+
+  defp expected_track?(_session, _source, nil), do: true
+  defp expected_track?(session, :album, track_id), do: session.current_track_id == track_id
+  defp expected_track?(session, :playlist, track_id), do: session.current_playlist_track_id == track_id
+
+  @doc """
+  Cancels the session's jobs that have not started yet.
+
+  Executing jobs are left alone, so a job can safely call this for its own session. Restrict to given actions with `actions`.
+  """
+  @spec cancel_pending(integer(), [String.t()] | :all) :: {:ok, non_neg_integer()}
+  def cancel_pending(session_id, actions \\ :all) do
+    query = Ecto.Query.where(job_query(session_id: session_id), [j], j.state in ["available", "scheduled", "retryable"])
+
+    query =
+      case actions do
+        :all -> query
+        actions -> Ecto.Query.where(query, [j], fragment("?->>'action'", j.args) in ^actions)
+      end
+
+    Oban.cancel_all_jobs(query)
   end
 
   defp interlude?(nil, _session), do: false

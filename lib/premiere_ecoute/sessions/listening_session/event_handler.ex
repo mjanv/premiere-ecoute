@@ -39,6 +39,7 @@ defmodule PremiereEcoute.Sessions.ListeningSession.EventHandler do
   event(PremiereEcoute.Sessions.ListeningSession.Events.VoteWindowClosed)
 
   @cooldown Application.compile_env(:premiere_ecoute, PremiereEcoute.Sessions)[:vote_cooldown]
+  @track_jobs ~w(next_track next_playlist_track open_album open_playlist)
 
   # Spotify playback commands (start/resume/pause) issued while handling a session
   # command are best-effort: `command_handler.ex` never blocks the command on their
@@ -131,6 +132,7 @@ defmodule PremiereEcoute.Sessions.ListeningSession.EventHandler do
 
   def dispatch(%NextTrackStarted{source: :album, session_id: session_id, track: track} = event) do
     notify_playback_failure(event)
+    ListeningSessionWorker.cancel_pending(session_id, @track_jobs)
     session = ListeningSession.get(session_id)
     ListeningSession.add_track_marker(session)
     reopen_track_vote(session, track)
@@ -140,6 +142,7 @@ defmodule PremiereEcoute.Sessions.ListeningSession.EventHandler do
 
   def dispatch(%NextTrackStarted{source: :playlist, session_id: session_id, user_id: user_id, track: track} = event) do
     notify_playback_failure(event)
+    ListeningSessionWorker.cancel_pending(session_id, @track_jobs)
     session = ListeningSession.get(session_id)
     ListeningSession.add_track_marker(session)
     ListeningSessionWorker.in_seconds(%{action: "close", session_id: session_id, user_id: user_id}, 0)
@@ -151,6 +154,7 @@ defmodule PremiereEcoute.Sessions.ListeningSession.EventHandler do
 
   def dispatch(%PreviousTrackStarted{session_id: session_id, track: track} = event) do
     notify_playback_failure(event)
+    ListeningSessionWorker.cancel_pending(session_id, @track_jobs)
     session = ListeningSession.get(session_id)
     ListeningSession.add_track_marker(session)
     reopen_track_vote(session, track)
@@ -160,6 +164,7 @@ defmodule PremiereEcoute.Sessions.ListeningSession.EventHandler do
 
   def dispatch(%SessionStopped{session_id: session_id, user_id: user_id} = event) do
     notify_playback_failure(event)
+    ListeningSessionWorker.cancel_pending(session_id)
     ListeningSessionWorker.in_seconds(%{action: "close", session_id: session_id, user_id: user_id}, 0)
     ListeningSessionWorker.in_seconds(%{action: "send_promo_message", user_id: user_id}, 10)
     ListeningSessionWorker.in_seconds(%{action: "send_session_link", session_id: session_id, user_id: user_id}, 20)

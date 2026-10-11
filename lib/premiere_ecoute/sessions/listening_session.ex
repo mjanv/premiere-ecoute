@@ -352,7 +352,7 @@ defmodule PremiereEcoute.Sessions.ListeningSession do
   For albums, moves to the next track by track number. For playlists, uses track order. Returns error if no more tracks available.
   """
   @spec next_track(t()) :: {:ok, t()} | {:error, atom() | Ecto.Changeset.t()}
-  def next_track(%__MODULE__{source: :playlist} = session) do
+  def next_track(%__MODULE__{source: :playlist, status: :active} = session) do
     %{playlist: %{tracks: tracks}, current_playlist_track: current_track} =
       Repo.preload(session, playlist: [:tracks], current_playlist_track: [])
 
@@ -376,7 +376,7 @@ defmodule PremiereEcoute.Sessions.ListeningSession do
     end
   end
 
-  def next_track(%__MODULE__{source: :album} = session) do
+  def next_track(%__MODULE__{source: :album, status: :active} = session) do
     session = Repo.preload(session, album: [:tracks, :artists], current_track: [])
     tracks = Enum.sort_by(session.album.tracks, & &1.track_number)
 
@@ -406,7 +406,7 @@ defmodule PremiereEcoute.Sessions.ListeningSession do
   For albums, moves to the previous track by track number. For playlists, uses track order. Returns error if at first track or no previous track available.
   """
   @spec previous_track(t()) :: {:ok, t()} | {:error, atom() | Ecto.Changeset.t()}
-  def previous_track(%__MODULE__{source: :playlist} = session) do
+  def previous_track(%__MODULE__{source: :playlist, status: :active} = session) do
     %{playlist: %{tracks: tracks}, current_playlist_track: current_track} =
       Repo.preload(session, playlist: [:tracks], current_playlist_track: [])
 
@@ -430,7 +430,7 @@ defmodule PremiereEcoute.Sessions.ListeningSession do
     end
   end
 
-  def previous_track(%__MODULE__{source: :album} = session) do
+  def previous_track(%__MODULE__{source: :album, status: :active} = session) do
     session = Repo.preload(session, album: [:tracks, :artists], current_track: [])
     tracks = Enum.sort_by(session.album.tracks, & &1.track_number)
 
