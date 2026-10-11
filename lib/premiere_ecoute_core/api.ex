@@ -66,7 +66,8 @@ defmodule PremiereEcouteCore.Api do
       @doc "Creates new Req request with telemetry attached"
       @spec new(keyword()) :: Req.Request.t()
       def new(attrs) do
-        attrs
+        [retry: &PremiereEcouteCore.Api.retry/2]
+        |> Keyword.merge(attrs)
         |> Keyword.merge(env(unquote(api))[:req_options] || [])
         |> Req.new()
         |> Telemetry.ReqPipeline.attach(unquote(api), &Telemetry.ApiMetrics.api_call/2)
@@ -139,6 +140,35 @@ defmodule PremiereEcouteCore.Api do
       def circuit_breaker(request), do: CircuitBreaker.run(request, api: unquote(api))
     end
   end
+
+  @max_retry_delay_ms 2_000
+
+  @doc """
+  Default Req retry policy: like `:safe_transient` but never sleeps long.
+
+  Only GET and HEAD requests are retried, on 408/429/5xx and transient transport errors. When the server asks for a
+  `Retry-After` above #{@max_retry_delay_ms} ms, the request is not retried and the response is returned as is, so a
+  rate-limit penalty cannot freeze a LiveView or an Oban worker.
+  """
+  @spec retry(Req.Request.t(), Req.Response.t() | Exception.t()) :: boolean() | {:delay, non_neg_integer()}
+  def retry(%Req.Request{method: method}, _) when method not in [:get, :head], do: false
+
+  def retry(_request, %Req.Response{status: status} = response) when status in [408, 429, 500, 502, 503, 504] do
+    case Req.Response.get_header(response, "retry-after") do
+      [value | _] ->
+        case Integer.parse(value) do
+          {seconds, ""} when seconds * 1_000 <= @max_retry_delay_ms -> {:delay, seconds * 1_000}
+          _ -> false
+        end
+
+      [] ->
+        {:delay, 1_000}
+    end
+  end
+
+  def retry(_request, %Req.Response{}), do: false
+  def retry(_request, %Req.TransportError{reason: reason}) when reason in [:timeout, :econnrefused, :closed], do: {:delay, 1_000}
+  def retry(_request, _), do: false
 
   @doc "Masks OAuth secrets in a response body before it is logged"
   @spec redact(any()) :: any()

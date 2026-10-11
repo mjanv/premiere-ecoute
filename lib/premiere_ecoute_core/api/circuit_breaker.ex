@@ -2,7 +2,7 @@ defmodule PremiereEcouteCore.Api.CircuitBreaker do
   @moduledoc """
   Circuit breaker for outbound API requests.
 
-  Integrates as a pair of Req steps: a pre-request step that halts the request when the target API is currently rate-limited, and a post-response step that opens the circuit on HTTP 429 by storing the response body in the `:rate_limits` cache with a TTL derived from the `retry-after` header (defaulting to 60 seconds). Once the TTL expires the circuit closes automatically and requests resume.
+  Integrates as a pair of Req steps: a pre-request step that halts the request when the target API is currently rate-limited, and a post-response step that opens the circuit on HTTP 429 by storing a string reason in the `:rate_limits` cache with a TTL derived from the `retry-after` header (defaulting to 60 seconds). HTTP 503 only opens the circuit after several consecutive failures within a short window, so one flaky response does not block every user. Once the TTL expires the circuit closes automatically and requests resume.
   """
 
   alias PremiereEcouteCore.Cache
@@ -11,6 +11,7 @@ defmodule PremiereEcouteCore.Api.CircuitBreaker do
   @status_codes [429]
   @transient_error_codes [503]
   @transient_ttl_seconds 30
+  @transient_threshold 3
 
   @doc """
   Attaches the circuit breaker steps to a request. The request is halted while the API circuit is open.
@@ -25,7 +26,7 @@ defmodule PremiereEcouteCore.Api.CircuitBreaker do
   defp maybe_halt(request, opts) do
     case Cache.get(@cache, opts[:api]) do
       {:ok, nil} -> request
-      {:ok, reason} -> Req.Request.halt(request, RuntimeError.exception(reason))
+      {:ok, reason} -> Req.Request.halt(request, RuntimeError.exception(reason_message(reason)))
       {:error, _} -> request
     end
   end
@@ -34,16 +35,48 @@ defmodule PremiereEcouteCore.Api.CircuitBreaker do
     cond do
       status in @status_codes ->
         retry_after = retry_after_seconds(hd(response.headers["retry-after"] || ["60"]))
-        Cache.put(@cache, opts[:api], response.body, expire: retry_after * 1_000)
+        Cache.put(@cache, opts[:api], rate_limit_reason(response.body, status), expire: retry_after * 1_000)
 
       status in @transient_error_codes ->
-        Cache.put(@cache, opts[:api], "service unavailable (#{status})", expire: @transient_ttl_seconds * 1_000)
+        count_failure(opts[:api], status)
 
       true ->
-        :ok
+        reset_failures(opts[:api])
     end
 
     {request, response}
+  end
+
+  # A plain-text body is the API's own explanation; a decoded JSON body is not a valid exception message.
+  defp rate_limit_reason(body, _status) when is_binary(body) and body != "", do: body
+  defp rate_limit_reason(_body, status), do: "rate limited (#{status})"
+
+  defp reason_message(reason) when is_binary(reason), do: reason
+  defp reason_message(reason), do: inspect(reason)
+
+  # Consecutive transient failures are counted under a `{:failures, api}` key, expiring with the window.
+  defp count_failure(api, status) do
+    key = {:failures, api}
+
+    count =
+      case Cache.get(@cache, key) do
+        {:ok, count} when is_integer(count) -> count + 1
+        _ -> 1
+      end
+
+    if count >= @transient_threshold do
+      Cache.del(@cache, key)
+      Cache.put(@cache, api, "service unavailable (#{status})", expire: @transient_ttl_seconds * 1_000)
+    else
+      Cache.put(@cache, key, count, expire: @transient_ttl_seconds * 1_000)
+    end
+  end
+
+  defp reset_failures(api) do
+    case Cache.get(@cache, {:failures, api}) do
+      {:ok, count} when is_integer(count) -> Cache.del(@cache, {:failures, api})
+      _ -> :ok
+    end
   end
 
   @doc """

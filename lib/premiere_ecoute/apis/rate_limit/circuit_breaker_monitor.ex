@@ -37,7 +37,7 @@ defmodule PremiereEcoute.Apis.RateLimit.CircuitBreakerMonitor do
     :rate_limits
     |> Cachex.stream!()
     |> Enum.flat_map(fn {:entry, key, value, modified, expiration} ->
-      if value do
+      if value && is_atom(key) do
         [{key, value, expiration && DateTime.from_unix!(modified + expiration, :millisecond)}]
       else
         []
