@@ -9764,7 +9764,7 @@ msgstr ""
 
 #: lib/premiere_ecoute_web/live/twitch/history_live.ex:83
 #, elixir-autogen, elixir-format
-msgid "The file is over 999 MB."
+msgid "The file is over 100 MB."
 msgstr ""
 
 #: lib/premiere_ecoute_web/live/twitch/history/games_live.html.heex:5
@@ -9883,7 +9883,7 @@ msgstr ""
 
 #: lib/premiere_ecoute_web/live/twitch/history_live.html.heex:22
 #, elixir-autogen, elixir-format
-msgid "ZIP file, up to 999 MB"
+msgid "ZIP file, up to 100 MB"
 msgstr ""
 
 #: lib/premiere_ecoute_web/live/sessions/components/session_components.ex:74

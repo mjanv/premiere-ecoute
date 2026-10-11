@@ -527,7 +527,8 @@ defmodule PremiereEcouteWeb.Router do
   scope "/twitch", PremiereEcouteWeb.Twitch do
     pipe_through [:browser]
 
-    live_session :twitch, on_mount: [{UserAuth, :current_scope}] do
+    live_session :twitch,
+      on_mount: [{UserAuth, :require_authenticated}, {PremiereEcouteWeb.Twitch.HistoryAccess, :authorize}] do
       live "/history", HistoryLive, :index
       live "/history/:id", HistoryViewLive, :show
       live "/history/:id/follows", History.FollowsLive, :show

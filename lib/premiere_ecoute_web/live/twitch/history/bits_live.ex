@@ -16,11 +16,13 @@ defmodule PremiereEcouteWeb.Twitch.History.BitsLive do
 
   @impl true
   def mount(%{"id" => id}, _session, socket) do
+    file_path = History.file_path(socket.assigns.current_scope.user.id, id)
+
     socket
     |> assign(:filename, id)
     |> assign(:periods, %{bits: "month"})
     |> assign_async(:bits, fn ->
-      bits = Commerce.BitsCheered.read(History.file_path(id))
+      bits = Commerce.BitsCheered.read(file_path)
 
       bits = %{
         df: bits,

@@ -171,7 +171,8 @@ config :premiere_ecoute, Oban,
        # {"0 2 * * *", PremiereEcoute.Radio.Workers.SyncRadioDiscographyWorker},
        {"0 * * * *", PremiereEcoute.Sessions.Backlog.Workers.FindPlannedAlbum},
        {"0 3 * * *", PremiereEcoute.Notifications.Workers.NotificationPruner},
-       {"0 3 * * *", PremiereEcoute.Playlists.Automations.Workers.HistoryPrunerWorker}
+       {"0 3 * * *", PremiereEcoute.Playlists.Automations.Workers.HistoryPrunerWorker},
+       {"30 3 * * *", PremiereEcoute.Twitch.Workers.UploadedHistoryPruner}
        # Off during the Wrapped beta: testers get their recap when they open it
        # {"0 4 * * *", PremiereEcoute.Wrapped.Workers.ScheduleRecaps}
      ]}

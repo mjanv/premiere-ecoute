@@ -2,8 +2,8 @@ defmodule PremiereEcouteWeb.Twitch.HistoryLive do
   @moduledoc """
   Landing page for uploading Twitch history data.
 
-  This is an unauthenticated page where users can drop a Twitch data export zip file.
-  After upload, the user is redirected to a separate view page to see the parsed data.
+  Authenticated page where users can drop a Twitch data export zip file (max 100 MB).
+  The file is stored under a server-generated UUID in the user's own directory, then the user is redirected to a view page.
   """
 
   use PremiereEcouteWeb, :live_view
@@ -15,7 +15,7 @@ defmodule PremiereEcouteWeb.Twitch.HistoryLive do
   @impl true
   def mount(_params, _session, socket) do
     socket
-    |> allow_upload(:request, accept: ~w(.zip), max_file_size: 999_000_000, max_entries: 1)
+    |> allow_upload(:request, accept: ~w(.zip), max_file_size: History.max_file_size(), max_entries: 1)
     |> assign(:upload_error, nil)
     |> then(fn socket -> {:ok, socket} end)
   end
@@ -32,14 +32,16 @@ defmodule PremiereEcouteWeb.Twitch.HistoryLive do
 
   @impl true
   def handle_event("save", _params, socket) do
+    user_id = socket.assigns.current_scope.user.id
+
     socket
     |> consume_uploaded_entries(:request, fn %{path: path}, _entry ->
-      File.mkdir_p!(PremiereEcoute.uploads_dir())
-
       case History.read(path) do
-        %History{request_id: request_id} ->
-          File.cp!(path, History.file_path(request_id))
-          {:ok, request_id}
+        %History{} ->
+          case History.store(user_id, path) do
+            {:ok, id} -> {:ok, id}
+            {:error, _reason} -> {:ok, nil}
+          end
 
         _ ->
           File.rm(path)
@@ -80,7 +82,7 @@ defmodule PremiereEcouteWeb.Twitch.HistoryLive do
 
   @doc "Converts upload error atoms to user-friendly error messages."
   @spec error_to_string(atom()) :: String.t()
-  def error_to_string(:too_large), do: gettext("The file is over 999 MB.")
+  def error_to_string(:too_large), do: gettext("The file is over 100 MB.")
   def error_to_string(:not_accepted), do: gettext("Select a .zip file.")
   def error_to_string(:external_client_failure), do: gettext("The file could not be sent.")
 end

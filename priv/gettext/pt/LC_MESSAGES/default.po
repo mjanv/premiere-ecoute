@@ -9764,8 +9764,8 @@ msgstr "O arquivo não existe ou não é uma exportação da Twitch."
 
 #: lib/premiere_ecoute_web/live/twitch/history_live.ex:83
 #, elixir-autogen, elixir-format
-msgid "The file is over 999 MB."
-msgstr "O arquivo passa de 999 MB."
+msgid "The file is over 100 MB."
+msgstr "O arquivo passa de 100 MB."
 
 #: lib/premiere_ecoute_web/live/twitch/history/games_live.html.heex:5
 #, elixir-autogen, elixir-format
@@ -9883,8 +9883,8 @@ msgstr "Suas inscrições, pagas, presenteadas ou com Prime"
 
 #: lib/premiere_ecoute_web/live/twitch/history_live.html.heex:22
 #, elixir-autogen, elixir-format
-msgid "ZIP file, up to 999 MB"
-msgstr "Arquivo ZIP, até 999 MB"
+msgid "ZIP file, up to 100 MB"
+msgstr "Arquivo ZIP, até 100 MB"
 
 #: lib/premiere_ecoute_web/live/sessions/components/session_components.ex:74
 #, elixir-autogen, elixir-format
