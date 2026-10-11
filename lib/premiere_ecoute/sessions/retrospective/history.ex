@@ -494,7 +494,7 @@ defmodule PremiereEcoute.Sessions.Retrospective.History do
   @doc """
   Get detailed track information for a specific album session.
   """
-  @spec get_album_session_details(integer()) :: {:ok, map()} | {:error, :not_found}
+  @spec get_album_session_details(integer()) :: {:ok, map()} | {:error, :not_found | :report_unavailable}
   def get_album_session_details(session_id) do
     query =
       from s in ListeningSession,
@@ -511,24 +511,28 @@ defmodule PremiereEcoute.Sessions.Retrospective.History do
         {:error, :not_found}
 
       session ->
-        {:ok, report} = Report.generate(session)
+        case Report.fetch_or_generate(session) do
+          {:ok, report} ->
+            tracks =
+              report.track_summaries
+              |> Enum.map(fn track_summary ->
+                id = track_summary[:track_id] || track_summary["track_id"]
+                track = Enum.find(session.album.tracks, &(&1.id == id))
+                %{track_album: track, track_summary: track_summary}
+              end)
 
-        tracks =
-          report.track_summaries
-          |> Enum.map(fn track_summary ->
-            id = track_summary[:track_id] || track_summary["track_id"]
-            track = Enum.find(session.album.tracks, &(&1.id == id))
-            %{track_album: track, track_summary: track_summary}
-          end)
+            {:ok, %{session: %{session | report: report}, tracks: tracks}}
 
-        {:ok, %{session: %{session | report: report}, tracks: tracks}}
+          _ ->
+            {:error, :report_unavailable}
+        end
     end
   end
 
   @doc """
   Get detailed information for a specific single-track session.
   """
-  @spec get_single_session_details(integer()) :: {:ok, map()} | {:error, :not_found}
+  @spec get_single_session_details(integer()) :: {:ok, map()} | {:error, :not_found | :report_unavailable}
   def get_single_session_details(session_id) do
     query =
       from s in ListeningSession,
@@ -545,15 +549,17 @@ defmodule PremiereEcoute.Sessions.Retrospective.History do
         {:error, :not_found}
 
       {session, single} ->
-        {:ok, report} = Report.generate(session)
-        {:ok, %{session: %{session | report: report}, single: single}}
+        case Report.fetch_or_generate(session) do
+          {:ok, report} -> {:ok, %{session: %{session | report: report}, single: single}}
+          _ -> {:error, :report_unavailable}
+        end
     end
   end
 
   @doc """
   Get detailed information for a specific playlist session.
   """
-  @spec get_playlist_session_details(integer()) :: {:ok, map()} | {:error, :not_found}
+  @spec get_playlist_session_details(integer()) :: {:ok, map()} | {:error, :not_found | :report_unavailable}
   def get_playlist_session_details(session_id) do
     query =
       from s in ListeningSession,
@@ -571,17 +577,22 @@ defmodule PremiereEcoute.Sessions.Retrospective.History do
 
       {session, playlist} ->
         playlist = Repo.preload(playlist, :tracks)
-        {:ok, report} = Report.generate(session)
 
-        tracks =
-          report.track_summaries
-          |> Enum.map(fn track_summary ->
-            id = track_summary[:track_id] || track_summary["track_id"]
-            track = Enum.find(playlist.tracks, &(&1.id == id))
-            %{playlist_track: track, track_summary: track_summary}
-          end)
+        case Report.fetch_or_generate(session) do
+          {:ok, report} ->
+            tracks =
+              report.track_summaries
+              |> Enum.map(fn track_summary ->
+                id = track_summary[:track_id] || track_summary["track_id"]
+                track = Enum.find(playlist.tracks, &(&1.id == id))
+                %{playlist_track: track, track_summary: track_summary}
+              end)
 
-        {:ok, %{session: %{session | report: report}, playlist: playlist, tracks: tracks}}
+            {:ok, %{session: %{session | report: report}, playlist: playlist, tracks: tracks}}
+
+          _ ->
+            {:error, :report_unavailable}
+        end
     end
   end
 

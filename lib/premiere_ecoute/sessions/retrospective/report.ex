@@ -71,6 +71,7 @@ defmodule PremiereEcoute.Sessions.Retrospective.Report do
     ])
     |> validate_required([:session_id])
     |> foreign_key_constraint(:session_id)
+    |> unique_constraint(:session_id, name: :reports_session_id_unique_index)
   end
 
   @doc "Returns the reports of the given sessions."
@@ -98,9 +99,11 @@ defmodule PremiereEcoute.Sessions.Retrospective.Report do
 
       iex> generate(%ListeningSession{id: 123})
       {:ok, %Report{}}
+
+  The report is written with a single upsert on `session_id`, so concurrent first generations cannot raise a constraint error. Votes and polls are not preloaded on the returned report unless `preload: true` is given.
   """
-  @spec generate(ListeningSession.t()) :: {:ok, t()} | {:error, Ecto.Changeset.t()}
-  def generate(%ListeningSession{id: session_id} = session) do
+  @spec generate(ListeningSession.t(), keyword()) :: {:ok, t()} | {:error, Ecto.Changeset.t()}
+  def generate(%ListeningSession{id: session_id} = session, opts \\ []) do
     mode = vote_mode(session.vote_options)
 
     votes = Vote.all(where: [session_id: session_id])
@@ -119,24 +122,33 @@ defmodule PremiereEcoute.Sessions.Retrospective.Report do
 
     attrs = %{session_id: session_id, session_summary: session_summary, track_summaries: track_summaries}
 
-    case get_by(session_id: session_id) do
-      nil ->
-        %__MODULE__{}
-        |> changeset(attrs)
-        |> Repo.insert()
-
-      report ->
-        report
-        |> changeset(attrs)
-        |> Repo.update()
-    end
+    %__MODULE__{}
+    |> changeset(attrs)
+    |> Repo.insert(
+      on_conflict: {:replace, [:session_summary, :track_summaries, :updated_at]},
+      conflict_target: :session_id,
+      returning: [:id, :inserted_at]
+    )
     |> case do
       {:ok, report} ->
-        {:ok, preload(report)}
+        {:ok, if(Keyword.get(opts, :preload, false), do: preload(report), else: report)}
 
       {:error, reason} ->
         Logger.error("Cannot generate report due to: #{inspect(reason)}")
         {:error, reason}
+    end
+  end
+
+  @doc """
+  Returns the stored report of a session with votes and polls preloaded, generating it only when none exists yet.
+
+  Use this on read paths (pages, history, MCP): viewing a session never rewrites an existing report.
+  """
+  @spec fetch_or_generate(ListeningSession.t()) :: {:ok, t()} | {:error, Ecto.Changeset.t()}
+  def fetch_or_generate(%ListeningSession{id: session_id} = session) do
+    case get_by(session_id: session_id) do
+      nil -> generate(session, preload: true)
+      report -> {:ok, report}
     end
   end
 

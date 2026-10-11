@@ -108,7 +108,7 @@ defmodule PremiereEcoute.Sessions.Scores.PostSessionVote do
     end)
     |> Vote.create_all(on_conflict: :nothing)
     |> then(fn
-      {:ok, _} -> Report.generate(session)
+      {:ok, _} -> Report.generate(session, preload: true)
       error -> error
     end)
   end

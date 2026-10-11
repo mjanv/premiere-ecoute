@@ -11,7 +11,6 @@ defmodule PremiereEcouteWeb.Sessions.SessionLive do
 
   alias PremiereEcoute.Accounts.User
   alias PremiereEcoute.Accounts.User.Profile
-  alias PremiereEcoute.Repo
   alias PremiereEcoute.Sessions
   alias PremiereEcoute.Sessions.ListeningSession
   alias PremiereEcoute.Sessions.ListeningSession.Review
@@ -31,38 +30,64 @@ defmodule PremiereEcouteWeb.Sessions.SessionLive do
         |> then(fn socket -> {:ok, socket} end)
 
       listening_session ->
-        listening_session = Repo.preload(listening_session, report: [:votes, :polls])
+        mount_session(listening_session, socket)
+    end
+  end
 
-        {:ok, report} = Report.generate(listening_session)
-        tracks = build_tracks(listening_session, report)
+  defp mount_session(listening_session, socket) do
+    current_scope = socket.assigns[:current_scope]
 
-        reviews = Reviews.list_for_session(listening_session.id)
-        review_ids = Enum.map(reviews, & &1.id)
+    if Sessions.can_view_retrospective?(listening_session, current_scope) do
+      report = load_report(listening_session, connected?(socket))
+      tracks = build_tracks(listening_session, report)
 
-        current_user = socket.assigns[:current_scope] && socket.assigns.current_scope.user
+      reviews = Reviews.list_for_session(listening_session.id)
+      review_ids = Enum.map(reviews, & &1.id)
 
-        liked_ids =
-          if current_user,
-            do: ReviewLikes.liked_review_ids(review_ids, current_user.id),
-            else: MapSet.new()
+      current_user = socket.assigns[:current_scope] && socket.assigns.current_scope.user
 
-        socket
-        |> assign(:listening_session, listening_session)
-        |> assign(:report, report)
-        |> assign(:tracks, tracks)
-        |> assign(:reviews, reviews)
-        |> assign(:liked_ids, liked_ids)
-        |> assign(:post_vote_eligible, !Sessions.has_voted?(listening_session, current_user))
-        |> assign(:post_vote_modal_open, false)
-        |> assign(:post_vote_selections, %{})
-        |> assign(:review_modal_open, false)
-        |> assign(:review_form, nil)
-        |> assign(:editing_review, nil)
-        |> assign(:replays_modal_open, false)
-        |> assign(:replays_entries, [])
-        |> assign(:replay_options, replay_options(current_user, listening_session))
-        |> assign(:syncing_replays, false)
-        |> then(fn socket -> {:ok, socket} end)
+      liked_ids =
+        if current_user,
+          do: ReviewLikes.liked_review_ids(review_ids, current_user.id),
+          else: MapSet.new()
+
+      socket
+      |> assign(:listening_session, listening_session)
+      |> assign(:report, report)
+      |> assign(:tracks, tracks)
+      |> assign(:reviews, reviews)
+      |> assign(:liked_ids, liked_ids)
+      |> assign(:post_vote_eligible, !Sessions.has_voted?(listening_session, current_user))
+      |> assign(:post_vote_modal_open, false)
+      |> assign(:post_vote_selections, %{})
+      |> assign(:review_modal_open, false)
+      |> assign(:review_form, nil)
+      |> assign(:editing_review, nil)
+      |> assign(:replays_modal_open, false)
+      |> assign(:replays_entries, [])
+      |> assign(:replay_options, replay_options(current_user, listening_session))
+      |> assign(:syncing_replays, false)
+      |> then(fn socket -> {:ok, socket} end)
+    else
+      socket
+      |> put_flash(:error, "Session not found")
+      |> redirect(to: ~p"/")
+      |> then(fn socket -> {:ok, socket} end)
+    end
+  end
+
+  # Reads the stored report. A missing report is generated only from the connected mount,
+  # never on the dead render, so page views do not rewrite or race on the reports table.
+  defp load_report(listening_session, connected?) do
+    case Report.get_by(session_id: listening_session.id) do
+      nil when connected? ->
+        case Report.generate(listening_session, preload: true) do
+          {:ok, report} -> report
+          {:error, _} -> nil
+        end
+
+      report ->
+        report
     end
   end
 
@@ -460,6 +485,8 @@ defmodule PremiereEcouteWeb.Sessions.SessionLive do
   end
 
   # Builds [{track_album|playlist_track, track_summary}] from report summaries + preloaded tracks.
+  defp build_tracks(_session, nil), do: []
+
   defp build_tracks(%ListeningSession{source: :album} = session, report) do
     Enum.map(report.track_summaries, fn summary ->
       id = summary[:track_id] || summary["track_id"]

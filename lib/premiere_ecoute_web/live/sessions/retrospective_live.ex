@@ -30,7 +30,7 @@ defmodule PremiereEcouteWeb.Sessions.RetrospectiveLive do
       |> assign(:review_modal_open, false)
       |> assign(:review_form, nil)
       |> assign_async(:report, fn ->
-        case Report.generate(listening_session) do
+        case Report.fetch_or_generate(listening_session) do
           {:ok, report} -> {:ok, %{report: report}}
           error -> {:error, error}
         end
