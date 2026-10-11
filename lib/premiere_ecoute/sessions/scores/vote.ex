@@ -99,10 +99,31 @@ defmodule PremiereEcoute.Sessions.Scores.Vote do
   end
 
   @doc """
-  Returns the average vote of a viewer on a session formatted as `avg/max`, or `nil` without votes.
+  Returns the vote summary of a viewer on a session, or `nil` without votes.
+
+  Numeric sessions return the average formatted as `avg/max`. Text sessions (e.g. smash/pass) return the viewer's most frequent choice, the first alphabetically on ties.
   """
   @spec get_vote_message(integer(), term(), [String.t()]) :: String.t() | nil
   def get_vote_message(session_id, viewer_id, vote_options) do
+    if Enum.all?(vote_options || [], &match?({_, ""}, Integer.parse(&1))) do
+      numeric_vote_message(session_id, viewer_id, vote_options)
+    else
+      text_vote_message(session_id, viewer_id)
+    end
+  end
+
+  defp text_vote_message(session_id, viewer_id) do
+    from(v in __MODULE__,
+      where: v.session_id == ^session_id and v.viewer_id == ^viewer_id,
+      group_by: v.value,
+      order_by: [desc: count(v.id), asc: v.value],
+      limit: 1,
+      select: v.value
+    )
+    |> Repo.one()
+  end
+
+  defp numeric_vote_message(session_id, viewer_id, vote_options) do
     from(v in __MODULE__,
       where: v.session_id == ^session_id and v.viewer_id == ^viewer_id,
       select: avg(fragment("CAST(? AS FLOAT)", v.value))

@@ -86,7 +86,9 @@ defmodule PremiereEcoute.Sessions.Scores.PollPipeline do
     |> Enum.each(fn poll ->
       case Poll.upsert(poll) do
         {:ok, saved} ->
-          {:ok, report} = Report.generate(%ListeningSession{id: saved.session_id})
+          {:ok, report} =
+            Report.generate(ListeningSession.get_for_report(saved.session_id) || %ListeningSession{id: saved.session_id})
+
           summary = Enum.find(report.track_summaries, fn s -> s.track_id == saved.track_id end)
 
           if summary do

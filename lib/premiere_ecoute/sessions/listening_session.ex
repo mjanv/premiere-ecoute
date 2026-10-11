@@ -739,6 +739,17 @@ defmodule PremiereEcoute.Sessions.ListeningSession do
   end
 
   @doc """
+  Loads a session reduced to its id and vote options.
+
+  Light-weight input for `Report.generate/1` in the live vote pipelines, so the report uses the session's real vote mode (numeric or text). Returns nil when the session does not exist.
+  """
+  @spec get_for_report(integer()) :: t() | nil
+  def get_for_report(session_id) do
+    from(s in __MODULE__, where: s.id == ^session_id, select: struct(s, [:id, :vote_options]))
+    |> Repo.one()
+  end
+
+  @doc """
   Retrieves user's active session.
 
   Returns the most recent active session for the user, or nil if no active session exists.
