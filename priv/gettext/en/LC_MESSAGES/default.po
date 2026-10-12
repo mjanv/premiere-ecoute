@@ -7414,6 +7414,10 @@ msgstr "Vote for the whole album"
 #, elixir-autogen, elixir-format
 msgid "Votes are open for the whole album! One vote each, your first vote counts."
 msgstr "Votes are open for the whole album! One vote each, your first vote counts."
+#: lib/premiere_ecoute_web/live/accounts/account_live.html.heex:327
+#, elixir-autogen, elixir-format
+msgid "A desktop player is connected to your account"
+msgstr "A desktop player is connected to your account"
 
 #: lib/premiere_ecoute_web/live/wrapped/wrapped_live.ex:49
 #, elixir-autogen, elixir-format
@@ -8284,3 +8288,13 @@ msgstr ""
 #, elixir-autogen, elixir-format
 msgid "What's new"
 msgstr ""
+
+#: lib/premiere_ecoute_web/live/accounts/account_live.html.heex:326
+#, elixir-autogen, elixir-format
+msgid "Desktop player"
+msgstr "Desktop player"
+
+#: lib/premiere_ecoute_web/live/accounts/account_live.html.heex:331
+#, elixir-autogen, elixir-format
+msgid "Disconnect the desktop player? You will have to log in again from the player."
+msgstr "Disconnect the desktop player? You will have to log in again from the player."
