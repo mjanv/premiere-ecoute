@@ -7414,6 +7414,10 @@ msgstr "Votar no álbum inteiro"
 #, elixir-autogen, elixir-format
 msgid "Votes are open for the whole album! One vote each, your first vote counts."
 msgstr "As votações estão abertas para o álbum inteiro! Um voto cada, só o seu primeiro voto conta."
+#: lib/premiere_ecoute_web/live/accounts/account_live.html.heex:327
+#, elixir-autogen, elixir-format
+msgid "A desktop player is connected to your account"
+msgstr "Um leitor de ambiente de trabalho está ligado à sua conta"
 
 #: lib/premiere_ecoute_web/live/wrapped/wrapped_live.ex:49
 #, elixir-autogen, elixir-format
@@ -8223,3 +8227,13 @@ msgstr "Mostrar na stream"
 #, elixir-autogen, elixir-format
 msgid "Ticket sales agenda"
 msgstr "Agenda de vendas de bilhetes"
+
+#: lib/premiere_ecoute_web/live/accounts/account_live.html.heex:326
+#, elixir-autogen, elixir-format
+msgid "Desktop player"
+msgstr "Leitor de ambiente de trabalho"
+
+#: lib/premiere_ecoute_web/live/accounts/account_live.html.heex:331
+#, elixir-autogen, elixir-format
+msgid "Disconnect the desktop player? You will have to log in again from the player."
+msgstr "Desligar o leitor de ambiente de trabalho? Terá de iniciar sessão novamente a partir do leitor."
