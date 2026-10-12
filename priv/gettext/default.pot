@@ -7151,11 +7151,6 @@ msgstr ""
 msgid "Vote for the whole album"
 msgstr ""
 
-#: lib/premiere_ecoute/sessions/listening_session/listening_session_worker.ex:111
-#, elixir-autogen, elixir-format
-msgid "Votes are open for the whole album! One vote each, your first vote counts."
-msgstr ""
-
 #: lib/premiere_ecoute_web/live/wrapped/wrapped_live.ex:44
 #, elixir-autogen, elixir-format
 msgid "%{name}'s Wrapped %{year}"
@@ -10362,4 +10357,22 @@ msgstr ""
 #: lib/premiere_ecoute_web/live/collections/collection_session_new_live.html.heex:43
 #, elixir-autogen, elixir-format
 msgid "The title of the origin playlist by default"
+msgstr ""
+
+#: lib/premiere_ecoute/sessions/listening_session/listening_session_worker.ex:111
+#, elixir-autogen, elixir-format
+msgid "Votes are open for the whole album! One vote each, your first vote counts."
+#: lib/premiere_ecoute_web/live/accounts/account_live.html.heex:327
+#, elixir-autogen, elixir-format
+msgid "A desktop player is connected to your account"
+msgstr ""
+
+#: lib/premiere_ecoute_web/live/accounts/account_live.html.heex:326
+#, elixir-autogen, elixir-format
+msgid "Desktop player"
+msgstr ""
+
+#: lib/premiere_ecoute_web/live/accounts/account_live.html.heex:331
+#, elixir-autogen, elixir-format
+msgid "Disconnect the desktop player? You will have to log in again from the player."
 msgstr ""

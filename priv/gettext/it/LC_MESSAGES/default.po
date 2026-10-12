@@ -7152,11 +7152,6 @@ msgstr "Gli spettatori danno un solo voto all'album, aperto per tutta la session
 msgid "Vote for the whole album"
 msgstr "Votare per l'intero album"
 
-#: lib/premiere_ecoute/sessions/listening_session/listening_session_worker.ex:111
-#, elixir-autogen, elixir-format
-msgid "Votes are open for the whole album! One vote each, your first vote counts."
-msgstr "Le votazioni sono aperte per tutto l'album! Un voto a testa, conta solo il tuo primo voto."
-
 #: lib/premiere_ecoute_web/live/wrapped/wrapped_live.ex:44
 #, elixir-autogen, elixir-format
 msgid "%{name}'s Wrapped %{year}"
@@ -10364,3 +10359,22 @@ msgstr "Nome (facoltativo)"
 #, elixir-autogen, elixir-format
 msgid "The title of the origin playlist by default"
 msgstr "Per impostazione predefinita, il titolo della playlist di origine"
+
+#: lib/premiere_ecoute/sessions/listening_session/listening_session_worker.ex:111
+#, elixir-autogen, elixir-format
+msgid "Votes are open for the whole album! One vote each, your first vote counts."
+msgstr "Le votazioni sono aperte per tutto l'album! Un voto a testa, conta solo il tuo primo voto."
+#: lib/premiere_ecoute_web/live/accounts/account_live.html.heex:327
+#, elixir-autogen, elixir-format
+msgid "A desktop player is connected to your account"
+msgstr "Un lettore desktop è collegato al tuo account"
+
+#: lib/premiere_ecoute_web/live/accounts/account_live.html.heex:326
+#, elixir-autogen, elixir-format
+msgid "Desktop player"
+msgstr "Lettore desktop"
+
+#: lib/premiere_ecoute_web/live/accounts/account_live.html.heex:331
+#, elixir-autogen, elixir-format
+msgid "Disconnect the desktop player? You will have to log in again from the player."
+msgstr "Disconnettere il lettore desktop? Dovrai accedere di nuovo dal lettore."
