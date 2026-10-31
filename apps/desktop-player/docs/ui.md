@@ -12,7 +12,7 @@ The window is a companion to a listening session, not a player. It sits next to 
 
 ## Layout
 
-A compact card of a fixed size (400 by 730, not resizable): every block has a fixed height, so a bigger window would only add empty space. From top to bottom:
+A compact card of a fixed size (400 by 770, not resizable): every block has a fixed height, so a bigger window would only add empty space. From top to bottom:
 
 1. **The verdict**: a beacon and a headline in the status light's colour (`READY`, `WAITING`, `ACTION NEEDED`, `LOCAL ONLY`), with one line naming the first thing to fix (`Spotify: not running. Open Spotify`).
 2. **The checklist** (the signals): four rows, one per thing that has to be true, each with a glyph (tick, dots, cross, dash), what is checked and what is true now.
@@ -20,7 +20,13 @@ A compact card of a fixed size (400 by 730, not resizable): every block has a fi
 4. **Now playing**: the cover, the title in the poster face (up to two lines), the artist, and the album in full (up to two lines, so a long album name is readable).
 5. **The minute ruler** with the elapsed and total time, and **the live waveform**.
 6. **Transport and volume** on one row.
-7. **The footer**, one fixed row: the actions the link needs (Cancel while waiting for the browser, Sign in, Sign out, Connect to server, and Change server, which stops the link, forgets the saved address and opens the address field again; the credential of the old server is kept). While the server address is edited, the field, Connect and a close button take the row's place, and an invalid address is shown in the verdict's hint line, so the window never changes height.
+7. **The footer**, one fixed row, two entries, each opening its settings window. On the left, a menu says what plays the music, `Spotify` or `Soloist`, and opens upwards with a check on the current one; when Soloist is chosen, a gear next to it opens the **Soloist window** (choosing Soloist without a saved key opens it too). On the right, a dot in the link's colour and the server's host (`premiere-ecoute.fr`, or `Local only`) open the **Server window**. Signing in, out, and changing the server happen there; the verdict still says when something is needed (`Server: sign in again`).
+
+The settings windows share `src/ui/settings.rs`: a fixed neutral palette, a title with a status pill, then rows (label, value on one line with a note under it, actions on the right).
+
+The Server window (440 by 250, `src/ui/server.rs`): Address (the host, with what goes wrong as a note: offline and when it retries, an error; Change opens the address field with Connect, Disconnect stops the link and forgets the saved address, the credential of the server is kept; with no server the field is shown), and Account (`Signed in` and Sign out, `Signed out` and Sign in, `Waiting for the browser` and Cancel). What it says is `server::model` (pure, tested), from the link and the server.
+
+The Soloist window (400 by 300, `src/ui/soloist.rs`) is a settings dialog, not a second player: a fixed neutral palette whatever the cover, the title `Soloist` with a status pill (`Ready`, `Not paired`, `Starting`, `Stopped`, `Expired`, `Set up` when the key or `soloist.exe` is missing, grey `Not in use` when Spotify is chosen), then one row per thing Soloist needs, label on the left, value with a note under it, action on the right: API key (`Saved` with Replace and Forget, which goes back to Spotify; or the masked field and Save), Program (`soloist.exe`, `Build expires in 88 days` from Soloist's own log, in the warning colour under 14 days; Open folder), Pairing (paired, or what to do). Below: Get Soloist (the download page). What it says is `soloist::model` (pure, tested), from the choice, the key, `soloist.exe`, the days left (`daemon::days_left`) and `soloist::Health`, which the Soloist backend publishes at every look (`soloist::published_health`). Previews do not run the player loop, so a previewed Soloist window always says `Starting`. Closing the main window quits, even with the Soloist window open.
 
 ## The checklist
 
@@ -103,11 +109,12 @@ The window reads `PLAYER_UI_PREVIEW` (comma separated) at startup, for developme
 
 - `connected`, `connecting`, `offline`, `unauthorized`, `failed`: fake backend states with a believable exchange. A previewed `connected` keeps sending, so it stays green.
 - `no-session`, `preparing`: with `connected`, what the server says about the listening session (the default is a running album session on its fourth track).
-- `connect`: start with the server address field open.
+- `connect`: open the Server window at start.
+- `soloist`: open the Soloist window at start.
 - `idle`: do not talk to Spotify; show the "Nothing playing" state.
 - `sample`: do not talk to Spotify; show a playing track with long names, to check truncation and spacing (with a synthetic signal in the waveform).
 
-`tools/shot.sh <exe> <out.png> [wait-seconds] [preview]` launches a built exe (a WSL path, copied to your Windows profile directory first) on Windows through WSL, captures its window and closes it. Example:
+`tools/shot.sh <exe> <out.png> [wait-seconds] [preview]` launches a built exe (a WSL path, copied to your Windows profile directory first) on Windows through WSL, captures its window and closes it. The mouse pointer is moved off the window first, so no hover state shows; `SHOT_CLICK=x,y` clicks at that point of the window before the capture (`SHOT_CLICK=75,745` opens the player menu, `SHOT_CLICK=153,745` the gear when Soloist is chosen). `SHOT_WINDOW=Soloist` captures the window of that title instead of the main one. Example:
 
 ```
 tools/shot.sh target/x86_64-pc-windows-msvc/release/premiere-ecoute-player.exe /tmp/shot.png 6 connected

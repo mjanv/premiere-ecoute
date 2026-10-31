@@ -209,7 +209,7 @@ fn capture_once(pid: u32, scope: &Mutex<Scope>) -> Result<(), String> {
         lock(scope).push(&mono, Instant::now());
         if checked.elapsed() >= PID_CHECK {
             checked = Instant::now();
-            if volume::spotify_pid()? != Some(pid) {
+            if volume::audio_pid(volume::source())? != Some(pid) {
                 return Ok(());
             }
         }
@@ -226,7 +226,7 @@ pub fn run(scope: Arc<Mutex<Scope>>) {
     // Retries every few seconds: log a failure when it changes, not on every try.
     let mut last_error: Option<String> = None;
     loop {
-        match volume::spotify_pid() {
+        match volume::audio_pid(volume::source()) {
             Ok(Some(pid)) => {
                 let result = capture_once(pid, &scope);
                 let error = result.err();

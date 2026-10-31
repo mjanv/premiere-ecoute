@@ -5,6 +5,7 @@ mod artwork;
 #[cfg(windows)]
 mod capture;
 mod ending;
+mod fallback;
 mod identity;
 #[cfg(windows)]
 mod instance;
@@ -13,8 +14,10 @@ mod log;
 mod player;
 mod remote;
 mod remote_status;
+mod selector;
 #[cfg(windows)]
 mod smtc;
+mod soloist;
 mod start;
 mod status;
 mod supervise;
@@ -70,6 +73,37 @@ fn dev_tools(commands: &std::sync::mpsc::Sender<player::Request>) {
     }
 }
 
+/// SMTC, or Soloist when the streamer chose it and saved a Soloist API key, falling back to SMTC for good once
+/// the Soloist build has expired.
+#[cfg(windows)]
+fn chosen_backend() -> Box<dyn player::Backend> {
+    use soloist::{Soloist, SystemClock, process, settings};
+    let key = settings::key(&settings::store());
+    let choice = settings::effective(settings::load_choice(), key.is_some());
+    match (
+        key.filter(|_| choice == settings::Choice::Soloist),
+        process::home(),
+    ) {
+        (Some(key), Some(home)) => {
+            log::info("player: Soloist");
+            volume::set_source(volume::Source::Soloist);
+            Box::new(fallback::Fallback::new(
+                Soloist::new(process::ProcessLauncher::new(&home, key), SystemClock),
+                || {
+                    log::warn("Soloist gave up: back to the Spotify app");
+                    volume::set_source(volume::Source::Spotify);
+                    smtc::Smtc::default()
+                },
+            ))
+        }
+        _ => {
+            log::info("player: Spotify app (SMTC)");
+            volume::set_source(volume::Source::Spotify);
+            Box::new(smtc::Smtc::default())
+        }
+    }
+}
+
 fn main() {
     // Previews never link to the backend, so they cannot steal its one connection.
     #[cfg(windows)]
@@ -95,25 +129,32 @@ fn main() {
         dev_tools(&commands);
         let preview = ui::preview();
 
+        let previewed_link = preview.remote.is_some();
         if let Some(status) = preview.remote {
             *player::lock(&remote) = status;
         }
         let previewing = preview.snapshot.is_some();
-        let editing_server = preview.editing_server;
+        let server_open = preview.server_open;
+        let soloist_open = preview.soloist_open;
         if let Some(snapshot) = preview.snapshot {
             *player::lock(&shared) = snapshot;
         }
         // The server is PLAYER_HUB_URL, else the address saved from the window, else the build's default.
+        // Previews of a linked state show the build's server in the footer.
+        let mut server = previewed_link.then(|| remote::config::DEFAULT_SERVER.to_string());
         let remote_handle = if previewing {
             None
         } else {
             match remote::Settings::configured() {
-                Ok(settings) => Some(remote::start(
-                    settings,
-                    shared.clone(),
-                    commands.clone(),
-                    remote.clone(),
-                )),
+                Ok(settings) => {
+                    server = Some(settings.base_url.clone());
+                    Some(remote::start(
+                        settings,
+                        shared.clone(),
+                        commands.clone(),
+                        remote.clone(),
+                    ))
+                }
                 Err(message) => {
                     player::lock(&remote).link = remote_status::Link::Failed(message);
                     None
@@ -140,7 +181,7 @@ fn main() {
                 },
                 move || {
                     player::run_with(
-                        smtc::Smtc::default(),
+                        selector::Selector::new(selector::changed(), chosen_backend),
                         &rx,
                         shared.clone(),
                         ui::POLL,
@@ -162,19 +203,33 @@ fn main() {
         let options = WindowOptions {
             window_bounds: Some(WindowBounds::Windowed(Bounds::centered(
                 None,
-                size(px(400.), px(730.)),
+                size(px(400.), px(770.)),
                 cx,
             ))),
             // Fixed: everything in the window has a fixed height, so a bigger window is only empty space.
             is_resizable: false,
             ..TitleBar::window_options()
         };
-        open_window(options, cx, |window, cx| {
+        let (main_window, view) = open_window(options, cx, |window, cx| {
             cx.new(|cx| {
                 NowPlaying::new(window, cx, shared, remote, scope, commands, remote_handle)
-                    .editing_server(editing_server)
+                    .server(server)
             })
         })
         .expect("Failed to open window");
+        // The player is its main window: closing it quits, even with the Soloist window open.
+        let main_id = main_window.window_id();
+        cx.on_window_closed(move |cx, closed| {
+            if closed == main_id {
+                cx.quit();
+            }
+        })
+        .detach();
+        if soloist_open {
+            view.update(cx, |view, cx| view.open_soloist_window(cx));
+        }
+        if server_open {
+            view.update(cx, |view, cx| view.open_server_window(cx));
+        }
     });
 }

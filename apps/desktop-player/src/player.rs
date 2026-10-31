@@ -421,6 +421,11 @@ pub trait Backend {
     fn pause_is_idempotent(&self) -> bool {
         false
     }
+    /// Whether this backend can never work again (an expired Soloist build): `Fallback` then moves
+    /// to the next one.
+    fn gave_up(&self) -> bool {
+        false
+    }
     fn next(&mut self) -> Result<(), String>;
     fn previous(&mut self) -> Result<(), String>;
     fn set_volume(&mut self, volume: f32) -> Result<(), String>;

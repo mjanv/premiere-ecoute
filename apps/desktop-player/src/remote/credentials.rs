@@ -59,7 +59,14 @@ mod windows_store {
 
     impl WindowsStore {
         pub fn for_server(base_url: &str) -> Self {
-            let name = format!("premiere-ecoute-player:{}", base_url.trim_end_matches('/'));
+            Self::named(&format!(
+                "premiere-ecoute-player:{}",
+                base_url.trim_end_matches('/')
+            ))
+        }
+
+        /// The credential called `name` in the Credential Manager.
+        pub fn named(name: &str) -> Self {
             Self {
                 target: name.encode_utf16().chain(std::iter::once(0)).collect(),
             }
@@ -72,7 +79,7 @@ mod windows_store {
 
     impl CredentialStore for WindowsStore {
         fn load(&self) -> Result<Option<String>, String> {
-            // SAFETY: `target` is NUL-terminated (see `for_server`). On success `cred` points to a
+            // SAFETY: `target` is NUL-terminated (see `named`). On success `cred` points to a
             // CREDENTIALW whose blob is `CredentialBlobSize` bytes; the bytes are copied before
             // `CredFree` releases it, and `cred` is not used afterwards.
             unsafe {
@@ -116,7 +123,7 @@ mod windows_store {
         }
 
         fn delete(&self) -> Result<(), String> {
-            // SAFETY: `target` is NUL-terminated (see `for_server`) and outlives the call.
+            // SAFETY: `target` is NUL-terminated (see `named`) and outlives the call.
             match unsafe { CredDeleteW(PCWSTR(self.target.as_ptr()), CRED_TYPE_GENERIC, None) } {
                 Ok(()) => Ok(()),
                 Err(e) if not_found(&e) => Ok(()),
