@@ -20,3 +20,14 @@ fn reading_the_volume_never_panics_and_stays_a_fraction() {
         assert!((0.0..=1.0).contains(&v), "{v}");
     }
 }
+
+#[test]
+fn the_soloist_source_matches_soloist_only() {
+    assert!(is_exe_of(
+        r"C:\Users\me\AppData\Local\premiere-ecoute-player\soloist\soloist.exe",
+        Source::Soloist
+    ));
+    assert!(!is_exe_of(r"C:\Spotify\Spotify.exe", Source::Soloist));
+    assert!(!is_exe_of(r"C:\tools\notsoloist.exe", Source::Soloist));
+    assert!(is_exe_of(r"C:\Spotify\Spotify.exe", Source::Spotify));
+}

@@ -245,6 +245,19 @@ The ack of a `play_uri` therefore means *the track plays from its beginning*, no
 
 The window has no track field any more: `play_uri` is called for commands from the backend. When it succeeds, `identity.rs` remembers the URI so the next track change reports it. This relies on undocumented client behaviour and may change with Spotify updates. The test `autoplay_uri_makes_the_desktop_app_start_the_track` pins the format; the behaviour itself can only be verified against a real client.
 
+## Soloist (opt-in)
+
+[Spotify Soloist](https://developer.spotify.com/documentation/soloist) is Spotify's official headless Connect client. When the streamer picks Soloist in the footer's player menu and has saved their Soloist API key (in the Soloist window, `src/ui/soloist.rs`), it replaces the Spotify app as the player. The evaluation is `docs/plans/SOLOIST.md` at the monorepo root.
+
+- **Choosing the backend.** The choice is kept in `%APPDATA%\premiere-ecoute-player\player.txt` (`spotify-app` or `soloist`), the key apart, so switching back to the Spotify app keeps it. `soloist::settings::effective` decides: Soloist only when chosen and a key is saved (a key without a saved choice, from before the menu, means Soloist). `main::chosen_backend` builds `smtc::Smtc`, or `fallback::Fallback` of `soloist::Soloist` then `Smtc`. `selector::Selector` builds it again whenever the window changes the choice or the key (`selector::changed()`), so no restart is needed. The waveform follows `soloist.exe`'s audio instead of `Spotify.exe`'s (`volume::set_source`).
+- **Files.** `%LOCALAPPDATA%\premiere-ecoute-player\soloist\`: `soloist.exe` (put there by the streamer; no automatic download yet), `data\` (Soloist's paired session and its `ws.addr`/`ws.port`), `soloist.log` (its output). The key is in the Credential Manager (`soloist::settings::TARGET`), never logged. It is passed with `--api-key`, the only way Soloist documents.
+- **Process** (`soloist/process.rs`, `cfg(windows)`). Started as `--device-name "Premiere Ecoute" --data-dir … --ws 127.0.0.1:0`, without a console, inside a Job object with kill-on-close, so it dies with the player even on a crash. A crash is restarted after 1 s, doubling to 60 s. Exit code 10 (expired build) is final: `Backend::gave_up` turns true and `Fallback` moves to SMTC for good.
+- **Socket** (`soloist/socket.rs`). Plain `ws://` to the address in `ws.addr`/`ws.port`; anything that is not loopback is refused (`daemon::endpoint`), because the API has no authentication.
+- **Events to a snapshot** (`soloist/protocol.rs`, `soloist/state.rs`, pure). `playback_state` replaces everything; `track_changed` resets the position to 0:00 until a `position_sync`; a play/pause change anchors the position where it was; the position moves on from `position_ms` at `timestamp_ms` at `speed` while `playing` (`buffering` counts as playing, without moving). The `uri` is the real one and the length exact, so `identity.rs` and `start.rs` are not used (`verifies_start` is false). A device that is not paired is an error telling the streamer to pick "Premiere Ecoute" in Spotify's device list. Covers are URLs, downloaded on a thread (`soloist/cover.rs`).
+- **Commands.** Each one waits up to 3 s for Soloist's `command_result` (done) or `error` (failed with its message); no answer is a failure. `play_uri` sends `activate` first when another device is active. Repeat is two commands in the documented order. `StopAtEnd` still pauses a commanded track at its end, with the exact length.
+
+Not verified on a real machine yet (the open questions of the plan): whether `play` on a track carries on with autoplay, whether Soloist's audio is captured, whether the Web API lists the device.
+
 ## The UI
 
 The window is a single `NowPlaying` view in `src/ui/mod.rs`; `src/main.rs` only wires the shared state, fonts, assets and window options. Design decisions (the verdict and the checklist, status colours, palette from the cover, type, the minute ruler) are in [`docs/ui.md`](ui.md).
@@ -272,7 +285,7 @@ A test that needs Spotify playing runs with `spotify-tests.exe --ignored capture
 
 ## The backend link
 
-`src/remote/` connects the player to the Première Écoute backend (contract: `docs/guides/desktop-player.md` at the monorepo root, decisions: ADR 0001). The server is `PLAYER_HUB_URL` if set, else the address saved with the "Connect to server" button in the footer, else the build default (`config::DEFAULT_SERVER`): `https://premiere-ecoute.fr` for a normal build, `http://localhost:4000` for a build with `--features dev-server`.
+`src/remote/` connects the player to the Première Écoute backend (contract: `docs/guides/desktop-player.md` at the monorepo root, decisions: ADR 0001). The server is `PLAYER_HUB_URL` if set, else the address saved from the Server window (the server entry on the right of the footer), else the build default (`config::DEFAULT_SERVER`): `https://premiere-ecoute.fr` for a normal build, `http://localhost:4000` for a build with `--features dev-server`.
 
 ```
 UI thread ── Request(Local) ───────────────▶ player worker (player::run)
@@ -307,7 +320,7 @@ Commands from the backend go to the same player worker as the buttons, as a `Req
 
 `identity.rs` supplies the snapshot's `uri`: Windows does not expose Spotify's track URI, and the backend detects track changes by comparing it. See the amendment in ADR 0001.
 
-Try it against a local backend: start the player, click "Connect to server" in the footer, keep the address `http://localhost:4000` and press Connect (or Enter). The address is saved in `%APPDATA%\premiere-ecoute-player\server.txt`, so the next start reconnects by itself. The footer then shows "Sign in": click it, approve in the browser (you need to be logged in to the backend with Twitch), and the window turns green (`READY`, `Server: Linked`). `PLAYER_HUB_URL` overrides the saved address, for scripts and development.
+Try it against a local backend: start the player, click `Local only` on the right of the footer, type `http://localhost:4000` in the Server window and press Connect (or Enter). The address is saved in `%APPDATA%\premiere-ecoute-player\server.txt`, so the next start reconnects by itself. The Account row then shows Sign in: click it, approve in the browser (you need to be logged in to the backend with Twitch), and the window turns green (`READY`, `Server: Linked`). `PLAYER_HUB_URL` overrides the saved address, for scripts and development.
 
 ## Error handling
 
