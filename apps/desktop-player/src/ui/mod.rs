@@ -3,17 +3,23 @@
 pub mod assets;
 pub mod palette;
 pub mod ruler;
+mod server;
+mod settings;
+mod soloist;
 
 use crate::artwork::{self, Artwork};
 use crate::light::Light;
 use crate::player::{self, Command, Request, Snapshot, format_time, lock};
 use crate::remote;
 use crate::remote_status::{Link, RemoteStatus, SessionInfo, SessionState};
+use crate::soloist::settings::Choice;
 use crate::status::{self, Check, CheckState, SessionView, Verdict};
 use crate::waveform::Scope;
 use gpui::prelude::FluentBuilder;
-use gpui_kit::component::input::{Input, InputEvent, InputState};
+use gpui_kit::component::button::{Button, ButtonVariants};
+use gpui_kit::component::menu::{DropdownMenu, PopupMenuItem};
 use gpui_kit::component::slider::{Slider, SliderEvent, SliderState};
+use gpui_kit::component::theme::ThemeTokens;
 use gpui_kit::component::{Theme, TitleBar};
 use gpui_kit::*;
 use palette::{Palette, Rgb};
@@ -43,9 +49,17 @@ pub struct NowPlaying {
     scope: Arc<Mutex<Scope>>,
     commands: Sender<Request>,
     remote_handle: Option<remote::Handle>,
-    server_input: Entity<InputState>,
-    editing_server: bool,
-    server_error: Option<String>,
+    /// The server the link talks to; `None` when the player runs on its own.
+    server: Option<String>,
+    /// The Server window, while it is open.
+    server_window: Option<AnyWindowHandle>,
+    /// The Soloist window, while it is open.
+    soloist_window: Option<AnyWindowHandle>,
+    /// What plays the music.
+    choice: Choice,
+    /// A Soloist API key is saved.
+    has_key: bool,
+    soloist_error: Option<String>,
     volume: Entity<SliderState>,
     volume_touched: Option<Instant>,
     cover: Option<(u64, Arc<Image>)>,
@@ -58,8 +72,8 @@ pub struct NowPlaying {
 }
 
 impl NowPlaying {
-    pub fn editing_server(mut self, editing: bool) -> Self {
-        self.editing_server = editing;
+    pub fn server(mut self, server: Option<String>) -> Self {
+        self.server = server;
         self
     }
 
@@ -119,30 +133,18 @@ impl NowPlaying {
                 .send(Request::local(Command::SetVolume(value.end())));
         });
 
-        let server_input = cx.new(|cx| {
-            InputState::new(window, cx)
-                .placeholder("Server address, for example https://…")
-                .default_value(
-                    remote::config::load()
-                        .unwrap_or_else(|| remote::config::DEFAULT_SERVER.to_string()),
-                )
-        });
-        cx.subscribe(&server_input, |this, _, event: &InputEvent, cx| {
-            if matches!(event, InputEvent::PressEnter { .. }) {
-                this.connect_server(cx);
-            }
-        })
-        .detach();
-
         Self {
             shared,
             remote,
             scope,
             commands,
             remote_handle,
-            server_input,
-            editing_server: false,
-            server_error: None,
+            server: None,
+            server_window: None,
+            soloist_window: None,
+            choice: saved_choice(),
+            has_key: soloist_saved(),
+            soloist_error: None,
             volume,
             volume_touched: None,
             cover: None,
@@ -155,9 +157,28 @@ impl NowPlaying {
         }
     }
 
-    /// Stops the link to the current server and offers the address field again, so another server
-    /// can be chosen. The credential of the old server is kept.
-    fn change_server(&mut self, cx: &mut Context<Self>) {
+    /// Links to the server at `text`, saved for the next start; replaces the current link.
+    pub(super) fn connect_to(&mut self, text: &str, cx: &mut Context<Self>) -> Result<(), String> {
+        let settings = remote::Settings::parse(text.trim())?;
+        remote::config::save(&settings.base_url)?;
+        if let Some(handle) = self.remote_handle.take() {
+            handle.stop();
+        }
+        *lock(&self.remote) = RemoteStatus::default();
+        self.server = Some(settings.base_url.clone());
+        self.remote_handle = Some(remote::start(
+            settings,
+            self.shared.clone(),
+            self.commands.clone(),
+            self.remote.clone(),
+        ));
+        cx.notify();
+        Ok(())
+    }
+
+    /// Stops the link and forgets the saved address: the player runs on its own. The credential
+    /// of the server is kept, so coming back to it needs no new sign-in.
+    pub(super) fn disconnect(&mut self, cx: &mut Context<Self>) {
         if let Some(handle) = self.remote_handle.take() {
             handle.stop();
         }
@@ -165,34 +186,117 @@ impl NowPlaying {
             crate::log::warn(message);
         }
         *lock(&self.remote) = RemoteStatus::default();
-        self.server_error = None;
-        self.editing_server = true;
+        self.server = None;
         cx.notify();
     }
 
-    /// Validates the address in the field, saves it and starts the backend link.
-    fn connect_server(&mut self, cx: &mut Context<Self>) {
-        let text = self.server_input.read(cx).value();
-        let started = remote::Settings::parse(text.trim()).and_then(|settings| {
-            remote::config::save(&settings.base_url)?;
-            Ok(settings)
-        });
-        match started {
-            Ok(settings) => {
-                self.server_error = None;
-                self.editing_server = false;
-                if self.remote_handle.is_none() {
-                    self.remote_handle = Some(remote::start(
-                        settings,
-                        self.shared.clone(),
-                        self.commands.clone(),
-                        self.remote.clone(),
-                    ));
-                }
+    pub(super) fn sign_in(&mut self, _: &mut Context<Self>) {
+        if let Some(handle) = &self.remote_handle {
+            handle.sign_in();
+        }
+    }
+
+    pub(super) fn sign_out(&mut self, _: &mut Context<Self>) {
+        if let Some(handle) = &self.remote_handle {
+            handle.sign_out();
+        }
+    }
+
+    pub(super) fn cancel_sign_in(&mut self, _: &mut Context<Self>) {
+        if let Some(handle) = &self.remote_handle {
+            handle.cancel_sign_in();
+        }
+    }
+
+    /// Picks what plays the music. Soloist without a key opens the Soloist window for the key.
+    fn choose(&mut self, choice: Choice, cx: &mut Context<Self>) {
+        self.soloist_error = None;
+        if choice == Choice::Soloist && !self.has_key {
+            self.open_soloist_window(cx);
+        } else {
+            match save_choice(choice) {
+                Ok(()) => self.choice = choice,
+                Err(message) => self.soloist_error = Some(message),
             }
-            Err(message) => self.server_error = Some(message),
         }
         cx.notify();
+    }
+
+    /// Saves a Soloist API key and switches to Soloist at once.
+    pub(super) fn save_soloist_key(
+        &mut self,
+        text: &str,
+        cx: &mut Context<Self>,
+    ) -> Result<(), String> {
+        save_soloist_key(text).and_then(|()| save_choice(Choice::Soloist))?;
+        self.has_key = true;
+        self.choice = Choice::Soloist;
+        self.soloist_error = None;
+        cx.notify();
+        Ok(())
+    }
+
+    /// Forgets the key: back to Spotify.
+    pub(super) fn forget_soloist(&mut self, cx: &mut Context<Self>) -> Result<(), String> {
+        forget_soloist_key().and_then(|()| save_choice(Choice::SpotifyApp))?;
+        self.has_key = false;
+        self.choice = Choice::SpotifyApp;
+        cx.notify();
+        Ok(())
+    }
+
+    /// Brings the Soloist window to the front, opening it if needed.
+    pub fn open_soloist_window(&mut self, cx: &mut Context<Self>) {
+        let options = settings::window_options("Soloist", 400., 300., cx);
+        self.open_panel(
+            cx,
+            options,
+            |this| &mut this.soloist_window,
+            soloist::SoloistPanel::new,
+        );
+    }
+
+    /// Brings the Server window to the front, opening it if needed.
+    pub fn open_server_window(&mut self, cx: &mut Context<Self>) {
+        let options = settings::window_options("Server", 440., 250., cx);
+        self.open_panel(
+            cx,
+            options,
+            |this| &mut this.server_window,
+            server::ServerPanel::new,
+        );
+    }
+
+    /// Brings the window kept in `slot` to the front, or opens it with `build`.
+    fn open_panel<V: Render + 'static>(
+        &mut self,
+        cx: &mut Context<Self>,
+        options: WindowOptions,
+        slot: fn(&mut Self) -> &mut Option<AnyWindowHandle>,
+        build: fn(&mut Window, &mut Context<V>, WeakEntity<Self>) -> V,
+    ) {
+        if let Some(handle) = *slot(self)
+            && handle
+                .update(cx, |_, window, _| window.activate_window())
+                .is_ok()
+        {
+            return;
+        }
+        let main = cx.entity().downgrade();
+        // Opened once this update is over: the new window reads this view as soon as it draws.
+        cx.defer(move |cx| {
+            let panel = main.clone();
+            let opened = open_window(options, cx, move |window, cx| {
+                cx.new(|cx| build(window, cx, panel))
+            });
+            let _ = main.update(cx, |this, cx| {
+                match opened {
+                    Ok((handle, _)) => *slot(this) = Some(handle),
+                    Err(e) => crate::log::warn(format!("cannot open a settings window: {e}")),
+                }
+                cx.notify();
+            });
+        });
     }
 
     /// Pushes the palette into the component theme so sliders and inputs match the cover.
@@ -217,6 +321,18 @@ impl NowPlaying {
         t.colors.slider_thumb = col(p.ink);
         t.colors.title_bar = col(p.bg);
         t.colors.title_bar_border = col(p.bg);
+        // The footer's player menu: a ghost button and its popup.
+        t.colors.secondary_foreground = col(p.muted);
+        t.colors.secondary_hover = col(p.surface);
+        t.colors.secondary_active = col(p.surface);
+        t.colors.accent = col(p.surface);
+        t.colors.accent_foreground = col(p.ink);
+        t.colors.popover = col(p.bg);
+        t.colors.popover_foreground = col(p.ink);
+        t.colors.list_hover = col(p.surface);
+        t.colors.list_active = col(p.surface);
+        // Components read the tokens, derived from the colours only when the theme is created.
+        t.tokens = ThemeTokens::from(&t.colors);
     }
 
     fn cover_image(&mut self, art: Option<&Artwork>) -> Option<Arc<Image>> {
@@ -445,6 +561,179 @@ fn session_section(view: &SessionView, p: Palette) -> Div {
                 .text_color(col(p.ink))
                 .child(view.subtitle.clone()),
         )
+}
+
+/// What plays the music, as a menu that opens upwards from the footer: Spotify or Soloist.
+fn player_menu(view: Entity<NowPlaying>, choice: Choice) -> impl IntoElement {
+    Button::new("player-choice")
+        .ghost()
+        .compact()
+        .label(choice.label())
+        .dropdown_caret(true)
+        .dropdown_menu_with_anchor(Anchor::BottomLeft, move |menu, _, _| {
+            let pick = |choice: Choice| {
+                let view = view.clone();
+                move |_: &ClickEvent, _: &mut Window, cx: &mut App| {
+                    view.update(cx, |this, cx| this.choose(choice, cx))
+                }
+            };
+            menu.label("Music plays in")
+                .item(
+                    PopupMenuItem::new(Choice::SpotifyApp.label())
+                        .checked(choice == Choice::SpotifyApp)
+                        .on_click(pick(Choice::SpotifyApp)),
+                )
+                .item(
+                    PopupMenuItem::new(Choice::Soloist.label())
+                        .checked(choice == Choice::Soloist)
+                        .on_click(pick(Choice::Soloist)),
+                )
+        })
+}
+
+/// A square icon button in the footer.
+fn icon_button(id: &'static str, icon: &'static str, p: Palette) -> Stateful<Div> {
+    div()
+        .id(id)
+        .flex()
+        .flex_none()
+        .items_center()
+        .justify_center()
+        .size(px(28.))
+        .rounded(px(4.))
+        .cursor_pointer()
+        .hover(|s| s.bg(col(p.surface)))
+        .child(svg().path(icon).size(px(14.)).text_color(col(p.muted)))
+}
+
+/// A plain text link in the footer.
+fn link(id: &'static str, label: &'static str, p: Palette) -> Stateful<Div> {
+    div()
+        .id(id)
+        .flex_none()
+        .px(px(4.))
+        .py(px(2.))
+        .rounded(px(4.))
+        .cursor_pointer()
+        .hover(|s| s.text_color(col(p.ink)).bg(col(p.surface)))
+        .child(label)
+}
+
+/// The filled button that confirms a footer field.
+fn primary(id: &'static str, label: &'static str, p: Palette) -> Stateful<Div> {
+    div()
+        .id(id)
+        .flex_none()
+        .px(px(12.))
+        .h(px(28.))
+        .flex()
+        .items_center()
+        .rounded(px(4.))
+        .bg(col(p.accent))
+        .text_color(col(p.on_accent))
+        .cursor_pointer()
+        .hover(|s| s.opacity(0.85))
+        .child(label)
+}
+
+/// The cross that closes a footer field.
+fn close_button(id: &'static str, p: Palette) -> Stateful<Div> {
+    div()
+        .id(id)
+        .flex()
+        .flex_none()
+        .items_center()
+        .justify_center()
+        .size(px(28.))
+        .rounded(px(4.))
+        .cursor_pointer()
+        .hover(|s| s.bg(col(p.surface)))
+        .child(
+            svg()
+                .path("icons/x.svg")
+                .size(px(14.))
+                .text_color(col(p.muted)),
+        )
+}
+
+#[cfg(windows)]
+fn saved_choice() -> Choice {
+    crate::soloist::settings::effective(crate::soloist::settings::load_choice(), soloist_saved())
+}
+
+#[cfg(not(windows))]
+fn saved_choice() -> Choice {
+    Choice::SpotifyApp
+}
+
+fn save_choice(choice: Choice) -> Result<(), String> {
+    crate::soloist::settings::save_choice(choice, crate::selector::changed())
+}
+
+#[cfg(windows)]
+fn soloist_saved() -> bool {
+    crate::soloist::settings::key(&crate::soloist::settings::store()).is_some()
+}
+
+#[cfg(not(windows))]
+fn soloist_saved() -> bool {
+    false
+}
+
+#[cfg(windows)]
+fn save_soloist_key(input: &str) -> Result<(), String> {
+    crate::soloist::settings::save_key(
+        &crate::soloist::settings::store(),
+        input,
+        crate::selector::changed(),
+    )
+}
+
+#[cfg(not(windows))]
+fn save_soloist_key(_: &str) -> Result<(), String> {
+    Err("Soloist needs Windows".into())
+}
+
+#[cfg(windows)]
+fn forget_soloist_key() -> Result<(), String> {
+    crate::soloist::settings::forget_key(
+        &crate::soloist::settings::store(),
+        crate::selector::changed(),
+    )
+}
+
+#[cfg(not(windows))]
+fn forget_soloist_key() -> Result<(), String> {
+    Ok(())
+}
+
+/// Opens the folder `soloist.exe` goes in, creating it first.
+#[cfg(windows)]
+fn open_soloist_folder() -> Result<(), String> {
+    let home = crate::soloist::process::home().ok_or("No local app data folder")?;
+    std::fs::create_dir_all(&home).map_err(|e| e.to_string())?;
+    std::process::Command::new("explorer")
+        .arg(&home)
+        .spawn()
+        .map(drop)
+        .map_err(|e| e.to_string())
+}
+
+/// Opens a web page in the default browser.
+#[cfg(windows)]
+fn open_web_page(url: &str) -> Result<(), String> {
+    use crate::remote::auth::Browser;
+    crate::remote::WindowsBrowser.open(url)
+}
+
+#[cfg(not(windows))]
+fn open_web_page(_: &str) -> Result<(), String> {
+    Err("needs Windows".into())
+}
+
+#[cfg(not(windows))]
+fn open_soloist_folder() -> Result<(), String> {
+    Err("Soloist needs Windows".into())
 }
 
 /// A small outlined action in the footer.
@@ -718,8 +1007,8 @@ impl Render for NowPlaying {
                     } else {
                         "icons/play.svg"
                     },
-                    44.,
-                    18.,
+                    38.,
+                    16.,
                     col(p.on_accent),
                     Some(col(p.accent)),
                     col(p.accent).opacity(0.85),
@@ -781,53 +1070,22 @@ impl Render for NowPlaying {
             .text_color(col(p.warn))
             .children(problem);
 
-        // Footer: only the actions the link needs, and the server field while it is being edited.
-        let needs_sign_in = matches!(remote.link, Link::Unauthorized);
-        let signing_in = matches!(remote.link, Link::SigningIn);
-        let local_only = matches!(remote.link, Link::Disabled) && self.remote_handle.is_none();
-        let editing = local_only && self.editing_server;
-        let enrolled = matches!(
-            remote.link,
-            Link::Connected | Link::Connecting | Link::Offline { .. }
-        );
-        let toggle_editor = |this: &mut Self, cx: &mut Context<Self>| {
-            this.editing_server = !this.editing_server;
-            this.server_error = None;
-            cx.notify();
-        };
-        let open_editor = cx.listener(move |this, _, _, cx| toggle_editor(this, cx));
-        let close_editor = cx.listener(move |this, _, _, cx| toggle_editor(this, cx));
-        let connect = cx.listener(|this, _, _, cx| this.connect_server(cx));
-        let sign_in = cx.listener(|this, _, _, _| {
-            if let Some(handle) = &this.remote_handle {
-                handle.sign_in();
-            }
-        });
-        let change_server = cx.listener(|this, _, _, cx| this.change_server(cx));
-        let cancel_sign_in = cx.listener(|this, _, _, _| {
-            if let Some(handle) = &this.remote_handle {
-                handle.cancel_sign_in();
-            }
-        });
-        let sign_out = cx.listener(|this, _, _, _| {
-            if let Some(handle) = &this.remote_handle {
-                handle.sign_out();
-            }
-        });
-        // The address field has no room for its error: it replaces the verdict's hint.
-        let hint_color = match (&self.server_error, editing) {
-            (Some(error), true) => {
+        // Footer: what plays the music on the left, the server on the right; each opens its window.
+        let player_menu = player_menu(cx.entity(), self.choice);
+        let soloist_settings = cx.listener(|this, _, _, cx| this.open_soloist_window(cx));
+        let server_settings = cx.listener(|this, _, _, cx| this.open_server_window(cx));
+        let link_status = server::model(&remote.link, self.server.as_deref()).status.0;
+        let hint_color = match &self.soloist_error {
+            Some(error) => {
                 verdict.hint = error.clone();
                 col(p.warn)
             }
-            _ => col(p.muted),
+            None => col(p.muted),
         };
-        // One fixed row, so the window never changes height: the actions, or the address field.
         let footer = div()
             .flex()
             .flex_none()
             .items_center()
-            .justify_end()
             .gap(px(8.))
             .h(px(52.))
             .px(px(24.))
@@ -835,81 +1093,35 @@ impl Render for NowPlaying {
             .border_color(col(p.muted).opacity(0.25))
             .text_size(px(12.))
             .text_color(col(p.muted))
-            .when(editing, |d| {
-                d.child(div().flex_1().child(Input::new(&self.server_input)))
+            .child(player_menu)
+            .when(self.choice == Choice::Soloist, |d| {
+                d.child(
+                    icon_button("soloist-settings", "icons/settings.svg", p)
+                        .on_click(soloist_settings),
+                )
+            })
+            .child(div().flex_1())
+            .child(
+                div()
+                    .id("server-settings")
+                    .flex()
+                    .flex_none()
+                    .items_center()
+                    .gap(px(8.))
+                    .px(px(8.))
+                    .h(px(28.))
+                    .rounded(px(4.))
+                    .cursor_pointer()
+                    .hover(|s| s.text_color(col(p.ink)).bg(col(p.surface)))
+                    .on_click(server_settings)
                     .child(
                         div()
-                            .id("connect")
-                            .flex_none()
-                            .px(px(12.))
-                            .h(px(28.))
-                            .flex()
-                            .items_center()
-                            .rounded(px(4.))
-                            .bg(col(p.accent))
-                            .text_color(col(p.on_accent))
-                            .cursor_pointer()
-                            .hover(|s| s.opacity(0.85))
-                            .on_click(connect)
-                            .child("Connect"),
+                            .size(px(8.))
+                            .rounded_full()
+                            .bg(status_color(link_status)),
                     )
-            })
-            .when(!editing && self.remote_handle.is_some(), |d| {
-                d.child(
-                    div()
-                        .id("change-server")
-                        .px(px(4.))
-                        .py(px(2.))
-                        .rounded(px(4.))
-                        .cursor_pointer()
-                        .hover(|s| s.text_color(col(p.ink)).bg(col(p.surface)))
-                        .on_click(change_server)
-                        .child("Change server"),
-                )
-            })
-            .when(!editing && enrolled, |d| {
-                d.child(
-                    div()
-                        .id("sign-out")
-                        .px(px(4.))
-                        .py(px(2.))
-                        .rounded(px(4.))
-                        .cursor_pointer()
-                        .hover(|s| s.text_color(col(p.ink)).bg(col(p.surface)))
-                        .on_click(sign_out)
-                        .child("Sign out"),
-                )
-            })
-            .when(signing_in, |d| {
-                d.child(action("cancel-sign-in", "Cancel", p).on_click(cancel_sign_in))
-            })
-            .when(!editing && needs_sign_in, |d| {
-                d.child(action("sign-in", "Sign in", p).on_click(sign_in))
-            })
-            .when(local_only && editing, |d| {
-                d.child(
-                    div()
-                        .id("connect-server")
-                        .flex()
-                        .flex_none()
-                        .items_center()
-                        .justify_center()
-                        .size(px(28.))
-                        .rounded(px(4.))
-                        .cursor_pointer()
-                        .hover(|s| s.bg(col(p.surface)))
-                        .on_click(close_editor)
-                        .child(
-                            svg()
-                                .path("icons/x.svg")
-                                .size(px(14.))
-                                .text_color(col(p.muted)),
-                        ),
-                )
-            })
-            .when(local_only && !editing, |d| {
-                d.child(action("connect-server", "Connect to server", p).on_click(open_editor))
-            });
+                    .child(server::host(self.server.as_deref())),
+            );
 
         div()
             .size_full()
@@ -959,12 +1171,15 @@ impl Render for NowPlaying {
 /// Holds the dev-only preview switches read from `PLAYER_UI_PREVIEW` (comma separated):
 /// a remote state (`connected`, `connecting`, `offline`, `unauthorized`, `failed`), `idle`
 /// (nothing playing), `sample` (a fixed playing track with long names), `no-session` and `preparing`
-/// (with `connected`: what the server says about the session) and `connect` (server field open).
+/// (with `connected`: what the server says about the session), `connect` (the Server window open) and
+/// `soloist` (the Soloist window open).
 pub struct Preview {
     pub remote: Option<RemoteStatus>,
     pub snapshot: Option<Snapshot>,
-    /// Start with the server field open (`connect`).
-    pub editing_server: bool,
+    /// Open the Server window at start (`connect`).
+    pub server_open: bool,
+    /// Open the Soloist window at start (`soloist`).
+    pub soloist_open: bool,
 }
 
 pub fn preview() -> Preview {
@@ -1009,7 +1224,8 @@ pub fn preview() -> Preview {
     Preview {
         remote,
         snapshot,
-        editing_server: has("connect"),
+        server_open: has("connect"),
+        soloist_open: has("soloist"),
     }
 }
 

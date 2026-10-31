@@ -5,7 +5,16 @@ use gpui_kit::gpui::{self, AssetSource};
 
 gpui_kit::assets::icon_assets!(
     ExtraIcons,
-    [Check, Ellipsis, Minus, SkipBack, SkipForward, Volume2, X]
+    [
+        Check,
+        Ellipsis,
+        Minus,
+        Settings,
+        SkipBack,
+        SkipForward,
+        Volume2,
+        X
+    ]
 );
 
 pub struct AppAssets;
