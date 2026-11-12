@@ -26,6 +26,7 @@ mod taskbar;
 #[cfg(windows)]
 mod tray;
 mod ui;
+mod update;
 #[cfg(windows)]
 mod volume;
 mod waveform;
@@ -148,6 +149,7 @@ fn main() {
             match remote::Settings::configured() {
                 Ok(settings) => {
                     server = Some(settings.base_url.clone());
+                    update::start(&settings.base_url);
                     Some(remote::start(
                         settings,
                         shared.clone(),

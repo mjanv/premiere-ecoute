@@ -394,3 +394,7 @@ The full list of bugs, gaps and tidy-ups, with priorities, is in [refactoring.md
 - **New action** (for example seek): add a `Command` variant and a `Backend` method; add the Windows call in `smtc.rs`; add a branch in `run`; add a control in `render()`. Write the `Fake`-backed test in `player/tests.rs` first.
 - **Another platform**: implement `Backend` for it (MPRIS over D-Bus on Linux is the obvious equivalent) and add it in `main.rs`. The core and UI need no changes; the capture, the media session and the credential store are Windows-specific today (see refactoring.md, B6).
 - **More state in the UI**: add a field to `Snapshot`, fill it in `smtc.rs`, and add a presentation helper next to `state_label()` with a test.
+
+## Self-update (`src/update.rs`)
+
+A thread started by `main` through `update::start(base_url)`, only for an installed copy of a non-development build. `Manifest::parse` and `stage` are pure over a `Net` trait (tested with a fake and temp folders): newer than the running version means download to `setup-<version>.exe.part`, check the sha256, rename. `may_apply` holds an ordinary update while `player::session_running()` is set; a `min_version` above the running version (`Verdict::Required`) does not wait. `launch` starts the installer detached with `/S`, then `QUIT` is set and the UI timer in `ui/mod.rs` calls `cx.quit()`, which frees the exe for the installer. Details and the release side: `docs/distribution.md`.
