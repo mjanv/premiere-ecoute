@@ -88,6 +88,12 @@ defmodule PremiereEcouteWeb.Router do
     storybook_assets()
   end
 
+  # Desktop player downloads: plain redirects, no session, no content negotiation.
+  scope "/", PremiereEcouteWeb.Player do
+    get "/download/player", DownloadController, :installer
+    get "/player/latest.json", DownloadController, :manifest
+  end
+
   scope "/", PremiereEcouteWeb do
     pipe_through [:browser]
 
