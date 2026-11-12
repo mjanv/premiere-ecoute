@@ -261,8 +261,11 @@ defmodule PremiereEcoute.Apis.Players.SpotifyPlayer.Local do
   end
 
   defp changed?(old, new) do
-    {old.is_playing, old.device == nil, old.item && old.item.uri} != {new.is_playing, new.device == nil, new.item && new.item.uri}
+    {old.is_playing, old.device == nil, item_uri(old)} != {new.is_playing, new.device == nil, item_uri(new)}
   end
+
+  defp item_uri(%{item: %{uri: uri}}), do: uri
+  defp item_uri(_state), do: nil
 
   defp log_fallback(data, command, detail) do
     Logger.info("Desktop player command falls back to the Web API user=#{user(data)} command=#{command} #{detail}")

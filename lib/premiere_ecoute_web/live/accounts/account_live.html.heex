@@ -320,6 +320,17 @@
             </div>
           <% end %>
 
+          <%!-- Desktop player: download until one is enrolled --%>
+          <div :if={!@player_enrolled} class="flex items-center justify-between px-6 py-3">
+            <div class="min-w-0">
+              <p class="text-white text-sm font-medium">{gettext("Desktop player")}</p>
+              <p class="text-gray-500 text-xs">{gettext("Windows app that follows Spotify for your sessions")}</p>
+            </div>
+            <.button id="desktop-player-download" href={~p"/download/player"} variant="outline" size="xs">
+              {gettext("Download")}
+            </.button>
+          </div>
+
           <%!-- Desktop player --%>
           <div :if={@player_enrolled} id="desktop-player" class="flex items-center justify-between px-6 py-3">
             <div class="min-w-0">
