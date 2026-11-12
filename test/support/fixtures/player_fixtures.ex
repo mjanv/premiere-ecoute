@@ -48,6 +48,7 @@ defmodule PremiereEcoute.PlayerFixtures do
           %{access_token: String.t(), refresh_token: String.t()}
   def oauth_tokens(user, client_id, scope, redirect_uri) do
     authorize_conn = %Plug.Conn{
+      remote_ip: {127, 0, 0, 1},
       query_params: %{
         "response_type" => "code",
         "client_id" => client_id,
@@ -63,6 +64,7 @@ defmodule PremiereEcoute.PlayerFixtures do
       Boruta.Oauth.authorize(authorize_conn, %ResourceOwner{sub: to_string(user.id), username: user.email}, Callbacks)
 
     token_conn = %Plug.Conn{
+      remote_ip: {127, 0, 0, 1},
       body_params: %{
         "grant_type" => "authorization_code",
         "code" => code,
@@ -84,6 +86,7 @@ defmodule PremiereEcoute.PlayerFixtures do
           {:ok, %{access_token: String.t(), refresh_token: String.t()}} | {:error, Boruta.Oauth.Error.t()}
   def refresh_player_tokens(refresh_token) do
     conn = %Plug.Conn{
+      remote_ip: {127, 0, 0, 1},
       body_params: %{"grant_type" => "refresh_token", "refresh_token" => refresh_token, "client_id" => OauthClient.id()},
       query_params: %{}
     }

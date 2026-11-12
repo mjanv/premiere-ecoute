@@ -16,6 +16,18 @@ Implemented and covered by backend tests: OAuth enrollment, the socket and chann
 | Snapshot has no track identity | Snapshot carries **`uri`** (required key, may be `null`). |
 | Several devices per user | **Exactly one.** A new join replaces the previous connection. |
 
+## Download and updates
+
+Plain redirects to the latest GitHub release (`PremiereEcouteWeb.Player.DownloadController`, no session): `GET /download/player` to the fixed-name installer (the account page links it while no player is enrolled), `GET /player/latest.json` to the update manifest the player polls. The player side is in `apps/desktop-player/docs/distribution.md`.
+
+## Compatibility
+
+The `proto` number in the join (`@protocol` in `lib/premiere_ecoute_web/player/channel.ex`) is the contract: the backend refuses any other value with `unsupported_protocol`. Versions are not compared. Bump `proto` only for a change an older player cannot survive (a removed or retyped field, a changed command); additive changes (new optional keys, new events a player ignores) keep it. Add a row here in the same commit.
+
+| `proto` | Players | Backend since |
+|---|---|---|
+| 1 | 0.1.0 and later | 2026-10-12 (`0b0d1488`) |
+
 ## Dev setup (backend)
 
 1. `git checkout feat/rust-player`, then `docker compose up -d` and `mix ecto.migrate`. Two new migrations create the `player` OAuth scope and the OAuth client.

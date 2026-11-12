@@ -10360,15 +10360,6 @@ msgstr "Name (optional)"
 msgid "The title of the origin playlist by default"
 msgstr "The title of the origin playlist by default"
 
-#: lib/premiere_ecoute/sessions/listening_session/listening_session_worker.ex:111
-#, elixir-autogen, elixir-format
-msgid "Votes are open for the whole album! One vote each, your first vote counts."
-msgstr "Votes are open for the whole album! One vote each, your first vote counts."
-#: lib/premiere_ecoute_web/live/accounts/account_live.html.heex:327
-#, elixir-autogen, elixir-format
-msgid "A desktop player is connected to your account"
-msgstr "A desktop player is connected to your account"
-
 #: lib/premiere_ecoute_web/live/accounts/account_live.html.heex:326
 #, elixir-autogen, elixir-format
 msgid "Desktop player"
@@ -10378,3 +10369,18 @@ msgstr "Desktop player"
 #, elixir-autogen, elixir-format
 msgid "Disconnect the desktop player? You will have to log in again from the player."
 msgstr "Disconnect the desktop player? You will have to log in again from the player."
+
+#: lib/premiere_ecoute/sessions/listening_session/listening_session_worker.ex:111
+#, elixir-autogen, elixir-format
+msgid "Votes are open for the whole album! One vote each, your first vote counts."
+msgstr "Votes are open for the whole album! One vote each, your first vote counts."
+
+#: lib/premiere_ecoute_web/live/accounts/account_live.html.heex:338
+#, elixir-autogen, elixir-format
+msgid "A desktop player is connected to your account"
+msgstr "A desktop player is connected to your account"
+
+#: lib/premiere_ecoute_web/live/accounts/account_live.html.heex:327
+#, elixir-autogen, elixir-format
+msgid "Windows app that follows Spotify for your sessions"
+msgstr "Windows app that follows Spotify for your sessions"
