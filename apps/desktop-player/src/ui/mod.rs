@@ -99,6 +99,10 @@ impl NowPlaying {
                 // The light is set here, not in `render`: a minimized window may not repaint.
                 let light = Light::of(&lock(&light_snapshot), &lock(&light_remote), Instant::now());
                 let updated = this.update(cx, |this, cx| {
+                    // An update's installer is running and needs the exe.
+                    if crate::update::quit_requested() {
+                        cx.quit();
+                    }
                     #[cfg(windows)]
                     {
                         if let Some(badge) = this.badge.as_mut() {

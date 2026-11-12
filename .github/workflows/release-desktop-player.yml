@@ -24,8 +24,10 @@ jobs:
         run: |
           cargo_version=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)
           rc_version=$(sed -n 's/.*"FileVersion", "\(.*\)\\0".*/\1/p' assets/app.rc)
-          echo "Cargo.toml=$cargo_version app.rc=$rc_version"
+          echo "tag=$GITHUB_REF_NAME Cargo.toml=$cargo_version app.rc=$rc_version"
           test "$cargo_version" = "$rc_version"
+          # The manifest says what Cargo.toml says: a tag that disagrees would publish the wrong version.
+          test "$GITHUB_REF_NAME" = "v$cargo_version"
 
       - name: Install system packages
         run: sudo apt-get update && sudo apt-get install -y clang lld llvm nsis osslsigncode zip
@@ -61,9 +63,16 @@ jobs:
           SIGN_PFX_PASSWORD: ${{ secrets.WINDOWS_SIGNING_PFX_PASSWORD }}
         run: tools/package.sh
 
+      - name: Write the update manifest and the fixed-name installer
+        env:
+          # Repository variable PLAYER_MIN_VERSION: set it to force older players to update at once, empty otherwise.
+          MIN_VERSION: ${{ vars.PLAYER_MIN_VERSION }}
+        run: tools/manifest.sh "${{ github.ref_name }}"
+
       - name: Create GitHub release
         uses: softprops/action-gh-release@v2
         with:
           files: |
             apps/desktop-player/dist/*-setup.exe
             apps/desktop-player/dist/*-portable.zip
+            apps/desktop-player/dist/player-latest.json
