@@ -34,6 +34,21 @@ VIAddVersionKey "ProductVersion" "${VERSION}"
 
 Section "Install"
   SetOutPath "$INSTDIR"
+  ; An update starts this installer while the old player is still quitting: wait (up to 20 s) until
+  ; its exe is no longer locked, so it can be replaced, and give up if it never is.
+  StrCpy $0 0
+  wait_for_exe:
+    ClearErrors
+    Delete "$INSTDIR\${ID}.exe"
+    IfErrors 0 exe_is_free
+    IntOp $0 $0 + 1
+    IntCmp $0 40 exe_is_locked 0 exe_is_locked
+    Sleep 500
+    Goto wait_for_exe
+  exe_is_locked:
+    ; Still running after 20 s: stop here rather than install over a locked exe.
+    Abort "${NAME} is still running. Close it and run the installer again."
+  exe_is_free:
   File "/oname=${ID}.exe" "${EXE}"
   WriteUninstaller "$INSTDIR\uninstall.exe"
   CreateShortcut "$SMPROGRAMS\${NAME}.lnk" "$INSTDIR\${ID}.exe"
@@ -56,3 +71,20 @@ Section "Uninstall"
   DeleteRegKey HKCU "Software\${ID}"
   ; Settings and sign-in (%APPDATA%\premiere-ecoute-player, Credential Manager) are kept on purpose.
 SectionEnd
+
+; A silent run is an update (tools/package.sh output run by the player with /S): start the player
+; again, since the finish page that normally offers it is not shown.
+Function .onInstSuccess
+  IfSilent 0 not_silent
+  Sleep 1000
+  Exec "$INSTDIR\${ID}.exe"
+  not_silent:
+FunctionEnd
+
+; A silent update that could not replace the exe leaves the old player in place: start it again if
+; it is not running (a second copy of a running player exits at once, so this is harmless).
+Function .onInstFailed
+  IfSilent 0 not_silent_failed
+  Exec "$INSTDIR\${ID}.exe"
+  not_silent_failed:
+FunctionEnd

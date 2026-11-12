@@ -196,6 +196,10 @@ impl<T: Transport + ?Sized, C: Clock + ?Sized, E: Executor + ?Sized> Session<'_,
                                 info.state == crate::remote_status::SessionState::Active,
                                 std::sync::atomic::Ordering::Relaxed,
                             );
+                            // Unlike the flag above, this one survives a lost link (see `update`).
+                            crate::update::note_session(
+                                info.state != crate::remote_status::SessionState::None,
+                            );
                             lock(status).session = Some(info);
                         }
                         Inbound::Session(_) => {}
