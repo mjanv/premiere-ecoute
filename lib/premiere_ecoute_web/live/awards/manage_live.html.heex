@@ -1,0 +1,135 @@
+<Layouts.app flash={@flash} current_scope={@current_scope} current_page="awards">
+  <div class="max-w-4xl mx-auto px-6 py-12 space-y-6">
+    <.page_header
+      title={gettext("Album of the year %{year}", year: @year)}
+      subtitle={gettext("Your community ranks its top albums of the year, revealed with the Wrapped.")}
+    >
+      <:action :if={@award}>
+        <.status_badge status={badge_status(@award.status)}>{status_label(@award.status)}</.status_badge>
+      </:action>
+    </.page_header>
+
+    <%= if is_nil(@award) do %>
+      <.empty_state
+        icon="hero-trophy"
+        title={gettext("No vote for %{year} yet", year: @year)}
+        description={
+          gettext(
+            "Start from the albums of your sessions of the year, add albums from outside, then open the vote to your viewers."
+          )
+        }
+      >
+        <:action>
+          <.button phx-click="create">{gettext("Prepare the vote")}</.button>
+        </:action>
+      </.empty_state>
+    <% else %>
+      <.card :if={@award.status == :draft}>
+        <.form
+          for={@settings_form}
+          id="award-settings"
+          phx-submit="update_settings"
+          class="grid gap-4 sm:grid-cols-[1fr_8rem_auto] items-end"
+        >
+          <.input field={@settings_form[:title]} type="text" label={gettext("Title")} />
+          <.input field={@settings_form[:top_n]} type="number" min="1" max="10" label={gettext("Top size")} />
+          <.button type="submit" variant="secondary">{gettext("Save")}</.button>
+        </.form>
+      </.card>
+
+      <.card :if={@award.status != :draft}>
+        <div class="flex flex-wrap items-center gap-3">
+          <p class="text-sm text-surface-muted flex-1 min-w-0">
+            {gettext("Ballot link")}: <code id="award-ballot-url" class="text-surface">{@ballot_url}</code>
+          </p>
+          <.button
+            :if={@award.status == :open}
+            variant="danger"
+            phx-click="close"
+            data-confirm={gettext("Close the vote and reveal the results?")}
+          >
+            {gettext("Close and reveal")}
+          </.button>
+        </div>
+        <p :if={@award.closes_at && @award.status == :open} class="text-xs text-surface-muted mt-2">
+          {gettext("Ballots are refused after %{date}", date: Calendar.strftime(@award.closes_at, "%Y-%m-%d %H:%M UTC"))}
+        </p>
+      </.card>
+
+      <.results :if={@results} results={@results} />
+
+      <.card>
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <h2 class="text-lg font-semibold text-surface">
+            {gettext("Nominees")} <span class="text-surface-muted">({length(@award.nominees)})</span>
+          </h2>
+          <div :if={@award.status == :draft} class="flex gap-2">
+            <.button variant="outline" size="sm" phx-click="import_sessions">
+              <.icon name="hero-arrow-down-tray" class="w-4 h-4" /> {gettext("Import my sessions")}
+            </.button>
+            <.button
+              size="sm"
+              phx-click="open"
+              data-confirm={gettext("Nominees cannot change once the vote is open. Open it?")}
+            >
+              {gettext("Open the vote")}
+            </.button>
+          </div>
+        </div>
+
+        <div :if={@award.status == :draft} class="relative mb-4">
+          <.form for={@search_form} id="award-album-search" phx-change="search_albums" phx-submit="search_albums">
+            <.input
+              field={@search_form[:query]}
+              type="text"
+              placeholder={gettext("Add an album from outside the sessions...")}
+              phx-debounce="300"
+            />
+          </.form>
+          <.loading_spinner :if={@search_albums.loading} />
+          <div
+            :if={@search_albums.ok? && @search_albums.result != []}
+            class="mt-2 rounded-lg border border-surface divide-y divide-base-300 max-h-80 overflow-y-auto"
+          >
+            <div :for={album <- @search_albums.result} class="flex items-center justify-between gap-3 p-3">
+              <.album_display album={album} size="sm" show_metadata={true} class="flex-1 min-w-0" />
+              <.button size="xs" phx-click="add_album" phx-value-album_id={Map.get(album.provider_ids, :spotify)}>
+                {gettext("Add")}
+              </.button>
+            </div>
+          </div>
+        </div>
+
+        <%= if @award.nominees == [] do %>
+          <.empty_state
+            icon="hero-musical-note"
+            size="sm"
+            title={gettext("No nominees yet")}
+            description={gettext("Import the albums of your sessions of the year, or search for albums above.")}
+          />
+        <% else %>
+          <ul class="space-y-2">
+            <li :for={nominee <- @award.nominees}>
+              <.nominee_row nominee={nominee}>
+                <span :if={nominee.viewer_score} class="text-xs text-surface-muted">
+                  {:erlang.float_to_binary(nominee.viewer_score, decimals: 1)}
+                </span>
+                <span :if={nominee.source == :outside} class="badge badge-sm badge-ghost">{gettext("outside")}</span>
+                <.button
+                  :if={@award.status == :draft}
+                  variant="icon"
+                  size="xs"
+                  aria-label={gettext("Remove")}
+                  phx-click="remove_nominee"
+                  phx-value-id={nominee.id}
+                >
+                  <.icon name="hero-x-mark" class="w-4 h-4" />
+                </.button>
+              </.nominee_row>
+            </li>
+          </ul>
+        <% end %>
+      </.card>
+    <% end %>
+  </div>
+</Layouts.app>

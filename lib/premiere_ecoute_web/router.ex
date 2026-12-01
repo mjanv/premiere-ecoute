@@ -170,6 +170,19 @@ defmodule PremiereEcouteWeb.Router do
     end
   end
 
+  scope "/awards", PremiereEcouteWeb.Awards do
+    pipe_through [:browser, :require_authenticated_user]
+
+    live_session :awards_streamer, on_mount: [{UserAuth, :streamer}] do
+      live "/", ManageLive, :index
+      live "/:year", ManageLive, :show
+    end
+
+    live_session :awards_viewer, on_mount: [{UserAuth, :viewer}] do
+      live "/:username/:year", BallotLive, :show
+    end
+  end
+
   scope "/wantlist", PremiereEcouteWeb.Wantlist do
     pipe_through [:browser, :require_authenticated_user]
 

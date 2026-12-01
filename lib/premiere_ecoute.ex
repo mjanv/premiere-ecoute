@@ -10,6 +10,7 @@ defmodule PremiereEcoute do
     exports: [
       {Apis, except: []},
       {Automations, except: []},
+      {Awards, except: []},
       {Analytics, except: []},
       {Accounts, except: []},
       {Billboard, except: []},
