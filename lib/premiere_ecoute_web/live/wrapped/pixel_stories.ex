@@ -80,9 +80,14 @@ defmodule PremiereEcouteWeb.Wrapped.PixelStories do
     """
   end
 
-  # A card as the hook draws it: its type and its data, with covers and avatars served by the image proxy
+  # A card as the hook draws it: its type, its data with covers and avatars served by the image proxy,
+  # and the dominant colours of its cover
   defp pixel(card) do
-    %{type: card["type"], data: card |> Map.get("data", %{}) |> proxied() |> sessions()}
+    %{
+      type: card["type"],
+      data: card |> Map.get("data", %{}) |> proxied() |> sessions(),
+      colors: get_in(card, ["appearance", "colors"]) || []
+    }
   end
 
   defp proxied(%{} = map),
