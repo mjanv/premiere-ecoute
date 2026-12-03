@@ -14,6 +14,9 @@ defmodule PremiereEcouteWeb.Wrapped.PixelStories do
 
   alias PremiereEcouteWeb.Wrapped.Stories
 
+  # Keys of the card data holding a picture to serve through the image proxy
+  @images ~w(cover_url avatar_url)
+
   attr :year, :integer, required: true
   attr :cards, :list, required: true, doc: "cards of a recap, as stored (string keys)"
   attr :owner, :string, default: nil, doc: "name of the viewer, on a shared replay"
@@ -74,27 +77,24 @@ defmodule PremiereEcouteWeb.Wrapped.PixelStories do
     """
   end
 
-  # A card as the hook draws it: its type and its data, with covers served by the image proxy
+  # A card as the hook draws it: its type and its data, with covers and avatars served by the image proxy
   defp pixel(card) do
     %{type: card["type"], data: card |> Map.get("data", %{}) |> proxied() |> sessions()}
   end
 
   defp proxied(%{} = map),
-    do: Map.new(map, fn {key, value} -> {key, if(key == "cover_url", do: proxy_url(value), else: proxied(value))} end)
+    do: Map.new(map, fn {key, value} -> {key, if(key in @images, do: proxy_url(value), else: proxied(value))} end)
 
   defp proxied(list) when is_list(list), do: Enum.map(list, &proxied/1)
   defp proxied(value), do: value
 
   # Plurals are resolved here: the hook only draws text
-  defp sessions(%{"rooms" => rooms} = data) do
-    Map.put(
-      data,
-      "rooms",
-      Enum.map(rooms, &Map.put(&1, "label", ngettext("%{count} session", "%{count} sessions", &1["sessions"])))
-    )
-  end
+  defp sessions(%{"streamer" => streamer} = data),
+    do: put_in(data["streamer"]["label"], together(streamer["sessions"]))
 
   defp sessions(data), do: data
+
+  defp together(sessions), do: ngettext("%{count} session together", "%{count} sessions together", sessions)
 
   defp labels do
     %{
@@ -109,6 +109,8 @@ defmodule PremiereEcouteWeb.Wrapped.PixelStories do
       every_cover: gettext("Every cover, in order"),
       busiest_month: gettext("Your busiest month"),
       where_listened: gettext("Where you listened"),
+      there_before: gettext("You were there"),
+      there_after: gettext("of the time"),
       started_with: gettext("It started with"),
       album_of_year: gettext("Your album of the year"),
       right_behind: gettext("Right behind"),
@@ -141,13 +143,14 @@ defmodule PremiereEcouteWeb.Wrapped.PixelStories do
   defp summary(%{"type" => "your_months", "data" => data}),
     do: [gettext("Your busiest month") <> ": " <> Stories.month(data["busiest"])]
 
-  defp summary(%{"type" => "your_rooms", "data" => %{"rooms" => rooms}}) do
-    [
+  defp summary(%{"type" => "your_rooms", "data" => %{"streamer" => %{"share" => share} = streamer}}) when is_integer(share),
+    do: [
       gettext("Where you listened") <>
-        ": " <>
-        Enum.map_join(rooms, ", ", &"#{&1["name"]} (#{ngettext("%{count} session", "%{count} sessions", &1["sessions"])})")
+        ": " <> streamer["name"] <> ", " <> gettext("you were there %{share}% of the time", share: share)
     ]
-  end
+
+  defp summary(%{"type" => "your_rooms", "data" => %{"streamer" => streamer}}),
+    do: [gettext("Where you listened") <> ": " <> streamer["name"] <> ", " <> together(streamer["sessions"])]
 
   defp summary(%{"type" => "first_vote", "data" => data}),
     do: [gettext("It started with") <> ": " <> named(data["album"]) <> ", " <> data["date"]]

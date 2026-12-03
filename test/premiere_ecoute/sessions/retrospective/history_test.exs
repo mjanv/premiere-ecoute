@@ -395,4 +395,46 @@ defmodule PremiereEcoute.Sessions.Retrospective.HistoryTest do
       refute voter.id in History.list_voter_ids(Date.utc_today().year)
     end
   end
+
+  describe "count_sessions_by_year/2" do
+    import PremiereEcoute.Wrapped.WrappedFixtures, only: [listened: 4, listened_single: 4]
+
+    setup do
+      {:ok, streamer: user_fixture(%{role: :streamer})}
+    end
+
+    test "counts the album and single sessions a streamer started during the year", %{streamer: streamer} do
+      listened(streamer, 901, ["8"], [])
+      listened(streamer, 902, ["8"], visibility: :private)
+      listened_single(streamer, 901, "8", [])
+
+      assert History.count_sessions_by_year(streamer, Date.utc_today().year) == 3
+    end
+
+    test "ignores the sessions of other years", %{streamer: streamer} do
+      listened(streamer, 901, ["8"], voted_at: ~U[2025-12-31 23:59:59Z])
+
+      assert History.count_sessions_by_year(streamer, 2025) == 1
+      assert History.count_sessions_by_year(streamer, 2026) == 0
+    end
+
+    test "ignores the sessions of other streamers", %{streamer: streamer} do
+      listened(user_fixture(%{role: :streamer}), 901, ["8"], [])
+
+      assert History.count_sessions_by_year(streamer, Date.utc_today().year) == 0
+    end
+
+    test "ignores sessions that are neither album nor single sessions", %{streamer: streamer} do
+      {:ok, _} = ListeningSession.create(%{user_id: streamer.id, source: :free, started_at: DateTime.utc_now(:second)})
+      {:ok, _} = ListeningSession.create(%{user_id: streamer.id, source: :playlist, started_at: DateTime.utc_now(:second)})
+
+      assert History.count_sessions_by_year(streamer, Date.utc_today().year) == 0
+    end
+
+    test "ignores sessions that never started", %{streamer: streamer} do
+      {:ok, _} = ListeningSession.create(%{user_id: streamer.id, source: :album})
+
+      assert History.count_sessions_by_year(streamer, Date.utc_today().year) == 0
+    end
+  end
 end

@@ -19,9 +19,10 @@ const START_SETTLED_S = 6.4;
 
 const reducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-// Every cover a card mentions, however deep
+// Every picture a card mentions (covers and avatars), however deep
+const PICTURES = ["cover_url", "avatar_url"];
 const coverUrls = (value) =>
-  value && typeof value === "object" ? Object.entries(value).flatMap(([key, item]) => (key === "cover_url" && item ? [item] : coverUrls(item))) : [];
+  value && typeof value === "object" ? Object.entries(value).flatMap(([key, item]) => (PICTURES.includes(key) && item ? [item] : coverUrls(item))) : [];
 
 export const WrappedPlayerPixel = {
   mounted() {

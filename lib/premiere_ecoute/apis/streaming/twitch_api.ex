@@ -97,6 +97,7 @@ defmodule PremiereEcoute.Apis.Streaming.TwitchApi do
 
     # Users
     @callback get_user_profile(access_token :: String.t()) :: {:ok, map()} | {:error, term()}
+    @callback get_user(user_id :: String.t()) :: {:ok, map() | nil} | {:error, term()}
   end
 
   @doc """
@@ -199,6 +200,7 @@ defmodule PremiereEcoute.Apis.Streaming.TwitchApi do
 
   # Users
   defdelegate get_user_profile(access_token), to: __MODULE__.Users
+  defdelegate get_user(user_id), to: __MODULE__.Users
 
   # Rewards
   defdelegate create_reward(scope, attrs), to: __MODULE__.Rewards

@@ -97,7 +97,7 @@ defmodule PremiereEcouteWeb.Wrapped.WrappedLiveTest do
         %{"type" => "your_months", "data" => %{"months" => [0, 1, 0, 0, 3, 0, 0, 0, 0, 0, 1, 0], "busiest" => 5}},
         %{
           "type" => "your_rooms",
-          "data" => %{"rooms" => [%{"name" => "ana", "sessions" => 3}, %{"name" => "ben", "sessions" => 1}]}
+          "data" => %{"streamer" => %{"name" => "ana", "sessions" => 3, "total" => 9, "share" => 33, "avatar_url" => nil}}
         },
         %{"type" => "first_vote", "data" => %{"album" => album, "date" => "#{@year}-03-12"}},
         %{"type" => "top_album", "data" => %{"album" => album}},
@@ -113,7 +113,7 @@ defmodule PremiereEcouteWeb.Wrapped.WrappedLiveTest do
       {:ok, lv, html} = conn |> log_in_user(user) |> live(~p"/wrapped/#{@year}")
 
       assert has_element?(lv, ".wrapped-your-months .is-busiest", "3")
-      assert has_element?(lv, ".wrapped-your-rooms li", "3 sessions")
+      assert has_element?(lv, ".wrapped-your-rooms .wrapped-room-share", "33")
       assert has_element?(lv, ".wrapped-first-vote .wrapped-date", "12 March")
       assert has_element?(lv, ".wrapped-top-album .wrapped-hero-score", "9.5")
       assert has_element?(lv, ".wrapped-next-albums li:nth-child(2)")

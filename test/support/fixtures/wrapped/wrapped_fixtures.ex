@@ -119,6 +119,7 @@ defmodule PremiereEcoute.Wrapped.WrappedFixtures do
     {:ok, session} =
       %{
         user_id: streamer.id,
+        started_at: opts[:voted_at] || DateTime.utc_now(:second),
         visibility: opts[:visibility] || :protected,
         vote_options: opts[:vote_options] || Enum.map(0..10, &Integer.to_string/1)
       }
