@@ -53,7 +53,8 @@ export class Screen {
   resize() {
     const box = this.canvas.parentElement;
     const ratio = Math.min(window.devicePixelRatio || 1, 2);
-    const unit = Math.min(MAX_UNIT, Math.max(MIN_UNIT, Math.round((box.clientWidth * ratio) / COLS)));
+    // An export draws at a fixed size, whatever the stage
+    const unit = this.exportUnit || Math.min(MAX_UNIT, Math.max(MIN_UNIT, Math.round((box.clientWidth * ratio) / COLS)));
     const h = Math.max(180, Math.round((COLS * box.clientHeight) / Math.max(1, box.clientWidth)));
     if (h === this.h && unit === this.unit) return;
 
@@ -162,6 +163,21 @@ export class Screen {
   }
 
   // Keeps the frame on screen, to dissolve it into the next scene
+  // Draws one frame at `unit` device pixels per grid pixel and returns it as a PNG blob.
+  // The next frame goes back to the size of the stage.
+  png(unit, draw) {
+    this.exportUnit = unit;
+    try {
+      this.begin();
+      draw(this);
+      this.compose();
+      // toBlob copies the bitmap at once: redrawing the canvas afterwards does not change the picture
+      return new Promise((resolve) => this.canvas.toBlob(resolve, "image/png"));
+    } finally {
+      this.exportUnit = null;
+    }
+  }
+
   snapshot() {
     this.oldCtx.clearRect(0, 0, this.oldCanvas.width, this.oldCanvas.height);
     this.oldCtx.drawImage(this.canvas, 0, 0);

@@ -69,6 +69,7 @@ defmodule PremiereEcouteWeb.Wrapped.PixelStories do
             {gettext("Share")}
           </button>
           <.link :if={!@share_url} navigate={~p"/wrapped/#{@year}"} class="wrapped-pixel-button">{gettext("See yours")}</.link>
+          <button type="button" class="wrapped-pixel-button wrapped-pixel-ghost" data-save>{gettext("Save")}</button>
           <button type="button" class="wrapped-pixel-button wrapped-pixel-ghost" data-replay>{gettext("Replay")}</button>
         </div>
 
