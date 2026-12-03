@@ -53,6 +53,8 @@ export const WrappedPlayerPixel = {
     this.paused = false;
     this.begun = false;
     this.reduced = reducedMotion();
+    // Off, the progress bar still fills but the viewer moves to the next card
+    this.autoplay = el.dataset.autoplay !== "false";
 
     // Preview URLs arrive once the page is live: they are signed, short-lived and never rendered
     this.handleEvent("wrapped:previews", ({ urls }) => {
@@ -104,7 +106,7 @@ export const WrappedPlayerPixel = {
       if (this.index >= 0 && !this.paused && !this.held && !this.reduced && this.frozen === undefined) {
         this.elapsed += delta;
         const length = scene(this.cards[this.index]).duration * 1000;
-        if (this.elapsed >= length && this.index < this.cards.length - 1) this.show(this.index + 1);
+        if (this.autoplay && this.elapsed >= length && this.index < this.cards.length - 1) this.show(this.index + 1);
       }
       this.draw(now);
     };

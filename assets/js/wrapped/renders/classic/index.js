@@ -21,6 +21,8 @@ export const WrappedPlayer = {
     this.animations = [];
     this.exits = new Map();
     this.reduced = reducedMotion();
+    // Off, the progress bar still fills but the viewer moves to the next card
+    this.autoplay = el.dataset.autoplay !== "false";
     this.sound = new Sound();
     this.hasSound = false;
     this.begun = false;
@@ -84,7 +86,7 @@ export const WrappedPlayer = {
 
       this.elapsed = Math.min(this.elapsed + delta, CARD_MS);
       this.bars[this.index].style.transform = `scaleX(${this.elapsed / CARD_MS})`;
-      if (this.elapsed >= CARD_MS && this.index < this.cards.length - 1) this.show(this.index + 1);
+      if (this.autoplay && this.elapsed >= CARD_MS && this.index < this.cards.length - 1) this.show(this.index + 1);
     };
   },
 
