@@ -39,6 +39,10 @@ defmodule PremiereEcoute.Wrapped do
 
   defdelegate previews(cards), to: ResolvePreviews
 
+  @doc "Whether the cards move on by themselves, from the `:autoplay` option of the Wrapped config (on by default)."
+  @spec autoplay?() :: boolean()
+  def autoplay?, do: Application.get_env(:premiere_ecoute, __MODULE__, []) |> Keyword.get(:autoplay, true)
+
   defdelegate viewed(recap, render \\ nil), to: TrackUsage
   defdelegate shared(recap, render \\ nil), to: TrackUsage
 end

@@ -19,6 +19,7 @@ defmodule PremiereEcouteWeb.Wrapped.Stories do
   attr :owner, :string, default: nil, doc: "name of the viewer, on a shared replay"
   attr :share_url, :string, default: nil, doc: "public URL of the recap, for its owner"
   attr :exit_to, :string, default: "/"
+  attr :autoplay, :boolean, default: true, doc: "whether the cards move on by themselves"
   attr :render, :map, default: %{id: :classic, hook: "WrappedPlayer"}, doc: "render playing the cards: its id and its JS hook"
 
   @spec stories(map()) :: Phoenix.LiveView.Rendered.t()
@@ -31,6 +32,7 @@ defmodule PremiereEcouteWeb.Wrapped.Stories do
       phx-update="ignore"
       data-render={@render.id}
       data-share-url={@share_url}
+      data-autoplay={to_string(@autoplay)}
     >
       <canvas class="wrapped-bg" data-bg aria-hidden="true"></canvas>
       <div class="wrapped-grain" aria-hidden="true"></div>

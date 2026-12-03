@@ -166,6 +166,7 @@ defmodule PremiereEcouteWeb.Wrapped.WrappedLive do
       cards={@cards}
       owner={@owner}
       share_url={@share_url}
+      autoplay={Wrapped.autoplay?()}
       exit_to={exit_to(@live_action)}
     />
     """
