@@ -118,6 +118,15 @@
   box-shadow: none;
 }
 
+/* The share, save and replay buttons of the last poster share one row */
+.wrapped-pixel-actions .wrapped-pixel-button {
+  flex: 1 1 auto;
+  padding: 0 calc(var(--px) * 2);
+  font-size: calc(var(--px) * 5);
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+
 .wrapped-pixel-begin {
   position: absolute;
   left: calc(var(--px) * 6);
@@ -131,7 +140,6 @@
   bottom: calc(var(--px) * 5);
   z-index: 4;
   display: flex;
-  flex-wrap: wrap;
   gap: calc(var(--px) * 4);
 }
 

@@ -89,7 +89,7 @@ defmodule PremiereEcouteWeb.Wrapped.WrappedLive do
   defp load(socket, :demo, params) do
     {:ok,
      socket
-     |> assign(state: :ready, cards: Wrapped.demo_cards(), share_url: url(~p"/"))
+     |> assign(state: :ready, cards: Wrapped.demo_cards(), share_url: url(~p"/wrapped/#{socket.assigns.year}/preview"))
      |> assign_render(params, nil)
      |> assign_previews()}
   end
