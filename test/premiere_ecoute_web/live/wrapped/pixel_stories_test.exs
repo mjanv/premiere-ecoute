@@ -50,7 +50,7 @@ defmodule PremiereEcouteWeb.Wrapped.PixelStoriesTest do
       assert [%{"type" => "year_in_music", "data" => %{"albums" => 12, "minutes" => 540}} = first, %{"type" => "recap"}] =
                html |> data("cards") |> Jason.decode!()
 
-      assert Map.keys(first) == ["data", "type"]
+      assert Map.keys(first) == ["colors", "data", "type"]
     end
 
     test "serves every cover through the image proxy, however deep" do
