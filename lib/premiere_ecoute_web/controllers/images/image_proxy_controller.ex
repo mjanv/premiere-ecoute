@@ -19,6 +19,7 @@ defmodule PremiereEcouteWeb.Images.ImageProxyController do
     cdn-images.dzcdn.net
     api.deezer.com
     resources.tidal.com
+    static-cdn.jtvnw.net
   )
 
   @doc """

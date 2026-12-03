@@ -164,12 +164,23 @@ defmodule PremiereEcouteWeb.Wrapped.Stories do
   defp card(%{card: %{"type" => "your_rooms"}} = assigns) do
     ~H"""
     <h2 class="wrapped-label" data-in="up">{gettext("Where you listened")}</h2>
-    <ol class="wrapped-rooms">
-      <li :for={room <- @card["data"]["rooms"]} data-in="left">
-        <b>{room["name"]}</b>
-        <span>{ngettext("%{count} session", "%{count} sessions", room["sessions"])}</span>
-      </li>
-    </ol>
+    <div class="wrapped-room-avatar" data-in="hero">
+      <img
+        :if={@card["data"]["streamer"]["avatar_url"]}
+        src={proxy_url(@card["data"]["streamer"]["avatar_url"])}
+        alt=""
+        loading="eager"
+        draggable="false"
+      />
+      <span :if={!@card["data"]["streamer"]["avatar_url"]} aria-hidden="true">{initial(@card["data"]["streamer"]["name"])}</span>
+    </div>
+    <p class="wrapped-room-name" data-in="up">{@card["data"]["streamer"]["name"]}</p>
+    <p :if={@card["data"]["streamer"]["share"]} class="wrapped-room-share" data-in="up">
+      {gettext("You were there")} <b><span data-count>{@card["data"]["streamer"]["share"]}</span>%</b> {gettext("of the time")}
+    </p>
+    <p :if={!@card["data"]["streamer"]["share"]} class="wrapped-room-share" data-in="up">
+      {ngettext("%{count} session together", "%{count} sessions together", @card["data"]["streamer"]["sessions"])}
+    </p>
     """
   end
 
@@ -363,6 +374,8 @@ defmodule PremiereEcouteWeb.Wrapped.Stories do
     <span class={["wrapped-score", @class]}>{format(@value)}</span>
     """
   end
+
+  defp initial(name), do: name |> String.first() |> String.upcase()
 
   @doc "Name of a month, from 1 to 12."
   @spec month(1..12) :: String.t()

@@ -75,6 +75,18 @@ defmodule PremiereEcouteWeb.Images.ImageProxyControllerTest do
       assert conn.status == 502
     end
 
+    test "serves Twitch avatars", %{conn: conn} do
+      Req.Test.stub(ImageProxyController, fn conn ->
+        conn
+        |> Plug.Conn.put_resp_header("content-type", "image/png")
+        |> Plug.Conn.send_resp(200, @image_body)
+      end)
+
+      conn = get(conn, ~p"/img?url=#{"https://static-cdn.jtvnw.net/jtv_user_pictures/ana-profile_image-300x300.png"}")
+
+      assert conn.status == 200
+    end
+
     test "disallowed host returns 400", %{conn: conn} do
       conn = get(conn, ~p"/img?url=https://evil.com/steal.jpg")
 

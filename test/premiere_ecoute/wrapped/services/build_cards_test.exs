@@ -52,7 +52,8 @@ defmodule PremiereEcoute.Wrapped.Services.BuildCardsTest do
     test "leaves out the cards with too little to show" do
       listens = for n <- 1..3, do: album_listen(3, %{name: "Album #{n}", score: 8.0})
 
-      assert listens |> BuildCards.cards() |> Enum.map(& &1.type) == ~w(year_in_music first_vote top_album next_albums recap)a
+      assert listens |> BuildCards.cards() |> Enum.map(& &1.type) ==
+               ~w(year_in_music your_rooms first_vote top_album next_albums recap)a
     end
 
     test "builds nothing below 3 albums, whatever the singles and the tracks" do

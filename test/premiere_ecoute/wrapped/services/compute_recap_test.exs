@@ -31,9 +31,14 @@ defmodule PremiereEcoute.Wrapped.Services.ComputeRecapTest do
       assert {:ok, %Recap{} = recap} = ComputeRecap.compute(viewer, @year)
 
       assert Enum.map(recap.cards, & &1["type"]) ==
-               ~w(year_in_music cover_wall first_vote top_album next_albums top_track next_tracks top_single you_and_chat recap)
+               ~w(year_in_music cover_wall your_rooms first_vote top_album next_albums top_track next_tracks top_single you_and_chat recap)
 
       assert %{"data" => %{"albums" => 5, "minutes" => 32}, "appearance" => %{"colors" => []}} = hd(recap.cards)
+
+      # Every session of the streamer, private one included; no Twitch account, so no avatar
+      assert %{"data" => %{"streamer" => %{"sessions" => 6, "total" => 6, "share" => 100, "avatar_url" => nil}}} =
+               Enum.find(recap.cards, &(&1["type"] == "your_rooms"))
+
       assert {recap.user_id, recap.year, recap.version} == {viewer.id, @year, Recap.version()}
       assert DateTime.diff(DateTime.utc_now(), recap.computed_at) < 5
       assert Recap.current(viewer, @year).id == recap.id

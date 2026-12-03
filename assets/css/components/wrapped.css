@@ -130,7 +130,6 @@
 .wrapped-label,
 .wrapped-figure small,
 .wrapped-months span,
-.wrapped-rooms span,
 .wrapped-duel dt,
 .wrapped-stats dt {
   font-size: 3.2cqw;
@@ -595,41 +594,63 @@
   color: var(--ink);
 }
 
-/* Rooms: streamer names, the first one loudest */
+/* Rooms: the streamer the viewer listened with the most, and the share of their sessions */
 
 .wrapped-your-rooms {
-  gap: 5cqh;
+  gap: 3cqh;
 }
 
-.wrapped-rooms {
-  display: flex;
-  flex-direction: column;
-  gap: 3.4cqh;
+.wrapped-room-avatar {
+  display: grid;
+  place-items: center;
+  width: min(58cqw, 32cqh);
+  aspect-ratio: 1;
+  margin: 3cqh 0 1cqh 3cqw;
+  border-radius: 50%;
+  overflow: hidden;
+  background: var(--ink-soft);
+  box-shadow:
+    0 0 0 1.2cqw var(--ink),
+    0 5cqw 14cqw rgb(0 0 0 / 0.55);
 }
 
-.wrapped-rooms li {
-  display: flex;
-  flex-direction: column;
-  gap: 0.8cqh;
-  min-width: 0;
+.wrapped-room-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
-.wrapped-rooms b {
-  font-size: 9cqw;
+.wrapped-room-avatar span {
+  font-size: 30cqw;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--ink);
+}
+
+.wrapped-room-name {
+  font-size: 15cqw;
   font-weight: 700;
   line-height: 0.95;
   letter-spacing: -0.04em;
   overflow-wrap: anywhere;
-  color: var(--ink-soft);
-}
-
-.wrapped-rooms li:first-child b {
-  font-size: 17cqw;
   color: var(--ink);
 }
 
-.wrapped-rooms span {
+.wrapped-room-share {
+  font-size: 5cqw;
+  font-weight: 600;
+  line-height: 1.2;
   color: var(--ink-soft);
+}
+
+.wrapped-room-share b {
+  display: block;
+  font-size: 30cqw;
+  font-weight: 700;
+  line-height: 0.85;
+  letter-spacing: -0.08em;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
 }
 
 /* You and the chat: ≠ on top, = below, scores face to face */

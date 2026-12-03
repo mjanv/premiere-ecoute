@@ -49,4 +49,32 @@ defmodule PremiereEcoute.Apis.Streaming.TwitchApi.UsersTest do
              }
     end
   end
+
+  describe "get_user/1" do
+    setup do
+      PremiereEcouteCore.Cache.put(:tokens, :twitch, "app_token")
+
+      :ok
+    end
+
+    test "gets a Twitch user by id with the application token" do
+      ApiMock.expect(
+        TwitchApi,
+        path: {:get, "/helix/users"},
+        headers: [{"authorization", "Bearer app_token"}],
+        params: %{"id" => "141981764"},
+        response: "twitch_api/users/get_users/response.json",
+        status: 200
+      )
+
+      assert {:ok, %{"login" => "twitchdev", "profile_image_url" => "https://static-cdn.jtvnw.net/" <> _}} =
+               TwitchApi.get_user("141981764")
+    end
+
+    test "returns nil for an unknown user" do
+      Req.Test.expect(TwitchApi, fn conn -> Req.Test.json(conn, %{"data" => []}) end)
+
+      assert TwitchApi.get_user("0") == {:ok, nil}
+    end
+  end
 end

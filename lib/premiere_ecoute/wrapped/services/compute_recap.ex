@@ -13,6 +13,7 @@ defmodule PremiereEcoute.Wrapped.Services.ComputeRecap do
   alias PremiereEcoute.Wrapped.Listens
   alias PremiereEcoute.Wrapped.Recap
   alias PremiereEcoute.Wrapped.Services.BuildCards
+  alias PremiereEcoute.Wrapped.Services.ResolveRooms
   alias PremiereEcoute.Wrapped.Workers
 
   @doc "PubSub topic notified with `{:wrapped_computed, recap}` when the recap of a user is ready."
@@ -26,7 +27,7 @@ defmodule PremiereEcoute.Wrapped.Services.ComputeRecap do
   """
   @spec compute(User.t(), integer()) :: {:ok, Recap.t()} | {:error, Ecto.Changeset.t()}
   def compute(%User{} = user, year) do
-    cards = user |> Listens.all(year) |> BuildCards.cards()
+    cards = user |> Listens.all(year) |> BuildCards.cards() |> ResolveRooms.resolve(year)
     attrs = %{cards: cards, version: Recap.version(), computed_at: DateTime.utc_now(:second)}
 
     with {:ok, recap} <- Recap.store(user.id, year, attrs) do
