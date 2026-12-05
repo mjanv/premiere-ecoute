@@ -1,6 +1,6 @@
 defmodule PremiereEcoute.Wrapped do
   @moduledoc """
-  Viewer Wrapped: a yearly recap of the albums and singles a viewer voted on.
+  Viewer Wrapped: a yearly recap of the albums and singles a viewer voted on. Streamers get the year of their sessions (`streamer_year/2`).
 
   Read-only over Sessions and Discography. A recap is computed once in the background, stored as a frozen JSON snapshot (`PremiereEcoute.Wrapped.Recap`) and only rendered by the page.
   """
@@ -12,6 +12,7 @@ defmodule PremiereEcoute.Wrapped do
   alias PremiereEcoute.Wrapped.Services.ComputeRecap
   alias PremiereEcoute.Wrapped.Services.ResolvePreviews
   alias PremiereEcoute.Wrapped.Services.TrackUsage
+  alias PremiereEcoute.Wrapped.StreamerYear
 
   defdelegate year?(year), to: Recap
   defdelegate version(), to: Recap
@@ -38,6 +39,8 @@ defmodule PremiereEcoute.Wrapped do
   defdelegate demo_cards(), to: BuildCards
 
   defdelegate previews(cards), to: ResolvePreviews
+
+  defdelegate streamer_year(streamer, year), to: StreamerYear, as: :build
 
   @doc "Whether the cards move on by themselves, from the `:autoplay` option of the Wrapped config (on by default)."
   @spec autoplay?() :: boolean()

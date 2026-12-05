@@ -12,6 +12,7 @@ defmodule PremiereEcoute.Wrapped.Listens do
   alias PremiereEcoute.Sessions
   alias PremiereEcoute.Wrapped.Listen
   alias PremiereEcoute.Wrapped.Listen.Result
+  alias PremiereEcoute.Wrapped.Scale
 
   @doc """
   Lists what a user voted on during a year, oldest vote first: one listen per album, per rated track of these albums, and per single.
@@ -51,7 +52,7 @@ defmodule PremiereEcoute.Wrapped.Listens do
   end
 
   defp session_listen([%{vote_options: options} = first | _] = votes, report) do
-    scale = scale(options)
+    scale = Scale.of(options)
     {album_votes, track_votes} = Enum.split_with(votes, &(&1.scope == :album))
     averages = report |> track_summaries() |> Map.new(&{&1["track_id"], &1})
 
@@ -60,7 +61,7 @@ defmodule PremiereEcoute.Wrapped.Listens do
         for vote <- track_votes do
           %{
             track_id: vote.track_id,
-            score: normalize(vote.value, scale),
+            score: Scale.normalize(vote.value, scale),
             chat_score: chat_score(averages[vote.track_id], scale),
             voted_at: vote.voted_at
           }
@@ -84,33 +85,12 @@ defmodule PremiereEcoute.Wrapped.Listens do
   defp track_summaries(_report), do: []
 
   # Album vote first, else the average of the track votes
-  defp session_score([%{value: value} | _], _tracks, scale), do: normalize(value, scale)
+  defp session_score([%{value: value} | _], _tracks, scale), do: Scale.normalize(value, scale)
   defp session_score([], [], _scale), do: nil
   defp session_score([], tracks, _scale), do: tracks |> Enum.map(& &1.score) |> mean()
 
-  defp chat_score(%{"viewer_score" => score}, scale) when is_number(score), do: normalize(score, scale)
+  defp chat_score(%{"viewer_score" => score}, scale) when is_number(score), do: Scale.normalize(score, scale)
   defp chat_score(_summary, _scale), do: nil
-
-  # The highest option of a numeric scale, `nil` for text scales and scales that do not fit on /10
-  defp scale(options) do
-    with [_ | _] <- options,
-         parsed = Enum.map(options, &Integer.parse/1),
-         true <- Enum.all?(parsed, &match?({_, ""}, &1)),
-         max when max in 1..10 <- parsed |> Enum.map(&elem(&1, 0)) |> Enum.max() do
-      max
-    else
-      _ -> nil
-    end
-  end
-
-  defp normalize(value, scale) when is_binary(value) do
-    case Float.parse(value) do
-      {number, ""} -> normalize(number, scale)
-      _ -> nil
-    end
-  end
-
-  defp normalize(value, scale), do: Float.round(value / scale * 10, 1)
 
   defp mean(values) do
     case Enum.reject(values, &is_nil/1) do

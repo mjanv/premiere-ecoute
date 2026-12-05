@@ -759,6 +759,54 @@ defmodule PremiereEcoute.Sessions.Retrospective.History do
     )
   end
 
+  @doc "Lists the album and single sessions a streamer started during a year, oldest first, with their album (artists and tracks) or single (artists) and report."
+  @spec list_sessions_by_year(User.t(), integer()) :: [ListeningSession.t()]
+  def list_sessions_by_year(%User{id: streamer_id}, year) do
+    streamer_id
+    |> streamer_sessions(year)
+    |> order_by([s], asc: s.started_at)
+    |> preload([:report, album: [:artists, :tracks], single: [:artists]])
+    |> Repo.all()
+  end
+
+  @doc "Counts the votes of the chat (the streamer's own left out) in the album and single sessions a streamer started during a year, and the viewers who cast them."
+  @spec count_chat_votes_by_year(User.t(), integer()) :: %{votes: integer(), voters: integer()}
+  def count_chat_votes_by_year(%User{id: streamer_id}, year) do
+    Repo.one(
+      from v in Vote,
+        join: s in subquery(streamer_sessions(streamer_id, year)),
+        on: v.session_id == s.id,
+        where: v.is_streamer == false,
+        select: %{votes: count(v.id), voters: count(v.viewer_id, :distinct)}
+    )
+  end
+
+  @doc """
+  Counts the votes in each album and single session a streamer started during a year.
+
+  Gives, by session id, the viewers of the chat who voted and the votes the streamer cast. A session without any vote is left out.
+  """
+  @spec count_votes_by_session(User.t(), integer()) :: %{integer() => %{voters: integer(), streamer: integer()}}
+  def count_votes_by_session(%User{id: streamer_id}, year) do
+    from(v in Vote,
+      join: s in subquery(streamer_sessions(streamer_id, year)),
+      on: v.session_id == s.id,
+      group_by: v.session_id,
+      select: {v.session_id, filter(count(v.viewer_id, :distinct), not v.is_streamer), filter(count(v.id), v.is_streamer)}
+    )
+    |> Repo.all()
+    |> Map.new(fn {session_id, voters, streamer} -> {session_id, %{voters: voters, streamer: streamer}} end)
+  end
+
+  defp streamer_sessions(streamer_id, year) do
+    {from, to} = year_bounds(year)
+
+    from s in ListeningSession,
+      where: s.user_id == ^streamer_id,
+      where: s.source in [:album, :track],
+      where: s.started_at >= ^from and s.started_at < ^to
+  end
+
   defp year_bounds(year),
     do: {DateTime.new!(Date.new!(year, 1, 1), ~T[00:00:00]), DateTime.new!(Date.new!(year + 1, 1, 1), ~T[00:00:00])}
 end

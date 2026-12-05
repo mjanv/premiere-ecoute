@@ -187,6 +187,7 @@ defmodule PremiereEcouteWeb.Router do
     live_session :wrapped_shared, on_mount: [{UserAuth, :current_scope}] do
       live "/:year/preview", WrappedLive, :preview
       live "/:year/s/:share_token", WrappedLive, :shared
+      live "/:year/streamers/:username", StreamerLive, :show
       live "/:year", WrappedLive, :own
     end
   end
