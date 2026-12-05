@@ -23,6 +23,14 @@ jobs:
           elixir-version: '1.20.5'
           otp-version: '29.1'
 
+      # Ortex (ONNX runtime NIF) needs Rust. Pinned: the `ort` crate does not build on Rust >= 1.100 yet.
+      # Keep in sync with RUST_VERSION in the Dockerfile.
+      - name: Set up Rust
+        run: |
+          rustup toolchain install 1.99.0 --profile minimal
+          rustup default 1.99.0
+          rustc --version
+
       - name: Restore dependencies cache
         uses: actions/cache@v4
         with:

@@ -92,6 +92,7 @@ defmodule PremiereEcouteWeb.Router do
     pipe_through [:browser]
 
     get "/health", HealthController, :index
+    get "/jul", JulController, :index
     get "/img", Images.ImageProxyController, :show
     oban_dashboard("/oban", resolver: PremiereEcouteWeb.ObanResolver)
 

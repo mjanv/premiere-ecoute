@@ -22,8 +22,15 @@ FROM ${BUILDER_IMAGE} AS builder
 
 # install build dependencies
 RUN apt-get update \
-  && apt-get install -y --no-install-recommends build-essential git \
+  && apt-get install -y --no-install-recommends build-essential git curl ca-certificates \
   && rm -rf /var/lib/apt/lists/*
+
+# Rust toolchain, needed to compile the Ortex NIF (ONNX runtime). Pinned: the `ort` crate does not build on
+# Rust >= 1.100 yet. Keep in sync with .github/workflows/release-app.yml.
+ARG RUST_VERSION=1.99.0
+ENV PATH="/root/.cargo/bin:${PATH}"
+RUN curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs \
+  | sh -s -- -y --profile minimal --default-toolchain ${RUST_VERSION}
 
 # prepare build dir
 WORKDIR /app

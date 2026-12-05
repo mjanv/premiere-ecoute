@@ -142,6 +142,8 @@ defmodule PremiereEcoute.MixProject do
       {:hermes_mcp, "~> 0.14"},
       {:bumblebee, "~> 0.8"},
       {:nx, "~> 1.0"},
+      # ONNX runtime for the embedded Timestral forecaster on /jul (Hex 0.1.10 caps nx < 1.0; main allows it)
+      {:ortex, github: "elixir-nx/ortex", ref: "57039814c49ee6dbc5b6bd41c80e05064e34ce2c"},
       {:exla, "~> 1.0"},
       {:explorer, "~> 0.13"},
       # Observability

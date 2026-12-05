@@ -1,0 +1,859 @@
+[
+ {
+  "title": "Sort le cross volé",
+  "type": "Single",
+  "secondary": [],
+  "date": "2013-10-26",
+  "id": "be965142-9dc6-4b08-97d2-2c57886842e8"
+ },
+ {
+  "title": "Dans ma paranoïa",
+  "type": "Single",
+  "secondary": [],
+  "date": "2014-01-20",
+  "id": "e7b9c322-58ae-41d6-a161-f67e23dedfd0"
+ },
+ {
+  "title": "Tu la love",
+  "type": "Single",
+  "secondary": [],
+  "date": "2014-02-24",
+  "id": "9dcf8655-63f6-4c8c-b0ea-53fe57e97f7c"
+ },
+ {
+  "title": "Dans ma paranoïa",
+  "type": "Album",
+  "secondary": [],
+  "date": "2014-02-24",
+  "id": "deec6738-7004-448c-870f-097b97acd8cf"
+ },
+ {
+  "title": "J’oublie tout (twerk remix)",
+  "type": "Single",
+  "secondary": [
+   "Remix"
+  ],
+  "date": "2014-02-24",
+  "id": "3ad56dfa-500d-438d-bf48-bffbd3de8b46"
+ },
+ {
+  "title": "Ça me dégoûte",
+  "type": "Single",
+  "secondary": [],
+  "date": "2014-04-06",
+  "id": "5b8c6520-d52f-49fb-9570-9087cf5c981e"
+ },
+ {
+  "title": "Lacrizeomic",
+  "type": "Album",
+  "secondary": [],
+  "date": "2014-04-13",
+  "id": "409daf5e-0f0c-4057-909c-bd58d3e62d6d"
+ },
+ {
+  "title": "Problèmes",
+  "type": "Single",
+  "secondary": [],
+  "date": "2014-05-06",
+  "id": "7279f648-3519-4b50-a4c1-dea9c3986461"
+ },
+ {
+  "title": "Briganté",
+  "type": "Single",
+  "secondary": [],
+  "date": "2014-06-16",
+  "id": "addcc089-02bf-4656-9699-5de36121af4b"
+ },
+ {
+  "title": "Magique",
+  "type": "Single",
+  "secondary": [],
+  "date": "2014-07-23",
+  "id": "ee20b297-3a41-47c7-ad76-543804d805a9"
+ },
+ {
+  "title": "Qu'est-ce que je serai dans dix ans",
+  "type": "Single",
+  "secondary": [],
+  "date": "2014-09-02",
+  "id": "a9de5130-8390-40b3-b862-9c9b6a414319"
+ },
+ {
+  "title": "Putain de life",
+  "type": "Single",
+  "secondary": [],
+  "date": "2014-10-16",
+  "id": "dbc59563-8638-4e97-b1e4-97f1fe5dd2c1"
+ },
+ {
+  "title": "Je trouve pas le sommeil",
+  "type": "Single",
+  "secondary": [],
+  "date": "2014-12-08",
+  "id": "0413c5bc-1ba6-40de-ab88-4067939fb508"
+ },
+ {
+  "title": "Je trouve pas le sommeil",
+  "type": "Album",
+  "secondary": [],
+  "date": "2014-12-08",
+  "id": "1a852378-4432-48f2-a336-791546868515"
+ },
+ {
+  "title": "Señora",
+  "type": "Single",
+  "secondary": [],
+  "date": "2014-12-08",
+  "id": "45ae71d4-112c-4b72-9af5-b9f02d7d9652"
+ },
+ {
+  "title": "J'suis là",
+  "type": "Single",
+  "secondary": [],
+  "date": "2014-12-14",
+  "id": "c9ca153e-86e9-491a-8c48-f17ea038aec5"
+ },
+ {
+  "title": "Nique-le",
+  "type": "Single",
+  "secondary": [],
+  "date": "2014-12-14",
+  "id": "d3c01505-c22c-4b34-ba3e-a8252f3fc7ba"
+ },
+ {
+  "title": "Y'a beaucoup d'absents",
+  "type": "Single",
+  "secondary": [],
+  "date": "2015-01-07",
+  "id": "c5c0b322-d170-4fd6-b6d5-71a19c569ee6"
+ },
+ {
+  "title": "Je tourne en rond",
+  "type": "Single",
+  "secondary": [],
+  "date": "2015-04-27",
+  "id": "f3e528df-c7cb-4293-aff9-d74fa7541ea8"
+ },
+ {
+  "title": "Jul",
+  "type": "Album",
+  "secondary": [
+   "Compilation"
+  ],
+  "date": "2015-05-19",
+  "id": "af7a3ace-6125-4671-80c1-1ba2238d7e46"
+ },
+ {
+  "title": "Lady",
+  "type": "Single",
+  "secondary": [],
+  "date": "2015-06",
+  "id": "310cdf9e-c59f-4626-942e-cd6e8fce086d"
+ },
+ {
+  "title": "Ça",
+  "type": "Single",
+  "secondary": [],
+  "date": "2015-06",
+  "id": "f2873db5-f8ac-4c92-9c35-166b269d2c8c"
+ },
+ {
+  "title": "Je tourne en rond",
+  "type": "Album",
+  "secondary": [],
+  "date": "2015-06-08",
+  "id": "d9e6bad2-9d9f-45fd-8baf-6761aec3345b"
+ },
+ {
+  "title": "Fais le Moonwalk",
+  "type": "Single",
+  "secondary": [],
+  "date": "2015-06-22",
+  "id": "d3afb654-c86d-4fb5-a970-adadfd0d3910"
+ },
+ {
+  "title": "Wesh alors",
+  "type": "Single",
+  "secondary": [],
+  "date": "2015-11",
+  "id": "51937d29-daab-408a-8304-c8d09adb13f3"
+ },
+ {
+  "title": "En Y",
+  "type": "Single",
+  "secondary": [],
+  "date": "2015-11-05",
+  "id": "a202f41a-6f9f-4df0-9b8c-ca97a20111b4"
+ },
+ {
+  "title": "Comme d'hab",
+  "type": "Single",
+  "secondary": [],
+  "date": "2015-12-04",
+  "id": "27c0f69c-c7b8-48df-8666-09584fd77b8f"
+ },
+ {
+  "title": "My World",
+  "type": "Album",
+  "secondary": [],
+  "date": "2015-12-04",
+  "id": "38cae64d-1b43-4350-9737-a932731277ae"
+ },
+ {
+  "title": "Lova",
+  "type": "Single",
+  "secondary": [],
+  "date": "2015-12-11",
+  "id": "955edd02-1520-42b3-8e8c-c19c2f7c8592"
+ },
+ {
+  "title": "Coucou",
+  "type": "Single",
+  "secondary": [],
+  "date": "2015-12-14",
+  "id": "b886ccc0-2a07-4943-b934-b6d17cd10f62"
+ },
+ {
+  "title": "La classe",
+  "type": "Single",
+  "secondary": [],
+  "date": "2016-03",
+  "id": "cd373797-36c8-409c-a8d1-d0c1319b8367"
+ },
+ {
+  "title": "Elle te balade",
+  "type": "Single",
+  "secondary": [],
+  "date": "2016-03-03",
+  "id": "ea48f7c2-bcd2-44ed-af26-b60901601a53"
+ },
+ {
+  "title": "My World",
+  "type": "Single",
+  "secondary": [],
+  "date": "2016-03-31",
+  "id": "2cb25577-624b-4e84-9a01-070acdffc80e"
+ },
+ {
+  "title": "Avant la douane",
+  "type": "Single",
+  "secondary": [],
+  "date": "2016-04-29",
+  "id": "567ba1bc-59d1-45a4-b5f7-75964adf6917"
+ },
+ {
+  "title": "Ça les dérange",
+  "type": "Single",
+  "secondary": [],
+  "date": "2016-05-02",
+  "id": "2dfafb83-c100-4fc1-93b6-1621cb48eb6f"
+ },
+ {
+  "title": "Album gratuit",
+  "type": "Album",
+  "secondary": [
+   "Compilation"
+  ],
+  "date": "2016-05-13",
+  "id": "1f7ae33f-6b94-4f58-b8c9-5f9770a18871"
+ },
+ {
+  "title": "Mon amour",
+  "type": "Single",
+  "secondary": [],
+  "date": "2016-05-24",
+  "id": "1acbb5d9-87c4-48d1-a827-e90e20f1d90b"
+ },
+ {
+  "title": "J'fais ce que j'veux de ma life",
+  "type": "Single",
+  "secondary": [],
+  "date": "2016-05-27",
+  "id": "d9ed9889-a453-428a-aaae-abc5d98973ec"
+ },
+ {
+  "title": "Émotions",
+  "type": "Single",
+  "secondary": [],
+  "date": "2016-06-11",
+  "id": "05862cc3-7ea7-46c3-8aa2-7e69caf08da2"
+ },
+ {
+  "title": "Émotions",
+  "type": "Album",
+  "secondary": [],
+  "date": "2016-06-24",
+  "id": "5c132a22-051c-4db0-8a7f-e85733d2b319"
+ },
+ {
+  "title": "Allez le sang",
+  "type": "Single",
+  "secondary": [],
+  "date": "2016-06-24",
+  "id": "b626f429-a24d-443a-9ff3-35c501168a49"
+ },
+ {
+  "title": "Mon Bijou",
+  "type": "Single",
+  "secondary": [],
+  "date": "2016-07-15",
+  "id": "7ad7f5a2-10a0-4418-ac69-d305067dfbb5"
+ },
+ {
+  "title": "Je fais ma vie",
+  "type": "Single",
+  "secondary": [],
+  "date": "2016-07-17",
+  "id": "8c6bc6f1-c293-40f1-ad86-acd3287bfc93"
+ },
+ {
+  "title": "Boucan",
+  "type": "Single",
+  "secondary": [],
+  "date": "2016-08",
+  "id": "875fb481-a2a5-4601-a713-21697d700661"
+ },
+ {
+  "title": "Maria Maria",
+  "type": "Single",
+  "secondary": [],
+  "date": "2016-08-22",
+  "id": "b8a95884-33b3-462b-ad72-9c29d3c81ed5"
+ },
+ {
+  "title": "Album gratuit, vol. 2",
+  "type": "Album",
+  "secondary": [
+   "Compilation"
+  ],
+  "date": "2016-09-15",
+  "id": "212db42e-ad52-47cc-a62b-ef4365e99175"
+ },
+ {
+  "title": "Wesh fils de",
+  "type": "Single",
+  "secondary": [],
+  "date": "2016-09-16",
+  "id": "feb7589a-f5c2-4c98-988d-1bbb17c24294"
+ },
+ {
+  "title": "Tchikita",
+  "type": "Single",
+  "secondary": [],
+  "date": "2016-09-19",
+  "id": "4d6fff22-8254-4c42-85bd-3157561ace3f"
+ },
+ {
+  "title": "On m'appelle l'Ovni",
+  "type": "Single",
+  "secondary": [],
+  "date": "2016-11",
+  "id": "21a055d3-7591-47dd-a8c8-4229dd67e86e"
+ },
+ {
+  "title": "C'est le son d'la gratte",
+  "type": "Single",
+  "secondary": [],
+  "date": "2016-11-08",
+  "id": "b164f81e-7d32-4dc0-920a-d4883953ea04"
+ },
+ {
+  "title": "L’ovni",
+  "type": "Album",
+  "secondary": [],
+  "date": "2016-12-02",
+  "id": "3bc752fe-eaf7-4af3-83e7-da15969b3240"
+ },
+ {
+  "title": "Je suis comme toi",
+  "type": "Single",
+  "secondary": [],
+  "date": "2017-02-05",
+  "id": "6cf8fbf7-cfe8-4004-9c1b-1be6a166207d"
+ },
+ {
+  "title": "Elle et l'autre",
+  "type": "Single",
+  "secondary": [],
+  "date": "2017-03-09",
+  "id": "b1c62536-4dfc-420b-ba98-04200e2ea356"
+ },
+ {
+  "title": "Album gratuit Vol. 3",
+  "type": "Album",
+  "secondary": [
+   "Compilation"
+  ],
+  "date": "2017-03-20",
+  "id": "a65d3a49-768f-4349-8f22-8a8072e406b0"
+ },
+ {
+  "title": "Je ne me vois pas briller",
+  "type": "Single",
+  "secondary": [],
+  "date": "2017-05-17",
+  "id": "0d490e3f-a37d-4e12-84ad-5e89cdb1442d"
+ },
+ {
+  "title": "Ma jolie",
+  "type": "Single",
+  "secondary": [],
+  "date": "2017-06-30",
+  "id": "603baaec-d979-4177-92ef-48945f28cdcb"
+ },
+ {
+  "title": "Je ne me vois pas briller",
+  "type": "Album",
+  "secondary": [],
+  "date": "2017-06-30",
+  "id": "62daef15-675c-4b44-b320-7eda018b96b5"
+ },
+ {
+  "title": "Cassage de nuques, pt.2",
+  "type": "Single",
+  "secondary": [],
+  "date": "2017-08-09",
+  "id": "577a7e7e-4526-45b6-8bf9-a25530886130"
+ },
+ {
+  "title": "Cassage De Nuques, pt. 1",
+  "type": "Single",
+  "secondary": [],
+  "date": "2017-08-09",
+  "id": "f8edac62-070b-49af-bab0-12473ef9dab5"
+ },
+ {
+  "title": "Album Gratuit Vol.4",
+  "type": "Album",
+  "secondary": [
+   "Compilation"
+  ],
+  "date": "2017-09-15",
+  "id": "b6b8fbaf-a8e2-4630-a583-1456ea9a9bfd"
+ },
+ {
+  "title": "La Tête dans les nuages",
+  "type": "Album",
+  "secondary": [],
+  "date": "2017-12-01",
+  "id": "6b142c55-a29b-47b6-ac44-30ccc05a3615"
+ },
+ {
+  "title": "Inspi d’ailleurs",
+  "type": "Album",
+  "secondary": [],
+  "date": "2018-06-29",
+  "id": "b0e8d5dc-c070-467c-8b31-aab96ac37775"
+ },
+ {
+  "title": "Pour pas win",
+  "type": "Single",
+  "secondary": [],
+  "date": "2018-07-30",
+  "id": "ae10b90f-12d7-46fc-bc86-5d264d3b1fc5"
+ },
+ {
+  "title": "Ma che beauté",
+  "type": "Single",
+  "secondary": [],
+  "date": "2018-12-04",
+  "id": "b6eb8697-6057-4f3b-bf1e-2ac3ad0400d2"
+ },
+ {
+  "title": "La Zone en personne",
+  "type": "Album",
+  "secondary": [],
+  "date": "2018-12-07",
+  "id": "0ca279fc-0585-4126-b560-0401e61131b2"
+ },
+ {
+  "title": "Album gratuit vol.5",
+  "type": "Album",
+  "secondary": [
+   "Compilation"
+  ],
+  "date": "2019-03-01",
+  "id": "8c1304d2-bf7d-4b83-952b-435d3abd0e22"
+ },
+ {
+  "title": "Rien 100 rien",
+  "type": "Album",
+  "secondary": [],
+  "date": "2019-06-14",
+  "id": "70e1e0b1-80af-4143-a515-339371fba912"
+ },
+ {
+  "title": "C'est pas des LOL",
+  "type": "Single",
+  "secondary": [],
+  "date": "2019-09-10",
+  "id": "7dd9a3a1-58b8-496e-a84c-8d5275e89d2e"
+ },
+ {
+  "title": "Ibiza",
+  "type": "Single",
+  "secondary": [],
+  "date": "2019-11-08",
+  "id": "36430be8-b719-41c3-9291-7c1bae10a3d5"
+ },
+ {
+  "title": "C'est pas des lol",
+  "type": "Album",
+  "secondary": [],
+  "date": "2019-12-06",
+  "id": "631daa13-02f1-4012-a05f-bfff17e70255"
+ },
+ {
+  "title": "Moulaga",
+  "type": "Single",
+  "secondary": [],
+  "date": "2019-12-13",
+  "id": "a3f9e3e7-0a11-4323-a831-889244717443"
+ },
+ {
+  "title": "Sousou",
+  "type": "Single",
+  "secondary": [],
+  "date": "2020-03-26",
+  "id": "ef1e7c87-4c1c-487d-a1aa-dfdc4e361215"
+ },
+ {
+  "title": "Fait d'or",
+  "type": "Single",
+  "secondary": [],
+  "date": "2020-05-09",
+  "id": "df226017-0ded-44cd-b2ce-560fdccedf92"
+ },
+ {
+  "title": "Folie",
+  "type": "Single",
+  "secondary": [],
+  "date": "2020-05-27",
+  "id": "0e133e78-9f07-472f-ae9d-e8df846ce38e"
+ },
+ {
+  "title": "Que ça dure",
+  "type": "Single",
+  "secondary": [],
+  "date": "2020-06-18",
+  "id": "a7cf4af7-3523-4b3c-a529-8fb668ad38fa"
+ },
+ {
+  "title": "La machine",
+  "type": "Album",
+  "secondary": [],
+  "date": "2020-06-19",
+  "id": "35d50b63-f720-4969-bf54-4bbb36a7e4a4"
+ },
+ {
+  "title": "Bande organisée",
+  "type": "Single",
+  "secondary": [],
+  "date": "2020-08-15",
+  "id": "6dc74214-1931-41e0-bd6f-20875fe74b0f"
+ },
+ {
+  "title": "Bando (Remix)",
+  "type": "Single",
+  "secondary": [
+   "Remix"
+  ],
+  "date": "2020-09-10",
+  "id": "b2555ac3-ff9f-4907-9b73-12ff352a3718"
+ },
+ {
+  "title": "Combien",
+  "type": "Single",
+  "secondary": [],
+  "date": "2020-10-09",
+  "id": "1a5c0fa0-9cf7-4423-be29-d9bb26362ebe"
+ },
+ {
+  "title": "Tout a changé",
+  "type": "Single",
+  "secondary": [],
+  "date": "2020-10-09",
+  "id": "4b776235-ae3a-452b-b5b7-7d0fd75cee9d"
+ },
+ {
+  "title": "Loin du monde",
+  "type": "Album",
+  "secondary": [],
+  "date": "2020-12-18",
+  "id": "6d462cd4-aca0-4c96-902f-464ad914ae41"
+ },
+ {
+  "title": "Album gratuit, vol. 6",
+  "type": "Album",
+  "secondary": [
+   "Compilation"
+  ],
+  "date": "2021-02-26",
+  "id": "5c76f85e-2a0a-4a1c-a198-b85e73589889"
+ },
+ {
+  "title": "Les Galactiques",
+  "type": "Single",
+  "secondary": [],
+  "date": "2021-04-11",
+  "id": "77f9ac8e-fc73-4711-a25c-f8a9ec916e92"
+ },
+ {
+  "title": "Demain ça ira",
+  "type": "Album",
+  "secondary": [],
+  "date": "2021-06-25",
+  "id": "50de066a-ce00-4907-8c3c-c71e00783b12"
+ },
+ {
+  "title": "John",
+  "type": "Single",
+  "secondary": [],
+  "date": "2021-07-09",
+  "id": "a41bcdcf-d319-4861-a8a8-60e2496ca879"
+ },
+ {
+  "title": "Blindé comme un tank",
+  "type": "Single",
+  "secondary": [],
+  "date": "2021-11-04",
+  "id": "9b0d7a69-b6d0-4647-bc4e-75010d61b9c7"
+ },
+ {
+  "title": "Je me sens seul",
+  "type": "Single",
+  "secondary": [],
+  "date": "2021-11-04",
+  "id": "5d15fe90-168f-4bba-a78f-83de1e232473"
+ },
+ {
+  "title": "Légendaire",
+  "type": "Single",
+  "secondary": [],
+  "date": "2021-11-04",
+  "id": "800517f7-6eb5-4c81-ae16-2ee937724ed1"
+ },
+ {
+  "title": "Legend",
+  "type": "Single",
+  "secondary": [],
+  "date": "2021-11-26",
+  "id": "cfe8d7cf-25b0-4565-90d7-22bbb5131ec4"
+ },
+ {
+  "title": "Indépendance",
+  "type": "Album",
+  "secondary": [],
+  "date": "2021-12-10",
+  "id": "9ea45068-084d-4f2e-99c2-59aed3be1842"
+ },
+ {
+  "title": "Soleil",
+  "type": "Single",
+  "secondary": [],
+  "date": "2022-03-08",
+  "id": "46d74b1c-2e24-4c21-babf-4880be4a5e01"
+ },
+ {
+  "title": "Va bene",
+  "type": "Single",
+  "secondary": [],
+  "date": "2022-03-25",
+  "id": "95889709-4bae-4269-bdc8-824400e4f569"
+ },
+ {
+  "title": "Live au Vélodrome",
+  "type": "Album",
+  "secondary": [
+   "Live"
+  ],
+  "date": "2022-06-02",
+  "id": "324b001a-c382-4f98-9c5c-6060a83cc508"
+ },
+ {
+  "title": "Extraterrestre",
+  "type": "Album",
+  "secondary": [],
+  "date": "2022-06-03",
+  "id": "9912c0e6-876c-406b-b4b9-1dede3f18597"
+ },
+ {
+  "title": "4 Juin 2022",
+  "type": "Single",
+  "secondary": [],
+  "date": "2022-06-16",
+  "id": "428e8ed0-19ac-4319-b230-2983092aad3c"
+ },
+ {
+  "title": "Cœur blanc",
+  "type": "Album",
+  "secondary": [],
+  "date": "2022-12-09",
+  "id": "07207552-cf4b-4d8d-8a50-561dc2691ef7"
+ },
+ {
+  "title": "Album gratuit, vol. 7",
+  "type": "Album",
+  "secondary": [
+   "Compilation"
+  ],
+  "date": "2023-03-03",
+  "id": "392b08ac-4736-48fc-8ec9-7d3a61acb6a4"
+ },
+ {
+  "title": "C'est quand qu'il s'éteint ?",
+  "type": "Album",
+  "secondary": [],
+  "date": "2023-06-09",
+  "id": "7d0c3138-3f18-4522-a70b-4cd807e6da07"
+ },
+ {
+  "title": "Reste Trankil",
+  "type": "Single",
+  "secondary": [],
+  "date": "2023-10-13",
+  "id": "6066271b-69b4-4f9b-be44-2fe01b94f90b"
+ },
+ {
+  "title": "La route est longue",
+  "type": "Album",
+  "secondary": [],
+  "date": "2023-12-08",
+  "id": "e9fdf75b-1e62-49f4-a427-b08f4e25eea3"
+ },
+ {
+  "title": "Décennie",
+  "type": "Album",
+  "secondary": [],
+  "date": "2024-01-19",
+  "id": "6c32ef9a-5545-4a75-8c56-2f8e014f3702"
+ },
+ {
+  "title": "Mise à jour",
+  "type": "Album",
+  "secondary": [],
+  "date": "2024-06-07",
+  "id": "581ef83d-e8bc-471a-a128-4a6da4835f93"
+ },
+ {
+  "title": "Sous le soleil",
+  "type": "Single",
+  "secondary": [],
+  "date": "2024-09-06",
+  "id": "45c2b041-7d79-4d9f-b6ff-7fb2f204ac84"
+ },
+ {
+  "title": "Freestyle Inarrêtable 2024",
+  "type": "Single",
+  "secondary": [],
+  "date": "2024-10-17",
+  "id": "3ab94575-4af2-46eb-8ec1-fee548190b64"
+ },
+ {
+  "title": "Inarrêtable",
+  "type": "Album",
+  "secondary": [],
+  "date": "2024-12-06",
+  "id": "6cd7e56b-61bb-4225-97c4-310721f3720a"
+ },
+ {
+  "title": "Inarrêtable",
+  "type": "Album",
+  "secondary": [],
+  "date": "2024-12-06",
+  "id": "feabd324-0550-4ad8-928a-94a9b4fcc7b7"
+ },
+ {
+  "title": "D&P à vie",
+  "type": "Album",
+  "secondary": [],
+  "date": "2025-04-25",
+  "id": "a74d4086-559b-4a58-9d32-410e4dc71b9c"
+ },
+ {
+  "title": "AIR FORCE BLANCHE",
+  "type": "Single",
+  "secondary": [],
+  "date": "2025-06-20",
+  "id": "85f85502-a453-4301-8369-9edff03e1f25"
+ },
+ {
+  "title": "Corazon",
+  "type": "Single",
+  "secondary": [],
+  "date": "2025-07-18",
+  "id": "81770fdb-48fc-4bda-b326-705503f97fbe"
+ },
+ {
+  "title": "Toi et moi",
+  "type": "Single",
+  "secondary": [],
+  "date": "2025-08-01",
+  "id": "608fbf97-23b7-4f84-b464-d7d734f7b6ae"
+ },
+ {
+  "title": "Lunettes quartier",
+  "type": "Single",
+  "secondary": [],
+  "date": "2025-08-06",
+  "id": "b3b7ab2c-cd32-41b3-ae62-df2b84815467"
+ },
+ {
+  "title": "Survet D&P",
+  "type": "Single",
+  "secondary": [],
+  "date": "2025-08-08",
+  "id": "9a73eb2a-13be-4362-9daf-1b915b7c32ec"
+ },
+ {
+  "title": "Alo Alo",
+  "type": "Single",
+  "secondary": [],
+  "date": "2025-09-11",
+  "id": "983b78e0-c1ae-4d38-963f-2cbe7dbb5847"
+ },
+ {
+  "title": "Album gratuit, vol. 8",
+  "type": "Album",
+  "secondary": [
+   "Compilation"
+  ],
+  "date": "2025-09-26",
+  "id": "6e3e4e39-c16b-468f-80f5-9c2fb7f329ea"
+ },
+ {
+  "title": "TP sur TP",
+  "type": "Album",
+  "secondary": [],
+  "date": "2025-12-05",
+  "id": "b394a5f3-0e37-4207-afd0-808da01ec4b9"
+ },
+ {
+  "title": "Oubliez moi",
+  "type": "Album",
+  "secondary": [],
+  "date": "2026-05-15",
+  "id": "9b617b18-1788-449c-a46f-88415ef0a91d"
+ },
+ {
+  "title": "Pas d'problèmes",
+  "type": "Single",
+  "secondary": [],
+  "date": "2026-10-09",
+  "id": "6dc7cf5c-0bd3-4c9a-ac26-15739ef50d17"
+ },
+ {
+  "title": "Ma préférée",
+  "type": "Single",
+  "secondary": [],
+  "date": "2026-11-20",
+  "id": "3cfa1562-90d4-4f12-bde6-4a62b29cb2b5"
+ },
+ {
+  "title": "Rien à prouver",
+  "type": "Album",
+  "secondary": [],
+  "date": "2026-12-04",
+  "id": "d6052f91-8004-43fa-a808-dd2aa4867127"
+ }
+]
