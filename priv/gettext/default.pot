@@ -275,6 +275,8 @@ msgstr ""
 #: lib/premiere_ecoute_web/live/sessions/components/spotify_player.ex:227
 #: lib/premiere_ecoute_web/live/wrapped/pixel_stories.ex:77
 #: lib/premiere_ecoute_web/live/wrapped/stories.ex:87
+#: lib/premiere_ecoute_web/live/wrapped/streamer_live.ex:58
+#: lib/premiere_ecoute_web/live/wrapped/streamer_live.ex:64
 #, elixir-autogen, elixir-format
 msgid "Next"
 msgstr ""
@@ -308,6 +310,8 @@ msgstr ""
 #: lib/premiere_ecoute_web/live/sessions/components/spotify_player.ex:195
 #: lib/premiere_ecoute_web/live/wrapped/pixel_stories.ex:76
 #: lib/premiere_ecoute_web/live/wrapped/stories.ex:86
+#: lib/premiere_ecoute_web/live/wrapped/streamer_live.ex:57
+#: lib/premiere_ecoute_web/live/wrapped/streamer_live.ex:62
 #, elixir-autogen, elixir-format
 msgid "Previous"
 msgstr ""
@@ -717,6 +721,7 @@ msgstr ""
 #: lib/premiere_ecoute_web/live/playlists/playlist_live.html.heex:962
 #: lib/premiere_ecoute_web/live/wrapped/pixel_stories.ex:58
 #: lib/premiere_ecoute_web/live/wrapped/stories.ex:55
+#: lib/premiere_ecoute_web/live/wrapped/streamer_live.ex:65
 #, elixir-autogen, elixir-format
 msgid "Close"
 msgstr ""
@@ -7420,9 +7425,10 @@ msgstr ""
 msgid "%{name}'s Wrapped %{year}"
 msgstr ""
 
-#: lib/premiere_ecoute_web/live/wrapped/pixel_stories.ex:112
-#: lib/premiere_ecoute_web/live/wrapped/pixel_stories.ex:144
+#: lib/premiere_ecoute_web/live/wrapped/pixel_stories.ex:117
+#: lib/premiere_ecoute_web/live/wrapped/pixel_stories.ex:149
 #: lib/premiere_ecoute_web/live/wrapped/stories.ex:135
+#: lib/premiere_ecoute_web/live/wrapped/streamer_live.ex:154
 #, elixir-autogen, elixir-format
 msgid "Every cover, in order"
 msgstr ""
@@ -7466,29 +7472,30 @@ msgstr ""
 msgid "Start"
 msgstr ""
 
-#: lib/premiere_ecoute_web/live/wrapped/pixel_stories.ex:124
-#: lib/premiere_ecoute_web/live/wrapped/pixel_stories.ex:192
+#: lib/premiere_ecoute_web/live/wrapped/pixel_stories.ex:129
+#: lib/premiere_ecoute_web/live/wrapped/pixel_stories.ex:197
 #: lib/premiere_ecoute_web/live/wrapped/stories.ex:364
+#: lib/premiere_ecoute_web/live/wrapped/streamer_live.ex:155
 #, elixir-autogen, elixir-format
 msgid "The chat"
 msgstr ""
 
-#: lib/premiere_ecoute_web/live/wrapped/pixel_stories.ex:111
-#: lib/premiere_ecoute_web/live/wrapped/pixel_stories.ex:179
+#: lib/premiere_ecoute_web/live/wrapped/pixel_stories.ex:116
+#: lib/premiere_ecoute_web/live/wrapped/pixel_stories.ex:184
 #: lib/premiere_ecoute_web/live/wrapped/stories.ex:242
 #, elixir-autogen, elixir-format
 msgid "Where you heard the same thing"
 msgstr ""
 
-#: lib/premiere_ecoute_web/live/wrapped/pixel_stories.ex:110
-#: lib/premiere_ecoute_web/live/wrapped/pixel_stories.ex:178
+#: lib/premiere_ecoute_web/live/wrapped/pixel_stories.ex:115
+#: lib/premiere_ecoute_web/live/wrapped/pixel_stories.ex:183
 #: lib/premiere_ecoute_web/live/wrapped/stories.ex:241
 #, elixir-autogen, elixir-format
 msgid "Where you went your own way"
 msgstr ""
 
-#: lib/premiere_ecoute_web/live/wrapped/pixel_stories.ex:123
-#: lib/premiere_ecoute_web/live/wrapped/pixel_stories.ex:192
+#: lib/premiere_ecoute_web/live/wrapped/pixel_stories.ex:128
+#: lib/premiere_ecoute_web/live/wrapped/pixel_stories.ex:197
 #: lib/premiere_ecoute_web/live/wrapped/stories.ex:359
 #, elixir-autogen, elixir-format
 msgid "You"
@@ -7505,11 +7512,12 @@ msgid "Your Wrapped is built from your votes in Twitch chat. Link your Twitch ac
 msgstr ""
 
 #: lib/premiere_ecoute_web/controllers/wrapped/share_card_controller.ex:75
-#: lib/premiere_ecoute_web/live/wrapped/pixel_stories.ex:104
-#: lib/premiere_ecoute_web/live/wrapped/pixel_stories.ex:105
-#: lib/premiere_ecoute_web/live/wrapped/pixel_stories.ex:139
+#: lib/premiere_ecoute_web/live/wrapped/pixel_stories.ex:109
+#: lib/premiere_ecoute_web/live/wrapped/pixel_stories.ex:110
+#: lib/premiere_ecoute_web/live/wrapped/pixel_stories.ex:144
 #: lib/premiere_ecoute_web/live/wrapped/stories.ex:114
 #: lib/premiere_ecoute_web/live/wrapped/stories.ex:267
+#: lib/premiere_ecoute_web/live/wrapped/streamer_live.ex:96
 #, elixir-autogen, elixir-format
 msgid "album"
 msgid_plural "albums"
@@ -7517,9 +7525,9 @@ msgstr[0] ""
 msgstr[1] ""
 
 #: lib/premiere_ecoute_web/controllers/wrapped/share_card_controller.ex:53
-#: lib/premiere_ecoute_web/live/wrapped/pixel_stories.ex:106
-#: lib/premiere_ecoute_web/live/wrapped/pixel_stories.ex:107
-#: lib/premiere_ecoute_web/live/wrapped/pixel_stories.ex:139
+#: lib/premiere_ecoute_web/live/wrapped/pixel_stories.ex:111
+#: lib/premiere_ecoute_web/live/wrapped/pixel_stories.ex:112
+#: lib/premiere_ecoute_web/live/wrapped/pixel_stories.ex:144
 #: lib/premiere_ecoute_web/live/wrapped/stories.ex:118
 #: lib/premiere_ecoute_web/live/wrapped/stories.ex:271
 #, elixir-autogen, elixir-format
@@ -7568,8 +7576,8 @@ msgstr ""
 msgid "Here is what you listened to, what you loved, and where you and the chat disagreed."
 msgstr ""
 
-#: lib/premiere_ecoute_web/live/wrapped/pixel_stories.ex:117
-#: lib/premiere_ecoute_web/live/wrapped/pixel_stories.ex:159
+#: lib/premiere_ecoute_web/live/wrapped/pixel_stories.ex:122
+#: lib/premiere_ecoute_web/live/wrapped/pixel_stories.ex:164
 #: lib/premiere_ecoute_web/live/wrapped/stories.ex:193
 #, elixir-autogen, elixir-format
 msgid "It started with"
@@ -7600,8 +7608,8 @@ msgstr ""
 msgid "May"
 msgstr ""
 
-#: lib/premiere_ecoute_web/live/wrapped/pixel_stories.ex:121
-#: lib/premiere_ecoute_web/live/wrapped/pixel_stories.ex:174
+#: lib/premiere_ecoute_web/live/wrapped/pixel_stories.ex:126
+#: lib/premiere_ecoute_web/live/wrapped/pixel_stories.ex:179
 #: lib/premiere_ecoute_web/live/wrapped/stories.ex:225
 #, elixir-autogen, elixir-format
 msgid "More tracks you loved"
@@ -7617,8 +7625,8 @@ msgstr ""
 msgid "October"
 msgstr ""
 
-#: lib/premiere_ecoute_web/live/wrapped/pixel_stories.ex:119
-#: lib/premiere_ecoute_web/live/wrapped/pixel_stories.ex:171
+#: lib/premiere_ecoute_web/live/wrapped/pixel_stories.ex:124
+#: lib/premiere_ecoute_web/live/wrapped/pixel_stories.ex:176
 #: lib/premiere_ecoute_web/live/wrapped/stories.ex:210
 #, elixir-autogen, elixir-format
 msgid "Right behind"
@@ -7629,37 +7637,37 @@ msgstr ""
 msgid "September"
 msgstr ""
 
-#: lib/premiere_ecoute_web/live/wrapped/pixel_stories.ex:114
-#: lib/premiere_ecoute_web/live/wrapped/pixel_stories.ex:151
+#: lib/premiere_ecoute_web/live/wrapped/pixel_stories.ex:119
 #: lib/premiere_ecoute_web/live/wrapped/pixel_stories.ex:156
+#: lib/premiere_ecoute_web/live/wrapped/pixel_stories.ex:161
 #: lib/premiere_ecoute_web/live/wrapped/stories.ex:168
 #, elixir-autogen, elixir-format
 msgid "Where you listened"
 msgstr ""
 
-#: lib/premiere_ecoute_web/live/wrapped/pixel_stories.ex:118
-#: lib/premiere_ecoute_web/live/wrapped/pixel_stories.ex:162
+#: lib/premiere_ecoute_web/live/wrapped/pixel_stories.ex:123
+#: lib/premiere_ecoute_web/live/wrapped/pixel_stories.ex:167
 #: lib/premiere_ecoute_web/live/wrapped/stories.ex:202
 #, elixir-autogen, elixir-format
 msgid "Your album of the year"
 msgstr ""
 
-#: lib/premiere_ecoute_web/live/wrapped/pixel_stories.ex:113
-#: lib/premiere_ecoute_web/live/wrapped/pixel_stories.ex:147
+#: lib/premiere_ecoute_web/live/wrapped/pixel_stories.ex:118
+#: lib/premiere_ecoute_web/live/wrapped/pixel_stories.ex:152
 #: lib/premiere_ecoute_web/live/wrapped/stories.ex:151
 #, elixir-autogen, elixir-format
 msgid "Your busiest month"
 msgstr ""
 
-#: lib/premiere_ecoute_web/live/wrapped/pixel_stories.ex:122
-#: lib/premiere_ecoute_web/live/wrapped/pixel_stories.ex:168
+#: lib/premiere_ecoute_web/live/wrapped/pixel_stories.ex:127
+#: lib/premiere_ecoute_web/live/wrapped/pixel_stories.ex:173
 #: lib/premiere_ecoute_web/live/wrapped/stories.ex:232
 #, elixir-autogen, elixir-format
 msgid "Your single of the year"
 msgstr ""
 
-#: lib/premiere_ecoute_web/live/wrapped/pixel_stories.ex:120
-#: lib/premiere_ecoute_web/live/wrapped/pixel_stories.ex:165
+#: lib/premiere_ecoute_web/live/wrapped/pixel_stories.ex:125
+#: lib/premiere_ecoute_web/live/wrapped/pixel_stories.ex:170
 #: lib/premiere_ecoute_web/live/wrapped/stories.ex:217
 #, elixir-autogen, elixir-format
 msgid "Your track of the year"
@@ -7788,17 +7796,17 @@ msgstr ""
 msgid "Your year in music is ready"
 msgstr ""
 
-#: lib/premiere_ecoute_web/live/wrapped/pixel_stories.ex:109
+#: lib/premiere_ecoute_web/live/wrapped/pixel_stories.ex:114
 #, elixir-autogen, elixir-format
 msgid "Your year in music"
 msgstr ""
 
-#: lib/premiere_ecoute_web/live/wrapped/pixel_stories.ex:131
+#: lib/premiere_ecoute_web/live/wrapped/pixel_stories.ex:136
 #, elixir-autogen, elixir-format
 msgid "A year of albums heard live with the chat on Premiere Ecoute"
 msgstr ""
 
-#: lib/premiere_ecoute_web/live/wrapped/pixel_stories.ex:132
+#: lib/premiere_ecoute_web/live/wrapped/pixel_stories.ex:137
 #, elixir-autogen, elixir-format
 msgid "Here is what you listened to, what you loved, and what you bring home."
 msgstr ""
@@ -8277,7 +8285,7 @@ msgstr ""
 msgid "What's new"
 msgstr ""
 
-#: lib/premiere_ecoute_web/live/wrapped/pixel_stories.ex:100
+#: lib/premiere_ecoute_web/live/wrapped/pixel_stories.ex:105
 #: lib/premiere_ecoute_web/live/wrapped/stories.ex:184
 #, elixir-autogen, elixir-format
 msgid "%{count} session together"
@@ -8285,19 +8293,89 @@ msgid_plural "%{count} sessions together"
 msgstr[0] ""
 msgstr[1] ""
 
-#: lib/premiere_ecoute_web/live/wrapped/pixel_stories.ex:115
+#: lib/premiere_ecoute_web/live/wrapped/pixel_stories.ex:120
 #: lib/premiere_ecoute_web/live/wrapped/stories.ex:181
 #, elixir-autogen, elixir-format
 msgid "You were there"
 msgstr ""
 
-#: lib/premiere_ecoute_web/live/wrapped/pixel_stories.ex:116
+#: lib/premiere_ecoute_web/live/wrapped/pixel_stories.ex:121
 #: lib/premiere_ecoute_web/live/wrapped/stories.ex:181
 #, elixir-autogen, elixir-format
 msgid "of the time"
 msgstr ""
 
-#: lib/premiere_ecoute_web/live/wrapped/pixel_stories.ex:152
+#: lib/premiere_ecoute_web/live/wrapped/pixel_stories.ex:157
 #, elixir-autogen, elixir-format
 msgid "you were there %{share}% of the time"
+msgstr ""
+
+#: lib/premiere_ecoute_web/live/wrapped/streamer_live.ex:31
+#, elixir-autogen, elixir-format
+msgid "%{name}'s Premières Écoutes %{year}"
+msgstr ""
+
+#: lib/premiere_ecoute_web/live/wrapped/streamer_live.ex:146
+#: lib/premiere_ecoute_web/live/wrapped/streamer_live.ex:162
+#, elixir-autogen, elixir-format
+msgid "A year of Premières Écoutes"
+msgstr ""
+
+#: lib/premiere_ecoute_web/live/wrapped/streamer_live.ex:147
+#, elixir-autogen, elixir-format
+msgid "Chat's favourite"
+msgstr ""
+
+#: lib/premiere_ecoute_web/live/wrapped/streamer_live.ex:148
+#, elixir-autogen, elixir-format
+msgid "No session"
+msgstr ""
+
+#: lib/premiere_ecoute_web/live/wrapped/streamer_live.ex:97
+#, elixir-autogen, elixir-format
+msgid "hour live"
+msgid_plural "hours live"
+msgstr[0] ""
+msgstr[1] ""
+
+#: lib/premiere_ecoute_web/live/wrapped/streamer_live.ex:98
+#, elixir-autogen, elixir-format
+msgid "vote"
+msgid_plural "votes"
+msgstr[0] ""
+msgstr[1] ""
+
+#: lib/premiere_ecoute_web/live/wrapped/streamer_live.ex:99
+#, elixir-autogen, elixir-format
+msgid "voter"
+msgid_plural "voters"
+msgstr[0] ""
+msgstr[1] ""
+
+#: lib/premiere_ecoute_web/live/wrapped/streamer_live.ex:150
+#, elixir-autogen, elixir-format
+msgid "Album of the year"
+msgstr ""
+
+#: lib/premiere_ecoute_web/live/wrapped/streamer_live.ex:152
+#, elixir-autogen, elixir-format
+msgid "Single of the year"
+msgstr ""
+
+#: lib/premiere_ecoute_web/live/wrapped/streamer_live.ex:151
+#: lib/premiere_ecoute_web/live/wrapped/streamer_live.ex:164
+#, elixir-autogen, elixir-format
+msgid "The 10 best albums"
+msgstr ""
+
+#: lib/premiere_ecoute_web/live/wrapped/streamer_live.ex:153
+#: lib/premiere_ecoute_web/live/wrapped/streamer_live.ex:165
+#, elixir-autogen, elixir-format
+msgid "The 10 best singles"
+msgstr ""
+
+#: lib/premiere_ecoute_web/live/wrapped/streamer_live.ex:149
+#: lib/premiere_ecoute_web/live/wrapped/streamer_live.ex:163
+#, elixir-autogen, elixir-format
+msgid "The most attended sessions"
 msgstr ""

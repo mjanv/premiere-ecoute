@@ -5,6 +5,8 @@ const SIZE = 64;
 export class Covers {
   constructor() {
     this.entries = new Map();
+    // Grows each time a cover is read, so that a page drawn once knows when to draw again
+    this.version = 0;
   }
 
   load(url) {
@@ -21,6 +23,7 @@ export class Covers {
       ctx.drawImage(image, 0, 0, SIZE, SIZE);
       try {
         entry.levels.set(SIZE, ctx.getImageData(0, 0, SIZE, SIZE).data);
+        this.version++;
       } catch (_error) {
         // A cover that cannot be read stays a placeholder
       }
