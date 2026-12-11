@@ -30,6 +30,9 @@ defmodule PremiereEcouteWeb.SessionChannel do
     {:noreply, socket}
   end
 
+  # Star-field positions are only consumed by the overlay LiveView.
+  def handle_info({:votes_cast, _positions}, socket), do: {:noreply, socket}
+
   def handle_info({:next_track, track}, socket) do
     push(socket, "track", track)
     {:noreply, socket}

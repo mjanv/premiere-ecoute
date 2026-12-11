@@ -65,7 +65,7 @@ defmodule PremiereEcouteWeb.Sessions.Overlay do
   @doc """
   Whether the shown score is a great one (at least #{@great_score}).
   """
-  @spec great?(AsyncResult.t(), atom()) :: boolean()
+  @spec great?(struct(), atom()) :: boolean()
   def great?(%AsyncResult{ok?: true, result: summary}, score) when is_map(summary) and score in [:viewer, :streamer],
     do: great_score?(summary, score)
 

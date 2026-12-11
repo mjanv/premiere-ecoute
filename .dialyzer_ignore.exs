@@ -1,4 +1,5 @@
 [
+  {"lib/premiere_ecoute_web/live/sessions/overlay_live.html.heex", :pattern_match},
   {"lib/premiere_ecoute/collections/collection_session.ex", :call_without_opaque},
   {"lib/premiere_ecoute/discography/artist.ex", :call_without_opaque},
   {"lib/premiere_ecoute/discography/single.ex", :call_without_opaque},
