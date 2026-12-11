@@ -176,6 +176,85 @@ defmodule PremiereEcoute.Apis.MusicProvider.SpotifyApi.AlbumsTest do
     end
   end
 
+  describe "get_album/1 with more than 50 tracks" do
+    test "fetches the tracks beyond the first page", %{token: token} do
+      album_id = "4Snp23EanbkhgtzUbrS0qF"
+      headers = [{"authorization", "Bearer #{token}"}, {"content-type", "application/json"}]
+
+      ApiMock.expect(
+        SpotifyApi,
+        path: {:get, "/v1/albums/#{album_id}"},
+        headers: headers,
+        body: %{spotify_response(tracks(1..50)) | "total_tracks" => 51},
+        status: 200
+      )
+
+      ApiMock.expect(
+        SpotifyApi,
+        path: {:get, "/v1/albums/#{album_id}/tracks"},
+        headers: headers,
+        params: %{"limit" => "50", "offset" => "50"},
+        body: %{"items" => tracks(51..51)},
+        status: 200
+      )
+
+      {:ok, album} = SpotifyApi.get_album(album_id)
+
+      assert album.total_tracks == 51
+      assert Enum.map(album.tracks, & &1.track_number) == Enum.to_list(1..51)
+      assert List.last(album.tracks).provider_ids == %{spotify: "t51"}
+    end
+
+    test "fetches every extra page, in order, for more than 100 tracks", %{token: token} do
+      album_id = "4Snp23EanbkhgtzUbrS0qF"
+      headers = [{"authorization", "Bearer #{token}"}, {"content-type", "application/json"}]
+
+      ApiMock.expect(SpotifyApi,
+        path: {:get, "/v1/albums/#{album_id}"},
+        headers: headers,
+        body: %{spotify_response(tracks(1..50)) | "total_tracks" => 120},
+        status: 200
+      )
+
+      for {offset, range} <- [{"50", 51..100}, {"100", 101..120}] do
+        ApiMock.expect(SpotifyApi,
+          path: {:get, "/v1/albums/#{album_id}/tracks"},
+          headers: headers,
+          params: %{"limit" => "50", "offset" => offset},
+          body: %{"items" => tracks(range)},
+          status: 200
+        )
+      end
+
+      {:ok, album} = SpotifyApi.get_album(album_id)
+
+      assert Enum.map(album.tracks, & &1.track_number) == Enum.to_list(1..120)
+    end
+
+    test "returns an error instead of a truncated album when an extra page fails", %{token: token} do
+      album_id = "4Snp23EanbkhgtzUbrS0qF"
+      headers = [{"authorization", "Bearer #{token}"}, {"content-type", "application/json"}]
+
+      ApiMock.expect(SpotifyApi,
+        path: {:get, "/v1/albums/#{album_id}"},
+        headers: headers,
+        body: %{spotify_response(tracks(1..50)) | "total_tracks" => 51},
+        status: 200
+      )
+
+      ApiMock.expect(SpotifyApi,
+        path: {:get, "/v1/albums/#{album_id}/tracks"},
+        headers: headers,
+        body: %{"error" => %{"status" => 404, "message" => "Not found"}},
+        status: 404
+      )
+
+      assert {:error, _} = SpotifyApi.get_album(album_id)
+    end
+
+    defp tracks(range), do: Enum.map(range, &track("t#{&1}", "Track #{&1}", &1, false))
+  end
+
   describe "parse_album_with_tracks/1" do
     defp spotify_response(tracks) do
       %{
