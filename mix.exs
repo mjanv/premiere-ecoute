@@ -112,7 +112,7 @@ defmodule PremiereEcoute.MixProject do
       {:websockex, "~> 0.5"},
       {:jason, "~> 1.4"},
       {:cachex, "~> 4.1"},
-      {:bcrypt_elixir, "~> 3.3"},
+      {:bcrypt_elixir, "~> 4.0"},
       {:postgrex, "~> 0.22"},
       {:ecto_sql, "~> 3.14"},
       {:ecto_autoslug_field, "~> 3.1"},
@@ -144,7 +144,7 @@ defmodule PremiereEcoute.MixProject do
       {:nx, "~> 1.0"},
       # ONNX runtime for the embedded Timestral forecaster on /jul (Hex 0.1.10 caps nx < 1.0; main allows it)
       {:ortex, github: "elixir-nx/ortex", ref: "57039814c49ee6dbc5b6bd41c80e05064e34ce2c"},
-      {:exla, "~> 1.0"},
+      {:exla, "~> 1.1"},
       {:explorer, "~> 0.13"},
       # Observability
       {:telemetry_metrics, "~> 1.2"},
@@ -161,8 +161,7 @@ defmodule PremiereEcoute.MixProject do
       # Tests
       {:hammox, "~> 1.0", only: :test},
       {:excoveralls, "~> 0.18", only: :test},
-      # Pinned below 0.1.14: it needs fine ~> 0.2, which EXLA 1.0.0 does not compile against (no `try_decode`)
-      {:lazy_html, "0.1.13", only: :test},
+      {:lazy_html, "~> 0.1.16", only: :test},
       {:bypass, "~> 2.1", only: :test},
       {:mix_test_watch, "~> 1.4", only: :test, runtime: false},
       # Development
