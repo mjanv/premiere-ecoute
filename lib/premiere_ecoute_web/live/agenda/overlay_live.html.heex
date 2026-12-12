@@ -1,0 +1,28 @@
+<%!-- OBS browser source: transparent page, tickets in a column that scrolls when it overflows --%>
+<div class="agenda-overlay">
+  <div id="tickets" class="agenda-overlay__viewport" phx-hook="AgendaTicker">
+    <ol class="agenda-overlay__list">
+      <li
+        :for={%{sale: sale, phase: phase, at: at} <- @tickets}
+        data-ticket
+        class={["agenda-overlay__ticket", "agenda-stub--#{phase.kind}"]}
+      >
+        <% local = DateTime.shift_zone!(at, @zone, Tzdata.TimeZoneDatabase)
+        open = Agenda.phase_state(sale, phase, @now) == :open %>
+        <div class="agenda-overlay__date">
+          <span class="agenda-overlay__weekday">{Calendar.strftime(local, "%a")}</span>
+          <span class="agenda-overlay__day">{local.day}</span>
+          <span class="agenda-overlay__month">{Calendar.strftime(local, "%b")}</span>
+        </div>
+        <div class="agenda-overlay__body">
+          <p class="agenda-overlay__phase">
+            <span :if={open} class="agenda-overlay__live">{gettext("On sale")}</span>
+            <span :if={!open} class="agenda-overlay__clock">{clock(at, @zone)}</span>
+            {phase_name(phase)}
+          </p>
+          <p class="agenda-overlay__artist">{Enum.map_join(sale.artists, " · ", & &1.name)}</p>
+        </div>
+      </li>
+    </ol>
+  </div>
+</div>

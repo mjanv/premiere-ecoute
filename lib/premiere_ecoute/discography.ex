@@ -37,6 +37,7 @@ defmodule PremiereEcoute.Discography do
   defdelegate get_artist_by_slug(slug), to: Artist, as: :get_by_slug
   defdelegate list_artists(), to: Artist, as: :all
   defdelegate last_artists(n \\ 5), to: Artist, as: :last
+  defdelegate search_artists(term), to: Artist, as: :search
 
   # Single
   defdelegate get_single(id), to: Single, as: :get

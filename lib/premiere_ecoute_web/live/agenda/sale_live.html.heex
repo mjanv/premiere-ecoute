@@ -1,0 +1,181 @@
+<Layouts.app
+  flash={@flash}
+  banners={assigns[:banners] || []}
+  current_scope={assigns[:current_scope] || %{}}
+  current_page="agenda"
+>
+  <div class="synthwave-bg relative min-h-screen text-white">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-10">
+      <.button variant="ghost" size="sm" navigate={~p"/agenda"}>
+        <.icon name="hero-arrow-left" class="w-4 h-4" /> {gettext("Agenda")}
+      </.button>
+
+      <div
+        :if={@sale.deleted_at}
+        id="deleted-banner"
+        class="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-error/40 bg-error/10 px-4 py-3"
+      >
+        <p class="text-sm">{gettext("You deleted this sale. Nobody else sees it.")}</p>
+        <.button id="restore" variant="outline" size="sm" phx-click="revert">
+          <.icon name="hero-arrow-uturn-left" class="w-4 h-4" /> {gettext("Restore")}
+        </.button>
+      </div>
+
+      <header class="mt-6 mb-10 flex flex-wrap items-end justify-between gap-6">
+        <div class="min-w-0">
+          <h1 class="agenda-month break-words">{hd(@sale.artists).name}</h1>
+          <p :if={tl(@sale.artists) != []} class="mt-2 text-lg text-slate-300">
+            {gettext("with %{artists}", artists: @sale.artists |> tl() |> Enum.map_join(", ", & &1.name))}
+          </p>
+        </div>
+
+        <%= cond do %>
+          <% @bookmarked -> %>
+            <.button id="bookmark" variant="primary" phx-click="bookmark">
+              <.icon name="hero-bookmark-solid" class="w-5 h-5" /> {gettext("Bookmarked")}
+            </.button>
+          <% assigns[:current_scope] && @current_scope.user -> %>
+            <.button id="bookmark" variant="outline" phx-click="bookmark">
+              <.icon name="hero-bookmark" class="w-5 h-5" /> {gettext("Bookmark")}
+            </.button>
+          <% true -> %>
+            <.button id="bookmark" variant="outline" href={~p"/agenda/#{@sale.id}/sign-in"}>
+              <.icon name="hero-bookmark" class="w-5 h-5" /> {gettext("Bookmark")}
+            </.button>
+        <% end %>
+      </header>
+
+      <div class="grid gap-8 lg:grid-cols-3">
+        <section class="lg:col-span-2">
+          <div class="mb-4 flex items-center justify-between gap-3">
+            <h2 class="agenda-kicker">{gettext("Sale phases")}</h2>
+            <% {badge, badge_text} = state_badge(@state) %>
+            <.status_badge id="sale-state" status={badge} size="sm">{badge_text}</.status_badge>
+          </div>
+          <ol id="phases" class="space-y-3">
+            <li
+              :for={phase <- @phases}
+              data-phase
+              class={[
+                "agenda-ticket",
+                "agenda-stub--#{phase.kind}",
+                Agenda.phase_state(@sale, phase, @now) in [:closed, :cancelled] && "agenda-ticket--over"
+              ]}
+            >
+              <div class="agenda-ticket__date">
+                <%= if phase.opens_at do %>
+                  <% local = DateTime.shift_zone!(phase.opens_at, @zone || @sale.timezone, Tzdata.TimeZoneDatabase) %>
+                  <span class="agenda-ticket__month">{Calendar.strftime(local, "%b %Y")}</span>
+                  <span class="agenda-ticket__day">{local.day}</span>
+                  <span class="agenda-ticket__time">{Calendar.strftime(local, "%H:%M")}</span>
+                <% else %>
+                  <span class="agenda-ticket__day text-2xl">{gettext("TBA")}</span>
+                <% end %>
+              </div>
+              <div class="agenda-ticket__body">
+                <div class="min-w-0">
+                  <p :if={phase_name(phase) != kind_label(phase.kind)} class="agenda-stub__phase">{kind_label(phase.kind)}</p>
+                  <p class="text-lg font-bold text-white">{phase_name(phase)}</p>
+                  <p class="text-sm text-slate-300">
+                    <.phase_status sale={@sale} phase={phase} now={@now} zone={@zone} />
+                  </p>
+                  <p :if={phase.notes} class="mt-1 text-sm text-slate-400 italic">{phase.notes}</p>
+                </div>
+                <.button
+                  :if={phase.status != :cancelled}
+                  variant="outline"
+                  size="sm"
+                  href={phase.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="agenda-ticket__buy"
+                >
+                  {phase.platform} <.icon name="hero-arrow-top-right-on-square" class="w-4 h-4" />
+                </.button>
+              </div>
+            </li>
+          </ol>
+        </section>
+
+        <aside class="space-y-8">
+          <section id="shows">
+            <h2 class="agenda-kicker mb-4">
+              {ngettext("1 show", "%{count} shows", length(@shows), count: length(@shows))}
+            </h2>
+            <ul :if={@shows != []} class="agenda-shows">
+              <li :for={show <- @shows}>
+                <span class="agenda-shows__date">
+                  <span class="text-xs uppercase tracking-wider whitespace-nowrap text-slate-400">
+                    {Calendar.strftime(show.date, "%a %d %b %Y")}
+                  </span>
+                  <span :if={show.time} class="text-xs text-slate-400">{Calendar.strftime(show.time, "%H:%M")}</span>
+                </span>
+                <span class="min-w-0">
+                  <span class="block font-semibold truncate">{show.venue || gettext("Venue to be announced")}</span>
+                  <span class="block text-sm text-slate-400">
+                    {Enum.reject([city_name(show.city), show.country], &is_nil/1) |> Enum.join(", ")}
+                  </span>
+                </span>
+              </li>
+            </ul>
+            <p :if={@shows == []} class="text-sm text-slate-400">{gettext("Dates to be announced.")}</p>
+          </section>
+
+          <p class="text-sm text-slate-400">
+            {gettext("Added by")}
+            <span class="font-semibold text-slate-200">{@sale.user && @sale.user.username}</span>
+          </p>
+
+          <section :if={@creator? && !@sale.deleted_at} id="creator-actions" class="flex flex-wrap gap-2">
+            <.button variant="outline" size="sm" navigate={~p"/agenda/#{@sale.id}/edit"}>
+              <.icon name="hero-pencil-square" class="w-4 h-4" /> {gettext("Edit")}
+            </.button>
+            <.button
+              :if={@state != :cancelled}
+              id="cancel-sale"
+              variant="outline"
+              size="sm"
+              phx-click="cancel_sale"
+              data-confirm={gettext("Cancel every phase of this sale?")}
+            >
+              <.icon name="hero-no-symbol" class="w-4 h-4" /> {gettext("Cancel sale")}
+            </.button>
+            <.button
+              id="delete-sale"
+              variant="danger"
+              size="sm"
+              phx-click="delete_sale"
+              data-confirm={gettext("Delete this sale? You can restore it from its page.")}
+            >
+              <.icon name="hero-trash" class="w-4 h-4" /> {gettext("Delete")}
+            </.button>
+          </section>
+
+          <section :if={@creator?} id="history">
+            <div class="mb-4 flex items-center justify-between">
+              <h2 class="agenda-kicker">{gettext("History")}</h2>
+              <.button
+                :if={length(@history) > 1 && !@sale.deleted_at}
+                id="revert"
+                variant="ghost"
+                size="xs"
+                phx-click="revert"
+              >
+                <.icon name="hero-arrow-uturn-left" class="w-3 h-3" /> {gettext("Revert latest")}
+              </.button>
+            </div>
+            <ol class="agenda-history">
+              <li :for={event <- @history}>
+                <span class="font-semibold">{event_label(event.data)}</span>
+                <span :if={event_detail(event.data)} class="text-slate-400">· {event_detail(event.data)}</span>
+                <span class="block text-xs text-slate-500">
+                  {format_time(DateTime.truncate(event.created_at, :second), @zone || @sale.timezone, nil)}
+                </span>
+              </li>
+            </ol>
+          </section>
+        </aside>
+      </div>
+    </div>
+  </div>
+</Layouts.app>

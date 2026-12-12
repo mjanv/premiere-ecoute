@@ -10,15 +10,17 @@ defmodule PremiereEcouteWeb.Accounts.AccountFeaturesLive do
 
   alias PremiereEcoute.Accounts
   alias PremiereEcoute.Accounts.User.Profile
+  alias PremiereEcouteCore.FeatureFlag
 
   @impl true
-  def mount(_params, _session, socket) do
+  def mount(params, _session, socket) do
     current_user = socket.assigns.current_scope && socket.assigns.current_scope.user
 
     if is_nil(current_user) or current_user.role not in [:viewer, :streamer, :admin] do
       {:ok, push_navigate(socket, to: ~p"/users/account")}
     else
       streamer_features? = current_user.role in [:streamer, :admin]
+      agenda? = FeatureFlag.enabled?(:agenda, for: current_user)
 
       profile_form =
         if streamer_features? do
@@ -29,7 +31,8 @@ defmodule PremiereEcouteWeb.Accounts.AccountFeaturesLive do
        socket
        |> assign(current_user: current_user, profile_form: profile_form)
        |> assign(:streamer_features?, streamer_features?)
-       |> assign(:overlay_score_type, "streamer")}
+       |> assign(:agenda?, agenda?)
+       |> assign(:overlay_score_type, overlay_type(params["overlay"], agenda?))}
     end
   end
 
@@ -82,12 +85,22 @@ defmodule PremiereEcouteWeb.Accounts.AccountFeaturesLive do
 
   defp saved_channels(user), do: Profile.get(user, [:video_settings, :channels], []) || []
 
+  # The overlay picked on arrival, from ?overlay= (the agenda links here with it), else the streamer score.
+  @overlay_types ~w(streamer viewer both player votes collections hashtags clip)
+  defp overlay_type("agenda", true), do: "agenda"
+  defp overlay_type(type, _agenda?) when type in @overlay_types, do: type
+  defp overlay_type(_type, _agenda?), do: "streamer"
+
   defp overlay_url(username, "collections") do
     "#{PremiereEcouteWeb.Endpoint.url()}/collections/overlay/#{username}"
   end
 
   defp overlay_url(username, "hashtags") do
     "#{PremiereEcouteWeb.Endpoint.url()}/chat/overlay/#{username}"
+  end
+
+  defp overlay_url(username, "agenda") do
+    "#{PremiereEcouteWeb.Endpoint.url()}/agenda/overlay/#{username}"
   end
 
   defp overlay_url(username, "clip") do
@@ -106,5 +119,6 @@ defmodule PremiereEcouteWeb.Accounts.AccountFeaturesLive do
   defp obs_size_hint("collections"), do: "800 × 600"
   defp obs_size_hint("hashtags"), do: "1920 × 100"
   defp obs_size_hint("clip"), do: "1920 × 1080"
+  defp obs_size_hint("agenda"), do: "440 × 600"
   defp obs_size_hint(_), do: "300 × 300"
 end

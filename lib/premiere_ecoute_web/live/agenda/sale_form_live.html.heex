@@ -1,0 +1,188 @@
+<Layouts.app
+  flash={@flash}
+  banners={assigns[:banners] || []}
+  current_scope={assigns[:current_scope] || %{}}
+  current_page="agenda"
+>
+  <div class="synthwave-bg relative min-h-screen text-white">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-10">
+      <.form for={@form} id="sale-form" phx-change="validate" phx-submit="save" class="agenda-form agenda-sheet">
+        <header class="agenda-sheet__header">
+          <.link
+            navigate={if @sale.id, do: ~p"/agenda/#{@sale.id}", else: ~p"/agenda"}
+            class="text-sm text-slate-400 hover:text-white inline-flex items-center gap-1"
+          >
+            <.icon name="hero-arrow-left" class="w-4 h-4" /> {if @sale.id,
+              do: gettext("Back to the sale"),
+              else: gettext("Agenda")}
+          </.link>
+          <h1 class="mt-2 text-2xl font-bold">{@page_title}</h1>
+        </header>
+
+        <section class="agenda-sheet__section">
+          <h2 class="agenda-sheet__title">{gettext("Artists")}</h2>
+          <div>
+            <div class="flex flex-wrap items-start gap-2">
+              <.inputs_for :let={a} field={@form[:artists]}>
+                <div class={["relative flex items-center gap-1", if(a.index == 0, do: "w-full sm:w-72", else: "w-full sm:w-60")]}>
+                  <.input
+                    field={a[:name]}
+                    placeholder={if a.index == 0, do: gettext("Headliner"), else: gettext("Support act")}
+                    phx-debounce="250"
+                    autocomplete="off"
+                    class={"w-full input" <> if(a[:artist_id].value in [nil, ""], do: "", else: " agenda-linked")}
+                  />
+                  <input type="hidden" name={a[:artist_id].name} value={a[:artist_id].value} />
+                  <.button
+                    :if={a.index > 0}
+                    id={"remove-artists-#{a.index}"}
+                    type="button"
+                    variant="icon"
+                    size="sm"
+                    phx-click="remove"
+                    phx-value-list="artists"
+                    phx-value-index={a.index}
+                    aria-label={gettext("Remove artist")}
+                  >
+                    <.icon name="hero-x-mark" class="w-4 h-4" />
+                  </.button>
+                  <div
+                    :if={(@suggestions[to_string(a.index)] || []) != []}
+                    id={"artist-suggestions-#{a.index}"}
+                    class="agenda-suggestions"
+                  >
+                    <.button
+                      :for={artist <- @suggestions[to_string(a.index)]}
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      phx-click="pick_artist"
+                      phx-value-index={a.index}
+                      phx-value-id={artist.id}
+                      phx-value-name={artist.name}
+                    >
+                      {artist.name}
+                    </.button>
+                  </div>
+                </div>
+              </.inputs_for>
+              <.button id="add-artist" type="button" variant="ghost" phx-click="add" phx-value-list="artists">
+                <.icon name="hero-plus" class="w-4 h-4" /> {gettext("Add an artist")}
+              </.button>
+            </div>
+            <p :for={msg <- Enum.map(@form[:artists].errors, &translate_error/1)} class="mt-2 text-sm text-error">{msg}</p>
+          </div>
+        </section>
+
+        <section class="agenda-sheet__section">
+          <div>
+            <h2 class="agenda-sheet__title">{gettext("Phases")}</h2>
+            <div class="mt-3 max-w-56">
+              <.input field={@form[:timezone]} type="select" options={@timezones} label={gettext("Time zone")} />
+            </div>
+          </div>
+          <div>
+            <div class="agenda-phases">
+              <.inputs_for :let={p} field={@form[:phases]}>
+                <div data-phase-row class={["agenda-phaserow", "agenda-stub--#{p[:kind].value}"]}>
+                  <input
+                    :if={p[:status].value in [:cancelled, "cancelled"]}
+                    type="hidden"
+                    name={p[:status].name}
+                    value="cancelled"
+                  />
+                  <div class="agenda-phaserow__grid">
+                    <.input field={p[:kind]} type="select" options={kind_options()} label={gettext("Kind")} />
+                    <.input field={p[:label]} label={gettext("Label")} placeholder={gettext("Optional")} />
+                    <.input field={p[:opens_at_local]} type="datetime-local" label={gettext("Opens")} />
+                    <.input field={p[:closes_at_local]} type="datetime-local" label={gettext("Closes")} />
+                    <div>
+                      <.input
+                        field={p[:url]}
+                        type="url"
+                        label={gettext("Ticket link")}
+                        placeholder="https://"
+                        phx-debounce="250"
+                      />
+                      <p :if={platform_preview(p)} class="mt-1 text-sm text-slate-400">{platform_preview(p)}</p>
+                    </div>
+                    <div>
+                      <.input field={p[:notes]} label={gettext("Notes")} placeholder={gettext("Optional")} />
+                    </div>
+                  </div>
+                  <div :if={p.index > 0} class="agenda-phaserow__remove">
+                    <.button
+                      id={"remove-phases-#{p.index}"}
+                      type="button"
+                      variant="icon"
+                      size="sm"
+                      phx-click="remove"
+                      phx-value-list="phases"
+                      phx-value-index={p.index}
+                      aria-label={gettext("Remove phase")}
+                    >
+                      <.icon name="hero-x-mark" class="w-4 h-4" />
+                    </.button>
+                  </div>
+                </div>
+              </.inputs_for>
+            </div>
+            <p :for={msg <- Enum.map(@form[:phases].errors, &translate_error/1)} class="mt-2 text-sm text-error">{msg}</p>
+            <.button id="add-phase" type="button" variant="ghost" phx-click="add" phx-value-list="phases">
+              <.icon name="hero-plus" class="w-4 h-4" /> {gettext("Add a phase")}
+            </.button>
+          </div>
+        </section>
+
+        <section class="agenda-sheet__section">
+          <h2 class="agenda-sheet__title">{gettext("Shows")}</h2>
+          <div>
+            <div :if={@form[:shows].value not in [nil, []]} class="agenda-showrow agenda-showrow--head" aria-hidden="true">
+              <span>{gettext("Date")}</span>
+              <span>{gettext("Time")}</span>
+              <span>{gettext("Venue")}</span>
+              <span>{gettext("City")}</span>
+              <span>{gettext("Country")}</span>
+              <span></span>
+            </div>
+            <div class="space-y-2">
+              <.inputs_for :let={s} field={@form[:shows]}>
+                <div class="agenda-showrow">
+                  <.input field={s[:date]} type="date" />
+                  <.input field={s[:time]} type="time" />
+                  <.input field={s[:venue]} />
+                  <.input field={s[:city]} />
+                  <.input field={s[:country]} maxlength="2" class="w-full input uppercase" />
+                  <.button
+                    id={"remove-shows-#{s.index}"}
+                    type="button"
+                    variant="icon"
+                    size="sm"
+                    phx-click="remove"
+                    phx-value-list="shows"
+                    phx-value-index={s.index}
+                    aria-label={gettext("Remove show")}
+                  >
+                    <.icon name="hero-x-mark" class="w-4 h-4" />
+                  </.button>
+                </div>
+              </.inputs_for>
+            </div>
+            <.button id="add-show" type="button" variant="ghost" phx-click="add" phx-value-list="shows">
+              <.icon name="hero-plus" class="w-4 h-4" /> {gettext("Add a show")}
+            </.button>
+          </div>
+        </section>
+
+        <footer class="agenda-sheet__footer">
+          <.button variant="ghost" navigate={if @sale.id, do: ~p"/agenda/#{@sale.id}", else: ~p"/agenda"}>
+            {gettext("Cancel")}
+          </.button>
+          <.button type="submit" variant="primary" phx-disable-with={gettext("Saving…")}>
+            {gettext("Save sale")}
+          </.button>
+        </footer>
+      </.form>
+    </div>
+  </div>
+</Layouts.app>

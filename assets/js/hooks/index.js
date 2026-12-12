@@ -18,6 +18,7 @@ import { BarBounce } from "./bar_bounce";
 import { BackLink } from "./back_link";
 import { ScrollToActive } from "./scroll_to_active";
 import { ClampText } from "./clamp_text";
+import { AgendaTicker } from "./agenda_ticker";
 import { Microphone } from "./microphone";
 import { Drawer } from "./drawer";
 import { WikipediaDrawer } from "./wikipedia_drawer";
@@ -60,6 +61,7 @@ export const Hooks = {
   BackLink: BackLink,
   ScrollToActive: ScrollToActive,
   ClampText: ClampText,
+  AgendaTicker: AgendaTicker,
   Microphone: Microphone,
   Drawer: Drawer,
   WikipediaDrawer: WikipediaDrawer,

@@ -41,6 +41,8 @@
   {"lib/premiere_ecoute/wantlists/wantlist_item.ex", :call_without_opaque},
   {"lib/premiere_ecoute/podcasts/show.ex", :call_without_opaque},
   {"lib/premiere_ecoute/podcasts/episode.ex", :call_without_opaque},
+  {"lib/premiere_ecoute/agenda/sale.ex", :call_without_opaque},
+  {"lib/premiere_ecoute/agenda/bookmark.ex", :call_without_opaque},
   {"lib/premiere_ecoute_web/components/core_components.ex", :contract_with_opaque},
   {"lib/premiere_ecoute_web/components/cards/modal.ex", :contract_with_opaque},
   {"lib/premiere_ecoute_web/components/panels/drawer.ex", :contract_with_opaque}

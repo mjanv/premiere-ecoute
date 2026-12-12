@@ -22,6 +22,7 @@ msgstr "Tem a certeza de que quer eliminar esta sessão de audição? Esta açã
 #: lib/premiere_ecoute_web/live/admin/admin_sessions_live.html.heex:335
 #: lib/premiere_ecoute_web/live/admin/donations/donations_live.html.heex:354
 #: lib/premiere_ecoute_web/live/admin/donations/goal_live.html.heex:418
+#: lib/premiere_ecoute_web/live/agenda/sale_form_live.html.heex:179
 #: lib/premiere_ecoute_web/live/billboards/new_live.html.heex:117
 #: lib/premiere_ecoute_web/live/billboards/show_live.html.heex:359
 #: lib/premiere_ecoute_web/live/billboards/show_live.html.heex:485
@@ -50,6 +51,7 @@ msgstr "Cancelar"
 #: lib/premiere_ecoute_web/live/admin/admin_wrapped_live.html.heex:127
 #: lib/premiere_ecoute_web/live/admin/donations/donations_live.html.heex:219
 #: lib/premiere_ecoute_web/live/admin/donations/goal_live.html.heex:210
+#: lib/premiere_ecoute_web/live/agenda/sale_live.html.heex:150
 #: lib/premiere_ecoute_web/live/billboards/show_live.html.heex:78
 #: lib/premiere_ecoute_web/live/collections/collection_sessions_live.html.heex:41
 #: lib/premiere_ecoute_web/live/discography/album_live.html.heex:360
@@ -434,6 +436,7 @@ msgstr "Ligações"
 #: lib/premiere_ecoute_web/live/admin/admin_billboards_live.html.heex:96
 #: lib/premiere_ecoute_web/live/admin/admin_sessions_live.html.heex:93
 #: lib/premiere_ecoute_web/live/admin/admin_sessions_live.html.heex:232
+#: lib/premiere_ecoute_web/live/agenda/sale_live.ex:96
 #, elixir-autogen, elixir-format
 msgid "Created"
 msgstr "Criado"
@@ -554,7 +557,7 @@ msgstr "Informações da Sessão"
 msgid "Session deleted successfully"
 msgstr "Sessão eliminada com sucesso"
 
-#: lib/premiere_ecoute_web/components/navigation/sidebar.ex:78
+#: lib/premiere_ecoute_web/components/navigation/sidebar.ex:84
 #: lib/premiere_ecoute_web/live/admin/admin_live.html.heex:115
 #, elixir-autogen, elixir-format
 msgid "Sessions"
@@ -734,6 +737,7 @@ msgstr "Nenhum Álbum Encontrado"
 msgid "Please try refreshing the page"
 msgstr "Por favor, tente atualizar a página."
 
+#: lib/premiere_ecoute_web/live/agenda/agenda_live.html.heex:16
 #: lib/premiere_ecoute_web/live/sessions/retrospective/streamer_live.html.heex:44
 #: lib/premiere_ecoute_web/live/sessions/retrospective/tops_live.html.heex:71
 #: lib/premiere_ecoute_web/live/sessions/retrospective/votes_live.html.heex:44
@@ -746,7 +750,7 @@ msgstr "Mês"
 msgid "No albums listened during this period"
 msgstr "Nenhum álbum ouvido durante este período"
 
-#: lib/premiere_ecoute_web/components/navigation/sidebar.ex:86
+#: lib/premiere_ecoute_web/components/navigation/sidebar.ex:92
 #: lib/premiere_ecoute_web/live/homepage_live.html.heex:150
 #: lib/premiere_ecoute_web/live/sessions/session_live.html.heex:215
 #, elixir-autogen, elixir-format
@@ -1201,7 +1205,7 @@ msgstr "Playlist removida da sua biblioteca"
 msgid "Preferences"
 msgstr "Preferências"
 
-#: lib/premiere_ecoute_web/live/accounts/account_features_live.html.heex:196
+#: lib/premiere_ecoute_web/live/accounts/account_features_live.html.heex:204
 #: lib/premiere_ecoute_web/live/playlists/library_live.html.heex:284
 #: lib/premiere_ecoute_web/live/playlists/playlist_live.html.heex:145
 #: lib/premiere_ecoute_web/live/sessions/dashboard_live.ex:744
@@ -1214,7 +1218,7 @@ msgstr "Privado"
 msgid "Profile preferences not available"
 msgstr "Preferências de perfil não disponíveis"
 
-#: lib/premiere_ecoute_web/live/accounts/account_features_live.html.heex:195
+#: lib/premiere_ecoute_web/live/accounts/account_features_live.html.heex:203
 #: lib/premiere_ecoute_web/live/playlists/library_live.html.heex:140
 #: lib/premiere_ecoute_web/live/playlists/library_live.html.heex:273
 #: lib/premiere_ecoute_web/live/playlists/playlist_live.html.heex:142
@@ -2456,6 +2460,7 @@ msgstr "Tornar a playlist pública"
 msgid "Multiple (>3)"
 msgstr "Múltiplo (>3)"
 
+#: lib/premiere_ecoute_web/live/agenda/agenda_live.html.heex:27
 #: lib/premiere_ecoute_web/live/playlists/workflows_live.html.heex:130
 #, elixir-autogen, elixir-format
 msgid "Next month"
@@ -2497,6 +2502,7 @@ msgstr "Por favor, selecione as faixas e uma playlist primeiro."
 msgid "Preview Tracks"
 msgstr "Pré-visualizar Faixas"
 
+#: lib/premiere_ecoute_web/live/agenda/agenda_live.html.heex:17
 #: lib/premiere_ecoute_web/live/playlists/workflows_live.html.heex:116
 #, elixir-autogen, elixir-format
 msgid "Previous month"
@@ -2610,7 +2616,7 @@ msgstr "Nenhuma classificação encontrada"
 msgid "No billboards have been created yet."
 msgstr "Ainda não foi criada nenhuma classificação."
 
-#: lib/premiere_ecoute_web/components/navigation/sidebar.ex:52
+#: lib/premiere_ecoute_web/components/navigation/sidebar.ex:58
 #: lib/premiere_ecoute_web/live/sessions/retrospective/streamer_live.html.heex:77
 #: lib/premiere_ecoute_web/live/sessions/retrospective/tops_live.html.heex:98
 #: lib/premiere_ecoute_web/live/sessions/retrospective/votes_live.html.heex:77
@@ -2994,6 +3000,7 @@ msgstr "A moeda é obrigatória"
 #: lib/premiere_ecoute_web/live/admin/donations/goal_live.html.heex:145
 #: lib/premiere_ecoute_web/live/admin/donations/goal_live.html.heex:247
 #: lib/premiere_ecoute_web/live/admin/donations/goal_live.html.heex:392
+#: lib/premiere_ecoute_web/live/agenda/sale_form_live.html.heex:141
 #: lib/premiere_ecoute_web/live/playlists/automations/form_live.html.heex:66
 #: lib/premiere_ecoute_web/live/sessions/retrospective/streamer_live.html.heex:97
 #, elixir-autogen, elixir-format
@@ -3031,6 +3038,7 @@ msgid "Donor"
 msgstr "Doador"
 
 #: lib/premiere_ecoute_web/live/admin/donations/donations_live.html.heex:211
+#: lib/premiere_ecoute_web/live/agenda/sale_live.html.heex:131
 #: lib/premiere_ecoute_web/live/discography/album_live.html.heex:343
 #: lib/premiere_ecoute_web/live/playlists/automations/show_live.html.heex:55
 #: lib/premiere_ecoute_web/live/podcasts/studio/show_dashboard_live.ex:118
@@ -3291,12 +3299,12 @@ msgstr "Desvio Temporal"
 msgid "Premiere Ecoute is a platform where viewers can vote on music played during the stream. Register on premiere-ecoute.fr to view your votes!"
 msgstr "Premiere Ecoute é uma plataforma onde os espectadores podem votar na música tocada durante a stream. Registe-se em premiere-ecoute.fr para consultar os seus votos!"
 
-#: lib/premiere_ecoute_web/live/accounts/account_features_live.html.heex:203
+#: lib/premiere_ecoute_web/live/accounts/account_features_live.html.heex:211
 #, elixir-autogen, elixir-format
 msgid "Days before tracks are deleted"
 msgstr "Dias antes de as faixas serem eliminadas"
 
-#: lib/premiere_ecoute_web/live/accounts/account_features_live.html.heex:171
+#: lib/premiere_ecoute_web/live/accounts/account_features_live.html.heex:179
 #: lib/premiere_ecoute_web/live/playlists/automations/show_live.html.heex:62
 #, elixir-autogen, elixir-format
 msgid "Enable"
@@ -3309,27 +3317,27 @@ msgid "Features"
 msgstr "Funcionalidades"
 
 #: lib/premiere_ecoute_web/components/navigation/header.ex:72
-#: lib/premiere_ecoute_web/live/accounts/account_features_live.html.heex:160
+#: lib/premiere_ecoute_web/live/accounts/account_features_live.html.heex:168
 #: lib/premiere_ecoute_web/live/home/viewer.html.heex:92
 #, elixir-autogen, elixir-format
 msgid "Radio"
 msgstr "Radio"
 
-#: lib/premiere_ecoute_web/live/accounts/account_features_live.html.heex:172
+#: lib/premiere_ecoute_web/live/accounts/account_features_live.html.heex:180
 #, elixir-autogen, elixir-format
 msgid "Record tracks played during streams"
 msgstr "Registar as faixas tocadas durante as streams"
 
-#: lib/premiere_ecoute_web/live/accounts/account_features_live.html.heex:202
+#: lib/premiere_ecoute_web/live/accounts/account_features_live.html.heex:210
 #, elixir-autogen, elixir-format
 msgid "Retention"
 msgstr "Retenção"
 
-#: lib/premiere_ecoute_web/live/accounts/account_features_live.html.heex:141
-#: lib/premiere_ecoute_web/live/accounts/account_features_live.html.heex:221
-#: lib/premiere_ecoute_web/live/accounts/account_features_live.html.heex:296
-#: lib/premiere_ecoute_web/live/accounts/account_features_live.html.heex:522
-#: lib/premiere_ecoute_web/live/accounts/account_features_live.html.heex:568
+#: lib/premiere_ecoute_web/live/accounts/account_features_live.html.heex:149
+#: lib/premiere_ecoute_web/live/accounts/account_features_live.html.heex:229
+#: lib/premiere_ecoute_web/live/accounts/account_features_live.html.heex:304
+#: lib/premiere_ecoute_web/live/accounts/account_features_live.html.heex:530
+#: lib/premiere_ecoute_web/live/accounts/account_features_live.html.heex:576
 #: lib/premiere_ecoute_web/live/discography/album_live.html.heex:604
 #: lib/premiere_ecoute_web/live/playlists/automations/form_live.html.heex:156
 #: lib/premiere_ecoute_web/live/sessions/session_live.html.heex:704
@@ -3338,12 +3346,12 @@ msgstr "Retenção"
 msgid "Save"
 msgstr "Guardar"
 
-#: lib/premiere_ecoute_web/live/accounts/account_features_live.html.heex:187
+#: lib/premiere_ecoute_web/live/accounts/account_features_live.html.heex:195
 #, elixir-autogen, elixir-format
 msgid "Visibility"
 msgstr "Visibilidade"
 
-#: lib/premiere_ecoute_web/live/accounts/account_features_live.html.heex:188
+#: lib/premiere_ecoute_web/live/accounts/account_features_live.html.heex:196
 #, elixir-autogen, elixir-format
 msgid "Who can see your daily track list"
 msgstr "Quem pode ver a sua lista de faixas diária"
@@ -3373,6 +3381,7 @@ msgstr "Introdução"
 msgid "No users found"
 msgstr "Nenhum utilizador encontrado"
 
+#: lib/premiere_ecoute_web/live/agenda/sale_form_live.html.heex:110
 #: lib/premiere_ecoute_web/live/sessions/components/youtube_metadata.ex:188
 #: lib/premiere_ecoute_web/live/sessions/dashboard_live.html.heex:429
 #, elixir-autogen, elixir-format
@@ -3873,7 +3882,7 @@ msgstr "Chat"
 msgid "Close votes"
 msgstr "Fechar os votos"
 
-#: lib/premiere_ecoute_web/live/accounts/account_features_live.html.heex:80
+#: lib/premiere_ecoute_web/live/accounts/account_features_live.html.heex:88
 #, elixir-autogen, elixir-format
 msgid "Copy URL"
 msgstr "Copiar URL"
@@ -4150,7 +4159,7 @@ msgstr "Não autorizado"
 msgid "Rating"
 msgstr "Classificação"
 
-#: lib/premiere_ecoute_web/live/accounts/account_features_live.html.heex:444
+#: lib/premiere_ecoute_web/live/accounts/account_features_live.html.heex:452
 #: lib/premiere_ecoute_web/live/sessions/session_live.html.heex:73
 #, elixir-autogen, elixir-format
 msgid "Replays"
@@ -4306,6 +4315,7 @@ msgstr "Todas as faixas avaliadas!"
 #: lib/premiere_ecoute_web/live/admin/admin_artists_live.html.heex:5
 #: lib/premiere_ecoute_web/live/admin/admin_artists_live.html.heex:48
 #: lib/premiere_ecoute_web/live/admin/admin_live.html.heex:157
+#: lib/premiere_ecoute_web/live/agenda/sale_form_live.html.heex:23
 #: lib/premiere_ecoute_web/live/discography/artists_live.html.heex:10
 #: lib/premiere_ecoute_web/live/discography/discography_live.html.heex:16
 #: lib/premiere_ecoute_web/live/wantlist/wantlist_live.html.heex:171
@@ -4353,7 +4363,7 @@ msgstr "Coleção concluída!"
 msgid "Collection not found"
 msgstr "Coleção não encontrada"
 
-#: lib/premiere_ecoute_web/components/navigation/sidebar.ex:65
+#: lib/premiere_ecoute_web/components/navigation/sidebar.ex:71
 #: lib/premiere_ecoute_web/live/accounts/account_features_live.html.heex:62
 #: lib/premiere_ecoute_web/live/collections/collection_sessions_live.html.heex:50
 #, elixir-autogen, elixir-format
@@ -4425,7 +4435,8 @@ msgstr "Ir para a sua biblioteca"
 msgid "Hide decided"
 msgstr "Ocultar decididos"
 
-#: lib/premiere_ecoute_web/components/navigation/sidebar.ex:95
+#: lib/premiere_ecoute_web/components/navigation/sidebar.ex:101
+#: lib/premiere_ecoute_web/live/agenda/sale_live.html.heex:156
 #, elixir-autogen, elixir-format
 msgid "History"
 msgstr "Histórico"
@@ -4639,7 +4650,7 @@ msgstr "Iniciar coleção"
 msgid "Sync to Spotify & complete"
 msgstr "Sincronizar com o Spotify e terminar"
 
-#: lib/premiere_ecoute_web/components/navigation/sidebar.ex:103
+#: lib/premiere_ecoute_web/components/navigation/sidebar.ex:109
 #, elixir-autogen, elixir-format
 msgid "Top Charts"
 msgstr "Classificação"
@@ -5005,7 +5016,7 @@ msgstr "%{n} faixas unidas"
 msgid "Min"
 msgstr "Mín"
 
-#: lib/premiere_ecoute_web/live/accounts/account_features_live.html.heex:459
+#: lib/premiere_ecoute_web/live/accounts/account_features_live.html.heex:467
 #: lib/premiere_ecoute_web/live/playlists/automations/form_live.html.heex:25
 #: lib/premiere_ecoute_web/live/sessions/components/session_selection_components.ex:1205
 #, elixir-autogen, elixir-format
@@ -5098,6 +5109,8 @@ msgstr "Uma vez (não agendada)"
 msgid "Once at %{dt}"
 msgstr "Uma vez em %{dt}"
 
+#: lib/premiere_ecoute_web/live/agenda/sale_form_live.html.heex:96
+#: lib/premiere_ecoute_web/live/agenda/sale_form_live.html.heex:110
 #: lib/premiere_ecoute_web/live/playlists/automations/form_live.html.heex:44
 #, elixir-autogen, elixir-format
 msgid "Optional"
@@ -5402,6 +5415,7 @@ msgstr "Nada em reprodução"
 msgid "Pick both"
 msgstr "Manter ambos"
 
+#: lib/premiere_ecoute_web/live/agenda/sale_live.html.heex:20
 #: lib/premiere_ecoute_web/live/collections/collection_session_live.html.heex:393
 #, elixir-autogen, elixir-format
 msgid "Restore"
@@ -5526,12 +5540,12 @@ msgstr "Opções"
 msgid "%{track_name} saved to your wantlist!"
 msgstr "%{track_name} adicionado à tua lista de desejos!"
 
-#: lib/premiere_ecoute_web/live/accounts/account_features_live.html.heex:241
+#: lib/premiere_ecoute_web/live/accounts/account_features_live.html.heex:249
 #, elixir-autogen, elixir-format
 msgid "Chat Commands"
 msgstr "Comandos de chat"
 
-#: lib/premiere_ecoute_web/live/accounts/account_features_live.html.heex:273
+#: lib/premiere_ecoute_web/live/accounts/account_features_live.html.heex:281
 #, elixir-autogen, elixir-format
 msgid "Save current track to wantlist"
 msgstr "Guardar a faixa atual na lista de desejos"
@@ -5541,17 +5555,17 @@ msgstr "Guardar a faixa atual na lista de desejos"
 msgid "Track not saved. Register on premiere-ecoute.fr to save tracks to your wantlist!"
 msgstr "Faixa não guardada. Regista-te em premiere-ecoute.fr para guardar faixas na tua lista de desejos!"
 
-#: lib/premiere_ecoute_web/live/accounts/account_features_live.html.heex:276
+#: lib/premiere_ecoute_web/live/accounts/account_features_live.html.heex:284
 #, elixir-autogen, elixir-format
 msgid "Viewers can save the currently playing track to their wantlist"
 msgstr "Os espectadores podem guardar a faixa em reprodução na sua lista de desejos"
 
-#: lib/premiere_ecoute_web/live/accounts/account_features_live.html.heex:256
+#: lib/premiere_ecoute_web/live/accounts/account_features_live.html.heex:264
 #, elixir-autogen, elixir-format
 msgid "Viewers can check their current session rating"
 msgstr "Os espectadores podem consultar a sua avaliação da sessão atual"
 
-#: lib/premiere_ecoute_web/live/accounts/account_features_live.html.heex:254
+#: lib/premiere_ecoute_web/live/accounts/account_features_live.html.heex:262
 #, elixir-autogen, elixir-format
 msgid "Vote average"
 msgstr "Média dos votos"
@@ -5956,7 +5970,7 @@ msgstr "URL da fonte de navegador"
 msgid "Copy all notes"
 msgstr "Copiar todas as notas"
 
-#: lib/premiere_ecoute_web/live/accounts/account_features_live.html.heex:339
+#: lib/premiere_ecoute_web/live/accounts/account_features_live.html.heex:347
 #, elixir-autogen, elixir-format
 msgid "Default YouTube title format"
 msgstr "Formato de título padrão do YouTube"
@@ -5966,7 +5980,7 @@ msgstr "Formato de título padrão do YouTube"
 msgid "Manage features and integrations"
 msgstr "Gerir as funcionalidades e integrações streamer"
 
-#: lib/premiere_ecoute_web/live/accounts/account_features_live.html.heex:95
+#: lib/premiere_ecoute_web/live/accounts/account_features_live.html.heex:103
 #, elixir-autogen, elixir-format
 msgid "Open URL"
 msgstr "Abrir"
@@ -5976,42 +5990,42 @@ msgstr "Abrir"
 msgid "Paste this in OBS as a browser source"
 msgstr "Cole este URL no OBS como fonte de navegador"
 
-#: lib/premiere_ecoute_web/live/accounts/account_features_live.html.heex:119
+#: lib/premiere_ecoute_web/live/accounts/account_features_live.html.heex:127
 #, elixir-autogen, elixir-format
 msgid "Primary"
 msgstr "Cor principal"
 
-#: lib/premiere_ecoute_web/live/accounts/account_features_live.html.heex:114
+#: lib/premiere_ecoute_web/live/accounts/account_features_live.html.heex:122
 #, elixir-autogen, elixir-format
 msgid "Primary and secondary colors used in overlays"
 msgstr "Cores principal e secundária utilizadas nos overlays"
 
-#: lib/premiere_ecoute_web/live/accounts/account_features_live.html.heex:128
+#: lib/premiere_ecoute_web/live/accounts/account_features_live.html.heex:136
 #, elixir-autogen, elixir-format
 msgid "Secondary"
 msgstr "Cor secundária"
 
-#: lib/premiere_ecoute_web/live/accounts/account_features_live.html.heex:321
+#: lib/premiere_ecoute_web/live/accounts/account_features_live.html.heex:329
 #, elixir-autogen, elixir-format
 msgid "Show name"
 msgstr "Nome do programa"
 
-#: lib/premiere_ecoute_web/live/accounts/account_features_live.html.heex:323
+#: lib/premiere_ecoute_web/live/accounts/account_features_live.html.heex:331
 #, elixir-autogen, elixir-format
 msgid "The name of your show, used as {show_name} in the title template"
 msgstr "O nome do seu programa, utilizado como {show_name} no modelo de título"
 
-#: lib/premiere_ecoute_web/live/accounts/account_features_live.html.heex:338
+#: lib/premiere_ecoute_web/live/accounts/account_features_live.html.heex:346
 #, elixir-autogen, elixir-format
 msgid "Title template"
 msgstr "Modelo de título"
 
-#: lib/premiere_ecoute_web/live/accounts/account_features_live.html.heex:113
+#: lib/premiere_ecoute_web/live/accounts/account_features_live.html.heex:121
 #, elixir-autogen, elixir-format
 msgid "Widget colors"
 msgstr "Cores do widget"
 
-#: lib/premiere_ecoute_web/live/accounts/account_features_live.html.heex:310
+#: lib/premiere_ecoute_web/live/accounts/account_features_live.html.heex:318
 #, elixir-autogen, elixir-format
 msgid "YouTube"
 msgstr "YouTube"
@@ -6284,18 +6298,18 @@ msgstr "Ainda não votou em nenhuma sessão."
 msgid "Reminder"
 msgstr "Lembrete"
 
-#: lib/premiere_ecoute_web/live/accounts/account_features_live.html.heex:541
+#: lib/premiere_ecoute_web/live/accounts/account_features_live.html.heex:549
 #: lib/premiere_ecoute_web/live/sessions/dashboard_live.html.heex:837
 #, elixir-autogen, elixir-format
 msgid "Session Reminder"
 msgstr "Lembrete de sessão"
 
-#: lib/premiere_ecoute_web/live/accounts/account_features_live.html.heex:551
+#: lib/premiere_ecoute_web/live/accounts/account_features_live.html.heex:559
 #, elixir-autogen, elixir-format
 msgid "Shown on the dashboard during sessions. Use it for talking points, checklist, or anything you want to remember."
 msgstr "Apresentado no painel durante as sessões. Utilize-o para pontos a abordar, uma checklist, ou qualquer coisa que queira lembrar."
 
-#: lib/premiere_ecoute_web/live/accounts/account_features_live.html.heex:559
+#: lib/premiere_ecoute_web/live/accounts/account_features_live.html.heex:567
 #, elixir-autogen, elixir-format
 msgid "Talking points, checklist…"
 msgstr "Pontos a abordar, checklist…"
@@ -6680,7 +6694,7 @@ msgstr "Emissão"
 msgid "Delete this show and all its episodes?"
 msgstr "Eliminar esta emissão e todos os seus episódios?"
 
-#: lib/premiere_ecoute_web/components/navigation/sidebar.ex:114
+#: lib/premiere_ecoute_web/components/navigation/sidebar.ex:120
 #: lib/premiere_ecoute_web/live/admin/admin_live.html.heex:220
 #: lib/premiere_ecoute_web/live/home/viewer.html.heex:141
 #, elixir-autogen, elixir-format
@@ -6772,7 +6786,7 @@ msgstr "ouvir"
 msgid "%{api} API unavailable"
 msgstr "API %{api} indisponível"
 
-#: lib/premiere_ecoute_web/live/accounts/account_features_live.html.heex:623
+#: lib/premiere_ecoute_web/live/accounts/account_features_live.html.heex:631
 #: lib/premiere_ecoute_web/live/accounts/account_live.html.heex:216
 #, elixir-autogen, elixir-format
 msgid "API Tokens"
@@ -6803,7 +6817,7 @@ msgstr "Gerar"
 msgid "Give your token a name to identify where it's used."
 msgstr "Dê um nome ao seu token para identificar onde é utilizado."
 
-#: lib/premiere_ecoute_web/live/accounts/account_features_live.html.heex:630
+#: lib/premiere_ecoute_web/live/accounts/account_features_live.html.heex:638
 #, elixir-autogen, elixir-format
 msgid "Go to Account"
 msgstr "Ir para a conta"
@@ -6813,7 +6827,7 @@ msgstr "Ir para a conta"
 msgid "Manage tokens for programmatic access"
 msgstr "Gerir os tokens para acesso programático"
 
-#: lib/premiere_ecoute_web/live/accounts/account_features_live.html.heex:624
+#: lib/premiere_ecoute_web/live/accounts/account_features_live.html.heex:632
 #, elixir-autogen, elixir-format
 msgid "Manage tokens in Account Settings"
 msgstr "Gerir os tokens nas definições da conta"
@@ -7096,12 +7110,12 @@ msgid_plural "%{count} replays missing"
 msgstr[0] "%{count} replay em falta"
 msgstr[1] "%{count} replays em falta"
 
-#: lib/premiere_ecoute_web/live/accounts/account_features_live.html.heex:432
+#: lib/premiere_ecoute_web/live/accounts/account_features_live.html.heex:440
 #, elixir-autogen, elixir-format
 msgid "Add channel"
 msgstr "Adicionar canal"
 
-#: lib/premiere_ecoute_web/live/accounts/account_features_live.html.heex:510
+#: lib/premiere_ecoute_web/live/accounts/account_features_live.html.heex:518
 #, elixir-autogen, elixir-format
 msgid "Add replay"
 msgstr "Adicionar replay"
@@ -7111,7 +7125,7 @@ msgstr "Adicionar replay"
 msgid "Back to my sessions"
 msgstr "Voltar às minhas sessões"
 
-#: lib/premiere_ecoute_web/live/accounts/account_features_live.html.heex:389
+#: lib/premiere_ecoute_web/live/accounts/account_features_live.html.heex:397
 #, elixir-autogen, elixir-format
 msgid "Channels"
 msgstr "Canais"
@@ -7131,7 +7145,7 @@ msgstr "A verificar..."
 msgid "Could not look for the replays"
 msgstr "Não foi possível procurar os replays"
 
-#: lib/premiere_ecoute_web/live/accounts/account_features_live.html.heex:490
+#: lib/premiere_ecoute_web/live/accounts/account_features_live.html.heex:498
 #, elixir-autogen, elixir-format
 msgid "Due after (hours)"
 msgstr "Prazo após (horas)"
@@ -7156,12 +7170,13 @@ msgstr "Encontrado: %{found}"
 msgid "Found: %{found}. Still missing: %{missing}"
 msgstr "Encontrado: %{found}. Ainda em falta: %{missing}"
 
-#: lib/premiere_ecoute_web/live/accounts/account_features_live.html.heex:365
+#: lib/premiere_ecoute_web/live/accounts/account_features_live.html.heex:373
 #, elixir-autogen, elixir-format
 msgid "Get reminded when a replay is missing on YouTube. Configure the channels and replays to track below."
 msgstr "Receba um lembrete quando falta um replay no YouTube. Configure abaixo os canais e os replays a acompanhar."
 
-#: lib/premiere_ecoute_web/live/accounts/account_features_live.html.heex:404
+#: lib/premiere_ecoute_web/live/accounts/account_features_live.html.heex:412
+#: lib/premiere_ecoute_web/live/agenda/sale_form_live.html.heex:96
 #, elixir-autogen, elixir-format
 msgid "Label"
 msgstr "Etiqueta"
@@ -7207,7 +7222,7 @@ msgstr "Nada encontrado por agora. Ainda em falta: %{missing}"
 msgid "Open the public session page"
 msgstr "Abrir a página pública da sessão"
 
-#: lib/premiere_ecoute_web/live/accounts/account_features_live.html.heex:421
+#: lib/premiere_ecoute_web/live/accounts/account_features_live.html.heex:429
 #, elixir-autogen, elixir-format
 msgid "Remove channel"
 msgstr "Remover canal"
@@ -7217,7 +7232,7 @@ msgstr "Remover canal"
 msgid "Remove link"
 msgstr "Remover ligação"
 
-#: lib/premiere_ecoute_web/live/accounts/account_features_live.html.heex:499
+#: lib/premiere_ecoute_web/live/accounts/account_features_live.html.heex:507
 #, elixir-autogen, elixir-format
 msgid "Remove replay"
 msgstr "Remover replay"
@@ -7244,7 +7259,7 @@ msgstr "Replay associado"
 msgid "Replay not found"
 msgstr "Replay não encontrado"
 
-#: lib/premiere_ecoute_web/live/accounts/account_features_live.html.heex:446
+#: lib/premiere_ecoute_web/live/accounts/account_features_live.html.heex:454
 #, elixir-autogen, elixir-format
 msgid "Replays of a session you upload (raw, edited, ...), and how many hours after the session they are due."
 msgstr "Os replays de uma sessão que carrega (bruto, editado, ...) e quantas horas após a sessão são esperados."
@@ -7254,7 +7269,7 @@ msgstr "Os replays de uma sessão que carrega (bruto, editado, ...) e quantas ho
 msgid "Retro"
 msgstr "Retro"
 
-#: lib/premiere_ecoute_web/live/accounts/account_features_live.html.heex:470
+#: lib/premiere_ecoute_web/live/accounts/account_features_live.html.heex:478
 #, elixir-autogen, elixir-format
 msgid "Select a channel"
 msgstr "Selecionar um canal"
@@ -7305,7 +7320,7 @@ msgstr "Remover"
 msgid "Unskip"
 msgstr "Deixar de ignorar"
 
-#: lib/premiere_ecoute_web/live/accounts/account_features_live.html.heex:363
+#: lib/premiere_ecoute_web/live/accounts/account_features_live.html.heex:371
 #, elixir-autogen, elixir-format
 msgid "Upload reminders"
 msgstr "Lembretes de carregamento"
@@ -7315,7 +7330,7 @@ msgstr "Lembretes de carregamento"
 msgid "Video not found, or not public yet"
 msgstr "Vídeo não encontrado, ou ainda não público"
 
-#: lib/premiere_ecoute_web/live/accounts/account_features_live.html.heex:391
+#: lib/premiere_ecoute_web/live/accounts/account_features_live.html.heex:399
 #, elixir-autogen, elixir-format
 msgid "YouTube channels you upload your replays to. Save a channel before assigning it to a replay."
 msgstr "Os canais do YouTube para onde carrega os seus replays. Guarde um canal antes de o atribuir a um replay."
@@ -7810,3 +7825,401 @@ msgstr "Continuar com o Twitch"
 #, elixir-autogen, elixir-format
 msgid "Your Wrapped is built from your votes in Twitch chat. Sign in with Twitch to see it."
 msgstr "O teu Wrapped é feito a partir dos teus votos no chat do Twitch. Entra com o Twitch para o ver."
+
+#: lib/premiere_ecoute_web/live/agenda/components.ex:96
+#, elixir-autogen, elixir-format
+msgid "%{city} time"
+msgstr "hora de %{city}"
+
+#: lib/premiere_ecoute_web/live/agenda/agenda_live.html.heex:81
+#, elixir-autogen, elixir-format
+msgid "+%{count} more"
+msgstr "+%{count} mais"
+
+#: lib/premiere_ecoute_web/live/agenda/sale_live.html.heex:103
+#, elixir-autogen, elixir-format
+msgid "1 show"
+msgid_plural "%{count} shows"
+msgstr[0] ""
+msgstr[1] ""
+
+#: lib/premiere_ecoute_web/live/agenda/sale_form_live.html.heex:132
+#, elixir-autogen, elixir-format
+msgid "Add a phase"
+msgstr "Adicionar uma fase"
+
+#: lib/premiere_ecoute_web/live/agenda/agenda_live.html.heex:35
+#: lib/premiere_ecoute_web/live/agenda/sale_form_live.ex:37
+#, elixir-autogen, elixir-format
+msgid "Add a sale"
+msgstr "Adicionar uma venda"
+
+#: lib/premiere_ecoute_web/live/agenda/sale_form_live.html.heex:172
+#, elixir-autogen, elixir-format
+msgid "Add a show"
+msgstr "Adicionar uma data"
+
+#: lib/premiere_ecoute_web/live/agenda/sale_form_live.html.heex:70
+#, elixir-autogen, elixir-format
+msgid "Add an artist"
+msgstr "Adicionar um artista"
+
+#: lib/premiere_ecoute_web/live/agenda/sale_live.html.heex:125
+#, elixir-autogen, elixir-format
+msgid "Added by"
+msgstr "Adicionado por"
+
+#: lib/premiere_ecoute_web/components/navigation/sidebar.ex:46
+#: lib/premiere_ecoute_web/live/agenda/sale_form_live.html.heex:17
+#: lib/premiere_ecoute_web/live/agenda/sale_live.html.heex:10
+#, elixir-autogen, elixir-format
+msgid "Agenda"
+msgstr "Agenda"
+
+#: lib/premiere_ecoute_web/live/agenda/sale_live.ex:92
+#, elixir-autogen, elixir-format
+msgid "Announced"
+msgstr "Anunciada"
+
+#: lib/premiere_ecoute_web/live/agenda/sale_form_live.html.heex:16
+#, elixir-autogen, elixir-format
+msgid "Back to the sale"
+msgstr "Voltar à venda"
+
+#: lib/premiere_ecoute_web/live/agenda/sale_live.html.heex:39
+#: lib/premiere_ecoute_web/live/agenda/sale_live.html.heex:43
+#, elixir-autogen, elixir-format
+msgid "Bookmark"
+msgstr "Seguir"
+
+#: lib/premiere_ecoute_web/live/agenda/sale_live.html.heex:35
+#, elixir-autogen, elixir-format
+msgid "Bookmarked"
+msgstr "A seguir"
+
+#: lib/premiere_ecoute_web/live/agenda/sale_live.html.heex:139
+#, elixir-autogen, elixir-format
+msgid "Cancel every phase of this sale?"
+msgstr "Cancelar todas as fases desta venda?"
+
+#: lib/premiere_ecoute_web/live/agenda/sale_live.html.heex:141
+#, elixir-autogen, elixir-format
+msgid "Cancel sale"
+msgstr "Cancelar a venda"
+
+#: lib/premiere_ecoute_web/live/agenda/components.ex:123
+#: lib/premiere_ecoute_web/live/agenda/sale_live.ex:94
+#, elixir-autogen, elixir-format
+msgid "Cancelled"
+msgstr "Cancelada"
+
+#: lib/premiere_ecoute_web/live/agenda/sale_form_live.html.heex:144
+#, elixir-autogen, elixir-format
+msgid "City"
+msgstr "Cidade"
+
+#: lib/premiere_ecoute_web/live/agenda/components.ex:122
+#, elixir-autogen, elixir-format
+msgid "Closed"
+msgstr "Encerrada"
+
+#: lib/premiere_ecoute_web/live/agenda/sale_form_live.html.heex:98
+#, elixir-autogen, elixir-format
+msgid "Closes"
+msgstr "Fecha"
+
+#: lib/premiere_ecoute_web/live/agenda/sale_form_live.html.heex:145
+#, elixir-autogen, elixir-format
+msgid "Country"
+msgstr "País"
+
+#: lib/premiere_ecoute_web/live/agenda/agenda_live.html.heex:111
+#: lib/premiere_ecoute_web/live/agenda/components.ex:121
+#: lib/premiere_ecoute_web/live/agenda/components.ex:196
+#, elixir-autogen, elixir-format
+msgid "Date to be announced"
+msgstr "Data a anunciar"
+
+#: lib/premiere_ecoute_web/live/agenda/sale_live.html.heex:121
+#, elixir-autogen, elixir-format
+msgid "Dates to be announced."
+msgstr "Datas a anunciar."
+
+#: lib/premiere_ecoute_web/live/agenda/sale_live.html.heex:148
+#, elixir-autogen, elixir-format
+msgid "Delete this sale? You can restore it from its page."
+msgstr "Eliminar esta venda? Pode restaurá-la a partir da sua página."
+
+#: lib/premiere_ecoute_web/live/agenda/sale_live.ex:98
+#, elixir-autogen, elixir-format
+msgid "Deleted"
+msgstr "Eliminada"
+
+#: lib/premiere_ecoute_web/live/agenda/sale_form_live.ex:42
+#, elixir-autogen, elixir-format
+msgid "Edit sale"
+msgstr "Editar a venda"
+
+#: lib/premiere_ecoute_web/live/agenda/sale_live.ex:97
+#, elixir-autogen, elixir-format
+msgid "Edited"
+msgstr "Editada"
+
+#: lib/premiere_ecoute_web/live/agenda/components.ex:57
+#, elixir-autogen, elixir-format
+msgid "Fan club"
+msgstr "Clube de fãs"
+
+#: lib/premiere_ecoute_web/live/agenda/components.ex:55
+#, elixir-autogen, elixir-format
+msgid "General sale"
+msgstr "Venda geral"
+
+#: lib/premiere_ecoute_web/live/agenda/sale_form_live.html.heex:30
+#, elixir-autogen, elixir-format
+msgid "Headliner"
+msgstr "Cabeça de cartaz"
+
+#: lib/premiere_ecoute_web/live/agenda/sale_form_live.html.heex:95
+#, elixir-autogen, elixir-format
+msgid "Kind"
+msgstr "Tipo"
+
+#: lib/premiere_ecoute_web/live/agenda/sale_live.ex:51
+#, elixir-autogen, elixir-format
+msgid "Latest change reverted."
+msgstr "Última alteração revertida."
+
+#: lib/premiere_ecoute_web/live/agenda/agenda_live.html.heex:101
+#, elixir-autogen, elixir-format
+msgid "My sales"
+msgstr "As minhas vendas"
+
+#: lib/premiere_ecoute_web/live/agenda/agenda_live.html.heex:92
+#, elixir-autogen, elixir-format
+msgid "No sale opens this month."
+msgstr "Nenhuma venda abre este mês."
+
+#: lib/premiere_ecoute_web/live/agenda/agenda_live.html.heex:105
+#, elixir-autogen, elixir-format
+msgid "No sales"
+msgstr "Nenhuma venda"
+
+#: lib/premiere_ecoute_web/live/agenda/sale_live.ex:61
+#, elixir-autogen, elixir-format
+msgid "Nothing left to revert."
+msgstr "Nada mais para reverter."
+
+#: lib/premiere_ecoute_web/live/agenda/overlay_live.html.heex:19
+#: lib/premiere_ecoute_web/live/agenda/sale_live.ex:90
+#, elixir-autogen, elixir-format
+msgid "On sale"
+msgstr "À venda"
+
+#: lib/premiere_ecoute_web/live/agenda/sale_form_live.ex:126
+#, elixir-autogen, elixir-format
+msgid "Only its creator edits a sale."
+msgstr "Só o seu criador pode editar uma venda."
+
+#: lib/premiere_ecoute_web/live/agenda/components.ex:120
+#, elixir-autogen, elixir-format
+msgid "Open now"
+msgstr "Aberta agora"
+
+#: lib/premiere_ecoute_web/live/agenda/components.ex:118
+#, elixir-autogen, elixir-format
+msgid "Open until %{time}"
+msgstr "Aberta até %{time}"
+
+#: lib/premiere_ecoute_web/live/agenda/sale_form_live.html.heex:97
+#, elixir-autogen, elixir-format
+msgid "Opens"
+msgstr "Abre"
+
+#: lib/premiere_ecoute_web/live/agenda/components.ex:115
+#, elixir-autogen, elixir-format
+msgid "Opens %{time}"
+msgstr "Abre a %{time}"
+
+#: lib/premiere_ecoute_web/live/agenda/sale_live.ex:93
+#, elixir-autogen, elixir-format
+msgid "Over"
+msgstr "Terminada"
+
+#: lib/premiere_ecoute_web/live/agenda/components.ex:59
+#, elixir-autogen, elixir-format
+msgid "Partner"
+msgstr "Parceiro"
+
+#: lib/premiere_ecoute_web/live/agenda/sale_form_live.html.heex:79
+#, elixir-autogen, elixir-format
+msgid "Phases"
+msgstr "Fases"
+
+#: lib/premiere_ecoute_web/live/agenda/components.ex:56
+#, elixir-autogen, elixir-format
+msgid "Presale"
+msgstr "Pré-venda"
+
+#: lib/premiere_ecoute_web/live/agenda/sale_form_live.html.heex:45
+#, elixir-autogen, elixir-format
+msgid "Remove artist"
+msgstr "Remover o artista"
+
+#: lib/premiere_ecoute_web/live/agenda/sale_form_live.html.heex:122
+#, elixir-autogen, elixir-format
+msgid "Remove phase"
+msgstr "Remover a fase"
+
+#: lib/premiere_ecoute_web/live/agenda/sale_form_live.html.heex:164
+#, elixir-autogen, elixir-format
+msgid "Remove show"
+msgstr "Remover a data"
+
+#: lib/premiere_ecoute_web/live/agenda/sale_live.html.heex:164
+#, elixir-autogen, elixir-format
+msgid "Revert latest"
+msgstr "Reverter a última alteração"
+
+#: lib/premiere_ecoute_web/live/agenda/sale_live.ex:99
+#, elixir-autogen, elixir-format
+msgid "Reverted"
+msgstr "Revertida"
+
+#: lib/premiere_ecoute_web/live/agenda/sale_live.ex:49
+#, elixir-autogen, elixir-format
+msgid "Sale cancelled."
+msgstr "Venda cancelada."
+
+#: lib/premiere_ecoute_web/live/agenda/sale_live.ex:50
+#, elixir-autogen, elixir-format
+msgid "Sale deleted."
+msgstr "Venda eliminada."
+
+#: lib/premiere_ecoute_web/live/agenda/sale_live.html.heex:51
+#, elixir-autogen, elixir-format
+msgid "Sale phases"
+msgstr "Fases de venda"
+
+#: lib/premiere_ecoute_web/live/agenda/sale_form_live.ex:120
+#, elixir-autogen, elixir-format
+msgid "Sale saved."
+msgstr "Venda guardada."
+
+#: lib/premiere_ecoute_web/live/agenda/sale_form_live.html.heex:182
+#, elixir-autogen, elixir-format
+msgid "Save sale"
+msgstr "Guardar a venda"
+
+#: lib/premiere_ecoute_web/live/agenda/sale_form_live.html.heex:181
+#, elixir-autogen, elixir-format
+msgid "Saving…"
+msgstr "A guardar…"
+
+#: lib/premiere_ecoute_web/live/agenda/sale_form_live.html.heex:138
+#, elixir-autogen, elixir-format
+msgid "Shows"
+msgstr "Datas"
+
+#: lib/premiere_ecoute_web/live/agenda/sale_form_live.html.heex:30
+#, elixir-autogen, elixir-format
+msgid "Support act"
+msgstr "Primeira parte"
+
+#: lib/premiere_ecoute_web/live/agenda/components.ex:171
+#: lib/premiere_ecoute_web/live/agenda/sale_live.html.heex:72
+#, elixir-autogen, elixir-format
+msgid "TBA"
+msgstr "A anunciar"
+
+#: lib/premiere_ecoute_web/live/agenda/sale_live.ex:64
+#, elixir-autogen, elixir-format
+msgid "This change could not be saved."
+msgstr "Não foi possível guardar esta alteração."
+
+#: lib/premiere_ecoute_web/live/agenda/sale_live.ex:34
+#, elixir-autogen, elixir-format
+msgid "This sale does not exist."
+msgstr "Esta venda não existe."
+
+#: lib/premiere_ecoute_web/live/agenda/sale_form_live.html.heex:103
+#, elixir-autogen, elixir-format
+msgid "Ticket link"
+msgstr "Link dos bilhetes"
+
+#: lib/premiere_ecoute_web/live/agenda/sale_form_live.html.heex:142
+#, elixir-autogen, elixir-format
+msgid "Time"
+msgstr "Hora"
+
+#: lib/premiere_ecoute_web/live/agenda/sale_form_live.html.heex:81
+#, elixir-autogen, elixir-format
+msgid "Time zone"
+msgstr "Fuso horário"
+
+#: lib/premiere_ecoute_web/live/agenda/agenda_live.ex:85
+#: lib/premiere_ecoute_web/live/agenda/agenda_live.html.heex:25
+#, elixir-autogen, elixir-format
+msgid "Today"
+msgstr "Hoje"
+
+#: lib/premiere_ecoute_web/live/agenda/sale_live.ex:91
+#, elixir-autogen, elixir-format
+msgid "Upcoming"
+msgstr "Em breve"
+
+#: lib/premiere_ecoute_web/live/agenda/sale_form_live.html.heex:143
+#, elixir-autogen, elixir-format
+msgid "Venue"
+msgstr "Sala"
+
+#: lib/premiere_ecoute_web/live/agenda/components.ex:58
+#, elixir-autogen, elixir-format
+msgid "Venue members"
+msgstr "Membros da sala"
+
+#: lib/premiere_ecoute_web/live/agenda/sale_live.html.heex:114
+#, elixir-autogen, elixir-format
+msgid "Venue to be announced"
+msgstr "Sala a anunciar"
+
+#: lib/premiere_ecoute_web/live/agenda/sale_live.html.heex:18
+#, elixir-autogen, elixir-format
+msgid "You deleted this sale. Nobody else sees it."
+msgstr "Eliminou esta venda. Mais ninguém a vê."
+
+#: lib/premiere_ecoute_web/live/agenda/sale_live.ex:105
+#, elixir-autogen, elixir-format
+msgid "artists"
+msgstr "artistas"
+
+#: lib/premiere_ecoute_web/live/agenda/sale_live.ex:107
+#, elixir-autogen, elixir-format
+msgid "phases"
+msgstr "fases"
+
+#: lib/premiere_ecoute_web/live/agenda/sale_live.ex:106
+#, elixir-autogen, elixir-format
+msgid "shows"
+msgstr "datas"
+
+#: lib/premiere_ecoute_web/live/agenda/sale_live.ex:104
+#, elixir-autogen, elixir-format
+msgid "timezone"
+msgstr "fuso horário"
+
+#: lib/premiere_ecoute_web/live/agenda/sale_live.html.heex:28
+#, elixir-autogen, elixir-format
+msgid "with %{artists}"
+msgstr "com %{artists}"
+
+#: lib/premiere_ecoute_web/live/agenda/agenda_live.html.heex:42
+#: lib/premiere_ecoute_web/live/agenda/agenda_live.html.heex:43
+#, elixir-autogen, elixir-format
+msgid "Show on stream"
+msgstr "Mostrar na stream"
+
+#: lib/premiere_ecoute_web/live/accounts/account_features_live.html.heex:76
+#, elixir-autogen, elixir-format
+msgid "Ticket sales agenda"
+msgstr "Agenda de vendas de bilhetes"

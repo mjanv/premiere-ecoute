@@ -67,6 +67,14 @@
                     <option value="clip" selected={@overlay_score_type == "clip"} class="bg-gray-800 text-white">
                       {gettext("Clip video")}
                     </option>
+                    <option
+                      :if={@agenda?}
+                      value="agenda"
+                      selected={@overlay_score_type == "agenda"}
+                      class="bg-gray-800 text-white"
+                    >
+                      {gettext("Ticket sales agenda")}
+                    </option>
                   </select>
                 </form>
                 <span class="text-gray-500 text-xs font-mono shrink-0">{obs_size_hint(@overlay_score_type)}</span>

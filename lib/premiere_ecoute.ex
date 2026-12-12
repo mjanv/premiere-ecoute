@@ -12,6 +12,7 @@ defmodule PremiereEcoute do
       {Automations, except: []},
       {Analytics, except: []},
       {Accounts, except: []},
+      {Agenda, except: []},
       {Billboard, except: []},
       {Collections, except: []},
       {Commands, except: []},

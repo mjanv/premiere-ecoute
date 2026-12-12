@@ -101,7 +101,7 @@ defmodule PremiereEcouteWeb.CoreComponents do
       <.button navigate={~p"/"}>Home</.button>
   """
   @spec button(map()) :: Phoenix.LiveView.Rendered.t()
-  attr :rest, :global, include: ~w(href navigate patch method type disabled)
+  attr :rest, :global, include: ~w(href navigate patch method type disabled target rel)
 
   attr :variant, :string,
     default: "default",

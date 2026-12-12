@@ -1,0 +1,126 @@
+<Layouts.app
+  flash={@flash}
+  banners={assigns[:banners] || []}
+  current_scope={assigns[:current_scope] || %{}}
+  current_page="agenda"
+>
+  <div class="synthwave-bg relative min-h-screen text-white">
+    <div class="max-w-screen-2xl mx-auto px-4 sm:px-6 py-10">
+      <%!-- Same columns as the layout below: the month and its arrows over the grid, adding a sale over My sales --%>
+      <header class="agenda-masthead mb-6">
+        <div class="agenda-masthead__month">
+          <h1 class="agenda-month">
+            {Calendar.strftime(@month, "%B")}
+            <span class="agenda-year">{@month.year}</span>
+          </h1>
+          <nav class="agenda-monthnav" aria-label={gettext("Month")}>
+            <.button variant="ghost" patch={agenda_path(previous_month(@month))} aria-label={gettext("Previous month")}>
+              <.icon name="hero-chevron-left" class="w-5 h-5" />
+            </.button>
+            <.button
+              variant="ghost"
+              patch={agenda_path(Date.beginning_of_month(@today))}
+              aria-current={if @month == Date.beginning_of_month(@today), do: "date"}
+            >
+              {gettext("Today")}
+            </.button>
+            <.button variant="ghost" patch={agenda_path(next_month(@month))} aria-label={gettext("Next month")}>
+              <.icon name="hero-chevron-right" class="w-5 h-5" />
+            </.button>
+          </nav>
+        </div>
+
+        <div :if={assigns[:current_scope] && @current_scope.user} class="agenda-add">
+          <.button variant="primary" navigate={~p"/agenda/new"}>
+            <.icon name="hero-plus" class="w-4 h-4" /> {gettext("Add a sale")}
+          </.button>
+          <.link
+            :if={@current_scope.user.role in [:streamer, :admin]}
+            id="stream-overlay"
+            navigate={~p"/users/account/features?overlay=agenda"}
+            class="agenda-add__overlay"
+            aria-label={gettext("Show on stream")}
+            title={gettext("Show on stream")}
+          >
+            <.icon name="hero-tv" class="w-5 h-5" />
+          </.link>
+        </div>
+      </header>
+
+      <div class="agenda-layout">
+        <%!-- Month grid, from md up --%>
+        <div class="agenda-board hidden md:block">
+          <div class="grid grid-cols-7">
+            <div :for={day <- hd(@weeks)} class="agenda-weekday">{Calendar.strftime(day, "%a")}</div>
+          </div>
+          <div :for={week <- @weeks} class="grid grid-cols-7">
+            <% entries = fn day -> Map.get(@openings, day, []) end %>
+            <div
+              :for={day <- week}
+              id={"day-#{Date.to_iso8601(day)}"}
+              class={[
+                "agenda-day",
+                day.month != @month.month && "agenda-day--outside",
+                Date.compare(day, @today) == :lt && "agenda-day--past",
+                day == @today && "agenda-day--today",
+                Date.day_of_week(day) in [6, 7] && "agenda-day--weekend"
+              ]}
+            >
+              <span class="agenda-day__number">{day.day}</span>
+              <div class="flex flex-col gap-1">
+                <.ticket_stub
+                  :for={%{sale: sale, phase: phase, at: at} <- Enum.take(entries.(day), 3)}
+                  compact
+                  sale={sale}
+                  phase={phase}
+                  at={at}
+                  zone={@zone}
+                  bookmarked={MapSet.member?(@bookmarked, sale.id)}
+                />
+                <span :if={length(entries.(day)) > 3} class="agenda-more">
+                  {gettext("+%{count} more", count: length(entries.(day)) - 3)}
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <%!-- Phones have no grid: every opening of the month, day by day --%>
+        <section id="month-list" class="agenda-monthlist md:hidden">
+          <% days = month_days(@weeks, @month, @openings) %>
+          <h2 class="agenda-monthlist__head font-semibold">{Calendar.strftime(@month, "%B")}</h2>
+          <p :if={days == []} class="px-4 py-6 text-sm text-slate-400">{gettext("No sale opens this month.")}</p>
+          <.day_list days={days} today={@today} zone={@zone} bookmarked={@bookmarked} />
+        </section>
+
+        <aside :if={@user || @announced != []} class="agenda-monthlist">
+          <section :if={@user} id="bookmarks">
+            <% days = month_days(@weeks, @month, @openings, &MapSet.member?(@bookmarked, &1.id)) %>
+            <h2 class="agenda-monthlist__head font-semibold">
+              <span class="flex items-center gap-2">
+                <.icon name="hero-bookmark-solid" class="w-4 h-4 text-primary" /> {gettext("My sales")}
+              </span>
+            </h2>
+            <p :if={days == []} class="px-4 py-5 text-sm italic text-slate-400">
+              {gettext("No sales")}
+            </p>
+            <.day_list days={days} today={@today} zone={@zone} bookmarked={@bookmarked} />
+          </section>
+
+          <section :if={@announced != []} id="announced" class="agenda-monthlist__announced">
+            <h3 class="text-sm font-semibold mb-2">{gettext("Date to be announced")}</h3>
+            <div class="flex flex-col gap-1.5">
+              <.ticket_stub
+                :for={%{sale: sale, phase: phase} <- @announced}
+                sale={sale}
+                phase={phase}
+                zone={@zone}
+                bookmarked={MapSet.member?(@bookmarked, sale.id)}
+              />
+            </div>
+          </section>
+        </aside>
+      </div>
+    </div>
+  </div>
+</Layouts.app>

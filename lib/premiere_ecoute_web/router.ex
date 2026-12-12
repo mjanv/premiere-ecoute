@@ -303,6 +303,30 @@ defmodule PremiereEcouteWeb.Router do
     end
   end
 
+  scope "/agenda", PremiereEcouteWeb.Agenda do
+    pipe_through [:browser, :require_authenticated_user]
+
+    get "/:id/sign-in", SignInController, :show
+  end
+
+  # One live session, so moving between the calendar, a sale and the form needs no page reload.
+  # SaleFormLive requires a logged-in user in its own on_mount.
+  scope "/agenda", PremiereEcouteWeb.Agenda do
+    pipe_through [:browser]
+
+    live_session :agenda_overlay, on_mount: [{UserAuth, :current_scope}] do
+      live "/overlay/:username", OverlayLive, :show
+    end
+
+    live_session :agenda, on_mount: [{UserAuth, :current_scope}] do
+      live "/", AgendaLive, :index
+      # Before /:id, so /new does not match it.
+      live "/new", SaleFormLive, :new
+      live "/:id/edit", SaleFormLive, :edit
+      live "/:id", SaleLive, :show
+    end
+  end
+
   scope "/discography", PremiereEcouteWeb.Discography do
     pipe_through [:browser]
 

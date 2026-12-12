@@ -41,6 +41,12 @@ defmodule PremiereEcouteWeb.Components.Sidebar do
               </.sidebar_link>
             <% end %>
 
+            <%= if PremiereEcouteCore.FeatureFlag.enabled?(:agenda, for: @current_user) do %>
+              <.sidebar_link href={~p"/agenda"} page={@current_page} page_id="agenda" icon="hero-calendar-days">
+                {gettext("Agenda")}
+              </.sidebar_link>
+            <% end %>
+
             <%= if PremiereEcouteCore.FeatureFlag.enabled?(:playlists, for: @current_user) do %>
               <%= if @current_user.role in [:streamer, :admin] do %>
                 <.sidebar_link
