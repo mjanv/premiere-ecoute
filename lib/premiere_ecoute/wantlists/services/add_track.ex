@@ -39,6 +39,8 @@ defmodule PremiereEcoute.Wantlists.Services.AddTrack do
         Album
         |> join(:inner, [a], t in assoc(a, :tracks))
         |> where([_a, t], fragment("?->>'spotify' = ?", t.provider_ids, ^spotify_id))
+        |> order_by([a], a.id)
+        |> limit(1)
         |> Repo.one()
       end
 

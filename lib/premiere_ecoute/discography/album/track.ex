@@ -65,8 +65,8 @@ defmodule PremiereEcoute.Discography.Album.Track do
     |> validate_number(:track_number, greater_than: 0)
     |> validate_number(:duration_ms, greater_than_or_equal_to: 0)
     |> Slug.maybe_generate_slug()
-    |> unique_constraint(:provider_ids, name: :album_tracks_spotify_id_unique)
-    |> unique_constraint(:provider_ids, name: :album_tracks_deezer_id_unique)
+    |> unique_constraint(:provider_ids, name: :album_tracks_album_spotify_id_unique)
+    |> unique_constraint(:provider_ids, name: :album_tracks_album_deezer_id_unique)
   end
 
   @doc """
@@ -77,11 +77,15 @@ defmodule PremiereEcoute.Discography.Album.Track do
 
   @doc """
   Finds a track by its identifier on a music provider.
+
+  A track released on a single and on an album exists once per release, the oldest one is returned.
   """
   @spec find_by_provider(String.t(), atom()) :: t() | nil
   def find_by_provider(id, provider) do
     from(t in __MODULE__,
-      where: fragment("?->>? = ?", t.provider_ids, ^to_string(provider), ^id)
+      where: fragment("?->>? = ?", t.provider_ids, ^to_string(provider), ^id),
+      order_by: t.id,
+      limit: 1
     )
     |> Repo.one()
   end
