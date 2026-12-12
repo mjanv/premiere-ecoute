@@ -7,6 +7,11 @@ on:
       - '.github/workflows/pr-extension.yml'
       - '.github/workflows/pr-mobile.yml'
 
+# EXLA 1.1 (xla 0.11) headers do not compile with the runner's GCC 13 (`Future<T>::Flatten() const &`). Use clang.
+env:
+  CC: clang
+  CXX: clang++
+
 jobs:
   deps:
     name: Setup and Dependencies
