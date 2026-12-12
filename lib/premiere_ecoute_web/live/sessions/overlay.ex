@@ -86,6 +86,7 @@ defmodule PremiereEcouteWeb.Sessions.Overlay do
   attr :widget_state, :atom, required: true
   slot :inner_block, required: true
 
+  @spec paint(map()) :: Phoenix.LiveView.Rendered.t()
   def paint(assigns) do
     great = great?(assigns.summary, assigns.score)
     primary = if great, do: @great_paint, else: assigns.primary
@@ -123,6 +124,7 @@ defmodule PremiereEcouteWeb.Sessions.Overlay do
   attr :blend, :string, required: true
   attr :behind, :boolean, default: false
 
+  @spec layer(map()) :: Phoenix.LiveView.Rendered.t()
   def layer(assigns) do
     ~H"""
     <canvas

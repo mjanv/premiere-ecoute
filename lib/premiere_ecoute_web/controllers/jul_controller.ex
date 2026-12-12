@@ -256,6 +256,8 @@ defmodule PremiereEcouteWeb.JulController do
     end
   end
 
+  @doc "Serves the Jul page, cached by clients for an hour."
+  @spec index(Plug.Conn.t(), map()) :: Plug.Conn.t()
   def index(conn, _params) do
     conn
     |> put_resp_content_type("text/html")

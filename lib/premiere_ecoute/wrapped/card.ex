@@ -53,6 +53,7 @@ defmodule PremiereEcoute.Wrapped.Card do
   @spec preview(Listen.t()) :: Track.t() | nil
   def preview(%Listen{} = listen), do: preview(Listen.artist(listen), Listen.opening_track(listen))
 
+  @doc "Names the track played behind a card from an artist and a track name, `nil` when either is missing."
   @spec preview(String.t() | nil, String.t() | nil) :: Track.t() | nil
   def preview(artist, name) when is_binary(artist) and is_binary(name), do: %Track{artist: artist, name: name}
   def preview(_artist, _name), do: nil
