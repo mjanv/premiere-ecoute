@@ -1,6 +1,16 @@
 # Changelog
 
-<!-- Last analyzed commit: 64c127eb (2026-10-31) -->
+<!-- Last analyzed commit: bf33e24a (2026-11-26) -->
+
+## November 2026
+
+* [Feature] Viewer Wrapped 2026: a yearly recap of each viewer's votes, played as full-screen stories, with a public share link and card. Available behind a feature flag, with a banner on the home page.
+* [Feature] Session overlay animations: dithered swipes between score states, paper and halftone textures, a pixel progress bar, and a flowing "great score" mode for very high scores.
+* [Feature] Chat votes appear in the session overlay as a twinkling star field, with shooting stars for great votes, kept for the whole session.
+* [Improvement] The single score widget now looks the same in any OBS, whatever fonts are installed, and stays readable when small.
+* [Improvement] Overlay stars are bigger and brighter to stay readable at stream size.
+* [Improvement] The server handles more simultaneous requests without timing out.
+* [Removed] The Spotify player check at stream start is disabled, because it could leave some streamers' music paused.
 
 ## October 2026
 
