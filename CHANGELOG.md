@@ -28,7 +28,7 @@
 
 ## September 2026
 
-* [Feature] Degraded mode for track and album sessions: a session-creation toggle that skips all Spotify playback controls, as a workaround for accounts or devices where Spotify rejects commands with "Restriction violated".
+* [Feature] Degraded mode for album, playlist, track and free sessions: a session-creation toggle that skips all Spotify playback controls, as a workaround for accounts or devices where Spotify rejects commands with "Restriction violated".
 * [Feature] Spotify debug page to help troubleshoot player problems.
 * [Improvement] When Spotify refuses a play, pause or resume command, the session keeps going and the streamer sees a non-blocking warning to switch the song manually instead of an error.
 * [Improvement] Refreshed look: warmer violet tones, a livelier synthwave background on album, single and session pages, and vote bars colored by score.
@@ -46,7 +46,7 @@
 ## August 2026
 
 * [Feature] Track sessions can be ranked by viewer score on the retrospective page, and the streamer can credit who suggested each track.
-* [Improvement] Creating a track session now searches albums as well as tracks, and lets you pick any track, not only Spotify singles.
+* [Improvement] Creating a track session now lets you pick any track, including tracks from full albums, not only Spotify singles.
 * [Fix] Fixed OAuth dynamic client registration (used by claude.ai connectors) after a security upgrade.
 * [Fix] Fixed the Spotify player crashing in a loop when Spotify reports no track loaded.
 
@@ -92,6 +92,7 @@
 
 ## May 2026
 
+* [Feature] Premiere Pro export time bias slider: shift every marker to match the start of your recording.
 * [Feature] Session notes: take freeform notes during a listening session via a keyboard-driven HUD (Tab to toggle, Enter to save) — notes are automatically linked to the track playing at the time and grouped into pre/during/post-session sections.
 * [Feature] Session reminder: save a persistent checklist or talking-point text in account settings, then press R during any session to open it in a modal overlay without leaving the dashboard.
 * [Feature] Post-session voting: viewers who missed the live stream can now rate each track individually via a modal on the session page, as long as they haven't voted before.
@@ -144,6 +145,7 @@
 
 ## March 2026
 
+* [Feature] Free sessions: follow whatever plays on your Spotify, capture the current track and open a vote in chat or with a Twitch poll.
 * [Feature] Wantlist: save albums, tracks, and artists to a personal collection from discography pages, the radio, and the home page — with grid/list toggle and direct links to Spotify, Deezer, and Tidal.
 * [Feature] "Start First Track" button: session init and first-track playback are now two separate steps — start the session first (bot announces, Spotify configured), then choose when the music actually begins.
 * [Improvement] Speech-to-text backend is now pluggable: swap between Mistral and OpenAI Whisper via config; transcriptions now display live below the waveform in the session dashboard.
@@ -179,7 +181,7 @@
 * [Feature] Radio page: every track played on Spotify during a stream is automatically recorded with timestamp. Viewers visit `/radio/:username` to see what music was played during recent streams — like "C'était quoi ce titre?" on Radio Nova.
 * [Feature] Radio starts and stops automatically when the streamer goes live or ends their stream on Twitch.
 * [Feature] OBS overlay colors are now fully customizable per streamer: pick a primary and secondary color in account settings to match your stream's visual identity. The overlay adapts background, text, and progress bar colors based on vote state.
-* [Feature] Stream Deck plugin (working demo): control your listening session directly from a Stream Deck — start/stop, skip tracks, vote — without touching the browser.
+* [Internal] Stream Deck plugin prototype (working demo, not released yet): control your listening session directly from a Stream Deck — start/stop, skip tracks, vote — without touching the browser.
 * [Feature] REST API with long-lived bearer tokens introduced for Stream Deck and external integrations.
 * [Feature] "My Tops" page at `/retrospective/tops`: your highest-voted tracks ranked by score, filterable by all-time, year, or month.
 * [Feature] YouTube export enhanced with configurable sections: title, intro text, viewer/streamer scores, and chapter timestamps can each be toggled independently.
@@ -202,15 +204,16 @@
 
 ## November 2025
 
+* [Feature] Chat reminders: shortly after a session starts and when it ends, the bot reminds chat that viewers can find their notes by signing in to premiere-ecoute.fr with Twitch.
 * [Feature] `!vote` chat command: viewers type `!vote` during a session to receive their personal average score as a bot reply in chat.
 * [Feature] Twitch chat command system: messages starting with `!` are detected, parsed, and handled by a dedicated command handler (extensible for future commands).
 * [Feature] Track timestamps recorded automatically during sessions; export them as YouTube chapter markers with an adjustable time bias slider.
-* [Feature] `!premiere` chat command: sends a welcome/info message in chat.
+* [Feature] `!premiereecoute` chat command: the bot explains what Premiere Ecoute is and where to find your votes, in the streamer's language.
 * [Feature] Sidebar navigation can now be collapsed to save screen space.
 * [Feature] Oban background job monitoring dashboard available for administrators at `/oban`.
 * [Feature] Stream online/offline detection via Twitch EventSub: the platform knows when a streamer goes live or ends their stream.
 * [Feature] Spotify shuffle and repeat modes are automatically disabled at the start of every listening session.
-* [Fix] Double-session bug fixed: two open session pages can no longer trigger duplicate track skips simultaneously — background job uniqueness constraints prevent this.
+* [Fix] Session background jobs (track skips, vote windows) are now unique per session and action for 5 seconds, so the same action cannot run twice at once.
 * [Fix] Spotify player errors (including API rate limits) are now displayed clearly and the player restarts automatically after failures.
 * [Improvement] Bot messages sent asynchronously — the session dashboard is no longer blocked while messages are delivered.
 * [Improvement] Twitch message rate limiting properly respected with a circuit breaker — messages are queued and retried without loss.
@@ -260,6 +263,8 @@
 
 ## July 2025
 
+* [Feature] Retrospective page: every album you listened to as a wall of covers, by month or by year, with the community score and your own.
+* [Feature] Account data: download all your data as JSON, or delete your account, from the account page.
 * [Feature] Twitch bot chat messages added for session start, track changes, and vote announcements using a dedicated PremiereEcouteBot account.
 * [Feature] React Native mobile viewer app introduced, connected via Phoenix WebSocket channels.
 * [Feature] Vote score graph visualization for tracking scores across all tracks in a session.

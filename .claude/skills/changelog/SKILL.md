@@ -84,13 +84,14 @@ Keep:
 
 Leave out:
 - Security fixes. Never describe a vulnerability publicly, even fixed.
-- Admin, debug and internal tools (Spotify debug page, feature flags, Grafana).
+- Admin, debug and internal tools (Spotify debug page, feature flag admin page, Grafana).
 - Infrastructure, dependencies, CI, refactoring.
 - Small display details and rare crashes few people saw.
 - Something added and removed within the same period (the Spotify check at stream start shipped and was turned off a few weeks later).
-- Features behind a flag with no release in sight. One that opens soon can go public in the month it shipped; say when it opens ("from December 14") so readers know when to look for it.
 
 A month can have few public items. Do not pad it.
+
+The commit is the truth: a change goes in the month it was committed, even if it sits behind a feature flag. Do not check flags or guess release dates; when a feature opens is the owner's call.
 
 ### File format
 
