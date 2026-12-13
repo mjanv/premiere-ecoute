@@ -21,8 +21,8 @@ jobs:
       - name: Set up Elixir and Erlang
         uses: erlef/setup-beam@v1
         with:
-          elixir-version: '1.20.5'
-          otp-version: '29.1'
+          version-file: .tool-versions
+          version-type: strict
 
       - name: Install dependencies
         run: mix deps.get

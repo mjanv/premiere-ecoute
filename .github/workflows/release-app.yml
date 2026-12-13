@@ -25,8 +25,8 @@ jobs:
       - name: Set up Elixir and Erlang
         uses: erlef/setup-beam@v1
         with:
-          elixir-version: '1.20.5'
-          otp-version: '29.1'
+          version-file: .tool-versions
+          version-type: strict
 
       # Ortex (ONNX runtime NIF) needs Rust. Pinned: the `ort` crate does not build on Rust >= 1.100 yet.
       # Keep in sync with RUST_VERSION in the Dockerfile.

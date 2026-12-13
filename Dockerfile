@@ -7,13 +7,13 @@
 # This file is based on these images:
 #
 #   - https://hub.docker.com/r/hexpm/elixir/tags - for the build image
-#   - https://hub.docker.com/_/debian/tags?name=bookworm-20250929-slim - for the release image
+#   - https://hub.docker.com/_/debian/tags?name=bookworm-20261123-slim - for the release image
 #   - https://pkgs.org/ - resource for finding needed packages
-#   - Ex: docker.io/hexpm/elixir:1.19-erlang-28.1-debian-bookworm-20250929-slim
+#   - Ex: docker.io/hexpm/elixir:1.20.5-erlang-29.2-debian-bookworm-20261123-slim
 #
-ARG ELIXIR_VERSION=1.19
-ARG OTP_VERSION=28.1
-ARG DEBIAN_VERSION=bookworm-20250929-slim
+ARG ELIXIR_VERSION=1.20.5
+ARG OTP_VERSION=29.2
+ARG DEBIAN_VERSION=bookworm-20261123-slim
 
 ARG BUILDER_IMAGE="docker.io/hexpm/elixir:${ELIXIR_VERSION}-erlang-${OTP_VERSION}-debian-${DEBIAN_VERSION}"
 ARG RUNNER_IMAGE="docker.io/debian:${DEBIAN_VERSION}"
