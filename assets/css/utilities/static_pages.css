@@ -1,4 +1,4 @@
-/* Common styles for static pages (changelog, legal documents) */
+/* Common styles for static pages (legal documents) */
 
 /* Base styles */
 .static-page {
@@ -176,45 +176,6 @@
   padding-left: 1rem;
   margin-left: 0;
   color: #666;
-}
-
-/* Changelog specific */
-.changelog-entry {
-  margin-bottom: 1.5rem;
-  padding: 0;
-  border: 1px solid #d1d9e0;
-  border-radius: 12px;
-  background-color: white;
-  overflow: hidden;
-}
-
-.changelog-entry-header {
-  background-color: white;
-  border-bottom: 1px solid #d1d9e0;
-  padding: 1.25rem 1.5rem;
-  margin: 0;
-}
-
-.changelog-entry-content {
-  padding: 1.5rem;
-}
-
-.changelog-entry-title {
-  color: #0969da;
-  font-size: 1.25rem;
-  margin: 0;
-  font-weight: 600;
-}
-
-.changelog-entry-link {
-  color: #0969da;
-  text-decoration: none;
-  display: block;
-}
-
-.changelog-entry-link:hover {
-  color: #0860ca;
-  text-decoration: underline;
 }
 
 .content {

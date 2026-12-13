@@ -100,6 +100,7 @@ msgid "Twitch"
 msgstr "Twitch"
 
 #: lib/premiere_ecoute_web/live/admin/admin_users_live.html.heex:44
+#: lib/premiere_ecoute_web/live/changelog/changelog_live.ex:90
 #: lib/premiere_ecoute_web/live/sessions/dashboard_live.html.heex:91
 #: lib/premiere_ecoute_web/live/sessions/retrospective_live.html.heex:79
 #: lib/premiere_ecoute_web/live/sessions/session_live.html.heex:316
@@ -211,6 +212,7 @@ msgstr "Start Session"
 #: lib/premiere_ecoute_web/live/admin/admin_billboards_live.html.heex:174
 #: lib/premiere_ecoute_web/live/admin/admin_user_live.html.heex:134
 #: lib/premiere_ecoute_web/live/admin/admin_users_live.html.heex:84
+#: lib/premiere_ecoute_web/live/changelog/changelog_live.ex:171
 #: lib/premiere_ecoute_web/live/collections/collection_session_live.html.heex:148
 #: lib/premiere_ecoute_web/live/sessions/dashboard_live.html.heex:98
 #: lib/premiere_ecoute_web/live/sessions/retrospective_live.html.heex:94
@@ -673,6 +675,7 @@ msgstr "User Management"
 #: lib/premiere_ecoute_web/live/accounts/account_features_live.html.heex:50
 #: lib/premiere_ecoute_web/live/admin/admin_user_live.html.heex:133
 #: lib/premiere_ecoute_web/live/admin/admin_users_live.html.heex:83
+#: lib/premiere_ecoute_web/live/changelog/changelog_live.ex:172
 #: lib/premiere_ecoute_web/live/sessions/session_live.html.heex:491
 #, elixir-autogen, elixir-format
 msgid "Viewer"
@@ -684,7 +687,6 @@ msgstr "Viewer"
 msgid "Bot"
 msgstr "Bot"
 
-#: lib/premiere_ecoute_web/controllers/static/changelog/html/entry.html.heex:3
 #: lib/premiere_ecoute_web/layouts/layouts.ex:134
 #, elixir-autogen, elixir-format
 msgid "Changelog"
@@ -770,7 +772,7 @@ msgid "Everything you need for music discovery"
 msgstr "Everything you need for music discovery"
 
 #: lib/premiere_ecoute_web/components/navigation/sidebar.ex:26
-#: lib/premiere_ecoute_web/controllers/static/changelog/html/index.html.heex:3
+#: lib/premiere_ecoute_web/live/changelog/changelog_live.ex:31
 #, elixir-autogen, elixir-format
 msgid "Home"
 msgstr "Home"
@@ -779,11 +781,6 @@ msgstr "Home"
 #, elixir-autogen, elixir-format
 msgid "Homepage"
 msgstr "Homepage"
-
-#: lib/premiere_ecoute_web/controllers/static/changelog/html/index.html.heex:4
-#, elixir-autogen, elixir-format
-msgid "Premiere Ecoute Changelog"
-msgstr "Premiere Ecoute Changelog"
 
 #: lib/premiere_ecoute_web/live/playlists/playlist_live.html.heex:811
 #, elixir-autogen, elixir-format, fuzzy
@@ -811,6 +808,7 @@ msgid "Bots"
 msgstr "Bots"
 
 #: lib/premiere_ecoute_web/live/admin/admin_users_live.html.heex:28
+#: lib/premiere_ecoute_web/live/changelog/changelog_live.ex:87
 #, elixir-autogen, elixir-format, fuzzy
 msgid "Streamers"
 msgstr "Streamers"
@@ -1987,6 +1985,7 @@ msgstr "Added"
 msgid "Added By"
 msgstr "Added By"
 
+#: lib/premiere_ecoute_web/live/changelog/changelog_live.ex:95
 #: lib/premiere_ecoute_web/live/playlists/playlist_live.html.heex:508
 #: lib/premiere_ecoute_web/live/playlists/playlist_live.html.heex:544
 #: lib/premiere_ecoute_web/live/playlists/playlist_live.html.heex:580
@@ -3312,6 +3311,7 @@ msgstr "Enable"
 
 #: lib/premiere_ecoute_web/live/accounts/account_features_live.html.heex:8
 #: lib/premiere_ecoute_web/live/accounts/account_live.html.heex:44
+#: lib/premiere_ecoute_web/live/changelog/changelog_live.ex:97
 #, elixir-autogen, elixir-format, fuzzy
 msgid "Features"
 msgstr "Features"
@@ -8222,4 +8222,65 @@ msgstr ""
 #: lib/premiere_ecoute_web/live/accounts/account_features_live.html.heex:76
 #, elixir-autogen, elixir-format
 msgid "Ticket sales agenda"
+msgstr ""
+
+#: lib/premiere_ecoute_web/live/changelog/changelog_live.ex:39
+#, elixir-autogen, elixir-format
+msgid "All updates"
+msgstr ""
+
+#: lib/premiere_ecoute_web/live/changelog/changelog_live.ex:85
+#, elixir-autogen, elixir-format
+msgid "Everyone"
+msgstr ""
+
+#: lib/premiere_ecoute_web/live/changelog/changelog_live.ex:174
+#, elixir-autogen, elixir-format
+msgid "Feature"
+msgstr ""
+
+#: lib/premiere_ecoute_web/live/changelog/changelog_live.ex:84
+#, elixir-autogen, elixir-format
+msgid "Filter by audience"
+msgstr ""
+
+#: lib/premiere_ecoute_web/live/changelog/changelog_live.ex:94
+#, elixir-autogen, elixir-format
+msgid "Filter by kind of change"
+msgstr ""
+
+#: lib/premiere_ecoute_web/live/changelog/changelog_live.ex:176
+#, elixir-autogen, elixir-format
+msgid "Fix"
+msgstr ""
+
+#: lib/premiere_ecoute_web/live/changelog/changelog_live.ex:103
+#, elixir-autogen, elixir-format
+msgid "Fixes"
+msgstr ""
+
+#: lib/premiere_ecoute_web/live/changelog/changelog_live.ex:175
+#, elixir-autogen, elixir-format
+msgid "Improvement"
+msgstr ""
+
+#: lib/premiere_ecoute_web/live/changelog/changelog_live.ex:100
+#, elixir-autogen, elixir-format
+msgid "Improvements"
+msgstr ""
+
+#: lib/premiere_ecoute_web/live/changelog/changelog_live.ex:112
+#, elixir-autogen, elixir-format
+msgid "Nothing here yet for this selection."
+msgstr ""
+
+#: lib/premiere_ecoute_web/live/changelog/changelog_live.ex:151
+#, elixir-autogen, elixir-format
+msgid "Read more"
+msgstr ""
+
+#: lib/premiere_ecoute_web/live/changelog/changelog_live.ex:18
+#: lib/premiere_ecoute_web/live/changelog/changelog_live.ex:31
+#, elixir-autogen, elixir-format
+msgid "What's new"
 msgstr ""

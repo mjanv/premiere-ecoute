@@ -1,0 +1,380 @@
+/* Public changelog (/changelog): standalone dark page, fixed palette */
+
+.changelog-page {
+  min-height: 100vh;
+  color: var(--color-dark-300);
+  background:
+    radial-gradient(ellipse 80% 50% at 50% -10%, rgb(139 79 255 / 0.28), transparent 70%),
+    radial-gradient(ellipse 50% 40% at 100% 0%, rgb(219 39 119 / 0.12), transparent 70%),
+    var(--color-dark-950);
+}
+
+.changelog-container {
+  max-width: 76rem;
+  margin: 0 auto;
+  padding: 2rem 1.5rem 5rem;
+}
+
+.changelog-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.875rem;
+  color: var(--color-dark-400);
+  transition: color 0.15s;
+}
+.changelog-back:hover { color: white; }
+
+.changelog-header {
+  margin: 3rem 0 2rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.changelog-source {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.4rem 0.8rem;
+  border: 1px solid var(--color-dark-700);
+  border-radius: 9999px;
+  font-size: 0.8125rem;
+  color: var(--color-dark-300);
+  transition: color 0.15s, border-color 0.15s;
+}
+.changelog-source:hover { color: white; border-color: var(--color-dark-500); }
+
+.changelog-heading {
+  font-size: clamp(2.5rem, 6vw, 3.75rem);
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  background: linear-gradient(120deg, white 30%, var(--color-primary-300) 70%, #f472b6);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Filters: two radio groups (audience, kind) + :has(), no JS.
+   Generated combinations: a month is hidden when none of its items match both filters. */
+.changelog-filter-input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.changelog-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-bottom: 2.5rem;
+}
+
+.changelog-filters {
+  display: inline-flex;
+  max-width: 100%;
+  overflow-x: auto;
+  scrollbar-width: none;
+  gap: 0.25rem;
+  padding: 0.25rem;
+  border: 1px solid var(--color-dark-800);
+  border-radius: 999px;
+  background: rgb(0 0 0 / 0.25);
+}
+
+.changelog-filter {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.4rem 0.95rem;
+  border-radius: 999px;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--color-dark-400);
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+  transition: background-color 0.15s, color 0.15s;
+}
+.changelog-filter:hover { color: white; }
+
+@media (max-width: 40rem) {
+  .changelog-filter { padding: 0.4rem 0.6rem; gap: 0.3rem; }
+}
+.changelog-filter .changelog-kind { margin: 0; gap: 0; }
+
+#changelog-filter-all:checked ~ .changelog-toolbar [data-filter="all"],
+#changelog-filter-streamer:checked ~ .changelog-toolbar [data-filter="streamer"],
+#changelog-filter-viewer:checked ~ .changelog-toolbar [data-filter="viewer"],
+#changelog-kind-all:checked ~ .changelog-toolbar [data-kind-filter="all"],
+#changelog-kind-feature:checked ~ .changelog-toolbar [data-kind-filter="feature"],
+#changelog-kind-improvement:checked ~ .changelog-toolbar [data-kind-filter="improvement"],
+#changelog-kind-fix:checked ~ .changelog-toolbar [data-kind-filter="fix"] {
+  background: var(--color-dark-800);
+  color: white;
+}
+
+.changelog-filter-input:focus-visible ~ .changelog-toolbar .changelog-filters {
+  outline: 2px solid var(--color-primary-500);
+  outline-offset: 2px;
+}
+
+#changelog-filter-streamer:checked ~ .changelog-timeline .changelog-item:not([data-audience~="streamer"]),
+#changelog-filter-viewer:checked ~ .changelog-timeline .changelog-item:not([data-audience~="viewer"]),
+#changelog-kind-feature:checked ~ .changelog-timeline .changelog-item:not([data-kind="feature"]),
+#changelog-kind-improvement:checked ~ .changelog-timeline .changelog-item:not([data-kind="improvement"]),
+#changelog-kind-fix:checked ~ .changelog-timeline .changelog-item:not([data-kind="fix"]),
+#changelog-kind-feature:checked ~ .changelog-timeline .changelog-month:not(:has(.changelog-item[data-kind="feature"])),
+#changelog-kind-improvement:checked ~ .changelog-timeline .changelog-month:not(:has(.changelog-item[data-kind="improvement"])),
+#changelog-kind-fix:checked ~ .changelog-timeline .changelog-month:not(:has(.changelog-item[data-kind="fix"])),
+#changelog-filter-streamer:checked ~ .changelog-timeline .changelog-month:not(:has(.changelog-item[data-audience~="streamer"])),
+#changelog-filter-streamer:checked ~ #changelog-kind-feature:checked ~ .changelog-timeline .changelog-month:not(:has(.changelog-item[data-audience~="streamer"][data-kind="feature"])),
+#changelog-filter-streamer:checked ~ #changelog-kind-improvement:checked ~ .changelog-timeline .changelog-month:not(:has(.changelog-item[data-audience~="streamer"][data-kind="improvement"])),
+#changelog-filter-streamer:checked ~ #changelog-kind-fix:checked ~ .changelog-timeline .changelog-month:not(:has(.changelog-item[data-audience~="streamer"][data-kind="fix"])),
+#changelog-filter-viewer:checked ~ .changelog-timeline .changelog-month:not(:has(.changelog-item[data-audience~="viewer"])),
+#changelog-filter-viewer:checked ~ #changelog-kind-feature:checked ~ .changelog-timeline .changelog-month:not(:has(.changelog-item[data-audience~="viewer"][data-kind="feature"])),
+#changelog-filter-viewer:checked ~ #changelog-kind-improvement:checked ~ .changelog-timeline .changelog-month:not(:has(.changelog-item[data-audience~="viewer"][data-kind="improvement"])),
+#changelog-filter-viewer:checked ~ #changelog-kind-fix:checked ~ .changelog-timeline .changelog-month:not(:has(.changelog-item[data-audience~="viewer"][data-kind="fix"])) {
+  display: none;
+}
+
+.changelog-empty {
+  display: none;
+  padding: 2rem 0 0 1.75rem;
+  color: var(--color-dark-400);
+}
+
+#changelog-kind-feature:checked ~ .changelog-timeline:not(:has(.changelog-item[data-kind="feature"])) ~ .changelog-empty,
+#changelog-kind-improvement:checked ~ .changelog-timeline:not(:has(.changelog-item[data-kind="improvement"])) ~ .changelog-empty,
+#changelog-kind-fix:checked ~ .changelog-timeline:not(:has(.changelog-item[data-kind="fix"])) ~ .changelog-empty,
+#changelog-filter-streamer:checked ~ .changelog-timeline:not(:has(.changelog-item[data-audience~="streamer"])) ~ .changelog-empty,
+#changelog-filter-streamer:checked ~ #changelog-kind-feature:checked ~ .changelog-timeline:not(:has(.changelog-item[data-audience~="streamer"][data-kind="feature"])) ~ .changelog-empty,
+#changelog-filter-streamer:checked ~ #changelog-kind-improvement:checked ~ .changelog-timeline:not(:has(.changelog-item[data-audience~="streamer"][data-kind="improvement"])) ~ .changelog-empty,
+#changelog-filter-streamer:checked ~ #changelog-kind-fix:checked ~ .changelog-timeline:not(:has(.changelog-item[data-audience~="streamer"][data-kind="fix"])) ~ .changelog-empty,
+#changelog-filter-viewer:checked ~ .changelog-timeline:not(:has(.changelog-item[data-audience~="viewer"])) ~ .changelog-empty,
+#changelog-filter-viewer:checked ~ #changelog-kind-feature:checked ~ .changelog-timeline:not(:has(.changelog-item[data-audience~="viewer"][data-kind="feature"])) ~ .changelog-empty,
+#changelog-filter-viewer:checked ~ #changelog-kind-improvement:checked ~ .changelog-timeline:not(:has(.changelog-item[data-audience~="viewer"][data-kind="improvement"])) ~ .changelog-empty,
+#changelog-filter-viewer:checked ~ #changelog-kind-fix:checked ~ .changelog-timeline:not(:has(.changelog-item[data-audience~="viewer"][data-kind="fix"])) ~ .changelog-empty {
+  display: block;
+}
+
+/* Timeline */
+.changelog-timeline {
+  position: relative;
+  padding-left: 1.75rem;
+}
+.changelog-timeline::before {
+  content: "";
+  position: absolute;
+  left: 0.3rem;
+  top: 0.6rem;
+  bottom: 0;
+  width: 1px;
+  background: linear-gradient(to bottom, var(--color-primary-700), var(--color-dark-800) 30rem);
+}
+
+.changelog-month {
+  position: relative;
+  padding-bottom: 3rem;
+}
+
+.changelog-dot {
+  position: absolute;
+  left: -1.75rem;
+  top: 0.45rem;
+  width: 0.65rem;
+  height: 0.65rem;
+  border-radius: 999px;
+  background: var(--gradient-primary-diagonal);
+  box-shadow: 0 0 0 4px var(--color-dark-950), 0 0 12px rgb(139 79 255 / 0.7);
+}
+
+.changelog-month-title {
+  margin-bottom: 1rem;
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: white;
+}
+.changelog-month-title a:hover { color: var(--color-primary-300); }
+
+.changelog-month-body {
+  display: grid;
+  gap: 0.75rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.changelog-item {
+  padding: 1rem 1.15rem;
+  border: 1px solid var(--color-dark-800);
+  border-radius: 0.9rem;
+  background: rgb(255 255 255 / 0.025);
+  transition: border-color 0.15s, background-color 0.15s;
+}
+.changelog-item:hover {
+  border-color: var(--color-dark-700);
+  background: rgb(255 255 255 / 0.045);
+}
+
+.changelog-badges {
+  align-items: center;
+  display: flex;
+  gap: 0.35rem;
+  margin-bottom: 0.45rem;
+}
+
+.changelog-badge {
+  padding: 0.1rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  border: 1px solid;
+}
+.changelog-badge-streamer {
+  color: var(--color-primary-300);
+  border-color: rgb(139 79 255 / 0.45);
+  background: rgb(139 79 255 / 0.14);
+}
+.changelog-badge-viewer {
+  color: #f9a8d4;
+  border-color: rgb(236 72 153 / 0.45);
+  background: rgb(236 72 153 / 0.12);
+}
+
+.changelog-item-title {
+  display: block;
+  font-size: 1.02rem;
+  font-weight: 600;
+  color: white;
+}
+
+.changelog-item-text {
+  display: block;
+  margin-top: 0.2rem;
+  font-size: 0.925rem;
+  color: var(--color-dark-400);
+}
+
+/* Without a month title, align the dot with the first card */
+.changelog-month:not(:has(.changelog-month-title)) .changelog-dot { top: 1.4rem; }
+
+/* Wide screens: sticky month label on the left, cards in a two-column grid */
+@media (min-width: 64rem) {
+  .changelog-month {
+    display: grid;
+    grid-template-columns: 11rem 1fr;
+    column-gap: 2rem;
+    align-items: start;
+  }
+
+  .changelog-month-title {
+    position: sticky;
+    top: 1.5rem;
+    margin: 0;
+    padding-top: 0.1rem;
+  }
+
+  .changelog-month-body { grid-column: 2; }
+
+  .changelog-month-body {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .changelog-item { height: 100%; }
+
+  .changelog-dot { top: 0.5rem; }
+  .changelog-month:not(:has(.changelog-month-title)) .changelog-month-body { grid-column: 1 / -1; }
+}
+
+/* Kind of change: quiet label on the right of the badge row */
+.changelog-kind {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin-left: auto;
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--color-dark-400);
+}
+.changelog-kind::before {
+  content: "";
+  width: 0.45rem;
+  height: 0.45rem;
+  border-radius: 999px;
+}
+.changelog-kind-feature::before { background: #34d399; box-shadow: 0 0 8px rgb(52 211 153 / 0.6); }
+.changelog-kind-improvement::before { background: #60a5fa; box-shadow: 0 0 8px rgb(96 165 250 / 0.6); }
+.changelog-kind-fix::before { background: #fbbf24; box-shadow: 0 0 8px rgb(251 191 36 / 0.6); }
+
+/* Items with details: the whole card opens the modal */
+.changelog-item:has(.changelog-item-open) {
+  position: relative;
+  cursor: pointer;
+}
+.changelog-item:has(.changelog-item-open):hover { border-color: var(--color-primary-700); }
+
+.changelog-item-open {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  margin-top: 0.6rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--color-primary-400);
+  cursor: pointer;
+}
+.changelog-item-open::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+.changelog-item:hover .changelog-item-open { color: var(--color-primary-300); }
+.changelog-item-open:focus-visible { outline: none; }
+.changelog-item:has(.changelog-item-open:focus-visible) {
+  outline: 2px solid var(--color-primary-500);
+  outline-offset: 2px;
+}
+
+/* Modal content */
+.changelog-modal .changelog-badges { margin-bottom: 0.75rem; }
+.changelog-modal .changelog-kind { margin-left: 0.25rem; }
+
+.changelog-modal-lead {
+  font-size: 1.05rem;
+  color: var(--color-base-content);
+  margin-bottom: 1.25rem;
+}
+
+.changelog-details {
+  color: color-mix(in oklab, var(--color-base-content) 80%, transparent);
+  line-height: 1.65;
+}
+.changelog-details > * + * { margin-top: 0.9rem; }
+.changelog-details strong { color: var(--color-base-content); }
+.changelog-details p > strong:only-child {
+  display: block;
+  margin-top: 1.5rem;
+  font-size: 0.8rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-primary-400);
+}
+.changelog-details ul { list-style: disc; padding-left: 1.25rem; }
+.changelog-details li + li { margin-top: 0.35rem; }
+.changelog-details a { color: var(--color-primary-400); text-decoration: underline; }
+.changelog-details img,
+.changelog-details video {
+  display: block;
+  max-width: 100%;
+  max-height: 60vh;
+  margin-inline: auto;
+  border-radius: 0.75rem;
+  border: 1px solid var(--color-dark-800);
+}
