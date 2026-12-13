@@ -25,7 +25,27 @@
 }
 .changelog-back:hover { color: white; }
 
-.changelog-header { margin: 3rem 0 2rem; }
+.changelog-header {
+  margin: 3rem 0 2rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.changelog-source {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.4rem 0.8rem;
+  border: 1px solid var(--color-dark-700);
+  border-radius: 9999px;
+  font-size: 0.8125rem;
+  color: var(--color-dark-300);
+  transition: color 0.15s, border-color 0.15s;
+}
+.changelog-source:hover { color: white; border-color: var(--color-dark-500); }
 
 .changelog-heading {
   font-size: clamp(2.5rem, 6vw, 3.75rem);
