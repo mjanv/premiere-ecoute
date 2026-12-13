@@ -1160,7 +1160,7 @@ defmodule PremiereEcouteWeb.Sessions.Components.SessionSelectionComponents do
       <div class="flex-1">
         <label class="text-sm font-medium text-gray-200">{gettext("Skip interludes")}</label>
         <p class="text-xs text-gray-400 mt-0.5">{gettext("Skip voting for tracks shorter than the specified duration")}</p>
-        <p :if={@skipped_count} class="text-xs text-purple-300 mt-1">
+        <p :if={@skipped_count} class={["text-xs text-purple-300 mt-1", !@interlude_skip && "invisible"]}>
           {ngettext("%{count} track will not be voted on", "%{count} tracks will not be voted on", @skipped_count)}
         </p>
       </div>
@@ -1182,8 +1182,9 @@ defmodule PremiereEcouteWeb.Sessions.Components.SessionSelectionComponents do
     """
   end
 
-  # Number of tracks shorter than the threshold (same rule as the session worker), nil when not applicable.
-  defp skipped_count(%{interlude_skip: true, tracks: tracks, interlude_threshold_s: s}) when is_list(tracks) do
+  # Number of tracks shorter than the threshold (same rule as the session worker), nil without tracks.
+  # Computed even when skip is off so the line keeps its height (hidden with `invisible`) and the box does not jump.
+  defp skipped_count(%{tracks: tracks, interlude_threshold_s: s}) when is_list(tracks) do
     Enum.count(tracks, &interlude?(&1, true, s))
   end
 
