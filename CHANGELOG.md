@@ -1,6 +1,14 @@
 # Changelog
 
-<!-- Last analyzed commit: bf33e24a (2026-11-26) -->
+<!-- Last analyzed commit: c0530fee (2026-12-13) -->
+
+## December 2026
+
+* [Feature] Ticket sales agenda: a shared calendar of concert ticket sales and presales. Anyone signed in adds a sale with its phases (general, presale, fan club, venue members, partner); only its creator edits or removes it, with full history and revert. Includes bookmarks, a "My sales" list and an OBS overlay of the month's upcoming and open phases.
+* [Feature] Public changelog at /changelog: one page per month for streamers and viewers, with audience and type filters and optional details (text, images, video) in a modal. Backfilled from June 2025.
+* [Feature] /jul page: the cumulative number of unique Jul tracks over time, with albums as hoverable events and a two-year forecast.
+* [Fix] Albums with more than 50 tracks now load completely instead of being cut at 50.
+* [Fix] Album sessions can be prepared again when one of the album's tracks was first released as a single.
 
 ## November 2026
 
@@ -92,6 +100,7 @@
 
 ## May 2026
 
+* [Feature] Public API release: the account features page opens to every signed-in user with an "API & Stream Deck" section to generate and revoke API tokens, plus links to the OpenAPI spec and Swagger UI; a Swagger UI link is added to the footer.
 * [Feature] Premiere Pro export time bias slider: shift every marker to match the start of your recording.
 * [Feature] Session notes: take freeform notes during a listening session via a keyboard-driven HUD (Tab to toggle, Enter to save) — notes are automatically linked to the track playing at the time and grouped into pre/during/post-session sections.
 * [Feature] Session reminder: save a persistent checklist or talking-point text in account settings, then press R during any session to open it in a modal overlay without leaving the dashboard.
@@ -148,6 +157,7 @@
 * [Feature] Free sessions: follow whatever plays on your Spotify, capture the current track and open a vote in chat or with a Twitch poll.
 * [Feature] Wantlist: save albums, tracks, and artists to a personal collection from discography pages, the radio, and the home page — with grid/list toggle and direct links to Spotify, Deezer, and Tidal.
 * [Feature] "Start First Track" button: session init and first-track playback are now two separate steps — start the session first (bot announces, Spotify configured), then choose when the music actually begins.
+* [Improvement] Playlist sessions: browse forward and backward through a playlist, with full voting support per track.
 * [Improvement] Speech-to-text backend is now pluggable: swap between Mistral and OpenAI Whisper via config; transcriptions now display live below the waveform in the session dashboard.
 * [Feature] Track enrichment with Genius: album pages now automatically find and display Genius lyrics links for each track, with fuzzy artist matching to avoid false positives.
 * [Feature] Collection sessions: take two playlists and build a new one by choosing between pairs of tracks — using streamer choice, audience vote (1 vs 2 in chat), or head-to-head track duels. Perfect for building "best of" or festival playlists collaboratively.
@@ -163,7 +173,6 @@
 * [Feature] Artist pages, single-track detail pages, and users listing page added to the discography section.
 * [Feature] Mistral AI integration: chat completions, content moderation, and French audio transcription via Mistral API, alongside existing OpenAI/Whisper support.
 * [Feature] Single-track listening sessions: start a session on just one Spotify track (not a full album), useful for reviewing or voting on a specific song.
-* [Feature] Playlist sessions: browse forward/backward through a playlist with full voting support per track.
 * [Feature] Random album pick pool: build a curated pool of albums (added by streamer or submitted by viewers), then spin a wheel to randomly pick one for the next listening session.
 * [Feature] Duel mode now includes 'Pick both' button to keep both tracks A and B in collection sessions, with button gradient using profile primary/secondary colors.
 * [Improvement] Homepage redesigned with two direct Twitch login buttons ("Streamer with Twitch" / "Viewer with Twitch") — no intermediate role-selection step.
@@ -237,7 +246,9 @@
 * [Feature] Overlays show live per-track scores in real time; vote results are only displayed while voting is open.
 * [Feature] Auto-advance timer: the session skips to the next track automatically after a configurable countdown (0–60 seconds), with a real-time visual countdown.
 * [Feature] Auto-dismiss flash messages: notifications disappear after 10 seconds with a fade-out animation.
+* [Feature] Playlist listening sessions: start a session on a Spotify playlist instead of an album, with chat votes on each track.
 * [Feature] Create playlists and filter library entries for duplicates directly from the library management page.
+* [Feature] Playlist workflows: fill a Spotify playlist with your top-voted tracks of a given month.
 * [Feature] Festival poster creation: streamers can build a graphical poster from multiple playlists for festival events.
 * [Feature] Session display settings (vote visibility, next track timer) are now saved and restored automatically between sessions.
 * [Improvement] Overlay templates extracted into modular components (single, double, player); session list paginated with infinite scroll.
