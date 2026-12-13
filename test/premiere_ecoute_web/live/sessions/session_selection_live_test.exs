@@ -7,6 +7,7 @@ defmodule PremiereEcouteWeb.Sessions.SessionSelectionLiveTest do
 
   alias PremiereEcoute.Apis.MusicProvider.SpotifyApi
   alias PremiereEcoute.Apis.Video.YoutubeApi
+  alias PremiereEcoute.Discography.Album.Track
   alias PremiereEcoute.Youtube.Video
 
   setup :verify_on_exit!
@@ -38,6 +39,56 @@ defmodule PremiereEcouteWeb.Sessions.SessionSelectionLiveTest do
       assert has_element?(view, "#step-2")
     end
   end
+
+  describe "interlude skip preview" do
+    setup %{conn: conn, user: user} do
+      FunWithFlags.enable(:listening_session_album)
+      on_exit(fn -> FunWithFlags.disable(:listening_session_album) end)
+
+      album =
+        album_fixture(%{
+          tracks: [
+            %Track{provider_ids: %{spotify: "intro"}, name: "Intro", track_number: 1, duration_ms: 20_000},
+            %Track{provider_ids: %{spotify: "skit"}, name: "Skit", track_number: 2, duration_ms: 30_000},
+            %Track{provider_ids: %{spotify: "edge"}, name: "Edge", track_number: 3, duration_ms: 45_000},
+            %Track{provider_ids: %{spotify: "song"}, name: "Song", track_number: 4, duration_ms: 200_000}
+          ]
+        })
+
+      expect(SpotifyApi.Mock, :get_album, fn "album123" -> {:ok, album} end)
+
+      {:ok, view, _html} = live(log_in_user(conn, user), ~p"/sessions/new")
+      view |> element("button[phx-value-source='album']") |> render_click()
+      render_click(view, "select_album", %{"album_id" => "album123"})
+      render_async(view)
+
+      {:ok, view: view}
+    end
+
+    test "counts and badges tracks strictly shorter than the default 45s threshold", %{view: view} do
+      refute has_element?(view, "#interlude-form p.invisible")
+      assert view |> element("#interlude-form") |> render() =~ "2 tracks will not be voted on"
+      assert no_vote_badges(view) == 2
+    end
+
+    test "updates the preview when the threshold changes", %{view: view} do
+      view |> element("#interlude-form") |> render_change(%{"enabled" => "on", "threshold" => "25"})
+
+      assert view |> element("#interlude-form") |> render() =~ "1 track will not be voted on"
+      assert no_vote_badges(view) == 1
+    end
+
+    test "hides the count and the badges when interlude skip is off", %{view: view} do
+      # An unchecked checkbox is absent from the params, which form/render_change cannot express.
+      render_change(view, "set_interlude", %{"threshold" => "45"})
+
+      # The line stays in the DOM, invisible, so the box keeps its height.
+      assert has_element?(view, "#interlude-form p.invisible", "will not be voted on")
+      assert no_vote_badges(view) == 0
+    end
+  end
+
+  defp no_vote_badges(view), do: length(Regex.scan(~r/>\s*no vote\s*</, render(view)))
 
   describe "clip wizard flow" do
     setup do
