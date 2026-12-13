@@ -445,11 +445,13 @@ defmodule PremiereEcouteWeb.Router do
     post "/buymeacoffee", BuyMeACoffeeController, :handle
   end
 
-  scope "/changelog", PremiereEcouteWeb.Static.Changelog do
+  scope "/changelog", PremiereEcouteWeb.Changelog do
     pipe_through :browser
 
-    get "/", ChangelogController, :index
-    get "/:id", ChangelogController, :show
+    live_session :changelog do
+      live "/", ChangelogLive, :index
+      live "/:id", ChangelogLive, :show
+    end
   end
 
   scope "/legal", PremiereEcouteWeb.Static.Legal do
