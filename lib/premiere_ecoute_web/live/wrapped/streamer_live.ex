@@ -81,6 +81,7 @@ defmodule PremiereEcouteWeb.Wrapped.StreamerLive do
             data.attendance != [] && %{type: :attendance, sessions: Enum.map(data.attendance, &entry/1)},
             data.albums != [] && %{type: :album, session: entry(hd(data.albums))},
             length(data.albums) > 1 && %{type: :albums, sessions: Enum.map(data.albums, &entry/1)},
+            data.runs != [] && %{type: :runs, runs: Enum.map(data.runs, &run/1)},
             data.singles != [] && %{type: :single, session: entry(hd(data.singles))},
             length(data.singles) > 1 && %{type: :singles, sessions: Enum.map(data.singles, &entry/1)},
             data.sessions != [] && %{type: :wall, covers: wall(data.sessions)}
@@ -141,6 +142,10 @@ defmodule PremiereEcouteWeb.Wrapped.StreamerLive do
     }
   end
 
+  # A best run: its album, as a card shows a session, and its tracks with the chat's scores
+  defp run(%{session: session, tracks: tracks, average: average}),
+    do: Map.merge(entry(session), %{tracks: tracks, average: average})
+
   defp labels do
     %{
       tagline: gettext("A year of Premières Écoutes"),
@@ -149,6 +154,7 @@ defmodule PremiereEcouteWeb.Wrapped.StreamerLive do
       attendance: gettext("The most attended sessions"),
       album_of_year: gettext("Album of the year"),
       albums: gettext("The 10 best albums"),
+      runs: gettext("The best runs"),
       single_of_year: gettext("Single of the year"),
       singles: gettext("The 10 best singles"),
       covers: gettext("Every cover, in order"),
@@ -162,12 +168,16 @@ defmodule PremiereEcouteWeb.Wrapped.StreamerLive do
       "#{gettext("A year of Premières Écoutes")}: #{data.streamer}, #{data.year}",
       gettext("The most attended sessions") <> ": " <> Enum.map_join(data.attendance, ", ", &named/1),
       gettext("The 10 best albums") <> ": " <> Enum.map_join(data.albums, ", ", &"#{named(&1)} #{score(&1.chat)}"),
+      gettext("The best runs") <> ": " <> Enum.map_join(data.runs, ", ", &run_words/1),
       gettext("The 10 best singles") <> ": " <> Enum.map_join(data.singles, ", ", &"#{named(&1)} #{score(&1.chat)}")
     ] ++
       for month <- data.months, month.albums != [] do
         "#{month(month.month)}: #{Enum.map_join(month.albums, ", ", &named/1)}"
       end
   end
+
+  defp run_words(%{session: session, tracks: tracks, average: average}),
+    do: "#{named(session)}, #{Enum.map_join(tracks, " / ", & &1.name)} #{score(average)}"
 
   defp named(%{artist: artist, name: name}) when is_binary(artist), do: "#{name} — #{artist}"
   defp named(%{name: name}), do: name

@@ -798,6 +798,28 @@ defmodule PremiereEcoute.Sessions.Retrospective.History do
     |> Map.new(fn {session_id, voters, streamer} -> {session_id, %{voters: voters, streamer: streamer}} end)
   end
 
+  @doc """
+  Gives, by album session id, the chat's average and its number of voters on each track the chat voted on with a number: the raw average on the scale of the session, the streamer's own votes left out.
+  """
+  @spec chat_track_scores_by_session(User.t(), integer()) :: %{
+          integer() => [%{number: integer(), name: String.t(), score: float(), voters: integer()}]
+        }
+  def chat_track_scores_by_session(%User{id: streamer_id}, year) do
+    from(v in Vote,
+      join: s in subquery(streamer_sessions(streamer_id, year)),
+      on: v.session_id == s.id and s.source == :album,
+      join: t in Album.Track,
+      on: t.id == v.track_id,
+      where: v.scope == :track and not v.is_streamer and fragment("? ~ '^[0-9]+$'", v.value),
+      group_by: [v.session_id, t.id],
+      select: {v.session_id, t.track_number, t.name, avg(fragment("?::integer", v.value)), count(v.viewer_id, :distinct)}
+    )
+    |> Repo.all()
+    |> Enum.group_by(&elem(&1, 0), fn {_session, number, name, score, voters} ->
+      %{number: number, name: name, score: Decimal.to_float(score), voters: voters}
+    end)
+  end
+
   defp streamer_sessions(streamer_id, year) do
     {from, to} = year_bounds(year)
 

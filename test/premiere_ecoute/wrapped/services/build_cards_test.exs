@@ -8,16 +8,16 @@ defmodule PremiereEcoute.Wrapped.Services.BuildCardsTest do
   alias PremiereEcoute.Wrapped.Card
   alias PremiereEcoute.Wrapped.Services.BuildCards
 
-  @types ~w(year_in_music cover_wall your_rooms your_months first_vote top_album next_albums top_track next_tracks top_single you_and_chat recap)a
+  @types ~w(year_in_music cover_wall your_rooms your_months first_vote top_album next_albums next_tracks top_single next_singles you_and_chat recap)a
 
-  # Five scored albums over five months and two streamers, a rated track on each, and a scored single
+  # Five scored albums over five months and two streamers, a rated track on each, and three scored singles
   defp full_year do
     albums =
       for n <- 1..5, do: album_listen(n, %{score: n + 4.0, chat_score: 7.0, streamers: [Enum.at(["ana", "ben"], rem(n, 2))]})
 
     tracks = for n <- 1..5, do: track_listen(n, "Song #{n}", %{score: n + 5.0})
 
-    albums ++ tracks ++ [single_listen(6, %{score: 9.0})]
+    albums ++ tracks ++ for(n <- 6..8, do: single_listen(n, %{score: n + 1.0}))
   end
 
   # Answers every cover download with a plain image of the given colour, and tells the test which path was fetched

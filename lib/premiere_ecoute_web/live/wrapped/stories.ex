@@ -212,17 +212,18 @@ defmodule PremiereEcouteWeb.Wrapped.Stories do
     """
   end
 
-  defp card(%{card: %{"type" => "top_track"}} = assigns) do
+  defp card(%{card: %{"type" => "next_tracks"}} = assigns) do
     ~H"""
-    <h2 class="wrapped-label" data-in="up">{gettext("Your track of the year")}</h2>
-    <.hero cover_url={@card["data"]["track"]["cover_url"]} score={@card["data"]["track"]["score"]} rank />
-    <.name album={@card["data"]["track"]} class="wrapped-name-hero" data-in="up" />
+    <h2 class="wrapped-label" data-in="up">{gettext("Your best album tracks")}</h2>
+    <.runners entries={@card["data"]["tracks"]} from={1} />
     """
   end
 
-  defp card(%{card: %{"type" => "next_tracks"}} = assigns) do
+  defp card(%{card: %{"type" => "best_run"}} = assigns) do
     ~H"""
-    <h2 class="wrapped-label" data-in="up">{gettext("More tracks you loved")}</h2>
+    <h2 class="wrapped-label" data-in="up">{gettext("Your best run")}</h2>
+    <.hero cover_url={@card["data"]["album"]["cover_url"]} score={@card["data"]["average"]} />
+    <.name album={@card["data"]["album"]} class="wrapped-name-hero" data-in="up" />
     <.runners entries={@card["data"]["tracks"]} />
     """
   end
@@ -232,6 +233,13 @@ defmodule PremiereEcouteWeb.Wrapped.Stories do
     <h2 class="wrapped-label" data-in="up">{gettext("Your single of the year")}</h2>
     <.hero cover_url={@card["data"]["single"]["cover_url"]} score={@card["data"]["single"]["score"]} />
     <.name album={@card["data"]["single"]} class="wrapped-name-hero" data-in="up" />
+    """
+  end
+
+  defp card(%{card: %{"type" => "next_singles"}} = assigns) do
+    ~H"""
+    <h2 class="wrapped-label" data-in="up">{gettext("More singles you loved")}</h2>
+    <.runners entries={@card["data"]["singles"]} />
     """
   end
 
@@ -299,14 +307,16 @@ defmodule PremiereEcouteWeb.Wrapped.Stories do
     """
   end
 
-  attr :entries, :list, required: true, doc: "albums or tracks ranked from 2"
+  attr :entries, :list, required: true, doc: "albums, tracks or singles, ranked from `from`; the tracks of a run, by their number"
+  attr :from, :integer, default: 2, doc: "rank of the first entry"
 
   defp runners(assigns) do
     ~H"""
-    <ol class="wrapped-runners" start="2">
-      <li :for={{entry, rank} <- Enum.with_index(@entries, 2)} data-in="left">
-        <span class="wrapped-rank" aria-hidden="true">{rank}</span>
-        <img src={proxy_url(entry["cover_url"])} alt="" loading="eager" draggable="false" />
+    <ol class="wrapped-runners" start={@from}>
+      <li :for={{entry, rank} <- Enum.with_index(@entries, @from)} data-in="left">
+        <%!-- A track of a run shows its number on the album, and has no cover of its own --%>
+        <span class="wrapped-rank" aria-hidden="true">{entry["number"] || rank}</span>
+        <img :if={entry["cover_url"]} src={proxy_url(entry["cover_url"])} alt="" loading="eager" draggable="false" />
         <.name album={entry} />
         <.score value={entry["score"]} />
       </li>

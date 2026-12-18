@@ -156,6 +156,48 @@ const attendance = {
   },
 };
 
+// --- The chat's best runs: three consecutive tracks of an album, one column each -------------------------------
+
+const runs = {
+  duration: 9,
+  draw(s, card, t, { labels, covers }) {
+    const pal = PALETTES.plum;
+    const dy = middle(s);
+    backdrop(s, pal);
+    heading(s, labels.runs, pal, t);
+
+    // Columns of the same width as the months, centred whatever their number
+    const left = Math.round((320 - (card.runs.length * 102 - 6)) / 2);
+    card.runs.forEach((run, index) => {
+      const x = left + index * 102;
+      const top = 32 + dy;
+      const since = t - 0.5 - index * 0.7;
+      if (index > 0) for (let y = 30 + dy; y < 150 + dy; y += 2) s.px(x - 3, y, pal.dim);
+      if (since < 0) return;
+
+      sharpen(s, covers, run.cover_url, x, top, 36, since, pal);
+      const below = s.front.block(run.name, x + 42, top, 54, { size: 6, weight: 700, lines: 2, color: pal.hot, shown: chars(since, 0.4) });
+      if (run.artist) s.front.type(run.artist, x + 42, below + 2, small(pal, { max: 54 }));
+
+      // The tracks one after the other, as they were played
+      run.tracks.forEach((track, i) => {
+        const at = since - 1 - i * 0.4;
+        if (at < 0) return;
+        const y = top + 44 + i * 12;
+        s.front.rect(x, y - 3, 96, 0.3, pal.hot, 0.25);
+        s.front.type(String(track.number).padStart(2, "0"), x, y + 1, { size: 4.2, mono: true, weight: 700, color: pal.b });
+        s.front.type(track.name, x + 11, y, { size: 5.4, weight: 700, color: pal.hot, max: 64 });
+        s.front.type(score(track.score), x + 96, y + 1, { size: 4.2, mono: true, weight: 700, color: pal.hot, align: "right" });
+      });
+
+      if (since >= 2.6) {
+        const rise = stepped(span(since, 2.6, 3.4), 10);
+        chunky(s, score(run.average * rise), x, top + 86, 3, { face: pal.hot, side: pal.b, edge: [255, 255, 255], depth: 2 });
+      }
+    });
+  },
+};
+
 // --- The album or the single of the year: big, in its own colours, with the chat's score and the streamer's ------
 
 const best = (title, record) => ({
@@ -258,6 +300,7 @@ const scenes = {
   hero,
   quarter,
   attendance,
+  runs,
   album: best("album_of_year", false),
   albums: top("albums", false),
   single: best("single_of_year", true),

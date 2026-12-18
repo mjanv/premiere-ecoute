@@ -457,6 +457,21 @@
   margin: 4cqh 0 2cqh 3cqw;
 }
 
+/* A run lists five tracks under its cover: a smaller cover, tighter rows */
+.wrapped-best-run .wrapped-hero {
+  width: min(52cqw, 26cqh);
+  margin-top: 2cqh;
+}
+
+.wrapped-best-run .wrapped-hero-score {
+  font-size: 22cqw;
+  right: -18cqw;
+}
+
+.wrapped-best-run .wrapped-runners {
+  gap: 1.6cqh;
+}
+
 .wrapped-hero img {
   width: 100%;
   border-radius: 2.4cqw;
@@ -526,6 +541,11 @@
   grid-template-columns: 8cqw 22cqw 1fr auto;
   align-items: center;
   gap: 3cqw;
+}
+
+/* The tracks of a run have no cover of their own: the name takes its column */
+.wrapped-runners li:not(:has(img)) {
+  grid-template-columns: 8cqw 1fr auto;
 }
 
 .wrapped-runners img {

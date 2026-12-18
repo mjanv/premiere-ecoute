@@ -101,11 +101,15 @@ export function brand(s, x, y, size, suffix = "") {
   const capitals = f.ctx.measureText("PE").actualBoundingBoxAscent || size * 0.7;
   const middle = y + size * 0.8 - capitals / 2;
 
+  // A vinyl record, as in the navbar logo: two grooves, the edge of the label and the spindle hole are cut out
+  // of it. Radii on a record 24 wide; each pair after the first bounds one cut, filled even-odd.
   f.ctx.fillStyle = `rgb(${ink.map(Math.round).join(",")})`;
   f.ctx.beginPath();
-  f.ctx.arc(x + radius, middle, radius, 0, Math.PI * 2);
-  f.ctx.arc(x + radius, middle, radius / 3, 0, Math.PI * 2, true);
-  f.ctx.fill();
+  for (const r of [12, 9.85, 9.35, 7.85, 7.35, 6.15, 5.05, 1.2]) {
+    f.ctx.moveTo(x + radius + (radius * r) / 12, middle);
+    f.ctx.arc(x + radius, middle, (radius * r) / 12, 0, Math.PI * 2);
+  }
+  f.ctx.fill("evenodd");
   f.type(text, x + size * 1.38, y, style);
   return size * 1.38 + f.measure(text, style);
 }

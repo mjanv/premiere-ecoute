@@ -34,6 +34,7 @@ import { PaperTexture } from "./paper_texture";
 import { HalftoneGrain } from "./halftone_grain";
 import { PixelProgress } from "./pixel_progress";
 import { LiquidField } from "./liquid_field";
+import { LightVeils } from "./light_veils";
 import { FilmGrain } from "./film_grain";
 import { StarField } from "./star_field";
 import { FitSvgText } from "./fit_svg_text";
@@ -77,6 +78,7 @@ export const Hooks = {
   HalftoneGrain: HalftoneGrain,
   PixelProgress: PixelProgress,
   LiquidField: LiquidField,
+  LightVeils: LightVeils,
   FilmGrain: FilmGrain,
   StarField: StarField,
   FitSvgText: FitSvgText,

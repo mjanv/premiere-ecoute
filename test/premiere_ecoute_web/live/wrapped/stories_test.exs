@@ -184,22 +184,6 @@ defmodule PremiereEcouteWeb.Wrapped.StoriesTest do
       assert text(html, ".wrapped-top-album .wrapped-name") == "Album 1 Artist 1"
     end
 
-    test "show the top track with the cover of its album" do
-      track = %{
-        "name" => "Song",
-        "album" => "Album 1",
-        "artist" => "Artist 1",
-        "cover_url" => "https://i.scdn.co/image/1",
-        "score" => 10.0
-      }
-
-      html = stories([card("top_track", %{"track" => track})])
-
-      assert text(html, ".wrapped-top-track .wrapped-name") == "Song Artist 1"
-      assert text(html, ".wrapped-top-track .wrapped-hero-score") == "10.0"
-      assert count(html, ".wrapped-top-track .wrapped-hero img") == 1
-    end
-
     test "show the top single without rank" do
       html = stories([card("top_single", %{"single" => album(1, %{"name" => "Single"})})])
 
@@ -216,12 +200,13 @@ defmodule PremiereEcouteWeb.Wrapped.StoriesTest do
       assert text(html, ".wrapped-next-albums li:last-child") == "3 Album 3 Artist 3 8.5"
     end
 
-    test "rank the next tracks from 2" do
+    test "rank the best album tracks from 1" do
       track = %{"name" => "Song", "album" => "Album 1", "artist" => "Artist 1", "cover_url" => nil, "score" => 9.0}
       html = stories([card("next_tracks", %{"tracks" => [track, track, track]})])
 
       assert count(html, ".wrapped-next-tracks li") == 3
-      assert text(html, ".wrapped-next-tracks li:last-child") == "4 Song Artist 1 9.0"
+      assert text(html, ".wrapped-next-tracks li:first-child") == "1 Song Artist 1 9.0"
+      assert text(html, ".wrapped-next-tracks li:last-child") == "3 Song Artist 1 9.0"
     end
   end
 

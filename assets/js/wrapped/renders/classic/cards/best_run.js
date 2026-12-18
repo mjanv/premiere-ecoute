@@ -1,5 +1,5 @@
 import { reveal } from "./entrances";
 
-// Top track: the cover is thrown onto the card, then the track rises.
+// Best run: the tracks of the run slide in from the left, as they were played.
 // Returns the animations it starts.
 export const enter = (card) => reveal(card);

@@ -10,6 +10,7 @@ defmodule PremiereEcoute.Wrapped.StreamerYear do
   alias PremiereEcoute.Discography.Single
   alias PremiereEcoute.Sessions
   alias PremiereEcoute.Sessions.ListeningSession
+  alias PremiereEcoute.Wrapped.Run
   alias PremiereEcoute.Wrapped.Scale
 
   @typedoc "One session: of an album or of a single."
@@ -41,21 +42,32 @@ defmodule PremiereEcoute.Wrapped.StreamerYear do
           attendance: [session()],
           albums: [session()],
           singles: [session()],
+          runs: [run()],
           sessions: [session()]
         }
 
+  @typedoc "A best run of the chat on an album session: its consecutive tracks, scored on /10, and their average."
+  @type run :: %{session: session(), tracks: [%{number: integer(), name: String.t(), score: float()}], average: float()}
+
   @top 10
   @attendance 3
+  # Best runs shown, one per album, and the chat voters each of their tracks needs
+  @runs 3
+  @run_voters 5
 
   @doc """
   Builds the year of a streamer.
 
-  `albums` and `singles` rank what the chat scored best, once each, at most #{@top}. `attendance` gives the #{@attendance} sessions with the most viewers voting. `sessions` lists every session, oldest first.
+  `albums` and `singles` rank what the chat scored best, once each, at most #{@top}. `attendance` gives the #{@attendance} sessions with the most viewers voting. `runs` gives the chat's #{@runs} best runs (`PremiereEcoute.Wrapped.Run`), one per album, each track voted by at least #{@run_voters} viewers. `sessions` lists every session, oldest first.
   """
   @spec build(User.t(), integer()) :: t()
   def build(%User{} = streamer, year) do
     counts = Sessions.count_votes_by_session(streamer, year)
-    sessions = streamer |> Sessions.list_sessions_by_year(year) |> Enum.flat_map(&session(&1, counts[&1.id]))
+
+    listened =
+      streamer |> Sessions.list_sessions_by_year(year) |> Enum.flat_map(fn s -> Enum.map(session(s, counts[s.id]), &{s, &1}) end)
+
+    sessions = Enum.map(listened, &elem(&1, 1))
     {albums, singles} = Enum.split_with(sessions, &(&1.kind == :album))
     votes = Sessions.count_chat_votes_by_year(streamer, year)
 
@@ -78,8 +90,41 @@ defmodule PremiereEcoute.Wrapped.StreamerYear do
         |> Enum.take(@attendance),
       albums: albums |> ranked() |> Enum.take(@top),
       singles: singles |> ranked() |> Enum.take(@top),
+      runs: runs(listened, Sessions.chat_track_scores_by_session(streamer, year)),
       sessions: sessions
     }
+  end
+
+  # The best run of each album session, the best first, each album once
+  defp runs(listened, scores) do
+    listened
+    |> Enum.flat_map(fn
+      {%ListeningSession{id: id, vote_options: options}, %{kind: :album} = session} ->
+        case scores |> Map.get(id, []) |> on_ten(Scale.of(options)) |> Run.best() do
+          nil -> []
+          run -> [{Run.rank(run), session, run}]
+        end
+
+      _ ->
+        []
+    end)
+    |> Enum.sort_by(fn {rank, _session, run} -> {rank, run.average} end, :desc)
+    |> Enum.uniq_by(fn {_rank, session, _run} -> session.id end)
+    |> Enum.take(@runs)
+    |> Enum.map(fn {_rank, session, run} ->
+      %{session: session, tracks: Enum.map(run.tracks, &Map.take(&1, [:number, :name, :score])), average: run.average}
+    end)
+  end
+
+  # Tracks enough viewers voted on, their average brought to /10 (not rounded: runs are ranked on it)
+  defp on_ten(_tracks, nil), do: []
+
+  defp on_ten(tracks, scale) do
+    for %{voters: voters} = track <- tracks,
+        voters >= @run_voters,
+        score = track.score * 10 / scale,
+        score <= 10,
+        do: %{track | score: score}
   end
 
   defp session(%ListeningSession{album: %Album{} = album} = session, counts),

@@ -31,7 +31,7 @@ defmodule PremiereEcoute.Wrapped.Services.ComputeRecapTest do
       assert {:ok, %Recap{} = recap} = ComputeRecap.compute(viewer, @year)
 
       assert Enum.map(recap.cards, & &1["type"]) ==
-               ~w(year_in_music cover_wall your_rooms first_vote top_album next_albums top_track next_tracks top_single you_and_chat recap)
+               ~w(year_in_music cover_wall your_rooms first_vote top_album next_albums next_tracks top_single you_and_chat recap)
 
       assert %{"data" => %{"albums" => 5, "minutes" => 32}, "appearance" => %{"colors" => []}} = hd(recap.cards)
 

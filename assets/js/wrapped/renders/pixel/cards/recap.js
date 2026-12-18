@@ -14,7 +14,8 @@ const ACTIONS = 25;
 export function draw(s, card, t, { year, owner, labels, covers, cards }) {
   const pal = PALETTES.ember;
   const { top, albums, minutes } = card.data;
-  const track = cards.find((other) => other.type === "top_track")?.data.track;
+  // The track of the year: the first of the best album tracks
+  const track = cards.find((other) => other.type === "next_tracks")?.data.tracks[0];
   const ink = pal.hot;
   const small = { size: 3.4, mono: true, upper: true, spacing: 0.2, color: ink, alpha: 0.7, max: 114 };
   const row = s.h < 250 ? 13.5 : 16.5;

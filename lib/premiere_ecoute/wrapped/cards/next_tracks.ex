@@ -1,6 +1,6 @@
 defmodule PremiereEcoute.Wrapped.Cards.NextTracks do
   @moduledoc """
-  Next tracks: the tracks ranked 2 to 5, one per album. Skipped with fewer than two of them.
+  Your best album tracks: the tracks ranked 1 to 5, one per album (see `PremiereEcoute.Wrapped.Card.top_tracks/2` for ties). The first one is the track of the year the last poster names. Skipped without a rated track.
   """
 
   @behaviour PremiereEcoute.Wrapped.Card
@@ -10,15 +10,15 @@ defmodule PremiereEcoute.Wrapped.Cards.NextTracks do
   @impl true
   def compute(listens) do
     case Card.top_tracks(listens, 5) do
-      [_, second, _ | _] = top ->
+      [first | _] = top ->
         %Card{
           type: :next_tracks,
-          data: %{tracks: tl(top)},
-          appearance: Card.appearance(second.cover_url),
-          preview: Card.preview(second.artist, second.name)
+          data: %{tracks: top},
+          appearance: Card.appearance(first.cover_url),
+          preview: Card.preview(first.artist, first.name)
         }
 
-      _ ->
+      [] ->
         :skip
     end
   end

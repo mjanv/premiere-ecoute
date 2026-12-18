@@ -123,7 +123,10 @@ defmodule PremiereEcouteWeb.Wrapped.PixelStories do
       album_of_year: gettext("Your album of the year"),
       right_behind: gettext("Right behind"),
       track_of_year: gettext("Your track of the year"),
-      more_tracks: gettext("More tracks you loved"),
+      more_tracks: gettext("Your best album tracks"),
+      more_singles: gettext("More singles you loved"),
+      best_run: gettext("Your best run"),
+      run_average: gettext("Average of the run"),
       single_of_year: gettext("Your single of the year"),
       you: gettext("You"),
       chat: gettext("The chat"),
@@ -166,9 +169,6 @@ defmodule PremiereEcouteWeb.Wrapped.PixelStories do
   defp summary(%{"type" => "top_album", "data" => %{"album" => album}}),
     do: [gettext("Your album of the year") <> ": " <> scored(album)]
 
-  defp summary(%{"type" => "top_track", "data" => %{"track" => track}}),
-    do: [gettext("Your track of the year") <> ": " <> scored(track)]
-
   defp summary(%{"type" => "top_single", "data" => %{"single" => single}}),
     do: [gettext("Your single of the year") <> ": " <> scored(single)]
 
@@ -176,7 +176,16 @@ defmodule PremiereEcouteWeb.Wrapped.PixelStories do
     do: [gettext("Right behind") <> ": " <> Enum.map_join(albums, ", ", &scored/1)]
 
   defp summary(%{"type" => "next_tracks", "data" => %{"tracks" => tracks}}),
-    do: [gettext("More tracks you loved") <> ": " <> Enum.map_join(tracks, ", ", &scored/1)]
+    do: [gettext("Your best album tracks") <> ": " <> Enum.map_join(tracks, ", ", &scored/1)]
+
+  defp summary(%{"type" => "best_run", "data" => %{"album" => album, "tracks" => tracks, "average" => average}}),
+    do: [
+      gettext("Your best run") <>
+        ": " <> named(album) <> ", " <> Enum.map_join(tracks, " / ", & &1["name"]) <> ", " <> format(average)
+    ]
+
+  defp summary(%{"type" => "next_singles", "data" => %{"singles" => singles}}),
+    do: [gettext("More singles you loved") <> ": " <> Enum.map_join(singles, ", ", &scored/1)]
 
   defp summary(%{"type" => "you_and_chat", "data" => data}) do
     [

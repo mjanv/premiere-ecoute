@@ -145,9 +145,9 @@ defmodule PremiereEcouteWeb.Wrapped.PixelStoriesTest do
         card("first_vote", %{"album" => album(1), "date" => "2026-03-12"}),
         card("top_album", %{"album" => album(1)}),
         card("next_albums", %{"albums" => [album(2), album(3)]}),
-        card("top_track", %{"track" => track}),
         card("next_tracks", %{"tracks" => [track]}),
         card("top_single", %{"single" => album(4, %{"name" => "Single", "artist" => nil})}),
+        card("next_singles", %{"singles" => [album(5, %{"name" => "B-side", "artist" => nil})]}),
         card("you_and_chat", %{
           "furthest" => Map.merge(album(1), %{"you" => 9.0, "chat" => 5}),
           "closest" => Map.merge(album(2), %{"you" => 7, "chat" => 7.2})
@@ -165,9 +165,9 @@ defmodule PremiereEcouteWeb.Wrapped.PixelStoriesTest do
       assert words =~ "It started with: Album 1 — Artist 1, 2026-03-12"
       assert words =~ "Your album of the year: Album 1 — Artist 1, 9.5"
       assert words =~ "Right behind: Album 2 — Artist 2, 9.5, Album 3 — Artist 3, 9.5"
-      assert words =~ "Your track of the year: Song — Artist 1, 10.0"
-      assert words =~ "More tracks you loved: Song — Artist 1, 10.0"
+      assert words =~ "Your best album tracks: Song — Artist 1, 10.0"
       assert words =~ "Your single of the year: Single, 9.5"
+      assert words =~ "More singles you loved: B-side, 9.5"
       assert words =~ "Where you went your own way: Album 1 — Artist 1, You 9.0, The chat 5.0"
       assert words =~ "Where you heard the same thing: Album 2 — Artist 2, You 7.0, The chat 7.2"
     end

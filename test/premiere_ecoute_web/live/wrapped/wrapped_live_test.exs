@@ -102,7 +102,6 @@ defmodule PremiereEcouteWeb.Wrapped.WrappedLiveTest do
         %{"type" => "first_vote", "data" => %{"album" => album, "date" => "#{@year}-03-12"}},
         %{"type" => "top_album", "data" => %{"album" => album}},
         %{"type" => "next_albums", "data" => %{"albums" => [album, album]}},
-        %{"type" => "top_track", "data" => %{"track" => track}},
         %{"type" => "next_tracks", "data" => %{"tracks" => [track, track]}},
         %{"type" => "top_single", "data" => %{"single" => %{album | "name" => "Blue Single"}}},
         %{"type" => "retired_card"}
@@ -117,8 +116,7 @@ defmodule PremiereEcouteWeb.Wrapped.WrappedLiveTest do
       assert has_element?(lv, ".wrapped-first-vote .wrapped-date", "12 March")
       assert has_element?(lv, ".wrapped-top-album .wrapped-hero-score", "9.5")
       assert has_element?(lv, ".wrapped-next-albums li:nth-child(2)")
-      assert has_element?(lv, ".wrapped-top-track", "Blue Song")
-      assert has_element?(lv, ".wrapped-next-tracks li:nth-child(2)")
+      assert has_element?(lv, ".wrapped-next-tracks li:nth-child(2)", "Blue Song")
       assert has_element?(lv, ".wrapped-top-single", "Blue Single")
       assert has_element?(lv, "[data-start] .wrapped-lead")
       assert html =~ "May"
