@@ -155,7 +155,7 @@ defmodule PremiereEcouteWeb.Components.Header do
                 <div class="py-1">
                   <!-- Session management links moved to left sidebar, keeping only account-related items here -->
 
-    <!-- Admin (if admin user) -->
+                  <!-- Admin (if admin user) -->
                   <%= if @current_user.role == :admin do %>
                     <!-- Divider -->
                     <div class="border-t border-gray-600 my-1"></div>
