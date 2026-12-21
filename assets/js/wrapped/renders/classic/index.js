@@ -178,6 +178,8 @@ export const WrappedPlayer = {
   },
 
   press(event) {
+    // A pointer must not focus the zone: the arrow keys would then outline it. Tab still reaches it.
+    event.preventDefault();
     this.pressX = event.clientX;
     this.pressAt = performance.now();
     this.holdTimer = setTimeout(() => this.setHeld(true), HOLD_MS);
