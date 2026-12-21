@@ -54,8 +54,10 @@ defmodule PremiereEcoute.Wrapped.SamplesTest do
       assert Enum.map(tracks, &{&1.entity.album.name, Listen.name(&1), &1.result.score}) == [
                {"Album 1", "Track One", 7.5},
                {"Album 1", "Track Two", 8.5},
+               {"Album 1", "Track Three", 9.5},
                {"Album 2", "Track One", 9.0},
-               {"Album 2", "Track Two", 10.0}
+               {"Album 2", "Track Two", 10.0},
+               {"Album 2", "Track Three", 10.0}
              ]
     end
 

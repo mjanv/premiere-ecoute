@@ -2,7 +2,7 @@ defmodule PremiereEcoute.Wrapped.Listens do
   @moduledoc """
   What a viewer voted on during a year.
 
-  Takes the votes of a viewer from Sessions and the albums and singles from Discography, and merges them into a flat list of `PremiereEcoute.Wrapped.Listen`: one per album, per rated track and per single. An album of one track is a single published as an album and counts as a single. Playlist and free sessions are left out. Votes cast as a streamer count like the others. Scores are brought to a /10 scale so that sessions with different vote scales compare; sessions with a non-numeric scale keep a `nil` score (same rule as `Report.generate/1`).
+  Takes the votes of a viewer from Sessions and the albums and singles from Discography, and merges them into a flat list of `PremiereEcoute.Wrapped.Listen`: one per album, per rated track and per single. An album of 2 tracks or fewer is a single published as an album and counts as a single. Playlist and free sessions are left out. Votes cast as a streamer count like the others. Scores are brought to a /10 scale so that sessions with different vote scales compare; sessions with a non-numeric scale keep a `nil` score (same rule as `Report.generate/1`).
   """
 
   alias PremiereEcoute.Accounts.User
@@ -13,6 +13,9 @@ defmodule PremiereEcoute.Wrapped.Listens do
   alias PremiereEcoute.Wrapped.Listen
   alias PremiereEcoute.Wrapped.Listen.Result
   alias PremiereEcoute.Wrapped.Scale
+
+  # Releases this short are singles: in 2026, every album played had either at most 2 tracks or at least 8
+  @single_tracks 2
 
   @doc """
   Lists what a user voted on during a year, oldest vote first: one listen per album, per rated track of these albums, and per single.
@@ -101,21 +104,13 @@ defmodule PremiereEcoute.Wrapped.Listens do
 
   defp album_listens(nil, _listens), do: []
 
-  # A single published as an album of one track counts as a single, so it neither makes the album count nor repeats as a track
-  defp album_listens(%Album{tracks: [track]} = album, listens) do
-    single = %Single{
-      name: track.name,
-      provider_ids: track.provider_ids,
-      artists: album.artists,
-      cover_url: album.cover_url,
-      duration_ms: track.duration_ms
-    }
-
-    single_listens(single, listens)
+  # A single published as an album counts as a single, so it neither makes the album count nor repeats as tracks
+  defp album_listens(%Album{} = album, listens) do
+    if single?(album), do: single_listens(as_single(album), listens), else: album_and_tracks(album, listens)
   end
 
   # The album, then each track the viewer rated
-  defp album_listens(%Album{} = album, listens) do
+  defp album_and_tracks(album, listens) do
     tracks = Map.new(album.tracks, &{&1.id, %{&1 | album: album}})
 
     rated =
@@ -126,6 +121,24 @@ defmodule PremiereEcoute.Wrapped.Listens do
       end
 
     [%Listen{entity: album, result: result(listens)} | rated]
+  end
+
+  @doc "Whether an album is a single published as an album: #{@single_tracks} tracks or fewer."
+  @spec single?(Album.t()) :: boolean()
+  def single?(%Album{tracks: tracks}), do: length(tracks) <= @single_tracks
+
+  @doc "The single an album stands for, named after its opening track."
+  @spec as_single(Album.t()) :: Single.t()
+  def as_single(%Album{tracks: tracks} = album) do
+    track = Enum.min_by(tracks, & &1.track_number)
+
+    %Single{
+      name: track.name,
+      provider_ids: track.provider_ids,
+      artists: album.artists,
+      cover_url: album.cover_url,
+      duration_ms: track.duration_ms
+    }
   end
 
   defp single_listens(nil, _listens), do: []

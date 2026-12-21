@@ -2,7 +2,7 @@ defmodule PremiereEcoute.Wrapped.WrappedFixtures do
   @moduledoc """
   Database fixtures for the Wrapped: listening sessions with votes, and stored recaps.
 
-  Album `n` is "Album n" with two tracks, "Track One" (3:30) and "Track Two" (3:00). The default voter is the Twitch viewer `"viewer1"`.
+  Album `n` is "Album n" with three tracks, "Track One" (3:30), "Track Two" (3:00) and "Track Three" (no duration): an album of two tracks or fewer counts as a single. The default voter is the Twitch viewer `"viewer1"`.
   """
 
   import Ecto.Query
@@ -31,7 +31,8 @@ defmodule PremiereEcoute.Wrapped.WrappedFixtures do
   def album_record(n, attrs \\ %{}) do
     tracks = [
       %Track{provider_ids: %{spotify: "track#{n}1"}, name: "Track One", track_number: 1, duration_ms: 210_000},
-      %Track{provider_ids: %{spotify: "track#{n}2"}, name: "Track Two", track_number: 2, duration_ms: 180_000}
+      %Track{provider_ids: %{spotify: "track#{n}2"}, name: "Track Two", track_number: 2, duration_ms: 180_000},
+      %Track{provider_ids: %{spotify: "track#{n}3"}, name: "Track Three", track_number: 3, duration_ms: 0}
     ]
 
     defaults = %{provider_ids: %{spotify: "album#{n}"}, name: "Album #{n}", tracks: tracks}

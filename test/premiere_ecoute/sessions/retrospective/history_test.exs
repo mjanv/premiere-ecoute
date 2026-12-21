@@ -303,7 +303,7 @@ defmodule PremiereEcoute.Sessions.Retrospective.HistoryTest do
       assert votes |> Enum.map(&{&1.scope, &1.value}) |> Enum.sort() == [album: "9", track: "6", track: "8"]
 
       assert votes |> Enum.map(& &1.track_id) |> Enum.reject(&is_nil/1) |> Enum.sort() ==
-               album.tracks |> Enum.map(& &1.id) |> Enum.sort()
+               album.tracks |> Enum.filter(&(&1.track_number <= 2)) |> Enum.map(& &1.id) |> Enum.sort()
 
       assert votes |> Enum.map(& &1.session_id) |> Enum.uniq() |> length() == 1
     end

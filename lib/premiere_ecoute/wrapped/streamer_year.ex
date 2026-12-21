@@ -2,7 +2,7 @@ defmodule PremiereEcoute.Wrapped.StreamerYear do
   @moduledoc """
   The year of a streamer's Premières Écoutes: their album sessions month by month, the sessions the chat came to most, the albums and singles the chat rated best, and every cover.
 
-  Computed on demand from the album and single sessions started during the year and their reports: nothing is stored. An album of one track is a single published as an album and counts as a single. Scores are on /10 (`PremiereEcoute.Wrapped.Scale`) and `nil` on a text scale, outside 0 to 10, or without votes. A report gives an average of 0 to whoever did not vote, so the votes are counted from the votes themselves: without the chat's votes, a session has no chat score, and without the streamer's, no streamer score.
+  Computed on demand from the album and single sessions started during the year and their reports: nothing is stored. An album of a few tracks is a single published as an album and counts as a single (`PremiereEcoute.Wrapped.Listens.single?/1`). Scores are on /10 (`PremiereEcoute.Wrapped.Scale`) and `nil` on a text scale, outside 0 to 10, or without votes. A report gives an average of 0 to whoever did not vote, so the votes are counted from the votes themselves: without the chat's votes, a session has no chat score, and without the streamer's, no streamer score.
   """
 
   alias PremiereEcoute.Accounts.User
@@ -10,6 +10,7 @@ defmodule PremiereEcoute.Wrapped.StreamerYear do
   alias PremiereEcoute.Discography.Single
   alias PremiereEcoute.Sessions
   alias PremiereEcoute.Sessions.ListeningSession
+  alias PremiereEcoute.Wrapped.Listens
   alias PremiereEcoute.Wrapped.Run
   alias PremiereEcoute.Wrapped.Scale
 
@@ -127,12 +128,15 @@ defmodule PremiereEcoute.Wrapped.StreamerYear do
         do: %{track | score: score}
   end
 
-  # A single published as an album of one track counts as a single, named after its track
-  defp session(%ListeningSession{album: %Album{tracks: [track]} = album} = session, counts),
-    do: [entry(session, counts, :single, %{album | name: track.name}, div(track.duration_ms || 0, 60_000))]
-
-  defp session(%ListeningSession{album: %Album{} = album} = session, counts),
-    do: [entry(session, counts, :album, album, div(Album.total_duration(album), 60_000))]
+  # A single published as an album counts as a single, named after its opening track, under the album's id
+  defp session(%ListeningSession{album: %Album{} = album} = session, counts) do
+    if Listens.single?(album) do
+      single = Listens.as_single(album)
+      [entry(session, counts, :single, %{album | name: single.name}, div(single.duration_ms || 0, 60_000))]
+    else
+      [entry(session, counts, :album, album, div(Album.total_duration(album), 60_000))]
+    end
+  end
 
   defp session(%ListeningSession{single: %Single{} = single} = session, counts),
     do: [entry(session, counts, :single, single, div(single.duration_ms || 0, 60_000))]
