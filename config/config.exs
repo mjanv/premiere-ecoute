@@ -170,8 +170,9 @@ config :premiere_ecoute, Oban,
        {"0 0,12 * * *", PremiereEcoute.Radio.Workers.CleanupOldTracks},
        # {"0 2 * * *", PremiereEcoute.Radio.Workers.SyncRadioDiscographyWorker},
        {"0 3 * * *", PremiereEcoute.Notifications.Workers.NotificationPruner},
-       {"0 3 * * *", PremiereEcoute.Playlists.Automations.Workers.HistoryPrunerWorker},
-       {"0 4 * * *", PremiereEcoute.Wrapped.Workers.ScheduleRecaps}
+       {"0 3 * * *", PremiereEcoute.Playlists.Automations.Workers.HistoryPrunerWorker}
+       # Off during the Wrapped beta: testers get their recap when they open it
+       # {"0 4 * * *", PremiereEcoute.Wrapped.Workers.ScheduleRecaps}
      ]}
   ]
 
