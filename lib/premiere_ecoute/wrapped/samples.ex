@@ -8,14 +8,17 @@ defmodule PremiereEcoute.Wrapped.Samples do
   alias PremiereEcoute.Discography
   alias PremiereEcoute.Discography.Album
   alias PremiereEcoute.Discography.Single
+  alias PremiereEcoute.Wrapped.Card
   alias PremiereEcoute.Wrapped.Listen
   alias PremiereEcoute.Wrapped.Listen.Result
 
   @scores [7.5, 9.0, 4.5, 8.0, 6.0, 9.5, 3.0, 7.0, 8.5, 5.5]
   @chat_scores [7.2, 6.1, 7.8, 8.3, 6.4]
   @streamers ["ana", "ben", "ana", "cy"]
+  # Sessions the made-up streamers ran during the year, for the share of the your rooms card
+  @streamer_sessions 24
 
-  @doc "Builds made-up listens: the albums with a cover among the latest `count` of the discography (one every 20 days up to today), three rated tracks each, and a few singles."
+  @doc "Builds made-up listens: the albums with a cover among the latest `count` of the discography (one every 20 days up to today), five rated tracks each (enough for a best run), and a few singles."
   @spec listens(integer()) :: [Listen.t()]
   def listens(count \\ 14) do
     albums = count |> Discography.last_albums() |> Enum.filter(& &1.cover_url) |> Enum.sort_by(& &1.id)
@@ -24,6 +27,18 @@ defmodule PremiereEcoute.Wrapped.Samples do
 
     Enum.flat_map(albums, &album/1) ++ (albums |> Enum.take(3) |> Enum.map(&single/1))
   end
+
+  @doc """
+  Completes a sample card with what `PremiereEcoute.Wrapped.Services.ResolveRooms` adds to a real one: the made-up streamer of the your rooms card ran #{@streamer_sessions} sessions, and has no avatar. Other cards are left alone.
+  """
+  @spec resolve(Card.t()) :: Card.t()
+  def resolve(%Card{type: :your_rooms, data: %{streamer: streamer}} = card) do
+    share = min(round(streamer.sessions / @streamer_sessions * 100), 100)
+
+    put_in(card.data.streamer, Map.merge(streamer, %{total: @streamer_sessions, share: share, avatar_url: nil}))
+  end
+
+  def resolve(card), do: card
 
   defp result(index, count) do
     %Result{
@@ -38,7 +53,7 @@ defmodule PremiereEcoute.Wrapped.Samples do
     tracks =
       album.tracks
       |> Enum.sort_by(& &1.track_number)
-      |> Enum.take(3)
+      |> Enum.take(5)
       |> Enum.with_index()
       |> Enum.map(fn {track, i} ->
         %Listen{entity: %{track | album: album}, result: %{result | score: min(result.score + i, 10.0)}}

@@ -6,8 +6,9 @@ import * as yourRooms from "./your_rooms";
 import * as firstVote from "./first_vote";
 import * as topAlbum from "./top_album";
 import * as nextAlbums from "./next_albums";
-import * as topTrack from "./top_track";
 import * as nextTracks from "./next_tracks";
+import * as bestRun from "./best_run";
+import * as nextSingles from "./next_singles";
 import * as topSingle from "./top_single";
 import * as youAndChat from "./you_and_chat";
 import * as recap from "./recap";
@@ -23,8 +24,9 @@ const scenes = {
   first_vote: firstVote,
   top_album: topAlbum,
   next_albums: nextAlbums,
-  top_track: topTrack,
   next_tracks: nextTracks,
+  best_run: bestRun,
+  next_singles: nextSingles,
   top_single: topSingle,
   you_and_chat: youAndChat,
   recap,

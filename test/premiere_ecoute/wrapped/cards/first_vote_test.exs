@@ -8,7 +8,7 @@ defmodule PremiereEcoute.Wrapped.Cards.FirstVoteTest do
 
   describe "compute/1" do
     test "keeps the first album and the day of its first vote" do
-      assert %Card{type: :first_vote, data: data, appearance: appearance, preview: preview} =
+      assert %Card{type: :first_vote, data: data, appearance: appearance, previews: [preview]} =
                FirstVote.compute([album_listen(2), album_listen(4)])
 
       assert data == %{album: %{name: "Album 2", artist: "Artist 2", cover_url: "https://i.scdn.co/image/2"}, date: "2026-02-01"}

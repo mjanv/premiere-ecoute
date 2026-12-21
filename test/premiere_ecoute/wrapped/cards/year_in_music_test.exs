@@ -26,7 +26,7 @@ defmodule PremiereEcoute.Wrapped.Cards.YearInMusicTest do
     end
 
     test "takes its look and its sound from the last album" do
-      assert %Card{appearance: appearance, preview: preview} =
+      assert %Card{appearance: appearance, previews: [preview]} =
                YearInMusic.compute([album_listen(1), album_listen(2), single_listen(3)])
 
       assert appearance == %Appearance{cover_url: "https://i.scdn.co/image/2"}

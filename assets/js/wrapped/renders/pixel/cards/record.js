@@ -1,15 +1,15 @@
 import { backdrop, chars, chunky, cover, disc, heading, lift, score, span, stepped } from "../kit";
 
-// A record coming out of its sleeve, shared by the top track and the top single: the cover stands
-// whole, then breaks into strips that slide away and leave the record spinning over a halo.
+// A record coming out of its sleeve, for the single of the year: the cover stands whole, then breaks
+// into strips that slide away and leave the record spinning over a halo.
 
 export function record(s, entry, t, { pal, covers, label, hole = 1.5, labelSize = 0.42 }) {
-  // Edge to edge where the screen is tall enough
-  const size = Math.min(s.w, s.h - 140);
-  const left = Math.round((s.w - size) / 2);
-
   backdrop(s, pal);
   const top = heading(s, label, t, pal) - lift(s);
+  // Edge to edge where the screen is tall enough, leaving under it room for the name, the artist, the
+  // score and the footer
+  const size = Math.min(s.w, s.h - top - 92);
+  const left = Math.round((s.w - size) / 2);
   const away = stepped(span(t, 2.6, 5.2), 12);
 
   s.back.glow(63, top + size / 2, size * 1.05, s.light ? [pal.b, pal.dim] : [pal.b, pal.a, pal.dim], { alpha: span(t, 2.6, 5.2) });

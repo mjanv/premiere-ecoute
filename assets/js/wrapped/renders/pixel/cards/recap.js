@@ -14,26 +14,25 @@ const ACTIONS = 25;
 export function draw(s, card, t, { year, owner, labels, covers, cards }) {
   const pal = PALETTES.ember;
   const { top, albums, minutes } = card.data;
-  const track = cards.find((other) => other.type === "top_track")?.data.track;
+  // The track of the year: the first of the best album tracks
+  const track = cards.find((other) => other.type === "next_tracks")?.data.tracks[0];
   const ink = pal.hot;
   const small = { size: 3.4, mono: true, upper: true, spacing: 0.2, color: ink, alpha: 0.7, max: 114 };
   const row = s.h < 250 ? 13.5 : 16.5;
 
   // The blocks of the poster share what the screen leaves free between them
-  const heights = [38 + (owner ? 9 : 0), 39, top.length * row, track ? 18 : 0, 24].filter(Boolean);
+  const heights = [29 + (owner ? 9 : 0), 39, top.length * row, track ? 22 : 0, 24].filter(Boolean);
   const free = s.h - ACTIONS - 22 - heights.reduce((sum, height) => sum + height, 0);
   const gap = clamp(free / (heights.length - 1), 2, 12);
   let y = 22 + clamp((free - gap * (heights.length - 1)) / 2, 0, 20);
 
   backdrop(s, pal);
 
-  // Title: Premiere Ecoute Wrapped, and the year
-  const title = 6.4;
-  const width = s.front.measure("Premiere Ecoute Wrapped", { size: title, weight: 700 }) + title * 1.38;
-  brand(s, 63 - width / 2, y, title, " Wrapped");
-  s.back.glow(63, y + 22, 70, [pal.a, pal.dim], { alpha: 0.7 });
-  chunky(s, String(year), 63, Math.round(y + 9), 4, { face: pal.hot, side: pal.b, edge: [255, 255, 255], depth: 3, align: "center" });
-  if (owner) s.front.type(owner, 63, y + 41, { size: 6.4, weight: 700, color: ink, align: "center", max: 114 });
+  // Title: Premiere Ecoute Wrapped in the corner of the mark of the other posters, then the year
+  brand(s, 6, 10.5, 4.8, " Wrapped");
+  s.back.glow(63, y + 13, 70, [pal.a, pal.dim], { alpha: 0.7 });
+  chunky(s, String(year), 63, Math.round(y), 4, { face: pal.hot, side: pal.b, edge: [255, 255, 255], depth: 3, align: "center" });
+  if (owner) s.front.type(owner, 63, y + 32, { size: 6.4, weight: 700, color: ink, align: "center", max: 114 });
   y = Math.round(y + heights[0] + gap);
 
   // The top three
@@ -57,16 +56,32 @@ export function draw(s, card, t, { year, owner, labels, covers, cards }) {
   });
   y += gap;
 
-  // The track of the year, as a small record
+  // The track of the year, as a small record, under a tag cut from the ink like the rank badges.
+  // The record and its text sit together against the right margin of the poster.
   if (track) {
     const since = t - 5.2;
     if (since >= 0) {
-      disc(s, covers, track.cover_url, 15, Math.round(y + 9), 9, Math.floor(t * 10) * 0.35, { pal, hole: 1 });
-      s.front.type(labels.track_of_year.slice(0, chars(since, 0, 40)), 29, y + 0.5, { ...small, color: pal.b, alpha: 1, max: 91 });
-      s.front.block(track.name, 29, y + 5.2, 91, { size: 6.8, weight: 700, lines: 1, color: ink, shown: chars(since, 0.3) });
-      if (track.artist) s.front.type(track.artist.slice(0, chars(since, 0.6)), 29, y + 13.4, { ...small, max: 91 });
+      const tag = labels.track_of_year.toUpperCase();
+      const style = { size: 3.4, mono: true, spacing: 0.2 };
+      const width = Math.min(91, Math.ceil(s.front.measure(tag, style)) + 4);
+      const text = Math.min(
+        91,
+        Math.max(
+          width,
+          s.front.measure(track.name, { size: 6.8, weight: 700 }),
+          track.artist ? s.front.measure(track.artist.toUpperCase(), small) : 0
+        )
+      );
+      const left = Math.max(6, Math.round(120 - (23 + text)));
+      const x = left + 23;
+
+      disc(s, covers, track.cover_url, left + 9, Math.round(y + 10), 9, Math.floor(t * 10) * 0.35, { pal, hole: 1 });
+      s.rect(x, y, Math.round(width * stepped(span(since, 0, 0.3), 4)), 6, ink);
+      if (since >= 0.3) s.front.type(tag, x + 2, y + 1.3, { ...style, color: pal.bg, max: width - 4 });
+      s.front.block(track.name, x, y + 8, 91, { size: 6.8, weight: 700, lines: 1, color: ink, shown: chars(since, 0.4) });
+      if (track.artist) s.front.type(track.artist.slice(0, chars(since, 0.7)), x, y + 16.2, { ...small, max: 91 });
     }
-    y += 18 + gap;
+    y += 22 + gap;
   }
 
   if (t < 6.2) return;

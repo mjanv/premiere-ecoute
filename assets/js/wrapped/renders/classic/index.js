@@ -21,20 +21,22 @@ export const WrappedPlayer = {
     this.animations = [];
     this.exits = new Map();
     this.reduced = reducedMotion();
+    // Off, the progress bar still fills but the viewer moves to the next card
+    this.autoplay = el.dataset.autoplay !== "false";
     this.sound = new Sound();
     this.hasSound = false;
     this.begun = false;
 
-    // Preview URLs arrive once the page is live: they are signed, short-lived and never rendered
+    // Preview URLs arrive once the page is live, a list per card: they are signed, short-lived and never rendered
+    this.previews = [];
     this.handleEvent("wrapped:previews", ({ urls }) => {
-      this.cards.forEach((card, i) => urls[i] && (card.dataset.preview = urls[i]));
-      this.hasSound = urls.some(Boolean);
+      this.previews = urls;
+      this.hasSound = urls.some((list) => list.length);
       if (!this.begun) return;
 
       this.el.querySelector("[data-mute]").hidden = !this.hasSound;
-      // Play the latest preview at or before the current card
-      const url = this.cards.slice(0, this.index + 1).map((card) => card.dataset.preview).filter(Boolean).pop();
-      this.sound.play(url);
+      // Play the latest tracks at or before the current card
+      this.sound.play(urls.slice(0, this.index + 1).filter((list) => list.length).pop());
     });
 
     if (!this.reduced) {
@@ -84,7 +86,7 @@ export const WrappedPlayer = {
 
       this.elapsed = Math.min(this.elapsed + delta, CARD_MS);
       this.bars[this.index].style.transform = `scaleX(${this.elapsed / CARD_MS})`;
-      if (this.elapsed >= CARD_MS && this.index < this.cards.length - 1) this.show(this.index + 1);
+      if (this.autoplay && this.elapsed >= CARD_MS && this.index < this.cards.length - 1) this.show(this.index + 1);
     };
   },
 
@@ -141,7 +143,7 @@ export const WrappedPlayer = {
     this.tint(card);
     this.background?.kick();
     if (this.paused) this.togglePause();
-    this.sound.play(card.dataset.preview);
+    this.sound.play(this.previews[this.index]);
     if (!this.reduced) this.animations = enter(card);
   },
 

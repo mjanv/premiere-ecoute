@@ -14,11 +14,11 @@ defmodule PremiereEcoute.Wrapped.Cards.NextAlbumsTest do
       assert Enum.map(albums, &{&1.name, &1.score}) == [{"Album 6", 6.0}, {"Album 5", 5.0}, {"Album 4", 4.0}, {"Album 3", 3.0}]
     end
 
-    test "takes its look and its sound from the second album" do
+    test "takes its look from the second album and plays the first track of each album in order" do
       listens = for n <- 1..3, do: album_listen(n, %{score: n * 1.0})
 
-      assert %Card{appearance: %{cover_url: "https://i.scdn.co/image/2"}, preview: %Card.Track{name: "Intro 2"}} =
-               NextAlbums.compute(listens)
+      assert %Card{appearance: %{cover_url: "https://i.scdn.co/image/2"}, previews: previews} = NextAlbums.compute(listens)
+      assert previews == [%Card.Track{artist: "Artist 2", name: "Intro 2"}, %Card.Track{artist: "Artist 1", name: "Intro 1"}]
     end
 
     test "shows two albums with three scored albums" do

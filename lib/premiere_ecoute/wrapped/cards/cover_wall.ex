@@ -17,8 +17,7 @@ defmodule PremiereEcoute.Wrapped.Cards.CoverWall do
         %Card{
           type: :cover_wall,
           data: %{covers: Enum.map(covers, &Card.album/1)},
-          appearance: Card.appearance(hd(covers)),
-          preview: nil
+          appearance: Card.appearance(hd(covers))
         }
 
       _ ->

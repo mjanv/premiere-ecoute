@@ -20,3 +20,6 @@ config :premiere_ecoute, PremiereEcouteWeb.Endpoint, cache_static_manifest: "pri
 config :phoenix_storybook, enabled: false
 
 config :logger, level: :info
+
+# Wrapped: play the Deezer previews behind the cards
+config :premiere_ecoute, PremiereEcoute.Wrapped, sound: true

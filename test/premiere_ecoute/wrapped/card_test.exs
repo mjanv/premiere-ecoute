@@ -12,33 +12,33 @@ defmodule PremiereEcoute.Wrapped.CardTest do
     test "requires a type and an appearance" do
       assert_raise ArgumentError, fn -> struct!(Card, type: :recap) end
       assert_raise ArgumentError, fn -> struct!(Card, appearance: %Appearance{}) end
-      assert %Card{preview: nil, data: %{}} = struct!(Card, type: :recap, appearance: %Appearance{})
+      assert %Card{previews: [], data: %{}} = struct!(Card, type: :recap, appearance: %Appearance{})
     end
 
     test "requires a name and an artist for a track" do
       assert_raise ArgumentError, fn -> struct!(Track, name: "Song") end
     end
 
-    test "encodes to JSON with a string type and nested appearance and preview" do
+    test "encodes to JSON with a string type and nested appearance and previews" do
       card = %Card{
         type: :top_album,
         appearance: %Appearance{cover_url: "https://cover", colors: ["#ffffff"]},
-        preview: %Track{artist: "Artist", name: "Song"},
+        previews: [%Track{artist: "Artist", name: "Song"}],
         data: %{album: %{name: "Album", score: 9.5}}
       }
 
       assert card |> Jason.encode!() |> Jason.decode!() == %{
                "type" => "top_album",
                "appearance" => %{"cover_url" => "https://cover", "colors" => ["#ffffff"]},
-               "preview" => %{"artist" => "Artist", "name" => "Song"},
+               "previews" => [%{"artist" => "Artist", "name" => "Song"}],
                "data" => %{"album" => %{"name" => "Album", "score" => 9.5}}
              }
     end
 
-    test "encodes a missing preview as null" do
+    test "encodes no preview as an empty list" do
       card = %Card{type: :cover_wall, appearance: %Appearance{}}
 
-      assert %{"preview" => nil, "appearance" => %{"cover_url" => nil, "colors" => []}, "data" => %{}} =
+      assert %{"previews" => [], "appearance" => %{"cover_url" => nil, "colors" => []}, "data" => %{}} =
                card |> Jason.encode!() |> Jason.decode!()
     end
   end

@@ -9,9 +9,14 @@ defmodule PremiereEcouteWeb.Components.Header do
   Renders the application header with navigation and user menu.
   """
   @spec app_header(map()) :: Phoenix.LiveView.Rendered.t()
-  attr :current_user, :any, default: nil, doc: "the current authenticated user"
-  attr :current_scope, :any, default: nil, doc: "the current user scope (including impersonation context)"
-  attr :current_page, :string, default: nil, doc: "the current page identifier"
+  attr(:current_user, :any, default: nil, doc: "the current authenticated user")
+
+  attr(:current_scope, :any,
+    default: nil,
+    doc: "the current user scope (including impersonation context)"
+  )
+
+  attr(:current_page, :string, default: nil, doc: "the current page identifier")
 
   def app_header(assigns) do
     ~H"""
@@ -41,12 +46,21 @@ defmodule PremiereEcouteWeb.Components.Header do
     <header class="border-b px-6 py-4" style="background-color: var(--color-dark-900); border-color: var(--color-dark-800);">
       <div class="max-w-7xl mx-auto w-full flex items-center justify-between">
         <div class="flex items-center space-x-4">
-          <div class="w-10 h-10 rounded-lg flex items-center justify-center" style="background-color: var(--color-primary-600);">
-            <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24">
-              <path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z" />
+          <%!-- The mark of the Wrapped: a record as wide as the type is high. Its grooves, the edge of its label
+               and its spindle hole are cut out of it, so the header shows through. --%>
+          <.link href={~p"/"} class="flex items-center gap-[0.38em] text-2xl font-bold text-white hover:opacity-80 transition-opacity">
+            <svg class="w-[1em] h-[1em] shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+              <mask id="logo-grooves">
+                <circle cx="12" cy="12" r="12" fill="white" />
+                <g fill="none" stroke="black">
+                  <circle cx="12" cy="12" r="9.6" stroke-width="0.5" />
+                  <circle cx="12" cy="12" r="7.6" stroke-width="0.5" />
+                  <circle cx="12" cy="12" r="5.6" stroke-width="1.1" />
+                </g>
+                <circle cx="12" cy="12" r="1.2" fill="black" />
+              </mask>
+              <circle cx="12" cy="12" r="12" fill="currentColor" mask="url(#logo-grooves)" />
             </svg>
-          </div>
-          <.link href={~p"/"} class="text-2xl font-bold hover:opacity-80 transition-opacity" style="color: var(--color-primary-400);">
             Premiere Ecoute
           </.link>
         </div>
@@ -253,6 +267,7 @@ defmodule PremiereEcouteWeb.Components.Header do
 
   # The Wrapped shown in the navbar: only for users the feature is enabled for, once their recap is ready.
   defp wrapped_recap(user) do
-    if PremiereEcouteCore.FeatureFlag.enabled?(:wrapped, for: user), do: PremiereEcoute.Wrapped.available_recap(user)
+    if PremiereEcouteCore.FeatureFlag.enabled?(:wrapped, for: user),
+      do: PremiereEcoute.Wrapped.available_recap(user)
   end
 end

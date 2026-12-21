@@ -10,7 +10,7 @@ defmodule PremiereEcoute.Wrapped.Cards.YourMonthsTest do
     test "counts the albums of each month and names the busiest one" do
       listens = [album_listen(2), album_listen(5), album_listen(6, %{voted_at: at(5, 20)}), album_listen(11)]
 
-      assert %Card{type: :your_months, data: data, appearance: appearance, preview: preview} = YourMonths.compute(listens)
+      assert %Card{type: :your_months, data: data, appearance: appearance, previews: [preview]} = YourMonths.compute(listens)
       assert data == %{months: [0, 1, 0, 0, 2, 0, 0, 0, 0, 0, 1, 0], busiest: 5}
       assert appearance.cover_url == "https://i.scdn.co/image/5"
       assert preview == %Card.Track{artist: "Artist 5", name: "Intro 5"}

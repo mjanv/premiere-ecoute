@@ -18,10 +18,15 @@ const SETTLED_S = 60;
 const START_SETTLED_S = 6.4;
 
 const reducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+// Phones and tablets get the system share sheet; a desktop copies the link
+const touch = () => window.matchMedia("(pointer: coarse)").matches;
+// Device pixels per grid pixel of a saved card: 1008 pixels wide
+const SAVE_UNIT = 8;
 
-// Every cover a card mentions, however deep
+// Every picture a card mentions (covers and avatars), however deep
+const PICTURES = ["cover_url", "avatar_url"];
 const coverUrls = (value) =>
-  value && typeof value === "object" ? Object.entries(value).flatMap(([key, item]) => (key === "cover_url" && item ? [item] : coverUrls(item))) : [];
+  value && typeof value === "object" ? Object.entries(value).flatMap(([key, item]) => (PICTURES.includes(key) && item ? [item] : coverUrls(item))) : [];
 
 export const WrappedPlayerPixel = {
   mounted() {
@@ -52,15 +57,17 @@ export const WrappedPlayerPixel = {
     this.paused = false;
     this.begun = false;
     this.reduced = reducedMotion();
+    // Off, the progress bar still fills but the viewer moves to the next card
+    this.autoplay = el.dataset.autoplay !== "false";
 
-    // Preview URLs arrive once the page is live: they are signed, short-lived and never rendered
+    // Preview URLs arrive once the page is live, a list per card: they are signed, short-lived and never rendered
     this.handleEvent("wrapped:previews", ({ urls }) => {
       this.previews = urls;
       if (!this.begun) return;
 
-      this.el.querySelector("[data-mute]").hidden = !urls.some(Boolean);
-      // Play the latest preview at or before the current card
-      this.sound.play(urls.slice(0, this.index + 1).filter(Boolean).pop());
+      this.el.querySelector("[data-mute]").hidden = !urls.some((list) => list.length);
+      // Play the latest tracks at or before the current card
+      this.sound.play(urls.slice(0, this.index + 1).filter((list) => list.length).pop());
     });
 
     this.on(el.querySelector("[data-begin]"), "click", () => this.begin());
@@ -68,6 +75,7 @@ export const WrappedPlayerPixel = {
     this.on(el.querySelector("[data-mute]"), "click", () => this.toggleMute());
     this.on(el.querySelector("[data-replay]"), "click", () => this.show(0));
     this.on(el.querySelector("[data-share]"), "click", (event) => this.share(event.currentTarget));
+    this.on(el.querySelector("[data-save]"), "click", () => this.save());
 
     for (const [selector, step] of [["[data-prev]", -1], ["[data-next]", 1]]) {
       const zone = el.querySelector(selector);
@@ -103,7 +111,7 @@ export const WrappedPlayerPixel = {
       if (this.index >= 0 && !this.paused && !this.held && !this.reduced && this.frozen === undefined) {
         this.elapsed += delta;
         const length = scene(this.cards[this.index]).duration * 1000;
-        if (this.elapsed >= length && this.index < this.cards.length - 1) this.show(this.index + 1);
+        if (this.autoplay && this.elapsed >= length && this.index < this.cards.length - 1) this.show(this.index + 1);
       }
       this.draw(now);
     };
@@ -178,7 +186,7 @@ export const WrappedPlayerPixel = {
 
     this.el.querySelector("[data-begin]").hidden = true;
     for (const selector of ["[data-pause]", "[data-prev]", "[data-next]"]) this.el.querySelector(selector).hidden = false;
-    this.el.querySelector("[data-mute]").hidden = !this.previews.some(Boolean);
+    this.el.querySelector("[data-mute]").hidden = !this.previews.some((list) => list.length);
     // Without auto-advance there is nothing to pause
     if (this.reduced) this.el.querySelector("[data-pause]").hidden = true;
 
@@ -249,19 +257,65 @@ export const WrappedPlayerPixel = {
     button.querySelector("[data-icon-muted]").hidden = !this.muted;
   },
 
-  share(button) {
+  async share(button) {
     const url = this.el.dataset.shareUrl;
-    const done = () => this.pushEvent("shared", {});
 
-    if (navigator.share) {
-      navigator.share({ url, title: document.title }).then(done).catch(() => {});
-    } else {
-      navigator.clipboard.writeText(url).then(() => {
-        const label = button.textContent;
-        button.textContent = button.dataset.copied;
-        setTimeout(() => (button.textContent = label), 2000);
-        done();
-      });
+    if (navigator.share && touch()) {
+      try {
+        await navigator.share({ url, title: document.title });
+        return this.pushEvent("shared", {});
+      } catch (error) {
+        // Closing the share sheet is not a failure
+        if (error.name === "AbortError") return;
+      }
     }
+
+    if (!(await copy(url))) return;
+    const label = button.textContent;
+    button.textContent = button.dataset.copied;
+    setTimeout(() => (button.textContent = label), 2000);
+    this.pushEvent("shared", {});
+  },
+
+  // The last card, as it ends, without the progress bar and the buttons
+  async save() {
+    const card = this.cards[this.cards.length - 1];
+    const current = scene(card);
+    const blob = await this.screen.png(SAVE_UNIT, (s) => {
+      current.draw(s, card, SETTLED_S, this.context);
+      chrome(s, this.context.year, null, current.mark !== false);
+
+      // The buttons are not in the picture: their place says where it comes from, like the foot of the other posters
+      const style = { size: 3.3, mono: true, color: s.foot || s.ink, alpha: 0.66, spacing: 0.2 };
+      s.front.type(new URL(this.el.dataset.shareUrl || window.location.href).host, 6, s.h - 9, style);
+      s.front.type(`WRAPPED ${this.context.year}`, 120, s.h - 9, { ...style, align: "right" });
+    });
+    if (!blob) return;
+
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(blob);
+    link.download = `premiere-ecoute-wrapped-${this.context.year}.png`;
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href), 1000);
   },
 };
+
+// Copies text to the clipboard. The async API needs a secure context and a focused page: the old
+// command is the fallback. Returns whether the text was copied.
+async function copy(text) {
+  try {
+    await navigator.clipboard.writeText(text);
+    return true;
+  } catch (_error) {
+    const area = document.createElement("textarea");
+    area.value = text;
+    area.setAttribute("readonly", "");
+    area.style.position = "fixed";
+    area.style.opacity = "0";
+    document.body.appendChild(area);
+    area.select();
+    const copied = document.execCommand("copy");
+    area.remove();
+    return copied;
+  }
+}

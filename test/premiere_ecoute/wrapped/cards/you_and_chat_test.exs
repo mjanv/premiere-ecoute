@@ -14,7 +14,7 @@ defmodule PremiereEcoute.Wrapped.Cards.YouAndChatTest do
         album_listen(3, %{score: 4.0, chat_score: 6.0})
       ]
 
-      assert %Card{type: :you_and_chat, data: data, appearance: appearance, preview: preview} = YouAndChat.compute(listens)
+      assert %Card{type: :you_and_chat, data: data, appearance: appearance, previews: [preview]} = YouAndChat.compute(listens)
       assert data.furthest == %{name: "Album 1", artist: "Artist 1", cover_url: "https://i.scdn.co/image/1", you: 9.0, chat: 5.0}
       assert data.closest == %{name: "Album 2", artist: "Artist 2", cover_url: "https://i.scdn.co/image/2", you: 7.0, chat: 7.2}
       assert appearance.cover_url == "https://i.scdn.co/image/1"

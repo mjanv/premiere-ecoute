@@ -21,8 +21,8 @@ defmodule PremiereEcouteWeb.Wrapped.RendersTest do
   end
 
   describe "built_in/0 and all/0" do
-    test "ship the classic render as the default one" do
-      assert [%Render{id: :classic, hook: "WrappedPlayer"} | _] = Renders.built_in()
+    test "ship the pixel render as the default one" do
+      assert [%Render{id: :pixel, hook: "WrappedPlayerPixel"} | _] = Renders.built_in()
       assert hd(Renders.all()) == hd(Renders.built_in())
       assert Renders.default() == hd(Renders.built_in())
     end
@@ -65,7 +65,7 @@ defmodule PremiereEcouteWeb.Wrapped.RendersTest do
 
   describe "flag/1" do
     test "names the feature flag of a render" do
-      assert Renders.flag(Renders.default()) == :wrapped_render_classic
+      assert Renders.flag(Renders.default()) == :wrapped_render_pixel
     end
   end
 

@@ -82,7 +82,7 @@ defmodule PremiereEcoute.Wrapped.RecapTest do
                %{
                  "type" => "cover_wall",
                  "appearance" => %{"cover_url" => "https://cover", "colors" => ["#fff"]},
-                 "preview" => nil,
+                 "previews" => [],
                  "data" => %{"covers" => []}
                }
              ]

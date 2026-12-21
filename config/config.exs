@@ -175,10 +175,12 @@ config :premiere_ecoute, Oban,
      ]}
   ]
 
-# sound: play Deezer 30 s previews behind the cards (keep off until Deezer's terms are checked)
+# sound: play Deezer 30 s previews behind the cards (on in production only, see prod.exs)
+# autoplay: move to the next card when one has played; off, the viewer taps through the cards
 # min_albums: albums a viewer must have voted on during the year to get a Wrapped
 config :premiere_ecoute, PremiereEcoute.Wrapped,
   sound: false,
+  autoplay: false,
   min_albums: 3
 
 config :premiere_ecoute, PremiereEcoute.Telemetry.PromEx,

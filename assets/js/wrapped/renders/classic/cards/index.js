@@ -5,8 +5,9 @@ import { enter as yourRooms } from "./your_rooms";
 import { enter as firstVote } from "./first_vote";
 import { enter as topAlbum } from "./top_album";
 import { enter as nextAlbums } from "./next_albums";
-import { enter as topTrack } from "./top_track";
 import { enter as nextTracks } from "./next_tracks";
+import { enter as bestRun } from "./best_run";
+import { enter as nextSingles } from "./next_singles";
 import { enter as topSingle } from "./top_single";
 import { enter as youAndChat } from "./you_and_chat";
 import { enter as recap } from "./recap";
@@ -21,8 +22,9 @@ const entrances = {
   first_vote: firstVote,
   top_album: topAlbum,
   next_albums: nextAlbums,
-  top_track: topTrack,
   next_tracks: nextTracks,
+  best_run: bestRun,
+  next_singles: nextSingles,
   top_single: topSingle,
   you_and_chat: youAndChat,
   recap: recap,

@@ -15,13 +15,13 @@ defmodule PremiereEcouteWeb.Wrapped.WrappedLiveTest do
     %{
       "type" => "year_in_music",
       "appearance" => %{"colors" => ["#112233"]},
-      "preview" => nil,
+      "previews" => [],
       "data" => %{"albums" => 12, "minutes" => 540}
     },
     %{
       "type" => "recap",
       "appearance" => %{"colors" => []},
-      "preview" => nil,
+      "previews" => [],
       "data" => %{
         "albums" => 12,
         "minutes" => 540,
@@ -37,6 +37,12 @@ defmodule PremiereEcouteWeb.Wrapped.WrappedLiveTest do
   setup do
     PremiereEcouteCore.FeatureFlag.enable(:wrapped)
     :ok
+  end
+
+  # The classic render, assigned through its feature flag: the tests reading its markup play it
+  defp classic(user) do
+    PremiereEcouteCore.FeatureFlag.enable(:wrapped_render_classic, for_actor: user)
+    user
   end
 
   defp recap_fixture(user, attrs \\ %{}) do
@@ -76,7 +82,7 @@ defmodule PremiereEcouteWeb.Wrapped.WrappedLiveTest do
     end
 
     test "plays the stored cards", %{conn: conn} do
-      user = user_fixture(%{twitch: %{user_id: "viewer1"}})
+      user = classic(user_fixture(%{twitch: %{user_id: "viewer1"}}))
       recap = recap_fixture(user)
 
       {:ok, lv, html} = conn |> log_in_user(user) |> live(~p"/wrapped/#{@year}")
@@ -89,7 +95,7 @@ defmodule PremiereEcouteWeb.Wrapped.WrappedLiveTest do
     end
 
     test "plays every kind of card", %{conn: conn} do
-      user = user_fixture(%{twitch: %{user_id: "viewer1"}})
+      user = classic(user_fixture(%{twitch: %{user_id: "viewer1"}}))
       album = %{"name" => "Blue Album", "artist" => "Artist A", "cover_url" => "https://i.scdn.co/image/a", "score" => 9.5}
       track = %{"name" => "Blue Song", "album" => "Blue Album", "artist" => "Artist A", "cover_url" => nil, "score" => 10.0}
 
@@ -97,12 +103,11 @@ defmodule PremiereEcouteWeb.Wrapped.WrappedLiveTest do
         %{"type" => "your_months", "data" => %{"months" => [0, 1, 0, 0, 3, 0, 0, 0, 0, 0, 1, 0], "busiest" => 5}},
         %{
           "type" => "your_rooms",
-          "data" => %{"rooms" => [%{"name" => "ana", "sessions" => 3}, %{"name" => "ben", "sessions" => 1}]}
+          "data" => %{"streamer" => %{"name" => "ana", "sessions" => 3, "total" => 9, "share" => 33, "avatar_url" => nil}}
         },
         %{"type" => "first_vote", "data" => %{"album" => album, "date" => "#{@year}-03-12"}},
         %{"type" => "top_album", "data" => %{"album" => album}},
         %{"type" => "next_albums", "data" => %{"albums" => [album, album]}},
-        %{"type" => "top_track", "data" => %{"track" => track}},
         %{"type" => "next_tracks", "data" => %{"tracks" => [track, track]}},
         %{"type" => "top_single", "data" => %{"single" => %{album | "name" => "Blue Single"}}},
         %{"type" => "retired_card"}
@@ -113,12 +118,11 @@ defmodule PremiereEcouteWeb.Wrapped.WrappedLiveTest do
       {:ok, lv, html} = conn |> log_in_user(user) |> live(~p"/wrapped/#{@year}")
 
       assert has_element?(lv, ".wrapped-your-months .is-busiest", "3")
-      assert has_element?(lv, ".wrapped-your-rooms li", "3 sessions")
+      assert has_element?(lv, ".wrapped-your-rooms .wrapped-room-share", "33")
       assert has_element?(lv, ".wrapped-first-vote .wrapped-date", "12 March")
       assert has_element?(lv, ".wrapped-top-album .wrapped-hero-score", "9.5")
       assert has_element?(lv, ".wrapped-next-albums li:nth-child(2)")
-      assert has_element?(lv, ".wrapped-top-track", "Blue Song")
-      assert has_element?(lv, ".wrapped-next-tracks li:nth-child(2)")
+      assert has_element?(lv, ".wrapped-next-tracks li:nth-child(2)", "Blue Song")
       assert has_element?(lv, ".wrapped-top-single", "Blue Single")
       assert has_element?(lv, "[data-start] .wrapped-lead")
       assert html =~ "May"
@@ -132,7 +136,7 @@ defmodule PremiereEcouteWeb.Wrapped.WrappedLiveTest do
       render_hook(lv, "started", %{})
       render_hook(lv, "shared", %{})
 
-      assert [%WrappedViewed{render: "classic"}, %WrappedShared{render: "classic"}] = Store.read("wrapped_recap-#{user.id}")
+      assert [%WrappedViewed{render: "pixel"}, %WrappedShared{render: "pixel"}] = Store.read("wrapped_recap-#{user.id}")
     end
 
     test "records nothing while there is no recap to play", %{conn: conn} do
@@ -151,7 +155,7 @@ defmodule PremiereEcouteWeb.Wrapped.WrappedLiveTest do
 
       {:ok, lv, _html} = conn |> log_in_user(user) |> live(~p"/wrapped/#{@year}")
 
-      assert_push_event lv, "wrapped:previews", %{urls: [nil, nil]}
+      assert_push_event lv, "wrapped:previews", %{urls: [[], []]}
     end
 
     test "redirects for a year that is not a number", %{conn: conn} do
@@ -241,7 +245,7 @@ defmodule PremiereEcouteWeb.Wrapped.WrappedLiveTest do
 
       {:ok, lv, _html} = conn |> log_in_user(user) |> live(~p"/wrapped/#{@year}")
 
-      assert has_element?(lv, "#wrapped-player[phx-hook=WrappedPlayer][data-render=classic]")
+      assert has_element?(lv, "#wrapped-player[phx-hook=WrappedPlayerPixel][data-render=pixel]")
     end
 
     test "plays the render assigned to the viewer and records it", %{conn: conn, user: user, shader: shader} do
@@ -261,7 +265,7 @@ defmodule PremiereEcouteWeb.Wrapped.WrappedLiveTest do
 
       {:ok, lv, _html} = conn |> log_in_user(user) |> live(~p"/wrapped/#{@year}?render=#{shader.id}")
 
-      assert has_element?(lv, "#wrapped-player[data-render=classic]")
+      assert has_element?(lv, "#wrapped-player[data-render=pixel]")
     end
 
     test "lets an admin pick a render with the render parameter", %{conn: conn, shader: shader} do
@@ -272,7 +276,7 @@ defmodule PremiereEcouteWeb.Wrapped.WrappedLiveTest do
       {:ok, unknown, _html} = conn |> log_in_user(admin) |> live(~p"/wrapped/#{@year}?render=unknown")
 
       assert has_element?(lv, "#wrapped-player[data-render=#{shader.id}]")
-      assert has_element?(unknown, "#wrapped-player[data-render=classic]")
+      assert has_element?(unknown, "#wrapped-player[data-render=pixel]")
     end
 
     test "replays a shared Wrapped with the render of its owner, whoever visits", %{conn: conn, user: user, shader: shader} do
@@ -287,7 +291,7 @@ defmodule PremiereEcouteWeb.Wrapped.WrappedLiveTest do
 
   describe "shared Wrapped" do
     test "replays the public cards without login", %{conn: conn} do
-      user = user_fixture()
+      user = classic(user_fixture())
       recap = recap_fixture(user, %{cards: Enum.take(@cards, 1)})
 
       {:ok, lv, html} = live(conn, ~p"/wrapped/#{@year}/s/#{recap.share_token}")

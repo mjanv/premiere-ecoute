@@ -1,7 +1,7 @@
 import { PALETTES } from "../kit";
 import { record } from "./record";
 
-// Top single: the same reveal as the top track, with the wide hole and the large label of a 45.
+// Top single: a record out of its sleeve, with the wide hole and the large label of a 45.
 
 export const duration = 11;
 

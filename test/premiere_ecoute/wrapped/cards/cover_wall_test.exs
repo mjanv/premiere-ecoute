@@ -24,7 +24,7 @@ defmodule PremiereEcoute.Wrapped.Cards.CoverWallTest do
     end
 
     test "plays no sound" do
-      assert %Card{preview: nil} = CoverWall.compute(Enum.map(1..4, &album_listen/1))
+      assert %Card{previews: []} = CoverWall.compute(Enum.map(1..4, &album_listen/1))
     end
 
     test "skips with fewer than 4 covers" do

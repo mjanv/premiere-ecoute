@@ -15,7 +15,7 @@ defmodule PremiereEcouteWeb.Wrapped.Renders do
   ## Choosing a render
 
     * `?render=<id>` picks one for a visit, where the page allows it (the dev preview, the admin replay, and admins anywhere).
-    * The feature flag `wrapped_render_<id>` assigns a render to the users it is enabled for: `FeatureFlag.enable(:wrapped_render_shader, for_actor: user)`.
+    * The feature flag `wrapped_render_<id>` assigns a render to the users it is enabled for: `FeatureFlag.enable(:wrapped_render_classic, for_actor: user)`.
     * Anyone else gets the default render.
   """
 
@@ -48,8 +48,8 @@ defmodule PremiereEcouteWeb.Wrapped.Renders do
   @spec built_in() :: [Render.t()]
   def built_in do
     [
-      %Render{id: :classic, name: "Classic", hook: "WrappedPlayer", component: &Stories.stories/1},
-      %Render{id: :pixel, name: "Pixel", hook: "WrappedPlayerPixel", component: &PixelStories.stories/1}
+      %Render{id: :pixel, name: "Pixel", hook: "WrappedPlayerPixel", component: &PixelStories.stories/1},
+      %Render{id: :classic, name: "Classic", hook: "WrappedPlayer", component: &Stories.stories/1}
     ]
   end
 

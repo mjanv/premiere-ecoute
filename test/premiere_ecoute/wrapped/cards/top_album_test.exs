@@ -10,7 +10,7 @@ defmodule PremiereEcoute.Wrapped.Cards.TopAlbumTest do
     test "keeps the best-scored album" do
       listens = [album_listen(1, %{score: 6.0}), album_listen(2, %{score: 9.5}), album_listen(3)]
 
-      assert %Card{type: :top_album, data: data, appearance: appearance, preview: preview} = TopAlbum.compute(listens)
+      assert %Card{type: :top_album, data: data, appearance: appearance, previews: [preview]} = TopAlbum.compute(listens)
       assert data == %{album: %{name: "Album 2", artist: "Artist 2", cover_url: "https://i.scdn.co/image/2", score: 9.5}}
       assert appearance.cover_url == "https://i.scdn.co/image/2"
       assert preview == %Card.Track{artist: "Artist 2", name: "Intro 2"}

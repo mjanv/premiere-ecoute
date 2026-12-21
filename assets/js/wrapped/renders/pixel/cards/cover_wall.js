@@ -42,8 +42,12 @@ export function draw(s, card, t, { labels, covers }) {
   s.front.rect(0, 0, s.w, top, pal.bg);
   s.front.rect(0, bottom, s.w, s.h - bottom, pal.bg);
 
+  // The caption on its own line, then the count: the figure counts up right-aligned in the room of the final
+  // count, so the word after it stays still
+  s.front.type(labels.every_cover, 6, bottom + 3, { size: 3.4, mono: true, upper: true, spacing: 0.2, color: pal.hot, alpha: 0.66, max: 114 });
   const landing = clamp(Math.floor((t - 0.6) / each) + 1, 0, count);
-  const width = s.front.type(String(landing), 6, bottom + 4, { size: 14, weight: 700, color: pal.hot });
-  s.front.type(labels.albums(landing), 6 + width + 2.5, bottom + 9.6, { size: 7, color: pal.hot });
-  s.front.type(labels.every_cover, 120, bottom + 11.4, { size: 3.4, mono: true, upper: true, spacing: 0.2, color: pal.hot, alpha: 0.66, align: "right", max: 70 });
+  const figure = { size: 14, weight: 700, color: pal.hot };
+  const slot = s.front.measure(String(count), figure);
+  s.front.type(String(landing), 6 + slot, bottom + 8, { ...figure, align: "right" });
+  s.front.type(labels.albums(count), 6 + slot + 2.5, bottom + 13.6, { size: 7, color: pal.hot });
 }

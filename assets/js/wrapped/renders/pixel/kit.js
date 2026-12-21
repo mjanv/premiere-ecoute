@@ -14,6 +14,21 @@ export const PALETTES = {
   mint: palette("#0e1a17", "#18504a", "#19b7a4", "#c79ad6", "#ff93d2"),
 };
 
+// A palette in the colours of a cover, from its dominant colours (hex, most dominant first): a very dark
+// tint of the dominant one for the ground, then the two colours from darker to lighter, and a pale tint
+// for the light. Without colours, the fallback.
+export function coverPalette(colors, fallback) {
+  if (!colors || colors.length === 0) return fallback;
+
+  const black = [0, 0, 0];
+  const white = [255, 255, 255];
+  const luma = ([r, g, b]) => 0.299 * r + 0.587 * g + 0.114 * b;
+  const [first, ...others] = colors.map(hex);
+  const [a, b] = [first, others[0] || mix(first, white, 0.4)].sort((x, y) => luma(x) - luma(y));
+
+  return { bg: mix(black, first, 0.12), dim: mix(black, first, 0.4), a, b, hot: mix(b, white, 0.8) };
+}
+
 // --- Time ------------------------------------------------------------------------
 
 export const clamp = (value, min = 0, max = 1) => Math.min(max, Math.max(min, value));
@@ -86,11 +101,15 @@ export function brand(s, x, y, size, suffix = "") {
   const capitals = f.ctx.measureText("PE").actualBoundingBoxAscent || size * 0.7;
   const middle = y + size * 0.8 - capitals / 2;
 
+  // A vinyl record, as in the navbar logo: two grooves, the edge of the label and the spindle hole are cut out
+  // of it. Radii on a record 24 wide; each pair after the first bounds one cut, filled even-odd.
   f.ctx.fillStyle = `rgb(${ink.map(Math.round).join(",")})`;
   f.ctx.beginPath();
-  f.ctx.arc(x + radius, middle, radius, 0, Math.PI * 2);
-  f.ctx.arc(x + radius, middle, radius / 3, 0, Math.PI * 2, true);
-  f.ctx.fill();
+  for (const r of [12, 9.85, 9.35, 7.85, 7.35, 6.15, 5.05, 1.2]) {
+    f.ctx.moveTo(x + radius + (radius * r) / 12, middle);
+    f.ctx.arc(x + radius, middle, (radius * r) / 12, 0, Math.PI * 2);
+  }
+  f.ctx.fill("evenodd");
   f.type(text, x + size * 1.38, y, style);
   return size * 1.38 + f.measure(text, style);
 }

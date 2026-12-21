@@ -16,7 +16,7 @@ defmodule PremiereEcoute.Wrapped.Cards.TopAlbum do
           type: :top_album,
           data: %{album: Card.scored(first)},
           appearance: Card.appearance(first),
-          preview: Card.preview(first)
+          previews: List.wrap(Card.preview(first))
         }
 
       [] ->

@@ -1,29 +1,42 @@
 defmodule PremiereEcoute.Wrapped.Services.ResolvePreviews do
   @moduledoc """
-  Resolves the 30 s preview played behind each card.
+  Resolves the 30 s previews played behind each card.
 
   Preview URLs are signed and expire, so they are resolved when the page is opened and never stored.
   """
 
   alias PremiereEcoute.Apis
 
-  @doc "Lists one preview URL (or `nil`) per card, in card order. Returns no URL at all when sound is disabled."
-  @spec previews([map()]) :: [String.t() | nil]
+  @doc "Lists the preview URLs of each card, in card order and in the order of its tracks; a track without preview is left out. Every list is empty when sound is disabled."
+  @spec previews([map()]) :: [[String.t()]]
   def previews(cards) do
+    tracks = Enum.map(cards, &tracks/1)
+
     if sound?() do
-      cards
-      |> Task.async_stream(&preview/1, timeout: 5_000, on_timeout: :kill_task)
-      |> Enum.map(fn
-        {:ok, url} -> url
-        _ -> nil
-      end)
+      # Every track of every card at once, then back to its card
+      urls =
+        tracks
+        |> List.flatten()
+        |> Task.async_stream(&preview/1, timeout: 5_000, on_timeout: :kill_task)
+        |> Enum.map(fn
+          {:ok, url} -> url
+          _ -> nil
+        end)
+
+      tracks
+      |> Enum.map_reduce(urls, &Enum.split(&2, length(&1)))
+      |> elem(0)
+      |> Enum.map(&Enum.reject(&1, fn url -> is_nil(url) end))
     else
-      Enum.map(cards, fn _ -> nil end)
+      Enum.map(tracks, fn _ -> [] end)
     end
   end
 
+  defp tracks(%{"previews" => tracks}) when is_list(tracks), do: tracks
+  defp tracks(_card), do: []
+
   # Sound is optional: a failing lookup must never take the page down with it
-  defp preview(%{"preview" => %{"artist" => artist, "name" => name}}) do
+  defp preview(%{"artist" => artist, "name" => name}) do
     case Apis.deezer().get_track_preview(artist, name) do
       {:ok, url} -> url
       _ -> nil
@@ -34,7 +47,7 @@ defmodule PremiereEcoute.Wrapped.Services.ResolvePreviews do
     :exit, _ -> nil
   end
 
-  defp preview(_card), do: nil
+  defp preview(_track), do: nil
 
   defp sound?, do: Application.get_env(:premiere_ecoute, PremiereEcoute.Wrapped, [])[:sound] || false
 end

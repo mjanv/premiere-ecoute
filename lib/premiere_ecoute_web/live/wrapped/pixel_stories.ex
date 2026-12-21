@@ -14,11 +14,15 @@ defmodule PremiereEcouteWeb.Wrapped.PixelStories do
 
   alias PremiereEcouteWeb.Wrapped.Stories
 
+  # Keys of the card data holding a picture to serve through the image proxy
+  @images ~w(cover_url avatar_url)
+
   attr :year, :integer, required: true
   attr :cards, :list, required: true, doc: "cards of a recap, as stored (string keys)"
   attr :owner, :string, default: nil, doc: "name of the viewer, on a shared replay"
   attr :share_url, :string, default: nil, doc: "public URL of the recap, for its owner"
   attr :exit_to, :string, default: "/"
+  attr :autoplay, :boolean, default: true, doc: "whether the cards move on by themselves"
   attr :render, :map, default: %{id: :pixel, hook: "WrappedPlayerPixel"}, doc: "render playing the cards: its id and its JS hook"
 
   @spec stories(map()) :: Phoenix.LiveView.Rendered.t()
@@ -35,6 +39,7 @@ defmodule PremiereEcouteWeb.Wrapped.PixelStories do
       data-year={@year}
       data-owner={@owner}
       data-share-url={@share_url}
+      data-autoplay={to_string(@autoplay)}
       data-cards={Jason.encode!(@pixels)}
       data-labels={Jason.encode!(@labels)}
     >
@@ -64,7 +69,8 @@ defmodule PremiereEcouteWeb.Wrapped.PixelStories do
             {gettext("Share")}
           </button>
           <.link :if={!@share_url} navigate={~p"/wrapped/#{@year}"} class="wrapped-pixel-button">{gettext("See yours")}</.link>
-          <button type="button" class="wrapped-pixel-button wrapped-pixel-ghost" data-replay>{gettext("Replay")}</button>
+          <button type="button" class="wrapped-pixel-button wrapped-pixel-ghost" data-save>{gettext("Save")}</button>
+          <button type="button" class="wrapped-pixel-button wrapped-pixel-ghost" data-replay>{pgettext("wrapped", "Replay")}</button>
         </div>
 
         <button type="button" class="wrapped-pixel-tap wrapped-pixel-tap-prev" data-prev hidden aria-label={gettext("Previous")}></button>
@@ -74,27 +80,29 @@ defmodule PremiereEcouteWeb.Wrapped.PixelStories do
     """
   end
 
-  # A card as the hook draws it: its type and its data, with covers served by the image proxy
+  # A card as the hook draws it: its type, its data with covers and avatars served by the image proxy,
+  # and the dominant colours of its cover
   defp pixel(card) do
-    %{type: card["type"], data: card |> Map.get("data", %{}) |> proxied() |> sessions()}
+    %{
+      type: card["type"],
+      data: card |> Map.get("data", %{}) |> proxied() |> sessions(),
+      colors: get_in(card, ["appearance", "colors"]) || []
+    }
   end
 
   defp proxied(%{} = map),
-    do: Map.new(map, fn {key, value} -> {key, if(key == "cover_url", do: proxy_url(value), else: proxied(value))} end)
+    do: Map.new(map, fn {key, value} -> {key, if(key in @images, do: proxy_url(value), else: proxied(value))} end)
 
   defp proxied(list) when is_list(list), do: Enum.map(list, &proxied/1)
   defp proxied(value), do: value
 
   # Plurals are resolved here: the hook only draws text
-  defp sessions(%{"rooms" => rooms} = data) do
-    Map.put(
-      data,
-      "rooms",
-      Enum.map(rooms, &Map.put(&1, "label", ngettext("%{count} session", "%{count} sessions", &1["sessions"])))
-    )
-  end
+  defp sessions(%{"streamer" => streamer} = data),
+    do: put_in(data["streamer"]["label"], together(streamer["sessions"]))
 
   defp sessions(data), do: data
+
+  defp together(sessions), do: ngettext("%{count} session together", "%{count} sessions together", sessions)
 
   defp labels do
     %{
@@ -109,11 +117,15 @@ defmodule PremiereEcouteWeb.Wrapped.PixelStories do
       every_cover: gettext("Every cover, in order"),
       busiest_month: gettext("Your busiest month"),
       where_listened: gettext("Where you listened"),
+      there_before: gettext("You were there"),
+      there_after: gettext("of the time"),
       started_with: gettext("It started with"),
       album_of_year: gettext("Your album of the year"),
       right_behind: gettext("Right behind"),
       track_of_year: gettext("Your track of the year"),
-      more_tracks: gettext("More tracks you loved"),
+      more_tracks: gettext("Your best album tracks"),
+      more_singles: gettext("More singles you loved"),
+      best_run: gettext("Your best run"),
       single_of_year: gettext("Your single of the year"),
       you: gettext("You"),
       chat: gettext("The chat"),
@@ -141,22 +153,20 @@ defmodule PremiereEcouteWeb.Wrapped.PixelStories do
   defp summary(%{"type" => "your_months", "data" => data}),
     do: [gettext("Your busiest month") <> ": " <> Stories.month(data["busiest"])]
 
-  defp summary(%{"type" => "your_rooms", "data" => %{"rooms" => rooms}}) do
-    [
+  defp summary(%{"type" => "your_rooms", "data" => %{"streamer" => %{"share" => share} = streamer}}) when is_integer(share),
+    do: [
       gettext("Where you listened") <>
-        ": " <>
-        Enum.map_join(rooms, ", ", &"#{&1["name"]} (#{ngettext("%{count} session", "%{count} sessions", &1["sessions"])})")
+        ": " <> streamer["name"] <> ", " <> gettext("you were there %{share}% of the time", share: share)
     ]
-  end
+
+  defp summary(%{"type" => "your_rooms", "data" => %{"streamer" => streamer}}),
+    do: [gettext("Where you listened") <> ": " <> streamer["name"] <> ", " <> together(streamer["sessions"])]
 
   defp summary(%{"type" => "first_vote", "data" => data}),
     do: [gettext("It started with") <> ": " <> named(data["album"]) <> ", " <> data["date"]]
 
   defp summary(%{"type" => "top_album", "data" => %{"album" => album}}),
     do: [gettext("Your album of the year") <> ": " <> scored(album)]
-
-  defp summary(%{"type" => "top_track", "data" => %{"track" => track}}),
-    do: [gettext("Your track of the year") <> ": " <> scored(track)]
 
   defp summary(%{"type" => "top_single", "data" => %{"single" => single}}),
     do: [gettext("Your single of the year") <> ": " <> scored(single)]
@@ -165,7 +175,16 @@ defmodule PremiereEcouteWeb.Wrapped.PixelStories do
     do: [gettext("Right behind") <> ": " <> Enum.map_join(albums, ", ", &scored/1)]
 
   defp summary(%{"type" => "next_tracks", "data" => %{"tracks" => tracks}}),
-    do: [gettext("More tracks you loved") <> ": " <> Enum.map_join(tracks, ", ", &scored/1)]
+    do: [gettext("Your best album tracks") <> ": " <> Enum.map_join(tracks, ", ", &scored/1)]
+
+  defp summary(%{"type" => "best_run", "data" => %{"album" => album, "tracks" => tracks, "average" => average}}),
+    do: [
+      gettext("Your best run") <>
+        ": " <> named(album) <> ", " <> Enum.map_join(tracks, " / ", & &1["name"]) <> ", " <> format(average)
+    ]
+
+  defp summary(%{"type" => "next_singles", "data" => %{"singles" => singles}}),
+    do: [gettext("More singles you loved") <> ": " <> Enum.map_join(singles, ", ", &scored/1)]
 
   defp summary(%{"type" => "you_and_chat", "data" => data}) do
     [

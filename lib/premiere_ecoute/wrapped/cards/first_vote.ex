@@ -21,7 +21,7 @@ defmodule PremiereEcoute.Wrapped.Cards.FirstVote do
       type: :first_vote,
       data: %{album: Card.album(first), date: first.result.voted_at |> DateTime.to_date() |> Date.to_iso8601()},
       appearance: Card.appearance(first),
-      preview: Card.preview(first)
+      previews: List.wrap(Card.preview(first))
     }
   end
 end

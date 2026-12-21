@@ -15,10 +15,16 @@ defmodule PremiereEcoute.Wrapped.ListenFixtures do
   @spec album_listen(integer(), map()) :: Listen.t()
   def album_listen(n, attrs \\ %{}), do: %Listen{entity: album(n, attrs), result: result(n, attrs)}
 
-  @doc "Builds the listen of a rated track of album `n`. `attrs` takes `score`, `chat_score`, `voted_at` and `duration_ms`."
+  @doc "Builds the listen of a rated track of album `n`. `attrs` takes `score`, `chat_score`, `voted_at`, `duration_ms` and `number` (on the album)."
   @spec track_listen(integer(), String.t(), map()) :: Listen.t()
   def track_listen(n, name, attrs \\ %{}) do
-    track = %Album.Track{name: name, album_id: n, album: album(n, %{}), duration_ms: attrs[:duration_ms]}
+    track = %Album.Track{
+      name: name,
+      album_id: n,
+      album: album(n, %{}),
+      duration_ms: attrs[:duration_ms],
+      track_number: attrs[:number]
+    }
 
     %Listen{entity: track, result: result(n, attrs)}
   end

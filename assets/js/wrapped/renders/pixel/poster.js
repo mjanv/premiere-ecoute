@@ -28,7 +28,8 @@ export class Layer {
   }
 
   fill(color) {
-    this.rect(0, 0, this.w, this.h, color);
+    // The whole grid, also where it is wider than the frame the scene draws in
+    this.rect(-(this.ox || 0), 0, this.w, this.h, color);
   }
 
   // A panel going from the dark of a palette to its light, top to bottom

@@ -7,55 +7,54 @@ defmodule PremiereEcoute.Wrapped.Cards.YourRoomsTest do
   alias PremiereEcoute.Wrapped.Cards.YourRooms
 
   describe "compute/1" do
-    test "ranks the streamers by number of sessions" do
+    test "keeps the streamer the viewer listened with the most" do
       listens = [
         album_listen(1, %{streamers: ["ana", "ben"]}),
         album_listen(2, %{streamers: ["ana"]}),
         album_listen(3, %{streamers: ["cy", "ana"]})
       ]
 
-      assert %Card{type: :your_rooms, data: %{rooms: rooms}} = YourRooms.compute(listens)
-      assert rooms == [%{name: "ana", sessions: 3}, %{name: "ben", sessions: 1}, %{name: "cy", sessions: 1}]
+      assert %Card{type: :your_rooms, data: %{streamer: %{name: "ana", sessions: 3}}} = YourRooms.compute(listens)
     end
 
-    test "sorts a tie by name" do
+    test "counts the sessions of albums and singles" do
       listens = [
-        album_listen(1, %{streamers: ["zoe"]}),
-        album_listen(2, %{streamers: ["ana"]}),
-        album_listen(3, %{streamers: ["mia"]})
+        album_listen(1, %{streamers: ["ana", "ana"]}),
+        single_listen(2, %{streamers: ["ben"]}),
+        single_listen(3, %{streamers: ["ben"]}),
+        single_listen(4, %{streamers: ["ben"]})
       ]
 
-      assert %Card{data: %{rooms: rooms}} = YourRooms.compute(listens)
-      assert Enum.map(rooms, & &1.name) == ["ana", "mia", "zoe"]
+      assert %Card{data: %{streamer: %{name: "ben", sessions: 3}}} = YourRooms.compute(listens)
     end
 
-    test "keeps the first four streamers" do
-      listens = [album_listen(1, %{streamers: ~w(a b c d e f)}), album_listen(2, %{streamers: ["f"]})]
-
-      assert %Card{data: %{rooms: rooms}} = YourRooms.compute(listens)
-      assert Enum.map(rooms, & &1.name) == ~w(f a b c)
-    end
-
-    test "counts the sessions of albums only" do
+    test "leaves out the rated tracks, heard in the sessions of their album" do
       listens = [
-        album_listen(1, %{streamers: ["ana"]}),
+        album_listen(1, %{streamers: ["ana", "ana"]}),
         album_listen(2, %{streamers: ["ben"]}),
-        single_listen(3, %{streamers: ["cy"]})
+        track_listen(2, "Song A", %{streamers: ["ben"]}),
+        track_listen(2, "Song B", %{streamers: ["ben"]})
       ]
 
-      assert %Card{data: %{rooms: rooms}} = YourRooms.compute(listens)
-      assert Enum.map(rooms, & &1.name) == ["ana", "ben"]
+      assert %Card{data: %{streamer: %{name: "ana", sessions: 2}}} = YourRooms.compute(listens)
+    end
+
+    test "breaks a tie by name" do
+      listens = [album_listen(1, %{streamers: ["zoe", "zoe"]}), album_listen(2, %{streamers: ["ana", "ana"]})]
+
+      assert %Card{data: %{streamer: %{name: "ana"}}} = YourRooms.compute(listens)
     end
 
     test "takes its look and its sound from the last album" do
-      listens = [album_listen(1, %{streamers: ["ana"]}), album_listen(2, %{streamers: ["ben"]})]
+      listens = [album_listen(1, %{streamers: ["ana"]}), album_listen(2, %{streamers: ["ana"]})]
 
-      assert %Card{appearance: %{cover_url: "https://i.scdn.co/image/2"}, preview: %Card.Track{name: "Intro 2"}} =
+      assert %Card{appearance: %{cover_url: "https://i.scdn.co/image/2"}, previews: [%Card.Track{name: "Intro 2"}]} =
                YourRooms.compute(listens)
     end
 
-    test "skips with a single streamer" do
-      assert YourRooms.compute([album_listen(1, %{streamers: ["ana"]}), album_listen(2, %{streamers: ["ana"]})]) == :skip
+    test "skips below two sessions with the same streamer" do
+      assert YourRooms.compute([album_listen(1, %{streamers: ["ana"]}), album_listen(2, %{streamers: ["ben"]})]) == :skip
+      assert YourRooms.compute([single_listen(1, %{streamers: ["ana"]}), single_listen(2, %{streamers: ["ana"]})]) != :skip
       assert YourRooms.compute([]) == :skip
     end
   end

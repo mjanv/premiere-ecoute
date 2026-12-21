@@ -18,7 +18,7 @@ defmodule PremiereEcoute.Wrapped.Cards.Recap do
           type: :recap,
           data: %{top: Enum.map(top, &Card.scored/1), albums: length(albums), minutes: Card.minutes(albums)},
           appearance: Card.appearance(first),
-          preview: Card.preview(first)
+          previews: List.wrap(Card.preview(first))
         }
 
       _ ->

@@ -19,6 +19,7 @@ defmodule PremiereEcouteWeb.Wrapped.Stories do
   attr :owner, :string, default: nil, doc: "name of the viewer, on a shared replay"
   attr :share_url, :string, default: nil, doc: "public URL of the recap, for its owner"
   attr :exit_to, :string, default: "/"
+  attr :autoplay, :boolean, default: true, doc: "whether the cards move on by themselves"
   attr :render, :map, default: %{id: :classic, hook: "WrappedPlayer"}, doc: "render playing the cards: its id and its JS hook"
 
   @spec stories(map()) :: Phoenix.LiveView.Rendered.t()
@@ -31,6 +32,7 @@ defmodule PremiereEcouteWeb.Wrapped.Stories do
       phx-update="ignore"
       data-render={@render.id}
       data-share-url={@share_url}
+      data-autoplay={to_string(@autoplay)}
     >
       <canvas class="wrapped-bg" data-bg aria-hidden="true"></canvas>
       <div class="wrapped-grain" aria-hidden="true"></div>
@@ -164,12 +166,23 @@ defmodule PremiereEcouteWeb.Wrapped.Stories do
   defp card(%{card: %{"type" => "your_rooms"}} = assigns) do
     ~H"""
     <h2 class="wrapped-label" data-in="up">{gettext("Where you listened")}</h2>
-    <ol class="wrapped-rooms">
-      <li :for={room <- @card["data"]["rooms"]} data-in="left">
-        <b>{room["name"]}</b>
-        <span>{ngettext("%{count} session", "%{count} sessions", room["sessions"])}</span>
-      </li>
-    </ol>
+    <div class="wrapped-room-avatar" data-in="hero">
+      <img
+        :if={@card["data"]["streamer"]["avatar_url"]}
+        src={proxy_url(@card["data"]["streamer"]["avatar_url"])}
+        alt=""
+        loading="eager"
+        draggable="false"
+      />
+      <span :if={!@card["data"]["streamer"]["avatar_url"]} aria-hidden="true">{initial(@card["data"]["streamer"]["name"])}</span>
+    </div>
+    <p class="wrapped-room-name" data-in="up">{@card["data"]["streamer"]["name"]}</p>
+    <p :if={@card["data"]["streamer"]["share"]} class="wrapped-room-share" data-in="up">
+      {gettext("You were there")} <b><span data-count>{@card["data"]["streamer"]["share"]}</span>%</b> {gettext("of the time")}
+    </p>
+    <p :if={!@card["data"]["streamer"]["share"]} class="wrapped-room-share" data-in="up">
+      {ngettext("%{count} session together", "%{count} sessions together", @card["data"]["streamer"]["sessions"])}
+    </p>
     """
   end
 
@@ -199,17 +212,18 @@ defmodule PremiereEcouteWeb.Wrapped.Stories do
     """
   end
 
-  defp card(%{card: %{"type" => "top_track"}} = assigns) do
+  defp card(%{card: %{"type" => "next_tracks"}} = assigns) do
     ~H"""
-    <h2 class="wrapped-label" data-in="up">{gettext("Your track of the year")}</h2>
-    <.hero cover_url={@card["data"]["track"]["cover_url"]} score={@card["data"]["track"]["score"]} rank />
-    <.name album={@card["data"]["track"]} class="wrapped-name-hero" data-in="up" />
+    <h2 class="wrapped-label" data-in="up">{gettext("Your best album tracks")}</h2>
+    <.runners entries={@card["data"]["tracks"]} from={1} />
     """
   end
 
-  defp card(%{card: %{"type" => "next_tracks"}} = assigns) do
+  defp card(%{card: %{"type" => "best_run"}} = assigns) do
     ~H"""
-    <h2 class="wrapped-label" data-in="up">{gettext("More tracks you loved")}</h2>
+    <h2 class="wrapped-label" data-in="up">{gettext("Your best run")}</h2>
+    <.hero cover_url={@card["data"]["album"]["cover_url"]} score={@card["data"]["average"]} />
+    <.name album={@card["data"]["album"]} class="wrapped-name-hero" data-in="up" />
     <.runners entries={@card["data"]["tracks"]} />
     """
   end
@@ -219,6 +233,13 @@ defmodule PremiereEcouteWeb.Wrapped.Stories do
     <h2 class="wrapped-label" data-in="up">{gettext("Your single of the year")}</h2>
     <.hero cover_url={@card["data"]["single"]["cover_url"]} score={@card["data"]["single"]["score"]} />
     <.name album={@card["data"]["single"]} class="wrapped-name-hero" data-in="up" />
+    """
+  end
+
+  defp card(%{card: %{"type" => "next_singles"}} = assigns) do
+    ~H"""
+    <h2 class="wrapped-label" data-in="up">{gettext("More singles you loved")}</h2>
+    <.runners entries={@card["data"]["singles"]} />
     """
   end
 
@@ -263,7 +284,7 @@ defmodule PremiereEcouteWeb.Wrapped.Stories do
         {gettext("Share")}
       </button>
       <.link :if={!@share_url} navigate={~p"/wrapped/#{@year}"} class="wrapped-cta">{gettext("See yours")}</.link>
-      <button type="button" class="wrapped-ghost" data-replay>{gettext("Replay")}</button>
+      <button type="button" class="wrapped-ghost" data-replay>{pgettext("wrapped", "Replay")}</button>
     </div>
     """
   end
@@ -286,14 +307,16 @@ defmodule PremiereEcouteWeb.Wrapped.Stories do
     """
   end
 
-  attr :entries, :list, required: true, doc: "albums or tracks ranked from 2"
+  attr :entries, :list, required: true, doc: "albums, tracks or singles, ranked from `from`; the tracks of a run, by their number"
+  attr :from, :integer, default: 2, doc: "rank of the first entry"
 
   defp runners(assigns) do
     ~H"""
-    <ol class="wrapped-runners" start="2">
-      <li :for={{entry, rank} <- Enum.with_index(@entries, 2)} data-in="left">
-        <span class="wrapped-rank" aria-hidden="true">{rank}</span>
-        <img src={proxy_url(entry["cover_url"])} alt="" loading="eager" draggable="false" />
+    <ol class="wrapped-runners" start={@from}>
+      <li :for={{entry, rank} <- Enum.with_index(@entries, @from)} data-in="left">
+        <%!-- A track of a run shows its number on the album, and has no cover of its own --%>
+        <span class="wrapped-rank" aria-hidden="true">{entry["number"] || rank}</span>
+        <img :if={entry["cover_url"]} src={proxy_url(entry["cover_url"])} alt="" loading="eager" draggable="false" />
         <.name album={entry} />
         <.score value={entry["score"]} />
       </li>
@@ -363,6 +386,8 @@ defmodule PremiereEcouteWeb.Wrapped.Stories do
     <span class={["wrapped-score", @class]}>{format(@value)}</span>
     """
   end
+
+  defp initial(name), do: name |> String.first() |> String.upcase()
 
   @doc "Name of a month, from 1 to 12."
   @spec month(1..12) :: String.t()

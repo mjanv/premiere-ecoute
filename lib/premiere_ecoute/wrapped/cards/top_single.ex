@@ -16,7 +16,7 @@ defmodule PremiereEcoute.Wrapped.Cards.TopSingle do
           type: :top_single,
           data: %{single: Card.scored(first)},
           appearance: Card.appearance(first),
-          preview: Card.preview(first)
+          previews: List.wrap(Card.preview(first))
         }
 
       [] ->

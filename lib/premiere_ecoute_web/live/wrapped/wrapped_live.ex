@@ -75,21 +75,21 @@ defmodule PremiereEcouteWeb.Wrapped.WrappedLive do
     end
   end
 
-  # Public and without personal data: made-up listens over the latest albums, always played with the pixel render
+  # Public and without personal data: made-up listens over the latest albums, always played with the classic render
   defp load(socket, :preview, _params) do
     year = socket.assigns.year
 
     {:ok,
      socket
      |> assign(state: :ready, cards: Wrapped.demo_cards(), share_url: url(~p"/wrapped/#{year}/preview"))
-     |> assign(page_title: gettext("Wrapped %{year} preview", year: year), render: Renders.get(:pixel) || Renders.default())
+     |> assign(page_title: gettext("Wrapped %{year} preview", year: year), render: Renders.get(:classic) || Renders.default())
      |> assign_previews()}
   end
 
   defp load(socket, :demo, params) do
     {:ok,
      socket
-     |> assign(state: :ready, cards: Wrapped.demo_cards(), share_url: url(~p"/"))
+     |> assign(state: :ready, cards: Wrapped.demo_cards(), share_url: url(~p"/wrapped/#{socket.assigns.year}/preview"))
      |> assign_render(params, nil)
      |> assign_previews()}
   end
@@ -133,12 +133,21 @@ defmodule PremiereEcouteWeb.Wrapped.WrappedLive do
   end
 
   # The player keeps its server-rendered markup (phx-update="ignore"), so previews are pushed to its hook
-  # once the page is live rather than rendered as attributes.
+  # once the page is live rather than rendered as attributes. They are looked up in the background: the
+  # page never waits on Deezer, and the sound joins the card on screen when they arrive.
   defp assign_previews(socket) do
-    if connected?(socket),
-      do: push_event(socket, "wrapped:previews", %{urls: Wrapped.previews(socket.assigns.cards)}),
-      else: socket
+    if connected?(socket) do
+      cards = socket.assigns.cards
+      start_async(socket, :previews, fn -> Wrapped.previews(cards) end)
+    else
+      socket
+    end
   end
+
+  @impl true
+  def handle_async(:previews, {:ok, urls}, socket), do: {:noreply, push_event(socket, "wrapped:previews", %{urls: urls})}
+  # Sound is optional: without previews the cards play silent
+  def handle_async(:previews, {:exit, _reason}, socket), do: {:noreply, socket}
 
   @impl true
   def handle_info({:wrapped_computed, recap}, %{assigns: %{state: :waiting}} = socket), do: {:noreply, present(socket, recap)}
@@ -166,6 +175,7 @@ defmodule PremiereEcouteWeb.Wrapped.WrappedLive do
       cards={@cards}
       owner={@owner}
       share_url={@share_url}
+      autoplay={Wrapped.autoplay?()}
       exit_to={exit_to(@live_action)}
     />
     """

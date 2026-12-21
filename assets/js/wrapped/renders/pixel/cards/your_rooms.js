@@ -1,32 +1,48 @@
-import { PALETTES, backdrop, chars, checker, heading, span, stepped } from "../kit";
+import { PALETTES, backdrop, chars, chunky, cover, heading, lift, span, stepped } from "../kit";
 
-// Your rooms: the streamers come one at a time, the first one loudest, each with a band of
-// checkers as long as the sessions spent there.
+// Your rooms: the avatar of the streamer comes together from sliding strips, their name is typed,
+// then the share of their sessions the viewer was in counts up.
 
 export const duration = 10;
 
-export function draw(s, card, t, { labels }) {
+const AVATAR = 60;
+
+export function draw(s, card, t, { labels, covers }) {
   const pal = PALETTES.sea;
-  const rooms = card.data.rooms;
-  const most = Math.max(...rooms.map((room) => room.sessions), 1);
+  const { name, avatar_url, share, label } = card.data.streamer;
 
   backdrop(s, pal);
-  let y = heading(s, labels.where_listened, t, pal);
+  const top = heading(s, labels.where_listened, t, pal) - lift(s);
+  const together = span(t, 1.2, 3.4);
 
-  rooms.forEach((room, index) => {
-    const first = index === 0;
-    const since = t - 1.2 - index * 1.5;
-    const base = first ? 22 : 11;
-    const size = Math.min(base, (base * 114) / s.front.measure(room.name, { size: base, weight: 700 }));
-    const band = first ? 8 : 4;
+  s.back.glow(6 + AVATAR / 2, top + AVATAR / 2, AVATAR * 1.2, [pal.b, pal.a, pal.dim], { alpha: together });
 
-    if (since >= 0) {
-      s.front.type(room.name, 6, y, { size, weight: 700, color: first ? pal.hot : pal.b });
-
-      const width = Math.round(114 * (room.sessions / most) * stepped(span(since, 0.2, 1.1), 8));
-      if (width > 0) checker(s, 6, Math.round(y + size + 2), width, band, 2, pal, Math.floor(t * 4), index);
-      s.front.type(room.label.slice(0, chars(since, 0.5)), 6, y + size + band + 4.5, { size: 3.4, mono: true, upper: true, spacing: 0.2, color: pal.hot, alpha: 0.7 });
+  if (t >= 1.2) {
+    if (avatar_url) {
+      cover(s, covers, avatar_url, 6, top, AVATAR, { mode: "tiles", amount: 1 - stepped(together, 12), pal });
+    } else {
+      // No picture: the initial stands in, as large as the avatar
+      chunky(s, name.charAt(0).toUpperCase(), 6 + AVATAR / 2, top + 10, 7, { face: pal.hot, side: pal.a, edge: [255, 255, 255], depth: 3, align: "center" });
     }
-    y += size + band + 15;
-  });
+  }
+
+  let y = top + AVATAR + 6;
+  s.front.type(name.slice(0, chars(t, 3.4)), 6, y, { size: 14, weight: 700, color: pal.hot, max: 114 });
+  y += 20;
+
+  if (share == null) {
+    s.front.type(label.slice(0, chars(t, 4.4)), 6, y, { size: 4, mono: true, upper: true, spacing: 0.2, color: pal.b, max: 114 });
+    return;
+  }
+
+  if (t >= 4.4) {
+    // The share between its two phrases: the first above it on the left, the second under it on the right
+    const phrase = { size: 5.6, mono: true, upper: true, spacing: 0.2, color: pal.b, max: 114 };
+    s.front.type(labels.there_before.slice(0, chars(t, 4.4)), 6, y, phrase);
+
+    const rise = 1 - Math.pow(1 - span(t, 5, 6.6), 3);
+    chunky(s, `${Math.round(share * rise)}%`, 6, y + 8, 5, { face: pal.hot, side: pal.a, edge: [255, 255, 255], depth: 3 });
+
+    if (t >= 6.6) s.front.type(labels.there_after.slice(0, chars(t, 6.6)), 120, y + 52, { ...phrase, align: "right" });
+  }
 }

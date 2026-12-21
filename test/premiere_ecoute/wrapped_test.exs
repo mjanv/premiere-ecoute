@@ -82,7 +82,7 @@ defmodule PremiereEcoute.WrappedTest do
     end
 
     test "delegates previews to ResolvePreviews.previews/1" do
-      assert Wrapped.previews([%{"preview" => %{"artist" => "a", "name" => "t"}}, %{"preview" => nil}]) == [nil, nil]
+      assert Wrapped.previews([%{"previews" => [%{"artist" => "a", "name" => "t"}]}, %{"previews" => []}]) == [[], []]
     end
 
     test "delegates viewed and shared to TrackUsage", %{user: user} do

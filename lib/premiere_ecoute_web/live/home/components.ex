@@ -18,7 +18,7 @@ defmodule PremiereEcouteWeb.Home.Components do
   @doc """
   Highlights the Wrapped of the current user once it is ready. Renders nothing without a recap.
   """
-  attr :recap, :any, default: nil, doc: "the available `Wrapped.Recap`, if any"
+  attr(:recap, :any, default: nil, doc: "the available `Wrapped.Recap`, if any")
 
   @spec wrapped_banner(map()) :: Phoenix.LiveView.Rendered.t()
   def wrapped_banner(assigns) do
@@ -27,19 +27,27 @@ defmodule PremiereEcouteWeb.Home.Components do
       :if={@recap}
       id="wrapped-banner"
       navigate={~p"/wrapped/#{@recap.year}"}
-      class="group mb-8 flex items-center justify-between gap-4 rounded-xl px-5 py-3 text-white shadow-lg shadow-purple-900/20 ring-1 ring-white/20 transition-opacity hover:opacity-90"
-      style="background: var(--gradient-primary);"
+      class="group relative isolate mb-8 flex min-h-36 items-center justify-between gap-4 overflow-hidden rounded-xl px-8 py-10 text-white shadow-lg shadow-purple-900/20 ring-1 ring-white/20"
+      style="background: linear-gradient(to right, #4a22b0, #93184f);"
     >
-      <div class="flex items-center gap-3 min-w-0">
-        <PremiereEcouteWeb.CoreComponents.icon name="hero-sparkles" class="w-5 h-5 flex-shrink-0" />
-        <p class="truncate text-sm">
+      <%!-- Veils of light folding over plum, behind the text (LightVeils hook) --%>
+      <canvas
+        id="wrapped-banner-veils"
+        phx-hook="LightVeils"
+        phx-update="ignore"
+        aria-hidden="true"
+        class="absolute inset-0 -z-10 h-full w-full"
+      ></canvas>
+      <div class="flex items-center gap-4 min-w-0 [text-shadow:0_1px_12px_rgb(30_8_50/0.6)]">
+        <PremiereEcouteWeb.CoreComponents.icon name="hero-sparkles" class="w-9 h-9 flex-shrink-0" />
+        <p class="truncate text-2xl sm:text-4xl">
           <span class="font-extrabold">{gettext("Wrapped %{year}", year: @recap.year)}</span>
-          <span class="text-white/80">· {gettext("Your year in music is ready")}</span>
+          <span class="text-white/85">· {gettext("Your year in music is ready")}</span>
         </p>
       </div>
       <PremiereEcouteWeb.CoreComponents.icon
         name="hero-arrow-right"
-        class="w-5 h-5 flex-shrink-0 transition-transform group-hover:translate-x-1"
+        class="w-9 h-9 flex-shrink-0 transition-transform group-hover:translate-x-1"
       />
     </.link>
     """
@@ -58,8 +66,8 @@ defmodule PremiereEcouteWeb.Home.Components do
         <div class="flex-shrink-0 w-36 h-36">...</div>
       </.scroll_carousel>
   """
-  attr :id, :string, required: true
-  slot :inner_block, required: true
+  attr(:id, :string, required: true)
+  slot(:inner_block, required: true)
 
   @spec scroll_carousel(map()) :: Phoenix.LiveView.Rendered.t()
   def scroll_carousel(assigns) do
@@ -95,8 +103,8 @@ defmodule PremiereEcouteWeb.Home.Components do
 
   Optionally accepts `href` to make the card a clickable link.
   """
-  attr :album, :map, required: true
-  attr :href, :string, default: nil
+  attr(:album, :map, required: true)
+  attr(:href, :string, default: nil)
 
   @spec album_square(map()) :: Phoenix.LiveView.Rendered.t()
   def album_square(assigns) do
@@ -126,10 +134,10 @@ defmodule PremiereEcouteWeb.Home.Components do
   `add_album_to_wantlist` event with the album_id. When `missed` is true, a small
   indicator is shown to flag a session the viewer didn't vote in.
   """
-  attr :session, :map, required: true
-  attr :return_to, :string, default: nil
-  attr :in_wantlist, :boolean, default: false
-  attr :missed, :boolean, default: false
+  attr(:session, :map, required: true)
+  attr(:return_to, :string, default: nil)
+  attr(:in_wantlist, :boolean, default: false)
+  attr(:missed, :boolean, default: false)
 
   @spec album_square_wantlist(map()) :: Phoenix.LiveView.Rendered.t()
   def album_square_wantlist(assigns) do
@@ -188,7 +196,7 @@ defmodule PremiereEcouteWeb.Home.Components do
   @doc """
   Renders a compact rectangular card for a radio track, showing name, artist, and time.
   """
-  attr :track, :map, required: true
+  attr(:track, :map, required: true)
 
   @spec radio_track_card(map()) :: Phoenix.LiveView.Rendered.t()
   def radio_track_card(assigns) do
@@ -203,7 +211,7 @@ defmodule PremiereEcouteWeb.Home.Components do
   @doc """
   Renders a non-clickable upcoming session card as a square album cover with a status badge overlay.
   """
-  attr :session, :map, required: true
+  attr(:session, :map, required: true)
 
   @spec upcoming_session_card(map()) :: Phoenix.LiveView.Rendered.t()
   def upcoming_session_card(assigns) do
@@ -242,7 +250,7 @@ defmodule PremiereEcouteWeb.Home.Components do
   Renders a single row in the upcoming sessions panel.
   Active sessions are highlighted with a green left border.
   """
-  attr :session, :map, required: true
+  attr(:session, :map, required: true)
 
   @spec session_row(map()) :: Phoenix.LiveView.Rendered.t()
   def session_row(assigns) do

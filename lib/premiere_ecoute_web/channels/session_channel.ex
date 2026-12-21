@@ -42,4 +42,7 @@ defmodule PremiereEcouteWeb.SessionChannel do
     push(socket, "track", track)
     {:noreply, socket}
   end
+
+  # Other session broadcasts (such as the overlay's star field) are not for channel clients
+  def handle_info(_message, socket), do: {:noreply, socket}
 end

@@ -23,7 +23,7 @@ defmodule PremiereEcoute.Wrapped.Cards.YearInMusic do
       type: :year_in_music,
       data: %{albums: length(albums), minutes: Card.minutes(albums)},
       appearance: Card.appearance(latest),
-      preview: Card.preview(latest)
+      previews: List.wrap(Card.preview(latest))
     }
   end
 end

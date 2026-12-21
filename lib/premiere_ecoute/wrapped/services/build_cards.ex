@@ -20,9 +20,10 @@ defmodule PremiereEcoute.Wrapped.Services.BuildCards do
     Cards.FirstVote,
     Cards.TopAlbum,
     Cards.NextAlbums,
-    Cards.TopTrack,
     Cards.NextTracks,
+    Cards.BestRun,
     Cards.TopSingle,
+    Cards.NextSingles,
     Cards.YouAndChat,
     Cards.Recap
   ]
@@ -49,7 +50,7 @@ defmodule PremiereEcoute.Wrapped.Services.BuildCards do
   """
   @spec demo_cards() :: [map()]
   def demo_cards do
-    Samples.listens() |> cards() |> Jason.encode!() |> Jason.decode!()
+    Samples.listens() |> cards() |> Enum.map(&Samples.resolve/1) |> Jason.encode!() |> Jason.decode!()
   end
 
   defp min_albums, do: Application.get_env(:premiere_ecoute, PremiereEcoute.Wrapped, [])[:min_albums] || 3

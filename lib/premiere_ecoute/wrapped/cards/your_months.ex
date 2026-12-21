@@ -24,7 +24,7 @@ defmodule PremiereEcoute.Wrapped.Cards.YourMonths do
         type: :your_months,
         data: %{months: Enum.map(1..12, &length(Map.get(by_month, &1, []))), busiest: busiest},
         appearance: Card.appearance(first),
-        preview: Card.preview(first)
+        previews: List.wrap(Card.preview(first))
       }
     end
   end

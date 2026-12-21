@@ -13,7 +13,7 @@ defmodule PremiereEcouteWeb.Wrapped.StoriesTest do
       )
 
   defp card(type, data, appearance \\ %{"colors" => []}),
-    do: %{"type" => type, "appearance" => appearance, "preview" => nil, "data" => data}
+    do: %{"type" => type, "appearance" => appearance, "previews" => [], "data" => data}
 
   defp recap, do: card("recap", %{"top" => Enum.map(1..3, &album/1), "albums" => 12, "minutes" => 540})
 
@@ -138,12 +138,30 @@ defmodule PremiereEcouteWeb.Wrapped.StoriesTest do
   end
 
   describe "your_rooms card" do
-    test "lists the streamers with their sessions" do
-      html =
-        stories([card("your_rooms", %{"rooms" => [%{"name" => "ana", "sessions" => 3}, %{"name" => "ben", "sessions" => 1}]})])
+    test "shows the streamer, their avatar and the share of their sessions the viewer attended" do
+      avatar = "https://static-cdn.jtvnw.net/jtv_user_pictures/ana.png"
+      streamer = %{"name" => "ana", "sessions" => 3, "total" => 9, "share" => 33, "avatar_url" => avatar}
+      html = stories([card("your_rooms", %{"streamer" => streamer})])
 
-      assert text(html, ".wrapped-rooms li:first-child") == "ana 3 sessions"
-      assert text(html, ".wrapped-rooms li:last-child") == "ben 1 session"
+      assert text(html, ".wrapped-room-name") == "ana"
+      assert text(html, ".wrapped-room-share") == "You were there 33% of the time"
+      assert text(html, ".wrapped-room-share [data-count]") == "33"
+      assert count(html, ".wrapped-room-avatar img[src='/img?url=#{URI.encode_www_form(avatar)}']") == 1
+    end
+
+    test "shows the initial of the streamer without avatar" do
+      streamer = %{"name" => "ana", "sessions" => 3, "total" => 9, "share" => 33, "avatar_url" => nil}
+      html = stories([card("your_rooms", %{"streamer" => streamer})])
+
+      assert count(html, ".wrapped-room-avatar img") == 0
+      assert text(html, ".wrapped-room-avatar") == "A"
+    end
+
+    test "falls back to the sessions together without share" do
+      streamer = %{"name" => "ana", "sessions" => 3, "total" => nil, "share" => nil, "avatar_url" => nil}
+      html = stories([card("your_rooms", %{"streamer" => streamer})])
+
+      assert text(html, ".wrapped-room-share") == "3 sessions together"
     end
   end
 
@@ -166,22 +184,6 @@ defmodule PremiereEcouteWeb.Wrapped.StoriesTest do
       assert text(html, ".wrapped-top-album .wrapped-name") == "Album 1 Artist 1"
     end
 
-    test "show the top track with the cover of its album" do
-      track = %{
-        "name" => "Song",
-        "album" => "Album 1",
-        "artist" => "Artist 1",
-        "cover_url" => "https://i.scdn.co/image/1",
-        "score" => 10.0
-      }
-
-      html = stories([card("top_track", %{"track" => track})])
-
-      assert text(html, ".wrapped-top-track .wrapped-name") == "Song Artist 1"
-      assert text(html, ".wrapped-top-track .wrapped-hero-score") == "10.0"
-      assert count(html, ".wrapped-top-track .wrapped-hero img") == 1
-    end
-
     test "show the top single without rank" do
       html = stories([card("top_single", %{"single" => album(1, %{"name" => "Single"})})])
 
@@ -198,12 +200,13 @@ defmodule PremiereEcouteWeb.Wrapped.StoriesTest do
       assert text(html, ".wrapped-next-albums li:last-child") == "3 Album 3 Artist 3 8.5"
     end
 
-    test "rank the next tracks from 2" do
+    test "rank the best album tracks from 1" do
       track = %{"name" => "Song", "album" => "Album 1", "artist" => "Artist 1", "cover_url" => nil, "score" => 9.0}
       html = stories([card("next_tracks", %{"tracks" => [track, track, track]})])
 
       assert count(html, ".wrapped-next-tracks li") == 3
-      assert text(html, ".wrapped-next-tracks li:last-child") == "4 Song Artist 1 9.0"
+      assert text(html, ".wrapped-next-tracks li:first-child") == "1 Song Artist 1 9.0"
+      assert text(html, ".wrapped-next-tracks li:last-child") == "3 Song Artist 1 9.0"
     end
   end
 

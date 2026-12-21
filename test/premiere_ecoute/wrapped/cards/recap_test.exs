@@ -10,7 +10,7 @@ defmodule PremiereEcoute.Wrapped.Cards.RecapTest do
     test "gathers the top 3, the album count and the minutes" do
       listens = [album_listen(1, %{score: 6.0}), album_listen(2, %{score: 9.5}), album_listen(3, %{score: 8.0}), album_listen(4)]
 
-      assert %Card{type: :recap, data: data, appearance: appearance, preview: preview} = Recap.compute(listens)
+      assert %Card{type: :recap, data: data, appearance: appearance, previews: [preview]} = Recap.compute(listens)
       assert Enum.map(data.top, &{&1.name, &1.score}) == [{"Album 2", 9.5}, {"Album 3", 8.0}, {"Album 1", 6.0}]
       assert {data.albums, data.minutes} == {4, 160}
       assert appearance.cover_url == "https://i.scdn.co/image/2"

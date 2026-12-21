@@ -8,16 +8,16 @@ defmodule PremiereEcoute.Wrapped.Services.BuildCardsTest do
   alias PremiereEcoute.Wrapped.Card
   alias PremiereEcoute.Wrapped.Services.BuildCards
 
-  @types ~w(year_in_music cover_wall your_rooms your_months first_vote top_album next_albums top_track next_tracks top_single you_and_chat recap)a
+  @types ~w(year_in_music cover_wall your_rooms your_months first_vote top_album next_albums next_tracks top_single next_singles you_and_chat recap)a
 
-  # Five scored albums over five months and two streamers, a rated track on each, and a scored single
+  # Five scored albums over five months and two streamers, a rated track on each, and three scored singles
   defp full_year do
     albums =
       for n <- 1..5, do: album_listen(n, %{score: n + 4.0, chat_score: 7.0, streamers: [Enum.at(["ana", "ben"], rem(n, 2))]})
 
     tracks = for n <- 1..5, do: track_listen(n, "Song #{n}", %{score: n + 5.0})
 
-    albums ++ tracks ++ [single_listen(6, %{score: 9.0})]
+    albums ++ tracks ++ for(n <- 6..8, do: single_listen(n, %{score: n + 1.0}))
   end
 
   # Answers every cover download with a plain image of the given colour, and tells the test which path was fetched
@@ -52,7 +52,8 @@ defmodule PremiereEcoute.Wrapped.Services.BuildCardsTest do
     test "leaves out the cards with too little to show" do
       listens = for n <- 1..3, do: album_listen(3, %{name: "Album #{n}", score: 8.0})
 
-      assert listens |> BuildCards.cards() |> Enum.map(& &1.type) == ~w(year_in_music first_vote top_album next_albums recap)a
+      assert listens |> BuildCards.cards() |> Enum.map(& &1.type) ==
+               ~w(year_in_music your_rooms first_vote top_album next_albums recap)a
     end
 
     test "builds nothing below 3 albums, whatever the singles and the tracks" do
@@ -127,7 +128,7 @@ defmodule PremiereEcoute.Wrapped.Services.BuildCardsTest do
       cards = BuildCards.demo_cards()
 
       assert [%{"type" => "year_in_music", "data" => %{"albums" => 4}, "appearance" => %{"colors" => []}} | _] = cards
-      assert %{"preview" => %{"artist" => "Sample Artist", "name" => _}} = Enum.find(cards, &(&1["type"] == "top_single"))
+      assert %{"previews" => [%{"artist" => "Sample Artist", "name" => _}]} = Enum.find(cards, &(&1["type"] == "top_single"))
     end
 
     test "builds nothing from an empty discography" do

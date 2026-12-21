@@ -2,7 +2,7 @@ defmodule PremiereEcoute.Wrapped.Card do
   @moduledoc """
   A screen of a Wrapped, and the behaviour of the modules that build one.
 
-  A card module turns listens into one card, or `:skip` when there is too little to show. `type` names the screen, `data` holds what it shows, `appearance` what it is tinted from and `preview` the track played behind it.
+  A card module turns listens into one card, or `:skip` when there is too little to show. `type` names the screen, `data` holds what it shows, `appearance` what it is tinted from and `previews` the tracks played behind it, in order, each one to its end, looping (one track loops on its own, none keeps the music of the cards before).
   """
 
   alias PremiereEcoute.Wrapped.Appearance
@@ -10,7 +10,7 @@ defmodule PremiereEcoute.Wrapped.Card do
 
   defmodule Track do
     @moduledoc """
-    Track played behind a card, named so that a 30 s preview can be looked up when the page opens.
+    A track played behind a card, named so that a 30 s preview can be looked up when the page opens.
     """
 
     @derive Jason.Encoder
@@ -22,12 +22,12 @@ defmodule PremiereEcoute.Wrapped.Card do
 
   @derive Jason.Encoder
   @enforce_keys [:type, :appearance]
-  defstruct [:type, :appearance, :preview, data: %{}]
+  defstruct [:type, :appearance, previews: [], data: %{}]
 
   @type t :: %__MODULE__{
           type: atom(),
           appearance: Appearance.t(),
-          preview: Track.t() | nil,
+          previews: [Track.t()],
           data: map()
         }
 

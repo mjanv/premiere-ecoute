@@ -342,7 +342,8 @@ defmodule PremiereEcouteMock.TwitchApi.Server do
   get "/users" do
     case get_req_header(conn, "authorization") do
       ["Bearer " <> token] ->
-        case user(token) do
+        # A lookup by id (application token) is passed through to Twitch with its query
+        case user(token, conn.query_string) do
           nil ->
             conn
             |> put_status(401)
@@ -374,11 +375,11 @@ defmodule PremiereEcouteMock.TwitchApi.Server do
   defp data(payload, root) when is_list(payload), do: %{"data" => payload} |> Map.merge(root)
   defp data(payload, root), do: %{"data" => [payload]} |> Map.merge(root)
 
-  defp user(token) do
+  defp user(token, query) do
     client_id = Application.get_env(:premiere_ecoute, :twitch_client_id)
 
     Req.get(
-      "https://api.twitch.tv/helix/users",
+      "https://api.twitch.tv/helix/users" <> if(query == "", do: "", else: "?" <> query),
       headers: [
         {"Authorization", "Bearer #{token}"},
         {"Client-Id", client_id}

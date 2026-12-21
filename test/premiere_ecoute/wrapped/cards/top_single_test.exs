@@ -10,7 +10,7 @@ defmodule PremiereEcoute.Wrapped.Cards.TopSingleTest do
     test "keeps the best-scored single" do
       listens = [single_listen(1, %{score: 6.0}), single_listen(2, %{score: 9.0}), single_listen(3)]
 
-      assert %Card{type: :top_single, data: data, appearance: appearance, preview: preview} = TopSingle.compute(listens)
+      assert %Card{type: :top_single, data: data, appearance: appearance, previews: [preview]} = TopSingle.compute(listens)
       assert data == %{single: %{name: "Single 2", artist: "Artist 2", cover_url: "https://i.scdn.co/image/2", score: 9.0}}
       assert appearance.cover_url == "https://i.scdn.co/image/2"
       assert preview == %Card.Track{artist: "Artist 2", name: "Single 2"}

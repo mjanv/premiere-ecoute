@@ -1,40 +1,64 @@
 import { Howl, Howler } from "howler";
 
-// Sound of a Wrapped, shared by every render: the 30 s preview playing behind the cards.
+// Sound of a Wrapped, shared by every render: the 30 s previews playing behind the cards.
 
 const VOLUME = 0.55;
+// Fade-in of the first track of a card, and of each next track of the same card
+const FADE_IN_MS = 1500;
+const NEXT_FADE_IN_MS = 300;
 
-// One preview at a time. A Howl can play several overlapping instances of itself, so every call
-// targets the single instance id started here; an outgoing preview only lives for its fade-out.
+// The tracks of one card at a time: each one plays to its end, then the next, back to the first after
+// the last; a card with one track loops it. A Howl can play several overlapping instances of itself,
+// so every call targets the single instance id started here; an outgoing track only lives for its fade-out.
 export class Sound {
   constructor() {
-    this.url = null;
+    this.key = null;
+    this.list = [];
     this.howl = null;
     this.id = null;
     this.frozen = false;
   }
 
-  // Crossfades to a preview; keeps playing when the next card has the same one or none.
-  play(url) {
-    if (!url || url === this.url) return;
+  // Crossfades to the tracks of a card; keeps playing when the next card has the same ones or none.
+  play(urls) {
+    const list = (urls || []).filter(Boolean);
+    const key = list.join(" ");
+    if (!list.length || key === this.key) return;
 
     this.fadeOut();
-    this.url = url;
-    this.howl = new Howl({ src: [url], format: ["mp3"], html5: true, loop: true, volume: 0 });
+    this.key = key;
+    this.list = list;
+    this.load(0, FADE_IN_MS);
+  }
+
+  load(position, fadeIn) {
+    const single = this.list.length === 1;
+    const howl = new Howl({ src: [this.list[position]], format: ["mp3"], html5: true, loop: single, volume: 0 });
+    // Only the track still playing moves on: one fading out after a change of card does not
+    if (!single) howl.on("end", () => this.howl === howl && this.next(howl, position));
+
+    this.howl = howl;
     this.id = null;
+    this.fadeIn = fadeIn;
     if (!this.frozen) this.start();
+  }
+
+  next(howl, position) {
+    howl.unload();
+    this.load((position + 1) % this.list.length, NEXT_FADE_IN_MS);
   }
 
   start() {
     this.id = this.howl.play();
-    this.howl.fade(0, VOLUME, 1500, this.id);
+    this.howl.fade(0, VOLUME, this.fadeIn, this.id);
   }
 
   fadeOut() {
     const old = this.howl;
     const id = this.id;
     this.howl = null;
-    this.url = null;
+    this.key = null;
+    this.list = [];
     this.id = null;
     if (!old) return;
 

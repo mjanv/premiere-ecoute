@@ -18,7 +18,7 @@ defmodule PremiereEcoute.Wrapped.Cards.YouAndChat do
           type: :you_and_chat,
           data: %{furthest: entry(furthest), closest: entry(closest)},
           appearance: Card.appearance(furthest),
-          preview: Card.preview(furthest)
+          previews: List.wrap(Card.preview(furthest))
         }
 
       _ ->
