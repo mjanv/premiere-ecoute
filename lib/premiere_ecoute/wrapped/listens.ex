@@ -2,7 +2,7 @@ defmodule PremiereEcoute.Wrapped.Listens do
   @moduledoc """
   What a viewer voted on during a year.
 
-  Takes the votes of a viewer from Sessions and the albums and singles from Discography, and merges them into a flat list of `PremiereEcoute.Wrapped.Listen`: one per album, per rated track and per single. Playlist and free sessions are left out. Votes cast as a streamer count like the others. Scores are brought to a /10 scale so that sessions with different vote scales compare; sessions with a non-numeric scale keep a `nil` score (same rule as `Report.generate/1`).
+  Takes the votes of a viewer from Sessions and the albums and singles from Discography, and merges them into a flat list of `PremiereEcoute.Wrapped.Listen`: one per album, per rated track and per single. An album of one track is a single published as an album and counts as a single. Playlist and free sessions are left out. Votes cast as a streamer count like the others. Scores are brought to a /10 scale so that sessions with different vote scales compare; sessions with a non-numeric scale keep a `nil` score (same rule as `Report.generate/1`).
   """
 
   alias PremiereEcoute.Accounts.User
@@ -100,6 +100,19 @@ defmodule PremiereEcoute.Wrapped.Listens do
   end
 
   defp album_listens(nil, _listens), do: []
+
+  # A single published as an album of one track counts as a single, so it neither makes the album count nor repeats as a track
+  defp album_listens(%Album{tracks: [track]} = album, listens) do
+    single = %Single{
+      name: track.name,
+      provider_ids: track.provider_ids,
+      artists: album.artists,
+      cover_url: album.cover_url,
+      duration_ms: track.duration_ms
+    }
+
+    single_listens(single, listens)
+  end
 
   # The album, then each track the viewer rated
   defp album_listens(%Album{} = album, listens) do

@@ -2,7 +2,7 @@ defmodule PremiereEcoute.Wrapped.StreamerYear do
   @moduledoc """
   The year of a streamer's Premières Écoutes: their album sessions month by month, the sessions the chat came to most, the albums and singles the chat rated best, and every cover.
 
-  Computed on demand from the album and single sessions started during the year and their reports: nothing is stored. Scores are on /10 (`PremiereEcoute.Wrapped.Scale`) and `nil` on a text scale, outside 0 to 10, or without votes. A report gives an average of 0 to whoever did not vote, so the votes are counted from the votes themselves: without the chat's votes, a session has no chat score, and without the streamer's, no streamer score.
+  Computed on demand from the album and single sessions started during the year and their reports: nothing is stored. An album of one track is a single published as an album and counts as a single. Scores are on /10 (`PremiereEcoute.Wrapped.Scale`) and `nil` on a text scale, outside 0 to 10, or without votes. A report gives an average of 0 to whoever did not vote, so the votes are counted from the votes themselves: without the chat's votes, a session has no chat score, and without the streamer's, no streamer score.
   """
 
   alias PremiereEcoute.Accounts.User
@@ -15,7 +15,7 @@ defmodule PremiereEcoute.Wrapped.StreamerYear do
 
   @typedoc "One session: of an album or of a single."
   @type session :: %{
-          id: integer(),
+          id: {module(), integer()},
           kind: :album | :single,
           name: String.t(),
           artist: String.t() | nil,
@@ -127,6 +127,10 @@ defmodule PremiereEcoute.Wrapped.StreamerYear do
         do: %{track | score: score}
   end
 
+  # A single published as an album of one track counts as a single, named after its track
+  defp session(%ListeningSession{album: %Album{tracks: [track]} = album} = session, counts),
+    do: [entry(session, counts, :single, %{album | name: track.name}, div(track.duration_ms || 0, 60_000))]
+
   defp session(%ListeningSession{album: %Album{} = album} = session, counts),
     do: [entry(session, counts, :album, album, div(Album.total_duration(album), 60_000))]
 
@@ -141,7 +145,7 @@ defmodule PremiereEcoute.Wrapped.StreamerYear do
     counts = counts || %{voters: 0, streamer: 0}
 
     %{
-      id: record.id,
+      id: {record.__struct__, record.id},
       kind: kind,
       name: record.name,
       artist: artist(record),

@@ -49,6 +49,19 @@ defmodule PremiereEcoute.Wrapped.StreamerYearTest do
              ]
     end
 
+    test "counts an album of one track as a single", %{streamer: streamer} do
+      listened(streamer, album_of(1, 1), ["8"], others: [{"viewer2", "6"}])
+      listened_single(streamer, 1, "9", others: [{"viewer3", "7"}])
+
+      year = StreamerYear.build(streamer, @year)
+
+      assert %{sessions: 2, albums: 0, singles: 2} = year.totals
+      assert Enum.map(year.sessions, &{&1.kind, &1.name}) == [single: "Track 1", single: "Single 1"]
+      assert Enum.all?(year.months, &(&1.albums == []))
+      assert year.runs == []
+      assert length(year.singles) == 2
+    end
+
     test "leaves out the sessions of another streamer and of another year", %{streamer: streamer} do
       listened(user_fixture(%{role: :streamer}), 1, ["8"])
       listened(streamer, 2, ["8"], voted_at: DateTime.new!(Date.new!(@year - 1, 6, 1), ~T[20:00:00]))

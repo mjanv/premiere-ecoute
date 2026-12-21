@@ -172,6 +172,19 @@ defmodule PremiereEcoute.Wrapped.ListensTest do
       assert %Listen{entity: %Single{name: "Single 2"}, result: %{score: 3.0}} = two
     end
 
+    test "lists an album of one track as a single, without its track", %{streamer: streamer, viewer: viewer} do
+      track = %Track{provider_ids: %{spotify: "track11"}, name: "Too Loud", track_number: 1, duration_ms: 200_000}
+      album = album_record(1, %{name: "Too Loud", tracks: [track]})
+      listened(streamer, album, ["8"], others: [{"viewer2", "4"}])
+      listened(streamer, album, ["6"])
+
+      assert [%Listen{entity: %Single{name: "Too Loud"}, result: result} = listen] = Listens.all(viewer, @year)
+      assert %{score: 7.0, streamers: [_, _]} = result
+      assert {Listen.artist(listen), Listen.cover_url(listen)} == {"Sample Artist", album.cover_url}
+      assert Listen.opening_track(listen) == "Too Loud"
+      assert Listen.duration_ms(listen) == 400_000
+    end
+
     test "merges the sessions of a single", %{streamer: streamer, viewer: viewer} do
       single = listened_single(streamer, 1, "10")
       listened_single(streamer, single, "4")
