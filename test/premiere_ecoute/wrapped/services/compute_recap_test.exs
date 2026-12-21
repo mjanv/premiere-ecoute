@@ -66,7 +66,7 @@ defmodule PremiereEcoute.Wrapped.Services.ComputeRecapTest do
     end
 
     test "stores a recap without card below the minimum number of albums", %{streamer: streamer, viewer: viewer} do
-      for n <- 1..2, do: listened(streamer, n, ["8"])
+      listened(streamer, 1, ["8"])
 
       assert {:ok, %Recap{cards: []}} = ComputeRecap.compute(viewer, @year)
     end

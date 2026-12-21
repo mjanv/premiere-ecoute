@@ -56,22 +56,21 @@ defmodule PremiereEcoute.Wrapped.Services.BuildCardsTest do
                ~w(year_in_music your_rooms first_vote top_album next_albums recap)a
     end
 
-    test "builds nothing below 3 albums, whatever the singles and the tracks" do
+    test "builds nothing below 2 albums, whatever the singles and the tracks" do
       listens = [
         album_listen(1, %{score: 9.0}),
-        album_listen(2, %{score: 9.0}),
         single_listen(3, %{score: 9.0}),
         track_listen(1, "Song", %{score: 9.0})
       ]
 
       assert BuildCards.cards(listens) == []
       assert BuildCards.cards([]) == []
-      assert [_ | _] = BuildCards.cards([album_listen(3, %{score: 9.0}) | listens])
+      assert [_ | _] = BuildCards.cards([album_listen(2, %{score: 9.0}) | listens])
     end
 
     # Pins current behaviour: unscored albums count towards the minimum, so this viewer gets a Wrapped without recap card
     test "builds a Wrapped without recap card from albums without score" do
-      types = 1..3 |> Enum.map(&album_listen/1) |> BuildCards.cards() |> Enum.map(& &1.type)
+      types = 1..2 |> Enum.map(&album_listen/1) |> BuildCards.cards() |> Enum.map(& &1.type)
 
       assert :year_in_music in types
       refute :top_album in types

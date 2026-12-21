@@ -53,5 +53,5 @@ defmodule PremiereEcoute.Wrapped.Services.BuildCards do
     Samples.listens() |> cards() |> Enum.map(&Samples.resolve/1) |> Jason.encode!() |> Jason.decode!()
   end
 
-  defp min_albums, do: Application.get_env(:premiere_ecoute, PremiereEcoute.Wrapped, [])[:min_albums] || 3
+  defp min_albums, do: Application.get_env(:premiere_ecoute, PremiereEcoute.Wrapped, [])[:min_albums] || 2
 end

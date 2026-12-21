@@ -30,8 +30,15 @@ defmodule PremiereEcoute.Wrapped.Cards.RecapTest do
       assert %Card{data: %{top: [%{name: "Album 3"} | _], albums: 3, minutes: 120}} = Recap.compute(listens)
     end
 
-    test "skips with fewer than 3 scored albums" do
-      assert Recap.compute([album_listen(1, %{score: 6.0}), album_listen(2, %{score: 7.0}), album_listen(3)]) == :skip
+    test "gathers a top 2 when only two albums are scored" do
+      listens = [album_listen(1, %{score: 6.0}), album_listen(2, %{score: 7.0}), album_listen(3)]
+
+      assert %Card{data: %{top: top, albums: 3}} = Recap.compute(listens)
+      assert Enum.map(top, & &1.name) == ["Album 2", "Album 1"]
+    end
+
+    test "skips with fewer than 2 scored albums" do
+      assert Recap.compute([album_listen(1, %{score: 6.0}), album_listen(2)]) == :skip
       assert Recap.compute([]) == :skip
     end
   end

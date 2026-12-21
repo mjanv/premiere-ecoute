@@ -181,7 +181,7 @@ config :premiere_ecoute, Oban,
 config :premiere_ecoute, PremiereEcoute.Wrapped,
   sound: false,
   autoplay: false,
-  min_albums: 3
+  min_albums: 2
 
 config :premiere_ecoute, PremiereEcoute.Telemetry.PromEx,
   disabled: false,
