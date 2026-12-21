@@ -32,7 +32,7 @@ defmodule PremiereEcouteWeb.Plugs.ContentSecurityPolicy do
             "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
             "img-src 'self' data: https://i.ytimg.com https://i.scdn.co",
             "font-src 'self' https://fonts.gstatic.com",
-            "connect-src 'self' https://eu.i.posthog.com",
+            "connect-src 'self' https://eu.i.posthog.com https://*.dzcdn.net",
             "frame-src https://www.youtube.com https://www.youtube-nocookie.com https://open.spotify.com",
             "media-src 'self' blob: data: https://*.dzcdn.net",
             "object-src 'none'",

@@ -7,6 +7,29 @@ const VOLUME = 0.55;
 const FADE_IN_MS = 1500;
 const NEXT_FADE_IN_MS = 300;
 
+// Played through Web Audio: one tap unlocks every later track, where Safari wants a tap for each
+// <audio> element, and iPads honour the fades.
+
+// A few samples of silence, to set Howler up
+const SILENCE = "data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA";
+
+// To call from the tap that starts a Wrapped: browsers only let sound start from a user action, and
+// the previews may arrive after it.
+export const unlock = () => {
+  // A suspended context would need another tap
+  Howler.autoSuspend = false;
+  // The first Howl creates the audio context, and on some devices replaces it: do it inside the tap
+  new Howl({ src: [SILENCE], format: ["wav"] });
+  const context = Howler.ctx;
+  if (!context) return;
+
+  const source = context.createBufferSource();
+  source.buffer = context.createBuffer(1, 1, 22050);
+  source.connect(context.destination);
+  source.start(0);
+  context.resume();
+};
+
 // The tracks of one card at a time: each one plays to its end, then the next, back to the first after
 // the last; a card with one track loops it. A Howl can play several overlapping instances of itself,
 // so every call targets the single instance id started here; an outgoing track only lives for its fade-out.
@@ -33,7 +56,7 @@ export class Sound {
 
   load(position, fadeIn) {
     const single = this.list.length === 1;
-    const howl = new Howl({ src: [this.list[position]], format: ["mp3"], html5: true, loop: single, volume: 0 });
+    const howl = new Howl({ src: [this.list[position]], format: ["mp3"], loop: single, volume: 0 });
     // Only the track still playing moves on: one fading out after a change of card does not
     if (!single) howl.on("end", () => this.howl === howl && this.next(howl, position));
 

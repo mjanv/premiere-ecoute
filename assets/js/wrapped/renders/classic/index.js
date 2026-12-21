@@ -1,5 +1,5 @@
 import { animate } from "motion";
-import { Sound, mute } from "../../sound";
+import { Sound, mute, unlock } from "../../sound";
 import { Background, palette } from "./background";
 import { enter } from "./cards";
 import { CARD_MS, HOLD_MS, SWIPE_PX, reducedMotion } from "./config";
@@ -104,6 +104,7 @@ export const WrappedPlayer = {
   },
 
   begin() {
+    unlock();
     this.begun = true;
 
     for (const selector of ["[data-pause]", "[data-prev]", "[data-next]"]) this.el.querySelector(selector).hidden = false;

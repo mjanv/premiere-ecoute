@@ -37,6 +37,14 @@ defmodule PremiereEcouteWeb.Plugs.ContentSecurityPolicyTest do
     assert policy =~ "'unsafe-eval'"
   end
 
+  test "lets the Wrapped download the Deezer previews it plays through Web Audio" do
+    Application.delete_env(:premiere_ecoute, :csp)
+
+    conn = ContentSecurityPolicy.call(conn(:get, "/"), [])
+
+    assert policy(conn, "content-security-policy") =~ ~r/connect-src[^;]* https:\/\/\*\.dzcdn\.net/
+  end
+
   test "emits a report-only header when csp: :report_only" do
     Application.put_env(:premiere_ecoute, :csp, :report_only)
 

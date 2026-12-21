@@ -1,4 +1,4 @@
-import { Sound, mute } from "../../sound";
+import { Sound, mute, unlock } from "../../sound";
 import { Covers } from "./covers";
 import { chrome } from "./kit";
 import { fonts } from "./poster";
@@ -182,6 +182,7 @@ export const WrappedPlayerPixel = {
   },
 
   begin() {
+    unlock();
     this.begun = true;
 
     this.el.querySelector("[data-begin]").hidden = true;
