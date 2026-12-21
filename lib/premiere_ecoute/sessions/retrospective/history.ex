@@ -693,10 +693,15 @@ defmodule PremiereEcoute.Sessions.Retrospective.History do
           voted_at: DateTime.t()
         }
 
+  # A session requested by a viewer (ZEvent donations, for instance) is not part of anyone's Wrapped
+  defmacrop not_requested(session) do
+    quote do: fragment("coalesce(?->>'submitter', '') = ''", unquote(session).options)
+  end
+
   @doc """
   Lists the votes a user cast during a year in album sessions (`:album`) or single sessions (`:track`).
 
-  Every vote of their Twitch account counts, whatever the visibility of the session and whether or not it was cast as the streamer. A vote belongs to the UTC year it was cast in.
+  Sessions requested by a viewer are left out, here and in every query of a year below. Every other vote of their Twitch account counts, whatever the visibility of the session and whether or not it was cast as the streamer. A vote belongs to the UTC year it was cast in.
   """
   @spec get_viewer_votes_by_year(User.t(), integer(), :album | :track) :: [viewer_vote()]
   def get_viewer_votes_by_year(%User{twitch: %{user_id: viewer_id}}, year, source) when is_binary(viewer_id) do
@@ -711,6 +716,7 @@ defmodule PremiereEcoute.Sessions.Retrospective.History do
         where: v.viewer_id == ^viewer_id,
         where: v.inserted_at >= ^from and v.inserted_at < ^to,
         where: s.source == ^source,
+        where: not_requested(s),
         select: %{
           session_id: s.id,
           album_id: s.album_id,
@@ -738,6 +744,7 @@ defmodule PremiereEcoute.Sessions.Retrospective.History do
         on: v.session_id == s.id,
         where: v.inserted_at >= ^from and v.inserted_at < ^to,
         where: s.source in [:album, :track],
+        where: not_requested(s),
         distinct: true,
         select: v.viewer_id
 
@@ -747,16 +754,7 @@ defmodule PremiereEcoute.Sessions.Retrospective.History do
   @doc "Counts the album and single sessions a streamer started during a year."
   @spec count_sessions_by_year(User.t(), integer()) :: integer()
   def count_sessions_by_year(%User{id: streamer_id}, year) do
-    {from, to} = year_bounds(year)
-
-    Repo.aggregate(
-      from(s in ListeningSession,
-        where: s.user_id == ^streamer_id,
-        where: s.source in [:album, :track],
-        where: s.started_at >= ^from and s.started_at < ^to
-      ),
-      :count
-    )
+    streamer_id |> streamer_sessions(year) |> Repo.aggregate(:count)
   end
 
   @doc "Lists the album and single sessions a streamer started during a year, oldest first, with their album (artists and tracks) or single (artists) and report."
@@ -826,7 +824,8 @@ defmodule PremiereEcoute.Sessions.Retrospective.History do
     from s in ListeningSession,
       where: s.user_id == ^streamer_id,
       where: s.source in [:album, :track],
-      where: s.started_at >= ^from and s.started_at < ^to
+      where: s.started_at >= ^from and s.started_at < ^to,
+      where: not_requested(s)
   end
 
   defp year_bounds(year),

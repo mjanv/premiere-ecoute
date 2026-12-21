@@ -437,4 +437,37 @@ defmodule PremiereEcoute.Sessions.Retrospective.HistoryTest do
       assert History.count_sessions_by_year(streamer, Date.utc_today().year) == 0
     end
   end
+
+  describe "sessions requested by a viewer, left out of the Wrapped" do
+    import PremiereEcoute.Wrapped.WrappedFixtures, only: [listened_single: 4]
+
+    setup do
+      streamer = user_fixture(%{role: :streamer})
+      voter = user_fixture(%{twitch: %{user_id: "voter"}})
+      asker = user_fixture(%{twitch: %{user_id: "asker"}})
+      kept = listened_single(streamer, 901, "8", viewer: "voter")
+      requested = listened_single(streamer, 902, "10", viewer: "asker", others: [{"voter", "10"}])
+
+      ListeningSession
+      |> where([s], s.single_id == ^requested.id)
+      |> Repo.update_all(set: [options: %{"submitter" => "SomeViewer"}])
+
+      {:ok, streamer: streamer, voter: voter, asker: asker, kept: kept, year: Date.utc_today().year}
+    end
+
+    test "leaves their votes out of a viewer's year", %{voter: voter, asker: asker, kept: kept, year: year} do
+      assert [%{single_id: id}] = History.get_viewer_votes_by_year(voter, year, :track)
+      assert id == kept.id
+
+      refute asker.id in History.list_voter_ids(year)
+    end
+
+    test "leaves them out of a streamer's year", %{streamer: streamer, kept: kept, year: year} do
+      assert History.count_sessions_by_year(streamer, year) == 1
+      assert [%{single_id: id, id: session_id}] = History.list_sessions_by_year(streamer, year)
+      assert id == kept.id
+      assert %{votes: 1, voters: 1} = History.count_chat_votes_by_year(streamer, year)
+      assert Map.keys(History.count_votes_by_session(streamer, year)) == [session_id]
+    end
+  end
 end
