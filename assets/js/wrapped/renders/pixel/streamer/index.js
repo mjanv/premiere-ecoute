@@ -1,4 +1,5 @@
 import { Sound, analyser, unlock } from "../../../sound";
+import { seen } from "../../../usage";
 import { Covers } from "../covers";
 import { fonts } from "../poster";
 import { Screen } from "../screen";
@@ -205,6 +206,7 @@ export const WrappedStreamer = {
     this.changed = performance.now();
     this.index = index;
     this.elapsed = 0;
+    if (index > 0) seen(this, index);
     // Music shared with the card coming up plays on; anything else stops
     if (this.cards[index].autoplay !== this.playing) this.stop();
     // While waiting, the start button is the only control on the page

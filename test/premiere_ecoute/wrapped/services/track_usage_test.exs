@@ -4,6 +4,7 @@ defmodule PremiereEcoute.Wrapped.Services.TrackUsageTest do
   import PremiereEcoute.Wrapped.WrappedFixtures
 
   alias PremiereEcoute.Events.Store
+  alias PremiereEcoute.Events.WrappedCardSeen
   alias PremiereEcoute.Events.WrappedShared
   alias PremiereEcoute.Events.WrappedViewed
   alias PremiereEcoute.Wrapped.Services.TrackUsage
@@ -59,6 +60,34 @@ defmodule PremiereEcoute.Wrapped.Services.TrackUsageTest do
       assert [%WrappedViewed{}, %WrappedShared{}, %WrappedViewed{}] = Store.read("wrapped_recap-#{one.id}")
       assert [%WrappedViewed{year: year}] = Store.read("wrapped_recap-#{two.id}")
       assert year == @year - 1
+    end
+  end
+
+  describe "card_seen/5" do
+    @cards ~w(year_in_music top_album recap)
+
+    setup do
+      {:ok, user: user_fixture(), play: Ecto.UUID.generate()}
+    end
+
+    test "records the card, its place and the play it belongs to", %{user: user, play: play} do
+      attrs = %{kind: :streamer, year: @year, render: :pixel, streamer_id: 12}
+
+      assert TrackUsage.card_seen(user, play, 1, @cards, attrs) == :ok
+
+      assert [%WrappedCardSeen{} = event] = Store.read("wrapped_play-#{user.id}")
+      assert %{play: ^play, kind: "streamer", year: @year, render: "pixel", streamer_id: 12} = event
+      assert %{card: "top_album", position: 2, total: 3} = event
+    end
+
+    test "ignores what is not a card of the Wrapped or not a play", %{user: user, play: play} do
+      attrs = %{kind: :viewer, year: @year}
+
+      for {play, index} <- [{play, 3}, {play, -1}, {play, "1"}, {play, nil}, {"nope", 0}, {nil, 0}] do
+        assert TrackUsage.card_seen(user, play, index, @cards, attrs) == :ok
+      end
+
+      assert Store.read("wrapped_play-#{user.id}") == []
     end
   end
 end

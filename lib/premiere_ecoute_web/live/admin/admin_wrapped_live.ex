@@ -2,7 +2,7 @@ defmodule PremiereEcouteWeb.Admin.AdminWrappedLive do
   @moduledoc """
   Admin Wrapped LiveView.
 
-  Shows how many viewers are eligible and how many recaps are computed for a year, lists the stored recaps, and lets admins enqueue the computation of every viewer or recompute a single one.
+  Shows how many viewers are eligible and how many recaps are computed for a year, shows how they are played card by card, lists the stored recaps, and lets admins enqueue the computation of every viewer or recompute a single one.
   """
 
   use PremiereEcouteWeb, :live_view
@@ -67,9 +67,18 @@ defmodule PremiereEcouteWeb.Admin.AdminWrappedLive do
       stats: Wrapped.recap_stats(year),
       eligible: length(Wrapped.eligible_ids(year)),
       pending: Wrapped.pending(),
+      usage: Wrapped.usage(year),
       years: Enum.to_list(Date.utc_today().year..2026//-1)
     )
   end
+
+  # The plays that reached the end, among those whose cards are recorded
+  defp finished(%{followed: 0}), do: "–"
+  defp finished(%{followed: followed, finished: finished}), do: "#{round(finished * 100 / followed)}%"
+
+  defp duration(nil), do: "–"
+  defp duration(seconds) when seconds < 60, do: "#{Float.round(seconds, 1)} s"
+  defp duration(seconds), do: "#{div(round(seconds), 60)} min #{rem(round(seconds), 60)} s"
 
   defp parse_year(value, default) do
     year = parse_int(value, default)

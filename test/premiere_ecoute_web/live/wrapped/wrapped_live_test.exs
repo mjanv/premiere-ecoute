@@ -4,6 +4,7 @@ defmodule PremiereEcouteWeb.Wrapped.WrappedLiveTest do
   import Phoenix.LiveViewTest
 
   alias PremiereEcoute.Events.Store
+  alias PremiereEcoute.Events.WrappedCardSeen
   alias PremiereEcoute.Events.WrappedShared
   alias PremiereEcoute.Events.WrappedViewed
   alias PremiereEcoute.Wrapped
@@ -137,6 +138,31 @@ defmodule PremiereEcouteWeb.Wrapped.WrappedLiveTest do
       render_hook(lv, "shared", %{})
 
       assert [%WrappedViewed{render: "pixel"}, %WrappedShared{render: "pixel"}] = Store.read("wrapped_recap-#{user.id}")
+    end
+
+    test "records each card that comes up", %{conn: conn} do
+      user = user_fixture(%{twitch: %{user_id: "viewer1"}})
+      recap_fixture(user)
+      {:ok, lv, _html} = conn |> log_in_user(user) |> live(~p"/wrapped/#{@year}")
+      play = Ecto.UUID.generate()
+
+      for index <- [0, 1, 2], do: render_hook(lv, "card", %{play: play, index: index})
+      render_hook(lv, "card", %{})
+
+      assert [%WrappedCardSeen{card: "year_in_music", position: 1}, %WrappedCardSeen{card: "recap", position: 2} = last] =
+               Store.read("wrapped_play-#{user.id}")
+
+      assert %{play: ^play, kind: "viewer", year: @year, render: "pixel", total: 2} = last
+    end
+
+    test "records no card of a shared Wrapped", %{conn: conn} do
+      user = user_fixture()
+      recap = recap_fixture(user)
+      {:ok, lv, _html} = conn |> log_in_user(user) |> live(~p"/wrapped/#{@year}/s/#{recap.share_token}")
+
+      render_hook(lv, "card", %{play: Ecto.UUID.generate(), index: 0})
+
+      assert Store.read("wrapped_play-#{user.id}") == []
     end
 
     test "records nothing while there is no recap to play", %{conn: conn} do

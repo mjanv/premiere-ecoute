@@ -4,6 +4,8 @@ defmodule PremiereEcouteWeb.Wrapped.StreamerLiveTest do
   import Phoenix.LiveViewTest
   import PremiereEcoute.Wrapped.WrappedFixtures
 
+  alias PremiereEcoute.Events.Store
+  alias PremiereEcoute.Events.WrappedCardSeen
   alias PremiereEcouteCore.FeatureFlag
 
   @year Date.utc_today().year
@@ -48,6 +50,19 @@ defmodule PremiereEcouteWeb.Wrapped.StreamerLiveTest do
     assert %{"albums" => "1 album", "collections" => "0 playlists"} = lines
     assert lines["year"] == "#{@year} was a blast"
     assert url =~ ~p"/wrapped/#{@year}"
+  end
+
+  test "records the cards that come up, without the waiting one", %{conn: conn, streamer: streamer, tester: tester} do
+    {:ok, view, _html} = conn |> log_in_user(tester) |> live(year_path(streamer))
+    play = Ecto.UUID.generate()
+
+    for index <- [0, 1, 8, 9], do: render_hook(view, "card", %{play: play, index: index})
+
+    assert [%WrappedCardSeen{card: "hero", position: 1} = first, %WrappedCardSeen{card: "finale", position: 8, total: 8}] =
+             Store.read("wrapped_play-#{tester.id}")
+
+    assert %{play: ^play, kind: "streamer", year: @year} = first
+    assert first.streamer_id == streamer.id
   end
 
   test "does not tell how many viewers came to a session", %{conn: conn, streamer: streamer, tester: tester} do

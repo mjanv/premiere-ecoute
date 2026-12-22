@@ -1,4 +1,5 @@
 import { Sound, mute, unlock } from "../../sound";
+import { seen } from "../../usage";
 import { Covers } from "./covers";
 import { chrome } from "./kit";
 import { fonts } from "./poster";
@@ -208,6 +209,7 @@ export const WrappedPlayerPixel = {
     this.changed = performance.now();
     this.index = index;
     this.elapsed = 0;
+    seen(this, index);
 
     if (this.paused) this.togglePause();
     this.sound.play(this.previews[index]);

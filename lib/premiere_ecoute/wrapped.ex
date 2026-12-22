@@ -17,6 +17,7 @@ defmodule PremiereEcoute.Wrapped do
   alias PremiereEcoute.Wrapped.Services.ResolveRooms
   alias PremiereEcoute.Wrapped.Services.TrackUsage
   alias PremiereEcoute.Wrapped.StreamerYear
+  alias PremiereEcoute.Wrapped.Usage
 
   defdelegate year?(year), to: Recap
   defdelegate version(), to: Recap
@@ -69,4 +70,6 @@ defmodule PremiereEcoute.Wrapped do
 
   defdelegate viewed(recap, render \\ nil), to: TrackUsage
   defdelegate shared(recap, render \\ nil), to: TrackUsage
+  defdelegate card_seen(user, play, index, cards, attrs), to: TrackUsage
+  defdelegate usage(year), to: Usage, as: :of_year
 end

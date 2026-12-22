@@ -1,5 +1,6 @@
 import { animate } from "motion";
 import { Sound, mute, unlock } from "../../sound";
+import { seen } from "../../usage";
 import { Background, palette } from "./background";
 import { enter } from "./cards";
 import { CARD_MS, HOLD_MS, SWIPE_PX, reducedMotion } from "./config";
@@ -131,6 +132,7 @@ export const WrappedPlayer = {
     this.stopAnimations();
     this.index = index;
     this.elapsed = 0;
+    seen(this, index);
     this.bars.forEach((bar, i) => (bar.style.transform = `scaleX(${i < index ? 1 : 0})`));
 
     if (previous !== card) this.leave(previous);

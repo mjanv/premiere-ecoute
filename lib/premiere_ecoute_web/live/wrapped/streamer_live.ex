@@ -27,7 +27,14 @@ defmodule PremiereEcouteWeb.Wrapped.StreamerLive do
       {:ok,
        socket
        |> assign(page_title: gettext("%{name}'s Premières Écoutes %{year}", name: streamer.username, year: year))
-       |> assign(year: year, data: data, playable: playable(data), cards: cards(data, Wrapped.avatar(streamer)), labels: labels())}
+       |> assign(
+         year: year,
+         streamer_id: streamer.id,
+         data: data,
+         playable: playable(data),
+         cards: cards(data, Wrapped.avatar(streamer)),
+         labels: labels()
+       )}
     else
       _ -> {:ok, push_navigate(socket, to: ~p"/")}
     end
@@ -38,8 +45,16 @@ defmodule PremiereEcouteWeb.Wrapped.StreamerLive do
   defp allowed?(%{user: %User{} = user}), do: FeatureFlag.enabled?(:streamer_wrapped, for: user)
   defp allowed?(_scope), do: false
 
-  # A click on a cover or a title: what it plays is looked up then (preview URLs expire)
+  # The waiting card comes before the first of the year: it is not part of the play
   @impl true
+  def handle_event("card", %{"play" => play, "index" => index}, %{assigns: %{cards: [_waiting | cards]} = assigns} = socket)
+      when is_integer(index) do
+    attrs = %{kind: :streamer, year: assigns.year, render: :pixel, streamer_id: assigns.streamer_id}
+    Wrapped.card_seen(assigns.current_scope.user, play, index - 1, Enum.map(cards, & &1.type), attrs)
+    {:noreply, socket}
+  end
+
+  # A click on a cover or a title: what it plays is looked up then (preview URLs expire)
   def handle_event("listen", %{"key" => key}, socket),
     do: {:reply, %{tracks: Wrapped.listen(Map.get(socket.assigns.playable, key, []))}, socket}
 

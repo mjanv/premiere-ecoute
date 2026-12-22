@@ -159,6 +159,12 @@ defmodule PremiereEcouteWeb.Wrapped.WrappedLive do
     {:noreply, socket}
   end
 
+  def handle_event("card", params, %{assigns: %{live_action: :own, recap: %{} = recap, cards: cards}} = socket) do
+    attrs = %{kind: :viewer, year: recap.year, render: socket.assigns.render.id}
+    Wrapped.card_seen(socket.assigns.current_scope.user, params["play"], params["index"], Enum.map(cards, & &1["type"]), attrs)
+    {:noreply, socket}
+  end
+
   def handle_event("shared", _params, %{assigns: %{live_action: :own, recap: %{} = recap}} = socket) do
     Wrapped.shared(recap, socket.assigns.render.id)
     {:noreply, socket}

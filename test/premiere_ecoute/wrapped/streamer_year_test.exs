@@ -52,8 +52,10 @@ defmodule PremiereEcoute.Wrapped.StreamerYearTest do
     end
 
     test "counts an album of one track as a single", %{streamer: streamer} do
-      listened(streamer, album_of(1, 1), ["8"], others: [{"viewer2", "6"}])
-      listened_single(streamer, 1, "9", others: [{"viewer3", "7"}])
+      # Apart in time: sessions of the same second come in no set order
+      [first, second] = for hour <- [20, 21], do: DateTime.new!(Date.new!(@year, 1, 1), Time.new!(hour, 0, 0))
+      listened(streamer, album_of(1, 1), ["8"], others: [{"viewer2", "6"}], voted_at: first)
+      listened_single(streamer, 1, "9", others: [{"viewer3", "7"}], voted_at: second)
 
       year = StreamerYear.build(streamer, @year)
 
