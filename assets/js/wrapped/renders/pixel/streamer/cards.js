@@ -1,19 +1,26 @@
-import { PALETTES, backdrop, brand, chars, chunky, clamp, cover, coverPalette, disc, score, skyline, span, stepped } from "../kit";
+import { PALETTES, backdrop, brand, chars, chunky, cover, coverPalette, disc, score, span, stepped } from "../kit";
+import { loud, stacked } from "./loud";
+import { qr } from "./qr";
+import { sky } from "./sky";
 
 // The cards of the Wrapped of a streamer: wide posters as big as the window, drawn in a frame 320 pixels of the
 // grid wide and at least 170 high, centred in a wider window. Headings hold the top, the foot the bottom, and the body of a card is laid out for 180 rows
 // then moved by `middle` to the middle of the height the window gives. Each scene draws one
 // frame from the seconds since its card came up: `draw(screen, card, seconds, context)`, and says how long it
-// lasts with `duration`. The hook writes the foot of every card, 10 pixels from the bottom.
+// lasts with `duration`. A card with `steps` is uncovered click after click: `context.step` counts them and
+// `context.since` the seconds since the last one. It names what can be listened to on it, covers and titles, with `context.clickable`, giving the area to click. The hook writes the foot of every card, 10 pixels from the bottom.
 
 export const COLS = 320;
 export const ROWS = 170;
 
 // How far the body of a card moves down from where it sits on a card 180 rows high. Never up: on a shorter
-// card it would run into the headings (the counts of the months over their covers).
+// card it would run into the headings.
 const middle = (s) => Math.max(0, Math.round((s.h - 180) / 2));
 
-const QUARTERS = [PALETTES.mint, PALETTES.sea, PALETTES.ember, PALETTES.plum];
+// Long after anything that moves on arrival
+const SETTLED = 60;
+
+const MONTHS = [PALETTES.mint, PALETTES.sea, PALETTES.ember, PALETTES.plum];
 
 const small = (pal, extra = {}) => ({ size: 3.8, mono: true, upper: true, spacing: 0.2, color: pal.hot, alpha: 0.72, ...extra });
 const heading = (s, text, pal, t) => s.front.type(text.slice(0, chars(t, 0.1, 40)), 10, 12, { size: 10, weight: 700, color: pal.hot });
@@ -28,7 +35,7 @@ function sharpen(s, covers, url, x, y, size, since, pal) {
 }
 
 // The colours of a cover: its average for the ground, its most vivid part for the light. The fallback until it loads.
-function tinted(covers, url, fallback) {
+export function tinted(covers, url, fallback) {
   const level = covers.level(url, 4);
   if (!level) return fallback;
 
@@ -41,22 +48,36 @@ function tinted(covers, url, fallback) {
   return coverPalette([hex(average), hex(cells.reduce((best, c) => (vivid(c) > vivid(best) ? c : best)))], fallback);
 }
 
-// --- The year: the streamer, the year in chunky letters, the four figures over a skyline ------------------
+// The ribbons behind the first cards, in the orange of the dither cards demo
+const ribbonColors = (pal) => ({ paper: pal.bg, ink: [240, 74, 0], alt: [255, 154, 61] });
 
-const hero = {
-  duration: 6,
-  draw(s, card, t, { labels, year }) {
+// --- Before the year: what the chat sees while the streamer gets ready. It waits to be moved on. ---------------
+
+const waiting = {
+  duration: Infinity,
+  draw(s, card, t, { year }) {
     const pal = PALETTES.plum;
     backdrop(s, pal);
-    s.back.glow(80, 140, 150, [pal.a, pal.dim], { alpha: 0.8 });
+    sky(s, t, { low: pal.b, high: pal.hot });
+    // The year alone, in the middle: its letters are 7 cells of 5 high
+    chunky(s, String(year), 160, Math.round((s.h - 35) / 2), 5, { face: pal.hot, side: pal.b, edge: [255, 255, 255], depth: 3, align: "center" });
+  },
+};
+
+// --- The year: the streamer, the year in chunky letters, the four figures beside the ribbons --------------------
+
+const hero = {
+  duration: 7,
+  draw(s, card, t, { labels, year, ribbons }) {
+    const pal = PALETTES.ember;
+    const dy = middle(s);
+    backdrop(s, pal);
+    ribbons.paint(s, 196, 14, 114, 60 + dy, t, ribbonColors(pal));
 
     brand(s, 10, 10, 4.8, " Wrapped");
     s.front.type(labels.tagline, 10, 32, small(pal));
     s.front.block(card.streamer, 10, 39, 176, { size: 16, weight: 700, lines: 1, color: pal.hot, shown: chars(t, 0.2, 24) });
     if (t >= 0.5) chunky(s, String(year), 10, s.h - 71, 7, { face: pal.hot, side: pal.b, edge: [255, 255, 255], depth: 4 });
-
-    const dy = middle(s);
-    skyline(s, 196, 14, 114, 60 + dy, t, 0.55, pal, 3);
 
     const rise = stepped(span(t, 1, 2.6), 14);
     card.figures.forEach(({ value, label }, index) => {
@@ -69,53 +90,86 @@ const hero = {
   },
 };
 
-// --- Three months: each one its covers as a mosaic, and the album the chat liked best ----------------------
+// --- One month: its calendar with each cover on the day it was listened to, and the favourite of the chat -------
 
-const quarter = {
-  duration: 8,
-  draw(s, card, t, { labels, covers }) {
-    const pal = QUARTERS[card.slot % QUARTERS.length];
+// The initials of the weekdays, Monday first, in the language of the page (5 January 2026 is a Monday)
+const weekdays = (locale) => {
+  const format = new Intl.DateTimeFormat(locale || "en", { weekday: "narrow" });
+  return [0, 1, 2, 3, 4, 5, 6].map((day) => format.format(new Date(2026, 0, 5 + day)));
+};
+
+const month = {
+  duration: 7,
+  draw(s, card, t, { labels, covers, locale, clickable }) {
+    const fallback = MONTHS[card.slot % MONTHS.length];
+    const best = card.best;
+    const pal = best ? tinted(covers, best.cover_url, fallback) : fallback;
     const dy = middle(s);
     backdrop(s, pal);
+    s.back.glow(45, 85 + dy, 110, [pal.a, pal.dim], { alpha: 0.6 });
 
-    card.months.forEach((month, index) => {
-      const x = 10 + index * 102;
-      const since = t - index * 0.5;
-      if (index > 0) for (let y = 12; y < s.h - 18; y += 2) s.px(x - 3, y, pal.dim);
+    s.front.type(card.name.slice(0, chars(t, 0.1, 30)), 10, 12, { size: 15, weight: 700, color: pal.hot, max: 100 });
+    s.front.type(card.albums, 10, 31, small(pal, { max: 100 }));
 
-      s.front.type(month.name, x, 12, { size: 10, weight: 700, color: pal.hot, max: 64 });
-      if (since >= 0.3)
-        chunky(s, String(month.count), x + 96, 12, 2, { face: month.count ? pal.hot : pal.dim, side: month.count ? pal.b : pal.bg, depth: 2, align: "right" });
+    // The favourite, on the left
+    if (best && t >= 0.4) {
+      s.front.type(labels.favourite, 10, 43 + dy, small(pal, { alpha: 1 }));
+      sharpen(s, covers, best.cover_url, 10, 49 + dy, 66, t - 0.5, pal);
+      clickable(best.play, 10, 49 + dy, 66);
+      s.front.block(best.name, 10, 119 + dy, 100, { size: 6.6, weight: 700, lines: 1, color: pal.hot, shown: chars(t, 1) });
+      if (best.artist) s.front.type(best.artist, 10, 128 + dy, small(pal, { max: 100 }));
+      if (t >= 1.6) chunky(s, score(best.score * stepped(span(t, 1.6, 2.4), 10)), 10, 136 + dy, 2, { face: pal.hot, side: pal.dim, depth: 2 });
+    }
 
-      const top = 32 + dy;
-      const room = 76;
-      if (month.count === 0) {
-        s.dither(x, top, 96, room, null, pal.dim, 0.35);
-        s.front.type(labels.no_session, x + 48, top + room / 2 - 2, small(pal, { align: "center" }));
-        return;
-      }
+    // The calendar, on the right: the biggest square days the rows of the month leave room for
+    const gap = 2;
+    const rows = Math.ceil((card.offset + card.length) / 7);
+    const size = Math.min(25, Math.floor((s.h - 40 - gap * (rows - 1)) / rows));
+    const left = 310 - (7 * size + 6 * gap);
+    const top = 21 + Math.max(0, Math.round((s.h - 40 - (rows * (size + gap) - gap)) / 2));
+    const at = (day) => {
+      const index = card.offset + day - 1;
+      return [left + (index % 7) * (size + gap), top + Math.floor(index / 7) * (size + gap)];
+    };
 
-      // As many columns as make the covers the biggest, in the room the month has
-      const gap = 2;
-      const urls = month.covers;
-      const fit = (columns) => {
-        const rows = Math.ceil(urls.length / columns);
-        return Math.min(Math.floor((96 - gap * (columns - 1)) / columns), Math.floor((room - gap * (rows - 1)) / rows));
-      };
-      const columns = [1, 2, 3, 4].reduce((best, columns) => (fit(columns) > fit(best) ? columns : best), 1);
-      const size = fit(columns);
-      const left = Math.round(x + 48 - (columns * size + gap * (columns - 1)) / 2);
-      urls.forEach((url, i) => {
-        sharpen(s, covers, url, left + (i % columns) * (size + gap), top + Math.floor(i / columns) * (size + gap), size, since - 0.4 - i * (0.72 / urls.length), pal);
-      });
+    weekdays(locale).forEach((initial, i) => s.front.type(initial, left + i * (size + gap) + size / 2, top - 8, small(pal, { align: "center", alpha: 0.5 })));
 
-      const best = month.best;
-      if (!best || since < 1.6) return;
-      s.front.type(labels.favourite, x, 116 + dy, small(pal));
-      s.front.block(best.name, x, 122 + dy, 96, { size: 6.4, weight: 700, lines: 1, color: pal.hot, shown: chars(since, 1.6) });
-      if (best.artist) s.front.type(best.artist, x, 130.5 + dy, small(pal, { max: 96 }));
-      if (since >= 2) chunky(s, score(best.score), x, 140 + dy, 2, { face: pal.hot, side: pal.dim, depth: 2 });
+    const listened = new Set(card.sessions.map((session) => session.day));
+    for (let day = 1; day <= card.length; day++) {
+      const [x, y] = at(day);
+      // Solid, so that the spectrum of the music passes behind the calendar
+      s.rect(x, y, size, size, pal.bg);
+      if (listened.has(day)) continue;
+      s.dither(x, y, size, size, null, pal.dim, 0.25);
+      s.front.type(String(day), x + 2, y + 2, { size: 4, mono: true, color: pal.hot, alpha: 0.4 });
+    }
+
+    // The days fill up in the order of the month; several albums of a day share its square
+    const every = Math.min(0.14, 2 / card.sessions.length);
+    card.sessions.forEach((session, index) => {
+      const same = card.sessions.filter((other) => other.day === session.day);
+      const rank = same.indexOf(session);
+      const [x, y] = at(session.day);
+      // Alone, the whole square; two on its diagonal; more in a grid of two or three columns
+      const columns = Math.ceil(Math.sqrt(Math.max(same.length, 1)));
+      const part = Math.floor((size - columns + 1) / columns);
+      const cell = same.length === 2 ? rank * 3 : rank;
+      const px = x + (cell % columns) * (part + 1);
+      const py = y + Math.floor(cell / columns) * (part + 1);
+      const since = t - 0.6 - index * every;
+
+      sharpen(s, covers, session.cover_url, px, py, part, since, pal);
+      clickable(session.play, px, py, part);
     });
+
+    // A frame around the day of the favourite
+    if (best && t >= 1.6) {
+      const [x, y] = at(best.day);
+      s.rect(x - 1, y - 1, size + 2, 1, pal.hot);
+      s.rect(x - 1, y + size, size + 2, 1, pal.hot);
+      s.rect(x - 1, y - 1, 1, size + 2, pal.hot);
+      s.rect(x + size, y - 1, 1, size + 2, pal.hot);
+    }
   },
 };
 
@@ -123,7 +177,7 @@ const quarter = {
 
 const attendance = {
   duration: 7,
-  draw(s, card, t, { labels, covers }) {
+  draw(s, card, t, { labels, covers, clickable }) {
     const pal = PALETTES.sea;
     backdrop(s, pal);
     s.back.glow(160, 130 + middle(s), 150, [pal.a, pal.dim], { alpha: 0.6 });
@@ -144,6 +198,7 @@ const attendance = {
       const since = t - 0.6 - (2 - rank) * 0.5;
 
       sharpen(s, covers, session.cover_url, x, y, size, since, pal);
+      clickable(session.play, x, y, size);
       s.rect(x, y + size - 11, 11, 11, pal.hot);
       s.front.type(String(rank + 1), x + 5.5, y + size - 9.2, { size: 7, weight: 700, color: pal.bg, align: "center" });
       if (since < 0.8) return;
@@ -160,13 +215,13 @@ const attendance = {
 
 const runs = {
   duration: 9,
-  draw(s, card, t, { labels, covers }) {
+  draw(s, card, t, { labels, covers, clickable }) {
     const pal = PALETTES.plum;
     const dy = middle(s);
     backdrop(s, pal);
     heading(s, labels.runs, pal, t);
 
-    // Columns of the same width as the months, centred whatever their number
+    // Three columns, centred whatever their number
     const left = Math.round((320 - (card.runs.length * 102 - 6)) / 2);
     card.runs.forEach((run, index) => {
       const x = left + index * 102;
@@ -176,6 +231,7 @@ const runs = {
       if (since < 0) return;
 
       sharpen(s, covers, run.cover_url, x, top, 36, since, pal);
+      clickable(run.play, x, top, 36);
       const below = s.front.block(run.name, x + 42, top, 54, { size: 6, weight: 700, lines: 2, color: pal.hot, shown: chars(since, 0.4) });
       if (run.artist) s.front.type(run.artist, x + 42, below + 2, small(pal, { max: 54 }));
 
@@ -184,6 +240,7 @@ const runs = {
         const at = since - 1 - i * 0.4;
         if (at < 0) return;
         const y = top + 44 + i * 12;
+        clickable(track.play, x, y - 2.5, 96, 11);
         s.front.rect(x, y - 3, 96, 0.3, pal.hot, 0.25);
         s.front.type(String(track.number).padStart(2, "0"), x, y + 1, { size: 4.2, mono: true, weight: 700, color: pal.b });
         s.front.type(track.name, x + 11, y, { size: 5.4, weight: 700, color: pal.hot, max: 64 });
@@ -202,22 +259,39 @@ const runs = {
 
 const best = (title, record) => ({
   duration: 7,
-  draw(s, card, t, { labels, covers, streamer }) {
+  draw(s, card, t, { labels, covers, streamer, clickable, step, since }) {
     const session = card.session;
     const pal = tinted(covers, session.cover_url, PALETTES.ember);
     const dy = middle(s);
     backdrop(s, pal);
     s.back.glow(65, 90 + dy, 110, [pal.a, pal.dim], { alpha: 0.75 });
 
-    if (record) disc(s, covers, session.cover_url, 65, 90 + dy, 55, t < 0.3 ? 0 : turn(t), { pal, hole: 2 });
-    else sharpen(s, covers, session.cover_url, 10, 35 + dy, 110, t - 0.3, pal);
+    // Kept secret until the click: the cover in a few large blocks, and no name
+    if (card.hidden && step === 0) {
+      cover(s, covers, session.cover_url, 10, 35 + dy, 110, { res: 6, pal });
+      s.front.type(labels[title], 132, 24 + dy, small(pal, { alpha: 1 }));
+      chunky(s, "?", 205, 62 + dy, 9, { face: pal.hot, side: pal.b, edge: [255, 255, 255], depth: 3, align: "center" });
+      return;
+    }
+    // Its timings start at the click that uncovers it
+    const at = card.hidden ? since : t;
+
+    if (record) {
+      disc(s, covers, session.cover_url, 65, 90 + dy, 55, at < 0.3 ? 0 : turn(at), { pal, hole: 2 });
+      clickable(session.play, 10, 35 + dy, 110);
+    } else {
+      sharpen(s, covers, session.cover_url, 10, 35 + dy, 110, at - 0.3, pal);
+      clickable(session.play, 10, 35 + dy, 110);
+    }
 
     // The column right of the cover: the title on top, then the two scores side by side
     const x = 132;
     const width = 178;
     s.front.type(labels[title], x, 24 + dy, small(pal, { alpha: 1 }));
-    if (t < 1) return;
-    const y = s.front.block(session.name, x, 32 + dy, width, { size: 13, weight: 700, lines: 2, leading: 1, color: pal.hot, shown: chars(t, 1) });
+    if (at < 1) return;
+    const y = s.front.block(session.name, x, 32 + dy, width, { size: 13, weight: 700, lines: 2, leading: 1, color: pal.hot, shown: chars(at, 1) });
+    // A single plays from its title too
+    if (record) clickable(session.play, x, 32 + dy, width, y - 32 - dy);
     if (session.artist) s.front.type(session.artist, x, y + 3, { size: 5.2, mono: true, upper: true, spacing: 0.2, color: pal.hot, alpha: 0.8, max: width });
 
     // The two scores one above the other, each under its legend: the chat's on the left, the streamer's on the
@@ -228,8 +302,8 @@ const best = (title, record) => ({
       { value: session.streamer, label: streamer || "", from: 2.8, face: pal.b, side: pal.dim, top: 112 },
     ];
     scores.forEach(({ value, label, from, face, side, top }, index) => {
-      if (value == null || t < from) return;
-      const text = score(value * stepped(span(t, from, from + 1), 10));
+      if (value == null || at < from) return;
+      const text = score(value * stepped(span(at, from, from + 1), 10));
       // The streamer's ends at the right of the column, laid out from its final width so it does not move as it counts up
       const left = index === 0 ? x : x + width - (score(value).length * 6 - 1) * scale;
       s.front.type(label, left, top + dy, small(pal, { alpha: 0.85, max: x + width - left }));
@@ -241,35 +315,116 @@ const best = (title, record) => ({
 // --- The ten best albums or singles, in two columns ------------------------------------------------------------
 
 const top = (title, record) => ({
-  duration: 9,
-  draw(s, card, t, { labels, covers }) {
+  duration: 4,
+  draw(s, card, t, { labels, covers, clickable, step, since: stepped }) {
     const pal = record ? PALETTES.mint : PALETTES.ember;
     backdrop(s, pal);
     heading(s, labels[title], pal, t);
 
+    const count = card.sessions.length;
     card.sessions.forEach((session, index) => {
       const x = 10 + Math.floor(index / 5) * 155;
       const y = 30 + middle(s) + (index % 5) * 26;
-      const since = t - 0.4 - index * 0.25;
-      if (since < 0) return;
+      // One place more at each click, from the last; the first is for the next card
+      const shown = index > 0 && index >= count - 1 - step;
+      const since = index === count - 1 - step ? stepped : SETTLED;
 
       s.front.type(String(index + 1).padStart(2, "0"), x, y + 6, { size: 5, mono: true, weight: 700, color: pal.hot, alpha: 0.6 });
-      if (record) disc(s, covers, session.cover_url, x + 24, y + 11, 11, turn(t) + index, { pal, hole: 1 });
-      else sharpen(s, covers, session.cover_url, x + 13, y, 22, since, pal);
+      if (index % 5) s.front.rect(x + 40, y - 2.5, 105, 0.3, pal.hot, 0.25);
+      if (!shown) {
+        s.dither(x + 13, y, 22, 22, null, pal.dim, 0.5);
+        s.front.type("?", x + 40, y + 6, { size: 9, weight: 700, color: pal.hot, alpha: 0.35 });
+        return;
+      }
+
+      if (record) {
+        disc(s, covers, session.cover_url, x + 24, y + 11, 11, turn(t) + index, { pal, hole: 1 });
+        clickable(session.play, x + 13, y, 132, 22);
+      } else {
+        sharpen(s, covers, session.cover_url, x + 13, y, 22, since, pal);
+        clickable(session.play, x + 13, y, 22);
+      }
 
       s.front.block(session.name, x + 40, y + 3, 82, { size: 6.2, weight: 700, lines: 1, color: pal.hot, shown: chars(since, 0.1) });
       if (session.artist) s.front.type(session.artist, x + 40, y + 11.5, small(pal, { max: 82 }));
-      s.front.type(score(session.score), x + 145, y + 5, { size: 9, weight: 700, color: index ? pal.b : pal.hot, align: "right" });
-      if (index % 5) s.front.rect(x + 40, y - 2.5, 105, 0.3, pal.hot, 0.25);
+      s.front.type(score(session.score), x + 145, y + 5, { size: 9, weight: 700, color: pal.b, align: "right" });
     });
   },
 });
 
-// --- Every cover of the year, in order: albums square, singles as records ---------------------------------------
+// --- Where the chat and the streamer parted: three albums, both scores; and the one they agreed on most ---------
+
+const versus = {
+  duration: 10,
+  draw(s, card, t, { labels, covers, streamer, clickable }) {
+    const pal = PALETTES.sea;
+    const dy = middle(s);
+    backdrop(s, pal);
+    s.front.type(card.title.slice(0, chars(t, 0.1, 40)), 10, 12, { size: 10, weight: 700, color: pal.hot, max: 300 });
+
+    const left = Math.round((320 - (card.apart.length * 102 - 6)) / 2);
+    const scores = (session, x, y, scale) => {
+      [
+        [labels.chat, session.score, pal.hot],
+        [streamer, session.streamer, pal.b],
+      ].forEach(([label, value, face], i) => {
+        s.front.type(label, x + i * 50, y, small(pal, { max: 46 }));
+        chunky(s, score(value), x + i * 50, y + 6, scale, { face, side: pal.dim, depth: 2 });
+      });
+    };
+
+    card.apart.forEach((session, index) => {
+      const x = left + index * 102;
+      const since = t - 0.5 - index * 0.6;
+      if (since < 0) return;
+
+      sharpen(s, covers, session.cover_url, x, 30 + dy, 44, since, pal);
+      clickable(session.play, x, 30 + dy, 44);
+      s.front.block(session.name, x, 78 + dy, 96, { size: 6.4, weight: 700, lines: 1, color: pal.hot, shown: chars(since, 0.2) });
+      if (session.artist) s.front.type(session.artist, x, 86.5 + dy, small(pal, { max: 96 }));
+      if (since >= 1) scores(session, x, 97 + dy, 2);
+    });
+
+    const together = card.together;
+    if (!together || t < 3) return;
+    for (let x = 10; x < 310; x += 2) s.px(x, 125 + dy, pal.dim);
+    sharpen(s, covers, together.cover_url, 10, 131 + dy, 26, t - 3, pal);
+    clickable(together.play, 10, 131 + dy, 26);
+    s.front.type(labels.together, 42, 133 + dy, small(pal, { alpha: 1 }));
+    s.front.block(together.name, 42, 141 + dy, 150, { size: 7, weight: 700, lines: 1, color: pal.hot });
+    if (together.artist) s.front.type(together.artist, 42, 150 + dy, small(pal, { max: 150 }));
+    scores(together, 214, 133 + dy, 2);
+  },
+};
+
+// --- The track of the year: the one the chat rated best, playing as it comes up --------------------------------
+
+const track = {
+  duration: 9,
+  draw(s, card, t, { labels, covers, clickable }) {
+    const session = card.session;
+    const pal = tinted(covers, session.cover_url, PALETTES.plum);
+    const dy = middle(s);
+    backdrop(s, pal);
+    s.back.glow(65, 90 + dy, 110, [pal.a, pal.dim], { alpha: 0.75 });
+    sharpen(s, covers, session.cover_url, 10, 35 + dy, 110, t - 0.3, pal);
+    clickable(card.play, 10, 35 + dy, 110);
+
+    s.front.type(labels.track_of_year, 132, 35 + dy, small(pal, { alpha: 1 }));
+    const y = s.front.block(card.name, 132, 44 + dy, 178, { size: 14, weight: 700, lines: 2, leading: 1, color: pal.hot, shown: chars(t, 0.8) });
+    const from = [session.artist, session.name].filter(Boolean).join(" · ");
+    s.front.type(from, 132, y + 4, { size: 5.2, mono: true, upper: true, spacing: 0.2, color: pal.hot, alpha: 0.8, max: 178 });
+    if (t < 1.6) return;
+    s.front.type(labels.chat, 132, 102 + dy, small(pal, { alpha: 0.85 }));
+    chunky(s, score(card.score * stepped(span(t, 1.6, 2.6), 10)), 132, 109 + dy, 6, { face: pal.hot, side: pal.b, edge: [255, 255, 255], depth: 3 });
+  },
+};
+
+// --- Every cover of the year, in order ---------------------------------------
 
 const wall = {
   duration: 10,
-  draw(s, card, t, { labels, covers }) {
+  draw(s, card, t, { labels, covers, clickable }) {
     const pal = PALETTES.plum;
     const n = card.covers.length;
     const area = { w: 300, h: s.h - 48 };
@@ -285,20 +440,55 @@ const wall = {
 
     backdrop(s, pal);
     heading(s, labels.covers, pal, t);
-    card.covers.forEach(({ cover_url, single }, index) => {
+    card.covers.forEach(({ cover_url, play }, index) => {
       const x = left + (index % per) * (cell + 1);
       const y = top + Math.floor(index / per) * (cell + 1);
       const since = t - 0.4 - index * every;
       if (since < 0) return s.dither(x, y, cell, cell, null, pal.dim, 0.4);
-      if (single) disc(s, covers, cover_url, x + cell / 2 - 0.5, y + cell / 2 - 0.5, cell / 2, 0, { pal, hole: clamp(cell / 16, 0.5, 1.5), label: 0.8 });
-      else sharpen(s, covers, cover_url, x, y, cell, since, pal);
+      sharpen(s, covers, cover_url, x, y, cell, since, pal);
+      clickable(play, x, y, cell);
     });
   },
 };
 
+// --- The end: see you next year, under the same sky as the waiting card ----------------------------------------
+
+const outro = {
+  duration: 6,
+  draw(s, card, t) {
+    const pal = PALETTES.plum;
+    backdrop(s, pal);
+    sky(s, t, { low: pal.b, high: pal.hot });
+    loud(s, card.words, Math.round(s.h / 2));
+  },
+};
+
+// --- Then where the chat finds their own: a code to scan and the address to type --------------------------------
+
+const yours = {
+  duration: 15,
+  draw(s, card, t, { labels, teasing }) {
+    const pal = PALETTES.plum;
+    const middleOfCard = Math.round(s.h / 2);
+    backdrop(s, pal);
+    sky(s, t, { low: pal.b, high: pal.hot });
+    // Announced first, on its own
+    if (teasing) return loud(s, card.teaser, middleOfCard);
+
+    stacked(s, labels.yours, 10, 158);
+    const { top, side } = qr(s, card.url, 244, middleOfCard - 6, pal.bg);
+    s.front.type(card.address, 244, top + side + 5, { size: 7, weight: 700, color: pal.hot, align: "center", max: 140 });
+  },
+};
+
 const scenes = {
+  versus,
+  track,
+  outro,
+  yours,
+  waiting,
   hero,
-  quarter,
+  month,
   attendance,
   runs,
   album: best("album_of_year", false),

@@ -40,6 +40,9 @@ defmodule PremiereEcoute.Wrapped do
 
   defdelegate previews(cards), to: ResolvePreviews
 
+  @doc "Tracks a viewer asked to hear, with their preview URL"
+  defdelegate listen(tracks), to: ResolvePreviews
+
   defdelegate streamer_year(streamer, year), to: StreamerYear, as: :build
 
   @doc "Whether the cards move on by themselves, from the `:autoplay` option of the Wrapped config (on by default)."

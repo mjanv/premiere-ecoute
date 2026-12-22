@@ -14,14 +14,7 @@ defmodule PremiereEcoute.Wrapped.Services.ResolvePreviews do
 
     if sound?() do
       # Every track of every card at once, then back to its card
-      urls =
-        tracks
-        |> List.flatten()
-        |> Task.async_stream(&preview/1, timeout: 5_000, on_timeout: :kill_task)
-        |> Enum.map(fn
-          {:ok, url} -> url
-          _ -> nil
-        end)
+      urls = tracks |> List.flatten() |> lookup()
 
       tracks
       |> Enum.map_reduce(urls, &Enum.split(&2, length(&1)))
@@ -30,6 +23,24 @@ defmodule PremiereEcoute.Wrapped.Services.ResolvePreviews do
     else
       Enum.map(tracks, fn _ -> [] end)
     end
+  end
+
+  @doc "Gives the tracks a viewer asked to hear their preview URL, in order, whether or not sound plays behind the cards; a track without preview is left out."
+  @spec listen([%{:artist => String.t(), :name => String.t(), optional(atom()) => any()}]) :: [map()]
+  def listen(tracks) do
+    urls = tracks |> Enum.map(&%{"artist" => &1.artist, "name" => &1.name}) |> lookup()
+
+    for {track, url} <- Enum.zip(tracks, urls), url, do: Map.put(track, :url, url)
+  end
+
+  # One URL or nil for each track, in order
+  defp lookup(tracks) do
+    tracks
+    |> Task.async_stream(&preview/1, timeout: 5_000, on_timeout: :kill_task)
+    |> Enum.map(fn
+      {:ok, url} -> url
+      _ -> nil
+    end)
   end
 
   defp tracks(%{"previews" => tracks}) when is_list(tracks), do: tracks

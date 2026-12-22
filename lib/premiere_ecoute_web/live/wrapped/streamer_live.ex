@@ -15,8 +15,8 @@ defmodule PremiereEcouteWeb.Wrapped.StreamerLive do
   alias PremiereEcoute.Accounts.User
   alias PremiereEcoute.Wrapped
 
-  # Covers shown in the mosaic of a month: the busiest month in production so far had 12 album sessions
-  @mosaic 12
+  # Played on the closing card
+  @outro_track %{artist: "Justice", number: 1, name: "Starting From Zero (feat. Michael McDonald)"}
 
   @impl true
   def mount(%{"year" => year, "username" => username}, _session, socket) do
@@ -29,7 +29,7 @@ defmodule PremiereEcouteWeb.Wrapped.StreamerLive do
       {:ok,
        socket
        |> assign(page_title: gettext("%{name}'s Premières Écoutes %{year}", name: streamer.username, year: year))
-       |> assign(year: year, data: data, cards: cards(data), labels: labels())}
+       |> assign(year: year, data: data, playable: playable(data), cards: cards(data), labels: labels())}
     else
       _ -> {:ok, push_navigate(socket, to: ~p"/")}
     end
@@ -38,6 +38,11 @@ defmodule PremiereEcouteWeb.Wrapped.StreamerLive do
   defp allowed?(%{user: %User{role: :admin}}, _streamer), do: true
   defp allowed?(%{user: %User{id: id}}, %User{id: id}), do: true
   defp allowed?(_scope, _streamer), do: false
+
+  # A click on a cover or a title: what it plays is looked up then (preview URLs expire)
+  @impl true
+  def handle_event("listen", %{"key" => key}, socket),
+    do: {:reply, %{tracks: Wrapped.listen(Map.get(socket.assigns.playable, key, []))}, socket}
 
   @impl true
   def render(assigns) do
@@ -48,6 +53,7 @@ defmodule PremiereEcouteWeb.Wrapped.StreamerLive do
       phx-hook="WrappedStreamer"
       phx-update="ignore"
       data-year={@year}
+      data-locale={Gettext.get_locale(PremiereEcoute.Gettext)}
       data-autoplay={to_string(Wrapped.autoplay?())}
       data-cards={Jason.encode!(@cards)}
       data-labels={Jason.encode!(@labels)}
@@ -58,11 +64,36 @@ defmodule PremiereEcouteWeb.Wrapped.StreamerLive do
         <button type="button" class="wrapped-streamer-tap" data-step="1" aria-label={gettext("Next")}></button>
       </div>
 
+      <button type="button" class="wrapped-streamer-start" data-start hidden>{gettext("Start")}</button>
+
+      <div class="wrapped-streamer-player" data-player hidden>
+        <b data-number></b>
+        <p aria-live="polite">
+          <strong data-title></strong>
+          <span data-artist></span>
+        </p>
+        <button type="button" data-skip="-1" aria-label={gettext("Previous track")} title={gettext("Previous track")}>
+          <.icon name="hero-backward-solid" class="size-5" />
+        </button>
+        <button type="button" data-skip="1" aria-label={gettext("Next track")} title={gettext("Next track")}>
+          <.icon name="hero-forward-solid" class="size-5" />
+        </button>
+        <button type="button" data-stop aria-label={gettext("Stop")} title={gettext("Stop")}>
+          <.icon name="hero-stop-solid" class="size-5" />
+        </button>
+      </div>
+
       <nav class="wrapped-streamer-controls">
-        <button type="button" data-step="-1">{gettext("Previous")}</button>
+        <button type="button" data-step="-1" aria-label={gettext("Previous")} title={gettext("Previous")}>
+          <.icon name="hero-chevron-left" class="size-4" />
+        </button>
         <span data-page></span>
-        <button type="button" data-step="1">{gettext("Next")}</button>
-        <.link navigate={~p"/home"}>{gettext("Close")}</.link>
+        <button type="button" data-step="1" aria-label={gettext("Next")} title={gettext("Next")}>
+          <.icon name="hero-chevron-right" class="size-4" />
+        </button>
+        <.link navigate={~p"/home"} aria-label={gettext("Close")} title={gettext("Close")}>
+          <.icon name="hero-x-mark" class="size-4" />
+        </.link>
       </nav>
 
       <ol class="sr-only">
@@ -72,22 +103,73 @@ defmodule PremiereEcouteWeb.Wrapped.StreamerLive do
     """
   end
 
-  # The cards in play order, each with what it draws: covers through the image proxy, plurals and dates resolved here
+  # The cards in play order, each with what it draws: covers through the image proxy, plurals and dates resolved here.
+  # A list of the best counts down to its second place: the card after it reveals the first.
   defp cards(data) do
     [
+      %{type: :waiting, streamer: data.streamer},
       %{type: :hero, streamer: data.streamer, figures: figures(data.totals)}
-      | quarters(data.months) ++
+      | months(data) ++
           [
             data.attendance != [] && %{type: :attendance, sessions: Enum.map(data.attendance, &entry/1)},
-            data.albums != [] && %{type: :album, session: entry(hd(data.albums))},
-            length(data.albums) > 1 && %{type: :albums, sessions: Enum.map(data.albums, &entry/1)},
+            countdown(:albums, data.albums),
+            data.albums != [] &&
+              %{type: :album, session: entry(hd(data.albums)), hidden: true, steps: 2, autoplay: play_key(hd(data.albums))},
+            data.versus.apart != [] && versus(data),
             data.runs != [] && %{type: :runs, runs: Enum.map(data.runs, &run/1)},
+            data.top_track && top_track(data.top_track),
+            countdown(:singles, data.singles),
             data.singles != [] && %{type: :single, session: entry(hd(data.singles))},
-            length(data.singles) > 1 && %{type: :singles, sessions: Enum.map(data.singles, &entry/1)},
-            data.sessions != [] && %{type: :wall, covers: wall(data.sessions)}
+            data.totals.albums > 0 && %{type: :wall, covers: wall(data.sessions)},
+            outro(data.year),
+            yours(data.year)
           ]
     ]
     |> Enum.filter(& &1)
+  end
+
+  # One click for each place, from the last to the second
+  defp countdown(type, sessions) when length(sessions) > 1,
+    do: %{type: type, sessions: Enum.map(sessions, &entry/1), steps: length(sessions) - 1}
+
+  defp countdown(_type, _sessions), do: nil
+
+  defp versus(%{streamer: streamer, versus: %{apart: apart, together: together}}) do
+    %{
+      type: :versus,
+      title: gettext("The chat against %{name}", name: streamer),
+      apart: Enum.map(apart, &entry/1),
+      together: together && entry(together)
+    }
+  end
+
+  defp top_track(%{session: session, number: number, name: name, score: score}) do
+    key = track_key(session, %{number: number})
+
+    %{
+      type: :track,
+      session: entry(session),
+      name: name,
+      score: score,
+      play: key,
+      cover_url: proxy_url(session.cover_url),
+      autoplay: key
+    }
+  end
+
+  # The end: see you next year, then where the chat finds their own Wrapped, the same music playing on
+  defp outro(year), do: %{type: :outro, words: gettext("See you in %{year}", year: year + 1), autoplay: "outro"}
+
+  defp yours(year) do
+    url = url(~p"/wrapped/#{year}")
+
+    %{
+      type: :yours,
+      teaser: gettext("And one last thing..."),
+      url: url,
+      address: String.replace(url, ~r{^https?://}, ""),
+      autoplay: "outro"
+    }
   end
 
   defp figures(totals) do
@@ -101,32 +183,37 @@ defmodule PremiereEcouteWeb.Wrapped.StreamerLive do
     ]
   end
 
-  # The months three by three, leaving out the quarters without any session
-  defp quarters(months) do
-    months
-    |> Enum.chunk_every(3)
-    |> Enum.reject(fn quarter -> Enum.all?(quarter, &(&1.albums == [])) end)
-    |> Enum.map(fn quarter ->
+  # One card for each month with an album session, laid out as its calendar. Weekdays count from Monday.
+  defp months(%{year: year, months: months}) do
+    for %{albums: [_ | _] = albums} = month <- months do
+      first = Date.new!(year, month.month, 1)
+      count = albums |> Enum.uniq_by(& &1.id) |> length()
+
       %{
-        type: :quarter,
-        months:
-          Enum.map(quarter, fn month ->
-            %{
-              name: month(month.month),
-              count: length(month.albums),
-              covers: month.albums |> Enum.take(@mosaic) |> Enum.map(&proxy_url(&1.cover_url)),
-              best: month.best && entry(month.best)
-            }
-          end)
+        type: :month,
+        name: month(month.month),
+        offset: Date.day_of_week(first) - 1,
+        length: Date.days_in_month(first),
+        albums: ngettext("%{count} album", "%{count} albums", count),
+        sessions: days(albums),
+        best: month.best && Map.put(entry(month.best), :day, month.best.date.day)
       }
-    end)
+    end
   end
 
-  # Each album and single once, in the order of their first session
+  # The albums of each day of a month: one played twice that day is there once
+  defp days(albums) do
+    albums
+    |> Enum.uniq_by(&{&1.date, &1.id})
+    |> Enum.map(&%{day: &1.date.day, cover_url: proxy_url(&1.cover_url), play: play_key(&1)})
+  end
+
+  # Each album once, in the order of their first session
   defp wall(sessions) do
     sessions
-    |> Enum.uniq_by(&{&1.kind, &1.id})
-    |> Enum.map(&%{cover_url: proxy_url(&1.cover_url), single: &1.kind == :single})
+    |> Enum.filter(&(&1.kind == :album))
+    |> Enum.uniq_by(& &1.id)
+    |> Enum.map(&%{cover_url: proxy_url(&1.cover_url), play: play_key(&1)})
   end
 
   # What a card shows of a session: the chat's score and the streamer's. The number of voters stays on the server.
@@ -136,21 +223,53 @@ defmodule PremiereEcouteWeb.Wrapped.StreamerLive do
       artist: session.artist,
       cover_url: proxy_url(session.cover_url),
       single: session.kind == :single,
+      play: play_key(session),
       score: session.chat,
       streamer: session.streamer,
       date: date(session.date)
     }
   end
 
+  # What can be listened to, by the key its cover or title is clicked with: the best tracks of an album,
+  # a single, or one track of a best run; and the track of the closing card
+  defp playable(%{best_tracks: albums, sessions: sessions, runs: runs, top_track: top}) do
+    singles =
+      for %{kind: :single, artist: artist} = session <- sessions, is_binary(artist), into: %{} do
+        {play_key(session), [%{artist: artist, number: nil, name: session.name}]}
+      end
+
+    tracks =
+      for %{session: %{artist: artist} = session, tracks: tracks} <- runs, is_binary(artist), track <- tracks, into: %{} do
+        {track_key(session, track), [%{artist: artist, number: track.number, name: track.name}]}
+      end
+
+    best =
+      case top do
+        %{session: %{artist: artist} = session} when is_binary(artist) ->
+          %{track_key(session, top) => [%{artist: artist, number: top.number, name: top.name}]}
+
+        _ ->
+          %{}
+      end
+
+    albums |> Map.merge(singles) |> Map.merge(tracks) |> Map.merge(best) |> Map.put("outro", [@outro_track])
+  end
+
+  defp play_key(%{kind: :album, id: {_, id}}), do: id
+  defp play_key(%{kind: :single, id: {record, id}}), do: "single-#{record |> Module.split() |> List.last()}-#{id}"
+
+  defp track_key(%{id: {_, album}}, %{number: number}), do: "track-#{album}-#{number}"
+
   # A best run: its album, as a card shows a session, and its tracks with the chat's scores
-  defp run(%{session: session, tracks: tracks, average: average}),
-    do: Map.merge(entry(session), %{tracks: tracks, average: average})
+  defp run(%{session: session, tracks: tracks, average: average}) do
+    tracks = Enum.map(tracks, &Map.put(&1, :play, track_key(session, &1)))
+    Map.merge(entry(session), %{tracks: tracks, average: average})
+  end
 
   defp labels do
     %{
       tagline: gettext("A year of Premières Écoutes"),
       favourite: gettext("Chat's favourite"),
-      no_session: gettext("No session"),
       attendance: gettext("The most attended sessions"),
       album_of_year: gettext("Album of the year"),
       albums: gettext("The 10 best albums"),
@@ -158,7 +277,10 @@ defmodule PremiereEcouteWeb.Wrapped.StreamerLive do
       single_of_year: gettext("Single of the year"),
       singles: gettext("The 10 best singles"),
       covers: gettext("Every cover, in order"),
-      chat: gettext("The chat")
+      chat: gettext("The chat"),
+      together: gettext("Most agreed"),
+      track_of_year: gettext("Track of the year"),
+      yours: gettext("Your own Wrapped")
     }
   end
 
@@ -169,11 +291,15 @@ defmodule PremiereEcouteWeb.Wrapped.StreamerLive do
       gettext("The most attended sessions") <> ": " <> Enum.map_join(data.attendance, ", ", &named/1),
       gettext("The 10 best albums") <> ": " <> Enum.map_join(data.albums, ", ", &"#{named(&1)} #{score(&1.chat)}"),
       gettext("The best runs") <> ": " <> Enum.map_join(data.runs, ", ", &run_words/1),
+      data.top_track && gettext("Track of the year") <> ": " <> "#{data.top_track.name} #{score(data.top_track.score)}",
       gettext("The 10 best singles") <> ": " <> Enum.map_join(data.singles, ", ", &"#{named(&1)} #{score(&1.chat)}")
-    ] ++
+    ]
+    |> Enum.filter(& &1)
+    |> Kernel.++(
       for month <- data.months, month.albums != [] do
         "#{month(month.month)}: #{Enum.map_join(month.albums, ", ", &named/1)}"
       end
+    )
   end
 
   defp run_words(%{session: session, tracks: tracks, average: average}),

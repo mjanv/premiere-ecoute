@@ -136,6 +136,50 @@ defmodule PremiereEcoute.Wrapped.StreamerYearTest do
       assert %{sessions: [%{chat: 6.0, streamer: nil}]} = StreamerYear.build(streamer, @year)
     end
 
+    test "finds the three albums the chat and the streamer scored furthest apart, and the closest of the others", %{
+      streamer: streamer
+    } do
+      # {album, streamer, chat}
+      for {n, own, chat} <- [{1, "9", "2"}, {2, "8", "4"}, {3, "3", "8"}, {4, "6", "6"}, {5, "7", "6"}],
+          do: listened(streamer, n, [own], others: [{"viewer2", chat}], is_streamer: true)
+
+      # Left out: the streamer did not vote
+      listened(streamer, 6, ["1"])
+
+      assert %{apart: apart, together: %{name: "Album 4", chat: 6.0, streamer: 6.0}} =
+               StreamerYear.build(streamer, @year).versus
+
+      assert Enum.map(apart, & &1.name) == ["Album 1", "Album 3", "Album 2"]
+    end
+
+    test "finds no album agreed on when three or fewer have both scores", %{streamer: streamer} do
+      listened(streamer, 1, ["9"], others: [{"viewer2", "2"}], is_streamer: true)
+
+      assert %{apart: [%{name: "Album 1"}], together: nil} = StreamerYear.build(streamer, @year).versus
+    end
+
+    test "takes as track of the year the best one among those five viewers voted on", %{streamer: streamer} do
+      listened(streamer, album_of(1, 3), ~w(6 10 4), others: @others)
+      listened(streamer, album_of(2, 3), ~w(10))
+      listened_single(streamer, 1, "10")
+
+      # (10 + 4 * 8) / 5
+      assert %{number: 2, name: "Track 2", score: 8.4, session: %{name: "Album 1"}} =
+               StreamerYear.build(streamer, @year).top_track
+    end
+
+    test "takes the best track of any album when none has five voters", %{streamer: streamer} do
+      listened(streamer, 1, ["6", "9"])
+
+      assert %{number: 2, score: 9.0} = StreamerYear.build(streamer, @year).top_track
+    end
+
+    test "has no track of the year without an album", %{streamer: streamer} do
+      listened_single(streamer, 1, "10")
+
+      assert StreamerYear.build(streamer, @year).top_track == nil
+    end
+
     test "finds the three sessions with the most voters, albums and singles alike", %{streamer: streamer} do
       listened(streamer, 1, ["6"])
       listened(streamer, 2, ["7"], others: [{"viewer2", "8"}, {"viewer3", "8"}])

@@ -34,7 +34,9 @@ export const unlock = () => {
 // the last; a card with one track loops it. A Howl can play several overlapping instances of itself,
 // so every call targets the single instance id started here; an outgoing track only lives for its fade-out.
 export class Sound {
-  constructor() {
+  // `onTrack` is told the position of each track of a card as it starts to load
+  constructor(onTrack = () => {}) {
+    this.onTrack = onTrack;
     this.key = null;
     this.list = [];
     this.howl = null;
@@ -55,6 +57,8 @@ export class Sound {
   }
 
   load(position, fadeIn) {
+    this.position = position;
+    this.onTrack(position);
     const single = this.list.length === 1;
     const howl = new Howl({ src: [this.list[position]], format: ["mp3"], loop: single, volume: 0 });
     // Only the track still playing moves on: one fading out after a change of card does not
@@ -66,9 +70,14 @@ export class Sound {
     if (!this.frozen) this.start();
   }
 
-  next(howl, position) {
+  next(howl, position, step = 1) {
     howl.unload();
-    this.load((position + 1) % this.list.length, NEXT_FADE_IN_MS);
+    this.load((position + step + this.list.length) % this.list.length, NEXT_FADE_IN_MS);
+  }
+
+  // Cuts to the next track of the card, or back to the one before with -1, when it has another one
+  skip(step = 1) {
+    if (this.howl && this.list.length > 1) this.next(this.howl, this.position, step);
   }
 
   start() {
@@ -116,6 +125,22 @@ export class Sound {
     this.outgoing?.unload();
   }
 }
+
+// What is being heard, to draw it: every preview goes through Howler's master gain. Null before the
+// first `unlock`. Howler may replace its audio context, so the node follows the current one.
+let listening = null;
+export const analyser = () => {
+  const context = Howler.ctx;
+  if (!context || !Howler.masterGain) return null;
+
+  if (listening?.context !== context) {
+    listening = context.createAnalyser();
+    listening.fftSize = 2048;
+    listening.smoothingTimeConstant = 0.8;
+    Howler.masterGain.connect(listening);
+  }
+  return listening;
+};
 
 // Mutes or unmutes every preview at once
 export const mute = (muted) => Howler.mute(muted);
