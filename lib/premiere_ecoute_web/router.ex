@@ -180,6 +180,12 @@ defmodule PremiereEcouteWeb.Router do
   end
 
   scope "/wrapped", PremiereEcouteWeb.Wrapped do
+    pipe_through [:browser, :require_authenticated_user]
+
+    get "/song.mp3", SongController, :show
+  end
+
+  scope "/wrapped", PremiereEcouteWeb.Wrapped do
     pipe_through [:browser]
 
     get "/:year/s/:share_token/card.svg", ShareCardController, :show

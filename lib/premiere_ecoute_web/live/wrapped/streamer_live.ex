@@ -16,9 +16,6 @@ defmodule PremiereEcouteWeb.Wrapped.StreamerLive do
   alias PremiereEcoute.Wrapped
   alias PremiereEcouteCore.FeatureFlag
 
-  # Played on the closing card
-  @outro_track %{artist: "Justice", number: 1, name: "Starting From Zero (feat. Michael McDonald)"}
-
   @impl true
   def mount(%{"year" => year, "username" => username}, _session, socket) do
     with {year, ""} <- Integer.parse(year),
@@ -123,8 +120,7 @@ defmodule PremiereEcouteWeb.Wrapped.StreamerLive do
             countdown(:singles, data.singles),
             data.singles != [] && %{type: :single, session: entry(hd(data.singles))},
             data.totals.albums > 0 && %{type: :wall, covers: wall(data.sessions)},
-            outro(data.year),
-            yours(data.year)
+            finale(data.year)
           ]
     ]
     |> Enum.filter(& &1)
@@ -159,18 +155,34 @@ defmodule PremiereEcouteWeb.Wrapped.StreamerLive do
     }
   end
 
-  # The end: see you next year, then where the chat finds their own Wrapped, the same music playing on
-  defp outro(year), do: %{type: :outro, words: gettext("See you in %{year}", year: year + 1), autoplay: "outro"}
-
-  defp yours(year) do
+  # The end, moved by its song: a few texts, see you next year, then where the chat finds their own Wrapped
+  defp finale(year) do
     url = url(~p"/wrapped/#{year}")
 
     %{
-      type: :yours,
+      type: :finale,
+      song: ~p"/wrapped/song.mp3",
+      words: gettext("See you in %{year}", year: year + 1),
       teaser: gettext("And one last thing..."),
+      lines: finale_lines(year, Wrapped.community_year(year)),
       url: url,
-      address: String.replace(url, ~r{^https?://}, ""),
-      autoplay: "outro"
+      address: String.replace(url, ~r{^https?://}, "")
+    }
+  end
+
+  # Its texts, by the name of their cue in the song; the figures are those of the whole site
+  defp finale_lines(year, community) do
+    %{
+      year: gettext("%{year} was a blast", year: year),
+      hours: gettext("Hours of live listening to music"),
+      sessions: ngettext("%{count} premiere ecoute", "%{count} premiere ecoutes", community.sessions),
+      collections: ngettext("%{count} playlist", "%{count} playlists", community.collections),
+      albums: ngettext("%{count} album", "%{count} albums", community.albums),
+      artists: ngettext("%{count} artist", "%{count} artists", community.artists),
+      numbers: gettext("But numbers are numbers"),
+      support: gettext("Support the artists"),
+      buy: gettext("Buy their albums"),
+      concerts: gettext("Go to concerts")
     }
   end
 
@@ -233,7 +245,7 @@ defmodule PremiereEcouteWeb.Wrapped.StreamerLive do
   end
 
   # What can be listened to, by the key its cover or title is clicked with: the best tracks of an album,
-  # a single, or one track of a best run; and the track of the closing card
+  # a single, or one track of a best run
   defp playable(%{best_tracks: albums, sessions: sessions, runs: runs, top_track: top}) do
     singles =
       for %{kind: :single, artist: artist} = session <- sessions, is_binary(artist), into: %{} do
@@ -254,7 +266,7 @@ defmodule PremiereEcouteWeb.Wrapped.StreamerLive do
           %{}
       end
 
-    albums |> Map.merge(singles) |> Map.merge(tracks) |> Map.merge(best) |> Map.put("outro", [@outro_track])
+    albums |> Map.merge(singles) |> Map.merge(tracks) |> Map.merge(best)
   end
 
   defp play_key(%{kind: :album, id: {_, id}}), do: id

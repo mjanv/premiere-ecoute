@@ -108,6 +108,17 @@ defmodule PremiereEcoute.Collections.CollectionSession do
     |> Store.ok("collection", fn s -> %CollectionDeleted{id: s.id} end)
   end
 
+  @doc "Counts the sessions all the streamers (not the admins) created during a year and completed."
+  @spec count_by_streamers(integer()) :: integer()
+  def count_by_streamers(year) do
+    from(s in __MODULE__,
+      join: u in assoc(s, :user),
+      where: u.role == :streamer and s.status == :completed,
+      where: fragment("extract(year from ?)", s.inserted_at) == ^year
+    )
+    |> Repo.aggregate(:count)
+  end
+
   @doc "Returns all sessions for a user, ordered by most recent."
   @spec all_for_user(User.t()) :: [t()]
   def all_for_user(%User{id: user_id}) do

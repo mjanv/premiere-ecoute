@@ -2,7 +2,7 @@ import { Sound, analyser, unlock } from "../../../sound";
 import { Covers } from "../covers";
 import { fonts } from "../poster";
 import { Screen } from "../screen";
-import { COLS, ROWS, scene, tinted } from "./cards";
+import { ANNOUNCE, COLS, ROWS, scene, tinted } from "./cards";
 import { PALETTES } from "../kit";
 import { Ribbons } from "./ribbons";
 import { Spectrum } from "./spectrum";
@@ -15,8 +15,8 @@ import { Spectrum } from "./spectrum";
 // spectrum of the music rises behind the card, under its covers and type, in the colours of the album.
 
 const DISSOLVE_MS = 480;
-// How long a teaser stays before its card
-const TEASER_MS = 6700;
+// How long a card waits for its song before it goes on without it
+const SONG_WAIT_MS = 12000;
 // The spectrum of the music: how far up the card it reaches, and how faint it is
 const SPECTRUM_HEIGHT = 0.45;
 const SPECTRUM_ALPHA = 0.4;
@@ -98,6 +98,9 @@ export const WrappedStreamer = {
     el.querySelectorAll("[data-skip]").forEach((button) => button.addEventListener("click", () => this.sound.skip(Number(button.dataset.skip))));
     el.querySelector("[data-stop]").addEventListener("click", () => this.stop());
     el.querySelector("[data-start]").addEventListener("click", () => this.go(1));
+    // The song is several megabytes: it is in the cache of the browser by the time its card comes
+    const { song } = this.cards[this.cards.length - 1];
+    if (song) fetch(song).then((response) => response.arrayBuffer()).catch(() => {});
     this.onKey = (event) => {
       if (event.key === "ArrowRight") this.go(1);
       else if (event.key === "ArrowLeft") this.go(-1);
@@ -181,6 +184,7 @@ export const WrappedStreamer = {
     if (direction > 0) {
       if (this.step < this.lastStep(this.index)) this.reveal(this.step + 1);
       else if (this.index < this.cards.length - 1) this.show(this.index + 1);
+      else if (this.cards[this.index].song && this.at < ANNOUNCE) this.skipTo(ANNOUNCE);
     } else if (this.step > 0) {
       this.stop();
       this.reveal(this.step - 1);
@@ -193,7 +197,6 @@ export const WrappedStreamer = {
     this.changed = performance.now();
     this.index = index;
     this.elapsed = 0;
-    this.teasing = false;
     // Music shared with the card coming up plays on; anything else stops
     if (this.cards[index].autoplay !== this.playing) this.stop();
     // While waiting, the start button is the only control on the page
@@ -211,38 +214,65 @@ export const WrappedStreamer = {
     this.step = step;
     this.stepAt = this.elapsed;
 
-    const end = this.index === this.cards.length - 1 && step === this.lastStep(this.index);
+    const end = this.index === this.cards.length - 1 && step === this.lastStep(this.index) && !this.cards[this.index].song;
     this.el.querySelectorAll(".wrapped-streamer-controls [data-step]").forEach((button) => {
       const direction = Number(button.dataset.step);
       button.disabled = (direction < 0 && this.index === 0) || (direction > 0 && end);
     });
+    // The closing card is moved by its song
+    const { song } = this.cards[this.index];
+    if (song && this.playing !== "song") this.sing(song);
     // Some cards have their music: it starts once they are uncovered, still within the click or key that did it
     const { autoplay } = this.cards[this.index];
     if (autoplay && autoplay !== this.playing && step === this.lastStep(this.index)) this.listen(autoplay);
+  },
+
+  sing(url) {
+    unlock();
+    this.stop();
+    this.playing = "song";
+    // Seconds into the song, the times it went round, and whether it could not be heard
+    this.at = 0;
+    this.laps = 0;
+    this.heard = 0;
+    this.silent = false;
+    this.silentFrom = SONG_WAIT_MS;
+    this.sound.play([url], 0);
+  },
+
+  // The clock of the closing card: the song itself, so that nothing drifts; its own when there is no sound
+  songTime() {
+    const heard = this.silent ? null : this.sound.time();
+    if (heard !== null) {
+      if (heard < this.heard - 5) this.laps += this.sound.duration();
+      this.heard = heard;
+      this.at = heard + this.laps;
+    } else if (this.silent || (this.heard === 0 && this.elapsed > SONG_WAIT_MS)) {
+      if (!this.silent) this.sound.fadeOut();
+      this.silent = true;
+      this.at = (this.elapsed - this.silentFrom) / 1000;
+    }
+    return this.at;
+  },
+
+  skipTo(seconds) {
+    if (this.silent) this.silentFrom = this.elapsed - seconds * 1000;
+    else this.sound.seek(seconds);
   },
 
   draw(now) {
     const s = this.screen;
     const card = this.cards[this.index];
     const current = scene(card);
-    const t = this.reduced ? SETTLED_S : this.elapsed / 1000;
-
-    // A card with a teaser shows it first, then dissolves into what it announced
-    const teasing = !!card.teaser && !this.reduced && this.elapsed < TEASER_MS;
-    if (this.teasing && !teasing) {
-      s.snapshot();
-      this.changed = now;
-    }
-    this.teasing = teasing;
+    const t = this.reduced ? SETTLED_S : card.song ? this.songTime() : this.elapsed / 1000;
 
     s.begin();
     this.hits = [];
-    this.context.teasing = teasing;
     this.context.step = this.step;
     this.context.since = this.reduced ? SETTLED_S : (this.elapsed - this.stepAt) / 1000;
     current.draw(s, card, t, this.context);
     this.frameOfPlaying(s);
-    if (!["waiting", "outro", "yours"].includes(card.type)) this.foot(s);
+    if (!["waiting", "finale"].includes(card.type)) this.foot(s);
     if (this.playing && !this.reduced) this.behind(s, now);
     s.compose();
 

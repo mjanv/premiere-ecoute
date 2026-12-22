@@ -176,6 +176,12 @@ defmodule PremiereEcoute.Discography.Artist do
     |> Repo.one()
   end
 
+  @doc "Counts the artists added during a year."
+  @spec count_added(integer()) :: integer()
+  def count_added(year) do
+    Repo.aggregate(from(a in __MODULE__, where: fragment("extract(year from ?)", a.inserted_at) == ^year), :count)
+  end
+
   @doc "Searches artists by name using case-insensitive fuzzy matching."
   @spec search(String.t()) :: [t()]
   def search(term) do

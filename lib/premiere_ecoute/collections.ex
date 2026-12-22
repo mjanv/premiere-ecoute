@@ -15,6 +15,7 @@ defmodule PremiereEcoute.Collections do
 
   defdelegate get_session(id), to: CollectionSession, as: :get
   defdelegate all_sessions_for_user(user), to: CollectionSession, as: :all_for_user
+  defdelegate count_streamer_sessions(year), to: CollectionSession, as: :count_by_streamers
   defdelegate delete_session(session), to: CollectionSession, as: :delete
 
   # Tracklist

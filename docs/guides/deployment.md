@@ -14,6 +14,15 @@ git push origin main
 
 To deploy manually without a push, trigger the workflow from the GitHub Actions UI (workflow_dispatch).
 
+## Files kept out of the releases
+
+The song of the last card of the streamer retrospective is not in the repository. It lives in SeaweedFS, which deployments do not touch, and `/wrapped/song.mp3` streams it to logged-in users. Without it, the card plays silently. To put or replace it:
+
+```bash
+ssh root@68.183.219.251 'curl -fsS -X PUT -H "Content-Type: audio/mpeg" --data-binary @- http://127.0.0.1:8888/wrapped/end_song.mp3' < end_song.mp3
+curl -fsS -X PUT -H "Content-Type: audio/mpeg" --data-binary @end_song.mp3 http://localhost:8888/wrapped/end_song.mp3 # local
+```
+
 ## Monitoring logs on the server
 
 ```bash

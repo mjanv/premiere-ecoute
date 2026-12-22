@@ -7,6 +7,9 @@ defmodule PremiereEcoute.Wrapped do
 
   use PremiereEcouteCore.Context
 
+  alias PremiereEcoute.Collections
+  alias PremiereEcoute.Discography
+  alias PremiereEcoute.Sessions
   alias PremiereEcoute.Wrapped.Recap
   alias PremiereEcoute.Wrapped.Services.BuildCards
   alias PremiereEcoute.Wrapped.Services.ComputeRecap
@@ -34,7 +37,7 @@ defmodule PremiereEcoute.Wrapped do
 
   defdelegate list_recaps(year, search, page, page_size), to: Recap, as: :list_for_admin
   defdelegate recap_stats(year), to: Recap, as: :stats
-  defdelegate eligible_ids(year), to: PremiereEcoute.Sessions, as: :list_voter_ids
+  defdelegate eligible_ids(year), to: Sessions, as: :list_voter_ids
 
   defdelegate cards(listens), to: BuildCards
   defdelegate demo_cards(), to: BuildCards
@@ -48,6 +51,17 @@ defmodule PremiereEcoute.Wrapped do
   defdelegate avatar(user), to: ResolveRooms
 
   defdelegate streamer_year(streamer, year), to: StreamerYear, as: :build
+
+  @doc "The year of the whole site: what all its streamers held (sessions and collections, admins left out), and what entered the discography."
+  @spec community_year(integer()) :: %{sessions: integer(), collections: integer(), albums: integer(), artists: integer()}
+  def community_year(year) do
+    %{
+      sessions: Sessions.count_streamer_sessions(year),
+      collections: Collections.count_streamer_sessions(year),
+      albums: Discography.count_albums_added(year),
+      artists: Discography.count_artists_added(year)
+    }
+  end
 
   @doc "Whether the cards move on by themselves, from the `:autoplay` option of the Wrapped config (on by default)."
   @spec autoplay?() :: boolean()

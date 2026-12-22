@@ -268,6 +268,12 @@ defmodule PremiereEcoute.Discography.Album do
     |> then(fn page -> %{page | entries: Enum.map(page.entries, &put_artist/1)} end)
   end
 
+  @doc "Counts the albums added during a year."
+  @spec count_added(integer()) :: integer()
+  def count_added(year) do
+    Repo.aggregate(from(a in __MODULE__, where: fragment("extract(year from ?)", a.inserted_at) == ^year), :count)
+  end
+
   @doc "Returns a random album with missing informations"
   @spec random :: nil | t()
   def random do

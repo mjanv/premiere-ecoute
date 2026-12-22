@@ -4,9 +4,12 @@ defmodule PremiereEcoute.WrappedTest do
   import PremiereEcoute.Wrapped.ListenFixtures
   import PremiereEcoute.Wrapped.WrappedFixtures
 
+  alias PremiereEcoute.Discography.Album
+  alias PremiereEcoute.Discography.Artist
   alias PremiereEcoute.Events.Store
   alias PremiereEcoute.Events.WrappedShared
   alias PremiereEcoute.Events.WrappedViewed
+  alias PremiereEcoute.Sessions.ListeningSession
   alias PremiereEcoute.Wrapped
   alias PremiereEcoute.Wrapped.Card
   alias PremiereEcoute.Wrapped.Recap
@@ -18,6 +21,50 @@ defmodule PremiereEcoute.WrappedTest do
     stub_covers()
 
     {:ok, user: user_fixture(%{twitch: %{user_id: "viewer1"}})}
+  end
+
+  describe "community_year/1" do
+    setup do
+      {:ok, streamer: user_fixture(%{role: :streamer}), admin: user_fixture(%{role: :admin})}
+    end
+
+    defp held(user, attrs) do
+      started_at = DateTime.new!(Date.new!(@year, 6, 1), ~T[20:00:00])
+      {:ok, session} = ListeningSession.create(Map.merge(%{user_id: user.id, status: :stopped, started_at: started_at}, attrs))
+      session
+    end
+
+    test "counts the finished sessions of the year of every streamer, not of the admins", %{streamer: streamer, admin: admin} do
+      held(streamer, %{source: :free, name: "One"})
+      held(user_fixture(%{role: :streamer}), %{source: :free, name: "Two"})
+
+      held(admin, %{source: :free, name: "Of an admin"})
+      held(streamer, %{source: :free, name: "Not finished", status: :active})
+      held(streamer, %{source: :free, name: "Last year", started_at: DateTime.new!(Date.new!(@year - 1, 12, 31), ~T[23:59:59])})
+
+      assert %{sessions: 2} = Wrapped.community_year(@year)
+      assert %{sessions: 1} = Wrapped.community_year(@year - 1)
+    end
+
+    test "counts the completed collections of the year of every streamer, not of the admins", %{streamer: streamer, admin: admin} do
+      collection_session_fixture(streamer, %{status: :completed})
+      collection_session_fixture(streamer, %{status: :active})
+      collection_session_fixture(admin, %{status: :completed})
+
+      assert %{collections: 1} = Wrapped.community_year(@year)
+      assert %{collections: 0} = Wrapped.community_year(@year - 1)
+    end
+
+    test "counts the albums and the artists added during the year, whenever they came out" do
+      before = %{albums: Repo.aggregate(Album, :count), artists: Repo.aggregate(Artist, :count)}
+      album_record(1, %{release_date: ~D[1999-01-01]})
+      added = Repo.aggregate(Artist, :count) - before.artists
+
+      assert added > 0
+      assert %{albums: albums, artists: artists} = Wrapped.community_year(@year)
+      assert {albums, artists} == {before.albums + 1, before.artists + added}
+      assert %{albums: 0, artists: 0} = Wrapped.community_year(@year - 1)
+    end
   end
 
   describe "context module delegations" do

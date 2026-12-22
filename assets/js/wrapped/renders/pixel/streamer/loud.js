@@ -61,7 +61,7 @@ function print(parts, scale, first = 0, pad = 0) {
 }
 
 // The noise of the print, cell by cell of `grain` pixels
-function grime(canvas, grain) {
+function grime(canvas, grain, slipping = 0.12) {
   const ctx = canvas.getContext("2d");
   const { width, height } = canvas;
   const source = ctx.getImageData(0, 0, width, height);
@@ -69,7 +69,7 @@ function grime(canvas, grain) {
   const slips = Array.from({ length: SLIPS }, (_, k) => ({
     from: random(k, 1) * height,
     size: grain * (1 + random(k, 2) * 4),
-    by: Math.round((random(k, 3) - 0.5) * height * 0.12),
+    by: Math.round((random(k, 3) - 0.5) * height * slipping),
   }));
 
   for (let y = 0; y < height; y++) {
@@ -96,9 +96,9 @@ function grime(canvas, grain) {
 
 // Printed once for a size of the card, then copied at every frame
 const printed = new Map();
-const once = (s, key, make) => {
+const once = (s, key, make, slipping) => {
   const id = `${key}|${s.unit}|${document.fonts.check(font(16))}`;
-  if (!printed.has(id)) printed.set(id, grime(make(), Math.max(2, Math.round(s.unit / 3))));
+  if (!printed.has(id)) printed.set(id, grime(make(), Math.max(2, Math.round(s.unit / 3)), slipping));
   return printed.get(id);
 };
 
@@ -119,88 +119,145 @@ function hairs(s) {
   ctx.restore();
 }
 
-// The words on one line across the card, centred on the height `y`, on its type layer
-export function loud(s, text, y) {
-  const parts = inked(text);
-  const canvas = once(s, text, () => print(parts, (304 * s.unit) / (measure(parts).total * SQUEEZE * 1.06)));
-  const height = canvas.height / s.unit;
-  s.front.ctx.drawImage(canvas, 8, y - height / 2, canvas.width / s.unit, height);
+// Units of a font of 100 between two characters of a reel, and height of the window they pass through
+const PITCH = 100;
+const WINDOW = 92;
+const ACCENT = 16;
+// Characters a reel shows in a second
+const SPEED = 10;
+const LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+const DIGITS = "0123456789";
+
+// The reels of a line that ends as `text`: one for each letter and digit, placed as the line reads when they stop.
+// `inks` gives the ink of each word.
+const lines = new Map();
+function layout(text, inks) {
+  const key = `${text}|${document.fonts.check(font(16))}`;
+  if (!lines.has(key)) {
+    const words = text.toUpperCase().split(/\s+/).filter(Boolean);
+    const gap = measure(["A"]).gap * 1.4;
+    const digit = Math.max(...measure([...DIGITS]).widths);
+    const cells = [];
+    let x = 0;
+    words.forEach((word, w) => {
+      if (w) x += gap;
+      const { widths } = measure([...word]);
+      [...word].forEach((character, i) => {
+        // Every digit takes the width of the widest: nothing moves when they change
+        const width = DIGITS.includes(character) ? digit : widths[i];
+        cells.push({ character, ink: inks ? inks[w] : Math.max(0, w - words.length + 3), center: x + width / 2 });
+        x += width;
+      });
+    });
+    const scale = 304 / (x * SQUEEZE * 1.06);
+    cells.forEach((cell) => (cell.center = 160 + (cell.center - x / 2) * SQUEEZE * scale));
+    lines.set(key, { cells, scale });
+  }
+  return lines.get(key);
+}
+
+// One character of a line, printed once
+function glyph(s, character, ink, scale, x, y) {
+  const size = scale * s.unit;
+  stamp(s, once(s, `glyph|${character}|${ink}|${size}`, () => print([character], size, ink, 10 * size)), x, y);
+}
+
+// A line whose letters appear one by one, `every` seconds
+export function typed(s, text, y, t, every) {
+  const { cells, scale } = layout(text);
+  cells.slice(0, Math.floor(t / every) + 1).forEach(({ character, ink, center }) => glyph(s, character, ink, scale, center, y));
   hairs(s);
 }
 
-// The reels of the year: how long the old one stays, then when each stops, the last one the longest
-const HOLD = 2.5;
-const SPIN = 1.6;
-const NEXT_REEL = 0.55;
-// Units of a font of 100 between two digits of a reel, and height of the window they pass through
-const PITCH = 100;
-const WINDOW = 92;
-
-// Where the reels of a year end, in the words of each language: always their last word
-const layouts = new Map();
-function layout(text) {
-  const key = `${text}|${document.fonts.check(font(16))}`;
-  if (!layouts.has(key)) {
-    const parts = inked(text);
-    const year = parts.pop();
-    const lead = measure(parts);
-    // Every digit takes the width of the widest: nothing moves when they change
-    const cell = Math.max(...measure([..."0123456789"]).widths);
-    const total = lead.total + lead.gap + cell * year.length;
-    const scale = 304 / (total * SQUEEZE * 1.06);
-    // In units of the card, for a font of 100 pixels
-    const units = SQUEEZE * scale;
-    layouts.set(key, {
-      parts,
-      year,
-      scale,
-      cell: cell * units,
-      left: 160 - (total * units) / 2,
-      leadWidth: lead.total * units,
-      start: (lead.total + lead.gap) * units,
-    });
-  }
-  return layouts.get(key);
-}
-
-// The words on one line, that end with a year: it shows the year before, then each of its digits spins like a reel
-// and stops on the new one, from the first to the last. `t` counts the seconds since the card came up.
-export function roulette(s, text, y, t) {
-  const { parts, year, cell, scale, left, leadWidth, start } = layout(text);
-  const before = String(Number(year) - 1).padStart(year.length, "0");
+// A line whose letters and digits (or what `spins` matches) spin like reels from `start` seconds, and stop dead one after the other, the last one
+// at `stop`, `apart` seconds between two when there is time. Until then it reads `before`, or nothing without it.
+// `scale` and `dy` move the line.
+export function reels(s, text, y, t, { start, stop, apart, before, inks, spins = /[\p{L}\p{N}]/u }, { scale: grown = 1, dy = 0 } = {}) {
+  const { cells, scale } = layout(text, inks);
+  if (!before && t < start) return;
+  const first = before?.toUpperCase().replace(/\s+/g, "");
+  const spinning = cells.filter(({ character }) => spins.test(character)).length;
+  const between = Math.min(apart, (stop - start - 0.5) / Math.max(1, spinning - 1));
   const ctx = s.front.ctx;
-  const place = (canvas, center, middle) => {
-    const [width, height] = [canvas.width / s.unit, canvas.height / s.unit];
-    ctx.drawImage(canvas, center - width / 2, middle - height / 2, width, height);
-  };
-
-  place(once(s, `${text}|lead`, () => print(parts, scale * s.unit)), left + leadWidth / 2, y);
 
   ctx.save();
+  ctx.translate(160, y + dy);
+  ctx.scale(grown, grown);
+  ctx.translate(-160, -y);
   ctx.beginPath();
-  ctx.rect(left + start - cell, y - (WINDOW * scale) / 2, cell * (year.length + 2), WINDOW * scale);
+  // Room above for the accents
+  ctx.rect(0, y - (WINDOW / 2 + ACCENT) * scale, 320, (WINDOW + ACCENT) * scale);
   ctx.clip();
-  [...year].forEach((digit, i) => {
-    const from = Number(before[i]);
-    // Two full turns for the first reel, one more for each of the next
-    const turns = 10 * (i + 2) + ((Number(digit) - from + 10) % 10);
-    const progress = Math.min(1, Math.max(0, (t - HOLD) / (SPIN + i * NEXT_REEL)));
-    const position = from + turns * (1 - (1 - progress) ** 3);
 
-    for (const shown of [Math.floor(position), Math.floor(position) + 1]) {
-      const drop = (position - shown) * PITCH * scale;
-      if (Math.abs(drop) >= PITCH * scale) continue;
-      const canvas = once(s, `${text}|digit|${shown % 10}`, () => print([String(shown % 10)], scale * s.unit, parts.length, 10 * scale * s.unit));
-      // The reels lean like the type
-      place(canvas, left + start + (i + 0.5) * cell + SLANT * drop, y + drop);
+  let rank = 0;
+  cells.forEach(({ character, ink, center }, i) => {
+    // The reels lean like the type
+    const show = (shown, drop) => glyph(s, shown, ink, scale, center + SLANT * drop, y + drop);
+    if (!spins.test(character)) return show(character, 0);
+
+    const end = stop - (spinning - 1 - rank++) * between;
+    const steps = Math.max(4, Math.round((end - start) * SPEED));
+    const progress = Math.min(1, Math.max(0, (t - start) / (end - start)));
+    // It still runs when it is stopped, and rebounds: the ear hears the stop, the eye has to see it
+    const rebound = t > end ? 0.16 * Math.exp(-9 * (t - end)) * Math.sin(26 * (t - end)) : 0;
+    const position = steps * (0.5 * progress + 0.5 * (1 - (1 - progress) ** 2)) + rebound;
+
+    // What the reel carries: where it starts, anything, then where it stops
+    const wheel = DIGITS.includes(character) ? DIGITS : LETTERS;
+    const at = (k) => (k === steps ? character : k === 0 && first ? first[i] : wheel[Math.floor(random(k * 31 + i, 21) * wheel.length)]);
+    for (const k of [Math.floor(position), Math.floor(position) + 1]) {
+      const drop = (position - k) * PITCH * scale;
+      if (Math.abs(drop) < ((PITCH + WINDOW) / 2 + ACCENT) * scale) show(at(k), drop);
     }
   });
   ctx.restore();
   hairs(s);
 }
 
-// The same words one under the other, from the left edge `x`, as large as `width` and the card allow
-export function stacked(s, text, x, width) {
+// Words as large as a box of `width` by `height` lets them be, centred on (x, y); on two lines when they are long.
+// `scale`, `turn` and `alpha` move them.
+const LONG = 24;
+export function shout(s, text, { x = 160, y, width = 290, height = 90, scale = 1, turn = 0, alpha = 1, ink = 0 }) {
+  const words = text.toUpperCase().split(/\s+/).filter(Boolean);
+  let lines = [words.join(" ")];
+  if (lines[0].length > LONG) {
+    // Cut where the longest of the two is the shortest
+    const cuts = words.slice(1).map((_, i) => [words.slice(0, i + 1).join(" "), words.slice(i + 1).join(" ")]);
+    lines = cuts.sort((one, two) => Math.max(...one.map((l) => l.length)) - Math.max(...two.map((l) => l.length)))[0];
+  }
+
+  const canvas = once(s, `${lines.join("/")}|${width}|${height}|${ink}`, () => {
+    const widest = Math.max(...lines.map((line) => measure([line]).total));
+    const fit = Math.min(width / (widest * SQUEEZE * 1.06), height / (80 * lines.length)) * s.unit;
+    const printed = lines.map((line) => print([line], fit, ink, 4 * s.unit));
+    if (printed.length === 1) return printed[0];
+
+    const both = document.createElement("canvas");
+    const step = 88 * fit;
+    both.width = Math.max(...printed.map((one) => one.width));
+    both.height = Math.ceil(printed[0].height + step);
+    printed.forEach((one, i) => both.getContext("2d").drawImage(one, (both.width - one.width) / 2, i * step));
+    return both;
+    // Small type on a tall canvas: rows slipped as far as on one line would tear it
+  }, lines.length > 1 ? 0.015 : undefined);
+  stamp(s, canvas, x, y, scale, turn, alpha);
+}
+
+function stamp(s, canvas, x, y, scale = 1, turn = 0, alpha = 1) {
+  const ctx = s.front.ctx;
+  const [width, height] = [canvas.width / s.unit, canvas.height / s.unit];
+  ctx.save();
+  ctx.globalAlpha = alpha;
+  ctx.translate(x, y);
+  ctx.rotate(turn);
+  ctx.scale(scale, scale);
+  ctx.drawImage(canvas, -width / 2, -height / 2, width, height);
+  ctx.restore();
+}
+
+// Three words at most one under the other, from the left edge `x`, as large as `width` and the card allow. `scaleOf`
+// gives the scale of each, 0 to leave it out.
+export function stacked(s, text, x, width, scaleOf) {
   const parts = inked(text);
   const widest = Math.max(...parts.map((part) => measure([part]).total)) * SQUEEZE * 1.06;
   // Units of the card for a font of 100 pixels
@@ -208,9 +265,10 @@ export function stacked(s, text, x, width) {
   const line = 90 * scale;
 
   parts.forEach((part, i) => {
+    const grown = scaleOf(i, parts.length);
+    if (!grown) return;
     const canvas = once(s, `${text}|${i}|${width}`, () => print([part], scale * s.unit, i));
-    const y = s.h / 2 + (i - (parts.length - 1) / 2) * line;
-    s.front.ctx.drawImage(canvas, x, y - canvas.height / s.unit / 2, canvas.width / s.unit, canvas.height / s.unit);
+    stamp(s, canvas, x + canvas.width / s.unit / 2, s.h / 2 + (i - (parts.length - 1) / 2) * line, grown);
   });
   hairs(s);
 }

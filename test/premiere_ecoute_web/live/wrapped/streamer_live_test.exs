@@ -30,11 +30,24 @@ defmodule PremiereEcouteWeb.Wrapped.StreamerLiveTest do
     {:ok, view, _html} = conn |> log_in_user(tester) |> live(year_path(streamer))
     cards = cards(view)
 
-    assert Enum.map(cards, & &1["type"]) == ~w(waiting hero month attendance album track single wall outro yours)
+    assert Enum.map(cards, & &1["type"]) == ~w(waiting hero month attendance album track single wall finale)
     assert %{"streamer" => name, "figures" => [_, _, _, _]} = Enum.at(cards, 1)
     assert name == streamer.username
     assert %{"session" => %{"name" => "Album 1", "score" => 7.0, "single" => false}} = Enum.find(cards, &(&1["type"] == "album"))
     assert %{"covers" => [_]} = Enum.find(cards, &(&1["type"] == "wall"))
+  end
+
+  test "closes on the figures of the whole site and the way to the viewer's own Wrapped", %{
+    conn: conn,
+    streamer: streamer,
+    tester: tester
+  } do
+    {:ok, view, _html} = conn |> log_in_user(tester) |> live(year_path(streamer))
+
+    assert %{"type" => "finale", "lines" => lines, "url" => url} = view |> cards() |> List.last()
+    assert %{"albums" => "1 album", "collections" => "0 playlists"} = lines
+    assert lines["year"] == "#{@year} was a blast"
+    assert url =~ ~p"/wrapped/#{@year}"
   end
 
   test "does not tell how many viewers came to a session", %{conn: conn, streamer: streamer, tester: tester} do
@@ -72,6 +85,6 @@ defmodule PremiereEcouteWeb.Wrapped.StreamerLiveTest do
     streamer = user_fixture(%{role: :streamer})
     {:ok, view, _html} = conn |> log_in_user(tester) |> live(year_path(streamer))
 
-    assert [%{"type" => "waiting"}, %{"type" => "hero"}, %{"type" => "outro"}, %{"type" => "yours"}] = cards(view)
+    assert [%{"type" => "waiting"}, %{"type" => "hero"}, %{"type" => "finale"}] = cards(view)
   end
 end

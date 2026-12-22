@@ -45,7 +45,7 @@ export class Sound {
   }
 
   // Crossfades to the tracks of a card; keeps playing when the next card has the same ones or none.
-  play(urls) {
+  play(urls, fadeIn = FADE_IN_MS) {
     const list = (urls || []).filter(Boolean);
     const key = list.join(" ");
     if (!list.length || key === this.key) return;
@@ -53,7 +53,7 @@ export class Sound {
     this.fadeOut();
     this.key = key;
     this.list = list;
-    this.load(0, FADE_IN_MS);
+    this.load(0, fadeIn);
   }
 
   load(position, fadeIn) {
@@ -105,6 +105,21 @@ export class Sound {
       old.unload();
       if (this.outgoing === old) this.outgoing = null;
     }, 1300);
+  }
+
+  // Where the track is as it is heard, in seconds, to move with it; null while it does not play
+  time() {
+    if (!this.howl || this.id === null || this.howl.state() !== "loaded" || !this.howl.playing(this.id)) return null;
+    const at = this.howl.seek(this.id);
+    return typeof at === "number" ? Math.max(0, at - (Howler.ctx?.outputLatency || 0)) : null;
+  }
+
+  duration() {
+    return this.howl?.duration() || 0;
+  }
+
+  seek(seconds) {
+    if (this.time() !== null) this.howl.seek(seconds, this.id);
   }
 
   freeze(frozen) {

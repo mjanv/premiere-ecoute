@@ -757,6 +757,21 @@ defmodule PremiereEcoute.Sessions.Retrospective.History do
     streamer_id |> streamer_sessions(year) |> Repo.aggregate(:count)
   end
 
+  @doc "Counts the listening sessions all the streamers (not the admins) held during a year, whatever they listened to."
+  @spec count_streamer_sessions(integer()) :: integer()
+  def count_streamer_sessions(year) do
+    {from, to} = year_bounds(year)
+
+    Repo.aggregate(
+      from(s in ListeningSession,
+        join: u in assoc(s, :user),
+        where: u.role == :streamer and s.status == :stopped,
+        where: s.started_at >= ^from and s.started_at < ^to
+      ),
+      :count
+    )
+  end
+
   @doc "Lists the album and single sessions a streamer started during a year, oldest first, with their album (artists and tracks) or single (artists) and report."
   @spec list_sessions_by_year(User.t(), integer()) :: [ListeningSession.t()]
   def list_sessions_by_year(%User{id: streamer_id}, year) do

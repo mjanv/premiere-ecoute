@@ -1,5 +1,5 @@
 import { PALETTES, backdrop, brand, chars, chunky, cover, coverPalette, disc, score, span, stepped } from "../kit";
-import { loud, roulette, stacked } from "./loud";
+import { reels, shout, stacked, typed } from "./loud";
 import { qr } from "./qr";
 import { sky } from "./sky";
 
@@ -449,32 +449,95 @@ const wall = {
   },
 };
 
-// --- The end: see you next year, under the same sky as the waiting card ----------------------------------------
+// --- The end: from "see you next year" to the Wrapped of the chat, moved by the song ----------------------------
+//
+// `t` is where the song is, in seconds. Measured on `end_song.mp3` (124 beats a minute): the bass comes in, the chords
+// open, they change four times, the voice sings eight phrases, two hits, the drop.
 
-const outro = {
-  duration: 9,
-  draw(s, card, t) {
-    const pal = PALETTES.plum;
-    backdrop(s, pal);
-    sky(s, t, { low: pal.b, high: pal.hot });
-    roulette(s, card.words, Math.round(s.h / 2), t);
-  },
+const BEAT = 60 / 124;
+// One of its beats: the same grid holds for the whole song
+const ON_BEAT = 54.39;
+const BASS = 4.08;
+const CHORDS = 7.95;
+// The last sung phrase: from there to the hits, only the announce of what comes
+export const ANNOUNCE = 49.28;
+const VOICE = 23.43;
+const HITS = [53.42, 53.78];
+const DROP = 54.33;
+
+// How a text comes in, from its age in seconds
+const settle = (age, length) => 1 - (1 - Math.min(1, age / length)) ** 3;
+const MOVES = {
+  slam: (age) => ({ scale: 1 + 0.9 * (1 - settle(age, 0.2)), alpha: Math.min(1, age / 0.06) }),
+  zoom: (age) => ({ scale: 0.15 + 0.85 * settle(age, 0.3) }),
+  left: (age) => ({ dx: -360 * (1 - settle(age, 0.3)) }),
+  right: (age) => ({ dx: 360 * (1 - settle(age, 0.3)) }),
+  rise: (age) => ({ dy: 200 * (1 - settle(age, 0.3)) }),
+  shake: (age) => ({ dx: 9 * Math.exp(-7 * age) * Math.sin(70 * age), dy: 6 * Math.exp(-7 * age) * Math.cos(57 * age) }),
+  swing: (age) => ({ turn: -0.35 * Math.exp(-5 * age) * Math.cos(16 * age) }),
 };
 
-// --- Then where the chat finds their own: a code to scan and the address to type --------------------------------
+// Each text of the card (`lines`), when it comes in and how
+const LINES = [
+  [10.6, "hours", "slam", "plum"],
+  [13.5, "sessions", "left", "ember"],
+  [15.68, "collections", "right", "sea"],
+  [18.34, "albums", "left", "mint"],
+  [21.24, "artists", "right", "ember"],
+  [VOICE, "numbers", "slam", "plum"],
+  [26.58, "support", "zoom", "sea"],
+  [30.43, "buy", "shake", "mint"],
+  [34.07, "concerts", "swing", "ember"],
+];
+// "See you" with the year that ends, its reels, then the next year
+const SEE_YOU = 38.77;
+const SPINS = 41.82;
+const NEXT_YEAR = 46.09;
+// The reels of a whole line stop half a beat after each other
+const APART = BEAT / 2;
 
-const yours = {
-  duration: 15,
-  draw(s, card, t, { labels, teasing, link }) {
-    const pal = PALETTES.plum;
-    const middleOfCard = Math.round(s.h / 2);
+const finale = {
+  duration: 60,
+  draw(s, card, t, { labels, link, year }) {
+    const y = Math.round(s.h / 2);
+    const line = t < SEE_YOU ? LINES.findLast(([at]) => t >= at) : null;
+    const pal = PALETTES[line?.[3] || "plum"];
     backdrop(s, pal);
     sky(s, t, { low: pal.b, high: pal.hot });
-    // Announced first, on its own
-    if (teasing) return loud(s, card.teaser, middleOfCard);
 
-    stacked(s, labels.yours, 10, 158);
-    const { top, side } = qr(s, card.url, 244, middleOfCard - 6, pal.bg);
+    // Only the stars, until the bass
+    if (t < BASS) return;
+
+    if (t < LINES[0][0]) {
+      // The year in one ink, what is said of it in another
+      const inks = card.lines.year.split(/\s+/).map((word) => (/\d/.test(word) ? 2 : 0));
+      const timing = { start: BASS, stop: CHORDS, apart: APART, inks };
+      return reels(s, card.lines.year, y, t, timing, { scale: settle(t - BASS, 0.3) });
+    }
+
+    if (line) {
+      const [at, text, move] = line;
+      const { dx = 0, dy = 0, scale = 1, turn = 0, alpha = 1 } = MOVES[move](t - at);
+      // A light swell on each beat, but where the voice comes in
+      const beat = at === VOICE ? 0 : Math.exp(-7 * ((((t - ON_BEAT) % BEAT) + BEAT) % BEAT));
+      return shout(s, card.lines[text], { x: 160 + dx, y: y + dy, scale: scale * (1 + 0.03 * beat), turn, alpha, ink: LINES.indexOf(line) });
+    }
+
+    if (t < ANNOUNCE) {
+      // The same words, with the year that ends
+      const before = card.words.replace(String(year + 1), String(year));
+      return reels(s, card.words, y, t, { start: SPINS, stop: NEXT_YEAR, apart: BEAT, before, spins: /\d/ }, MOVES.rise(t - SEE_YOU));
+    }
+    if (t < HITS[0]) return typed(s, card.teaser, y, t - ANNOUNCE, 0.04);
+
+    // One word for each hit, the last one with the drop
+    stacked(s, labels.yours, 10, 158, (i, count) => {
+      const at = i === count - 1 ? DROP : HITS[i];
+      return t < at ? 0 : 1 + 0.9 * (1 - settle(t - at, 0.16));
+    });
+    if (t < DROP) return;
+
+    const { top, side } = qr(s, card.url, 244, y - 6, pal.bg);
     const width = s.front.type(card.address, 244, top + side + 5, { size: 7, weight: 700, color: pal.hot, align: "center", max: 140 });
     link(card.url, 244 - width / 2, top + side + 3, width, 11);
   },
@@ -483,8 +546,7 @@ const yours = {
 const scenes = {
   versus,
   track,
-  outro,
-  yours,
+  finale,
   waiting,
   hero,
   month,

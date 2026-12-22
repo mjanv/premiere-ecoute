@@ -31,12 +31,14 @@ defmodule PremiereEcoute.Discography do
   defdelegate list_albums(), to: Album, as: :all
   defdelegate last_albums(n \\ 5), to: Album, as: :last
   defdelegate list_albums_for_artist(artist_id), to: Album, as: :list_for_artist
+  defdelegate count_albums_added(year), to: Album, as: :count_added
   defdelegate list_albums_by_ids(ids), to: Album, as: :list_by_ids
 
   # Artist
   defdelegate get_artist_by_slug(slug), to: Artist, as: :get_by_slug
   defdelegate list_artists(), to: Artist, as: :all
   defdelegate last_artists(n \\ 5), to: Artist, as: :last
+  defdelegate count_artists_added(year), to: Artist, as: :count_added
   defdelegate search_artists(term), to: Artist, as: :search
 
   # Single
