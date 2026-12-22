@@ -4,6 +4,8 @@ defmodule PremiereEcouteWeb.Wrapped.StreamerLiveTest do
   import Phoenix.LiveViewTest
   import PremiereEcoute.Wrapped.WrappedFixtures
 
+  alias PremiereEcouteCore.FeatureFlag
+
   @year Date.utc_today().year
 
   setup do
@@ -11,7 +13,10 @@ defmodule PremiereEcouteWeb.Wrapped.StreamerLiveTest do
     listened(streamer, 1, ["8"], others: [{"viewer2", "6"}])
     listened_single(streamer, 1, "9")
 
-    {:ok, streamer: streamer}
+    tester = user_fixture(%{role: :viewer})
+    FeatureFlag.enable(:streamer_wrapped, for_actor: tester)
+
+    {:ok, streamer: streamer, tester: tester}
   end
 
   defp year_path(streamer, year \\ @year), do: ~p"/wrapped/#{year}/streamers/#{streamer.username}"
@@ -21,8 +26,8 @@ defmodule PremiereEcouteWeb.Wrapped.StreamerLiveTest do
     Jason.decode!(data)
   end
 
-  test "shows the streamer the cards of their year", %{conn: conn, streamer: streamer} do
-    {:ok, view, _html} = conn |> log_in_user(streamer) |> live(year_path(streamer))
+  test "shows a tester the cards of a streamer's year", %{conn: conn, streamer: streamer, tester: tester} do
+    {:ok, view, _html} = conn |> log_in_user(tester) |> live(year_path(streamer))
     cards = cards(view)
 
     assert Enum.map(cards, & &1["type"]) == ~w(waiting hero month attendance album track single wall outro yours)
@@ -32,8 +37,8 @@ defmodule PremiereEcouteWeb.Wrapped.StreamerLiveTest do
     assert %{"covers" => [_]} = Enum.find(cards, &(&1["type"] == "wall"))
   end
 
-  test "does not tell how many viewers came to a session", %{conn: conn, streamer: streamer} do
-    {:ok, view, _html} = conn |> log_in_user(streamer) |> live(year_path(streamer))
+  test "does not tell how many viewers came to a session", %{conn: conn, streamer: streamer, tester: tester} do
+    {:ok, view, _html} = conn |> log_in_user(tester) |> live(year_path(streamer))
 
     assert %{"sessions" => [session, _]} = view |> cards() |> Enum.find(&(&1["type"] == "attendance"))
     refute Map.has_key?(session, "voters")
@@ -52,16 +57,20 @@ defmodule PremiereEcouteWeb.Wrapped.StreamerLiveTest do
     assert {:error, {:live_redirect, %{to: "/"}}} = conn |> log_in_user(other) |> live(year_path(streamer))
   end
 
-  test "sends away from an unknown streamer or a year without Wrapped", %{conn: conn, streamer: streamer} do
-    conn = log_in_user(conn, streamer)
+  test "sends away a streamer who is not a tester, even from their own year", %{conn: conn, streamer: streamer} do
+    assert {:error, {:live_redirect, %{to: "/"}}} = conn |> log_in_user(streamer) |> live(year_path(streamer))
+  end
+
+  test "sends away from an unknown streamer or a year without Wrapped", %{conn: conn, streamer: streamer, tester: tester} do
+    conn = log_in_user(conn, tester)
 
     assert {:error, {:live_redirect, %{to: "/"}}} = live(conn, ~p"/wrapped/#{@year}/streamers/nobody")
     assert {:error, {:live_redirect, %{to: "/"}}} = live(conn, year_path(streamer, 2020))
   end
 
-  test "shows a year without session as its first card only", %{conn: conn} do
+  test "shows a year without session as its first card only", %{conn: conn, tester: tester} do
     streamer = user_fixture(%{role: :streamer})
-    {:ok, view, _html} = conn |> log_in_user(streamer) |> live(year_path(streamer))
+    {:ok, view, _html} = conn |> log_in_user(tester) |> live(year_path(streamer))
 
     assert [%{"type" => "waiting"}, %{"type" => "hero"}, %{"type" => "outro"}, %{"type" => "yours"}] = cards(view)
   end

@@ -2,7 +2,7 @@ defmodule PremiereEcouteWeb.Wrapped.StreamerLive do
   @moduledoc """
   Year of a streamer's Premières Écoutes: wide pixel cards to go through one after the other, in the style of the pixel render of the viewer Wrapped.
 
-  Shown to the streamer themselves and to admins, and built on each visit from the sessions of the year (`Wrapped.streamer_year/2`). The cards are drawn on one canvas by the `WrappedStreamer` hook. The server sends the year as data, with covers served by the image proxy, plus the translated labels. A plain list of what the cards say is kept for screen readers.
+  While it is tested, shown to admins and to the testers of the `:streamer_wrapped` flag only, not to the streamer as such. Built on each visit from the sessions of the year (`Wrapped.streamer_year/2`). The cards are drawn on one canvas by the `WrappedStreamer` hook. The server sends the year as data, with covers served by the image proxy, plus the translated labels. A plain list of what the cards say is kept for screen readers.
   """
 
   use PremiereEcouteWeb, :live_view
@@ -14,6 +14,7 @@ defmodule PremiereEcouteWeb.Wrapped.StreamerLive do
   alias PremiereEcoute.Accounts
   alias PremiereEcoute.Accounts.User
   alias PremiereEcoute.Wrapped
+  alias PremiereEcouteCore.FeatureFlag
 
   # Played on the closing card
   @outro_track %{artist: "Justice", number: 1, name: "Starting From Zero (feat. Michael McDonald)"}
@@ -23,7 +24,7 @@ defmodule PremiereEcouteWeb.Wrapped.StreamerLive do
     with {year, ""} <- Integer.parse(year),
          true <- Wrapped.year?(year),
          %User{} = streamer <- Accounts.get_user_by_username(username),
-         true <- allowed?(socket.assigns[:current_scope], streamer) do
+         true <- allowed?(socket.assigns[:current_scope]) do
       data = Wrapped.streamer_year(streamer, year)
 
       {:ok,
@@ -35,9 +36,10 @@ defmodule PremiereEcouteWeb.Wrapped.StreamerLive do
     end
   end
 
-  defp allowed?(%{user: %User{role: :admin}}, _streamer), do: true
-  defp allowed?(%{user: %User{id: id}}, %User{id: id}), do: true
-  defp allowed?(_scope, _streamer), do: false
+  # While it is tested: admins, and the testers of the `:streamer_wrapped` flag. Not the streamer as such.
+  defp allowed?(%{user: %User{role: :admin}}), do: true
+  defp allowed?(%{user: %User{} = user}), do: FeatureFlag.enabled?(:streamer_wrapped, for: user)
+  defp allowed?(_scope), do: false
 
   # A click on a cover or a title: what it plays is looked up then (preview URLs expire)
   @impl true
