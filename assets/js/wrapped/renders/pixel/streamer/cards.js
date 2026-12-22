@@ -1,5 +1,5 @@
 import { PALETTES, backdrop, brand, chars, chunky, cover, coverPalette, disc, score, span, stepped } from "../kit";
-import { loud, stacked } from "./loud";
+import { loud, roulette, stacked } from "./loud";
 import { qr } from "./qr";
 import { sky } from "./sky";
 
@@ -452,12 +452,12 @@ const wall = {
 // --- The end: see you next year, under the same sky as the waiting card ----------------------------------------
 
 const outro = {
-  duration: 6,
+  duration: 9,
   draw(s, card, t) {
     const pal = PALETTES.plum;
     backdrop(s, pal);
     sky(s, t, { low: pal.b, high: pal.hot });
-    loud(s, card.words, Math.round(s.h / 2));
+    roulette(s, card.words, Math.round(s.h / 2), t);
   },
 };
 
@@ -465,7 +465,7 @@ const outro = {
 
 const yours = {
   duration: 15,
-  draw(s, card, t, { labels, teasing }) {
+  draw(s, card, t, { labels, teasing, link }) {
     const pal = PALETTES.plum;
     const middleOfCard = Math.round(s.h / 2);
     backdrop(s, pal);
@@ -475,7 +475,8 @@ const yours = {
 
     stacked(s, labels.yours, 10, 158);
     const { top, side } = qr(s, card.url, 244, middleOfCard - 6, pal.bg);
-    s.front.type(card.address, 244, top + side + 5, { size: 7, weight: 700, color: pal.hot, align: "center", max: 140 });
+    const width = s.front.type(card.address, 244, top + side + 5, { size: 7, weight: 700, color: pal.hot, align: "center", max: 140 });
+    link(card.url, 244 - width / 2, top + side + 3, width, 11);
   },
 };
 

@@ -31,12 +31,13 @@ function measure(parts) {
   return { gap, widths, total: widths.reduce((sum, w) => sum + w, 0) + gap * (parts.length - 1) };
 }
 
-// Words on one line, `scale` times a font of 100 pixels, on a canvas of their own; `first` is the ink of the first
-function print(parts, scale, first = 0) {
+// Words on one line, `scale` times a font of 100 pixels, on a canvas of their own with `pad` pixels on each side;
+// `first` is the ink of the first
+function print(parts, scale, first = 0, pad = 0) {
   const { gap, widths, total } = measure(parts);
   const size = 100 * scale;
   const canvas = document.createElement("canvas");
-  canvas.width = Math.ceil(total * SQUEEZE * 1.06 * scale);
+  canvas.width = Math.ceil(total * SQUEEZE * 1.06 * scale + 2 * pad);
   canvas.height = Math.ceil(size * 1.1);
 
   const ctx = canvas.getContext("2d");
@@ -124,6 +125,77 @@ export function loud(s, text, y) {
   const canvas = once(s, text, () => print(parts, (304 * s.unit) / (measure(parts).total * SQUEEZE * 1.06)));
   const height = canvas.height / s.unit;
   s.front.ctx.drawImage(canvas, 8, y - height / 2, canvas.width / s.unit, height);
+  hairs(s);
+}
+
+// The reels of the year: how long the old one stays, then when each stops, the last one the longest
+const HOLD = 2.5;
+const SPIN = 1.6;
+const NEXT_REEL = 0.55;
+// Units of a font of 100 between two digits of a reel, and height of the window they pass through
+const PITCH = 100;
+const WINDOW = 92;
+
+// Where the reels of a year end, in the words of each language: always their last word
+const layouts = new Map();
+function layout(text) {
+  const key = `${text}|${document.fonts.check(font(16))}`;
+  if (!layouts.has(key)) {
+    const parts = inked(text);
+    const year = parts.pop();
+    const lead = measure(parts);
+    // Every digit takes the width of the widest: nothing moves when they change
+    const cell = Math.max(...measure([..."0123456789"]).widths);
+    const total = lead.total + lead.gap + cell * year.length;
+    const scale = 304 / (total * SQUEEZE * 1.06);
+    // In units of the card, for a font of 100 pixels
+    const units = SQUEEZE * scale;
+    layouts.set(key, {
+      parts,
+      year,
+      scale,
+      cell: cell * units,
+      left: 160 - (total * units) / 2,
+      leadWidth: lead.total * units,
+      start: (lead.total + lead.gap) * units,
+    });
+  }
+  return layouts.get(key);
+}
+
+// The words on one line, that end with a year: it shows the year before, then each of its digits spins like a reel
+// and stops on the new one, from the first to the last. `t` counts the seconds since the card came up.
+export function roulette(s, text, y, t) {
+  const { parts, year, cell, scale, left, leadWidth, start } = layout(text);
+  const before = String(Number(year) - 1).padStart(year.length, "0");
+  const ctx = s.front.ctx;
+  const place = (canvas, center, middle) => {
+    const [width, height] = [canvas.width / s.unit, canvas.height / s.unit];
+    ctx.drawImage(canvas, center - width / 2, middle - height / 2, width, height);
+  };
+
+  place(once(s, `${text}|lead`, () => print(parts, scale * s.unit)), left + leadWidth / 2, y);
+
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(left + start - cell, y - (WINDOW * scale) / 2, cell * (year.length + 2), WINDOW * scale);
+  ctx.clip();
+  [...year].forEach((digit, i) => {
+    const from = Number(before[i]);
+    // Two full turns for the first reel, one more for each of the next
+    const turns = 10 * (i + 2) + ((Number(digit) - from + 10) % 10);
+    const progress = Math.min(1, Math.max(0, (t - HOLD) / (SPIN + i * NEXT_REEL)));
+    const position = from + turns * (1 - (1 - progress) ** 3);
+
+    for (const shown of [Math.floor(position), Math.floor(position) + 1]) {
+      const drop = (position - shown) * PITCH * scale;
+      if (Math.abs(drop) >= PITCH * scale) continue;
+      const canvas = once(s, `${text}|digit|${shown % 10}`, () => print([String(shown % 10)], scale * s.unit, parts.length, 10 * scale * s.unit));
+      // The reels lean like the type
+      place(canvas, left + start + (i + 0.5) * cell + SLANT * drop, y + drop);
+    }
+  });
+  ctx.restore();
   hairs(s);
 }
 

@@ -62,6 +62,8 @@ export const WrappedStreamer = {
       ribbons: new Ribbons(),
       // Where what can be listened to is on the frame being drawn, in its units
       clickable: (key, x, y, w, h = w) => key && this.hits.push({ key, x, y, w, h }),
+      // And where an address is, that a click opens
+      link: (url, x, y, w, h) => this.hits.push({ url, x, y, w, h }),
     };
     this.hits = [];
     this.tracks = [];
@@ -82,9 +84,11 @@ export const WrappedStreamer = {
 
     el.querySelectorAll("[data-step]").forEach((button) =>
       button.addEventListener("click", (event) => {
-        // Over the card, a click on an album cover plays it and does not turn the page
+        // Over the card, a click on an album cover plays it and does not turn the page. An address opens in a new
+        // tab: the retrospective stays where it is.
         const hit = button.classList.contains("wrapped-streamer-tap") && this.hit(event);
-        if (hit) this.listen(hit.key);
+        if (hit?.url) window.open(hit.url, "_blank", "noopener");
+        else if (hit) this.listen(hit.key);
         else this.go(Number(button.dataset.step));
       }),
     );
