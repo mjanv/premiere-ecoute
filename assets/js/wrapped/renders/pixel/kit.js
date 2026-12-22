@@ -254,6 +254,10 @@ export function cover(s, covers, url, x, y, size, { res = 64, mode = "slices", a
 export function disc(s, covers, url, cx, cy, radius, angle, { hole = 1.5, pal, label = 0.42 } = {}) {
   const level = covers.level(url, 32);
   const inner = radius * label;
+  // The cover as it is: a little wider than the label, whose edge the grooves draw over it
+  const size = 2 * Math.ceil(inner + 1);
+  const picture = covers.sharp && covers.picture(url, size * s.unit);
+  if (picture) s.picture(picture, cx - size / 2, cy - size / 2, size, { round: true, angle });
   const cos = Math.cos(-angle);
   const sin = Math.sin(-angle);
 
@@ -267,6 +271,7 @@ export function disc(s, covers, url, cx, cy, radius, angle, { hole = 1.5, pal, l
       if (d < hole) {
         s.px(px, py, pal.bg);
       } else if (d < inner) {
+        if (picture) continue;
         const u = (i * cos - j * sin) / inner / 2 + 0.5;
         const v = (i * sin + j * cos) / inner / 2 + 0.5;
         if (level) {

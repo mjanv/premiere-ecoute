@@ -157,9 +157,9 @@ function layout(text, inks) {
 }
 
 // One character of a line, printed once
-function glyph(s, character, ink, scale, x, y) {
+function glyph(s, character, ink, scale, x, y, grow = 1) {
   const size = scale * s.unit;
-  stamp(s, once(s, `glyph|${character}|${ink}|${size}`, () => print([character], size, ink, 10 * size)), x, y);
+  stamp(s, once(s, `glyph|${character}|${ink}|${size}`, () => print([character], size, ink, 10 * size)), x, y, grow);
 }
 
 // A line whose letters appear one by one, `every` seconds
@@ -169,14 +169,27 @@ export function typed(s, text, y, t, every) {
   hairs(s);
 }
 
-// A line whose letters and digits (or what `spins` matches) spin like reels from `start` seconds, and stop dead one after the other, the last one
-// at `stop`, `apart` seconds between two when there is time. Until then it reads `before`, or nothing without it.
+// Seconds the words around the reels take to roll over
+const ROLL = 0.35;
+
+const SPINS = /[\p{L}\p{N}]/u;
+const isDigit = (cell) => DIGITS.includes(cell.character);
+
+// A line whose letters and digits spin like reels from `start` seconds, and stop dead one after the other, the last one
+// at `stop`, `apart` seconds between two when there is time. Until then it reads `before`, or nothing without it: its
+// letters become those of `text` in order, its digits the digits, and they move to their new place as they start.
 // `scale` and `dy` move the line.
-export function reels(s, text, y, t, { start, stop, apart, before, inks, spins = /[\p{L}\p{N}]/u }, { scale: grown = 1, dy = 0 } = {}) {
+export function reels(s, text, y, t, { start, stop, apart, before, inks }, { scale: grown = 1, dy = 0 } = {}) {
   const { cells, scale } = layout(text, inks);
   if (!before && t < start) return;
-  const first = before?.toUpperCase().replace(/\s+/g, "");
-  const spinning = cells.filter(({ character }) => spins.test(character)).length;
+  const old = before && layout(before, inks);
+  // What each reel starts from. What finds no reel leaves, as the marks between the letters do
+  const waiting = { digits: old?.cells.filter(isDigit) || [], letters: old?.cells.filter((cell) => !isDigit(cell) && SPINS.test(cell.character)) || [] };
+  const froms = cells.map((cell) => (SPINS.test(cell.character) ? waiting[isDigit(cell) ? "digits" : "letters"].shift() : null));
+  const leaving = old ? old.cells.filter((cell) => !froms.includes(cell)) : [];
+  const rolled = old ? 1 - (1 - Math.min(1, Math.max(0, t - start) / ROLL)) ** 3 : 1;
+  const tallest = Math.max(scale, old?.scale || 0);
+  const spinning = cells.filter(({ character }) => SPINS.test(character)).length;
   const between = Math.min(apart, (stop - start - 0.5) / Math.max(1, spinning - 1));
   const ctx = s.front.ctx;
 
@@ -186,15 +199,22 @@ export function reels(s, text, y, t, { start, stop, apart, before, inks, spins =
   ctx.translate(-160, -y);
   ctx.beginPath();
   // Room above for the accents
-  ctx.rect(0, y - (WINDOW / 2 + ACCENT) * scale, 320, (WINDOW + ACCENT) * scale);
+  ctx.rect(0, y - (WINDOW / 2 + ACCENT) * tallest, 320, (WINDOW + ACCENT) * tallest);
   ctx.clip();
+
+  // From one line to the other: out by the top, in from below
+  const roll = (WINDOW + 2 * ACCENT) * tallest;
+  if (rolled < 1) leaving.forEach(({ character, ink, center }) => glyph(s, character, ink, old.scale, center - SLANT * roll * rolled, y - roll * rolled));
 
   let rank = 0;
   cells.forEach(({ character, ink, center }, i) => {
     // The reels lean like the type
-    const show = (shown, drop) => glyph(s, shown, ink, scale, center + SLANT * drop, y + drop);
-    if (!spins.test(character)) return show(character, 0);
+    const show = (shown, drop, x = center, grow = 1, tint = ink) => glyph(s, shown, tint, scale, x + SLANT * drop, y + drop, grow);
+    if (!SPINS.test(character)) return rolled > 0 && show(character, roll * (1 - rolled));
 
+    const from = froms[i];
+    const x = from ? from.center + (center - from.center) * rolled : center;
+    const grow = from ? 1 + (old.scale / scale - 1) * (1 - rolled) : 1;
     const end = stop - (spinning - 1 - rank++) * between;
     const steps = Math.max(4, Math.round((end - start) * SPEED));
     const progress = Math.min(1, Math.max(0, (t - start) / (end - start)));
@@ -204,10 +224,12 @@ export function reels(s, text, y, t, { start, stop, apart, before, inks, spins =
 
     // What the reel carries: where it starts, anything, then where it stops
     const wheel = DIGITS.includes(character) ? DIGITS : LETTERS;
-    const at = (k) => (k === steps ? character : k === 0 && first ? first[i] : wheel[Math.floor(random(k * 31 + i, 21) * wheel.length)]);
-    for (const k of [Math.floor(position), Math.floor(position) + 1]) {
-      const drop = (position - k) * PITCH * scale;
-      if (Math.abs(drop) < ((PITCH + WINDOW) / 2 + ACCENT) * scale) show(at(k), drop);
+    const at = (k) => (k === steps ? character : k === 0 && old ? from?.character : wheel[Math.floor(random(k * 31 + i, 21) * wheel.length)]);
+    // Still, it shows what it stands on: its neighbours would peek in the room left for the accents
+    const shown = t <= start ? [0] : t >= end ? [steps] : [Math.floor(position), Math.floor(position) + 1];
+    for (const k of shown) {
+      const drop = (position - k) * PITCH * scale * grow;
+      if (Math.abs(drop) < ((PITCH + WINDOW) / 2 + ACCENT) * tallest && at(k)) show(at(k), drop, x, grow, k === 0 && from ? from.ink : ink);
     }
   });
   ctx.restore();

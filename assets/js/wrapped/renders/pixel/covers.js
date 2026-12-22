@@ -7,16 +7,19 @@ export class Covers {
     this.entries = new Map();
     // Grows each time a cover is read, so that a page drawn once knows when to draw again
     this.version = 0;
+    // Whether the covers are shown as they are, rather than as pixels
+    this.sharp = false;
   }
 
   load(url) {
     if (!url || this.entries.has(url)) return;
 
-    const entry = { levels: new Map() };
+    const entry = { levels: new Map(), pictures: new Map() };
     this.entries.set(url, entry);
 
     const image = new Image();
     image.onload = () => {
+      entry.image = image;
       const canvas = document.createElement("canvas");
       canvas.width = canvas.height = SIZE;
       const ctx = canvas.getContext("2d", { willReadFrequently: true });
@@ -29,6 +32,22 @@ export class Covers {
       }
     };
     image.src = url;
+  }
+
+  // The cover itself, `size` pixels of the canvas per side: scaled once. Null while it is not loaded
+  picture(url, size) {
+    const entry = this.entries.get(url);
+    if (!entry?.image) return null;
+
+    if (!entry.pictures.has(size)) {
+      const canvas = document.createElement("canvas");
+      canvas.width = canvas.height = size;
+      const ctx = canvas.getContext("2d");
+      ctx.imageSmoothingQuality = "high";
+      ctx.drawImage(entry.image, 0, 0, size, size);
+      entry.pictures.set(size, canvas);
+    }
+    return entry.pictures.get(size);
   }
 
   // The pixels of a cover at `res` cells per side (RGBA), or null while it is not loaded

@@ -72,6 +72,11 @@
   cursor: pointer;
 }
 
+/* The covers are shown without their pixels */
+.wrapped-streamer-controls [aria-pressed="true"] {
+  box-shadow: inset 0 -2px 0 #fff;
+}
+
 .wrapped-streamer-controls button:disabled {
   opacity: 0.3;
   cursor: default;

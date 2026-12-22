@@ -27,10 +27,13 @@ const heading = (s, text, pal, t) => s.front.type(text.slice(0, chars(t, 0.1, 40
 // A record turns in small jumps, like the records of the viewer Wrapped
 const turn = (t) => Math.floor(t * 10) * 0.35;
 
-// A cover sharpening from one block to its full mosaic, `since` seconds after it starts
+// A cover sharpening from one block to its full mosaic, `since` seconds after it starts; then to the picture itself
+// when the covers are asked sharp
 function sharpen(s, covers, url, x, y, size, since, pal) {
   if (since < 0) return s.dither(x, y, size, size, null, pal.dim, 0.5);
   const res = [1, 2, 4, 8, 16, 64][Math.min(5, Math.floor(since / 0.12))];
+  const picture = covers.sharp && res === 64 && covers.picture(url, size * s.unit);
+  if (picture) return s.picture(picture, Math.round(x), Math.round(y), size);
   cover(s, covers, url, x, y, size, { res, pal });
 }
 
@@ -75,12 +78,18 @@ const hero = {
     ribbons.paint(s, 196, 14, 114, 60 + dy, t, ribbonColors(pal));
 
     brand(s, 10, 10, 4.8, " Wrapped");
-    // Beside their picture when Twitch gave one
-    const left = card.cover_url ? 48 : 10;
-    if (card.cover_url) sharpen(s, covers, card.cover_url, 10, 29, 32, t - 0.2, pal);
-    s.front.type(labels.tagline, left, 32, small(pal, { max: 186 - left }));
-    s.front.block(card.streamer, left, 39, 186 - left, { size: 16, weight: 700, lines: 1, color: pal.hot, shown: chars(t, 0.2, 24) });
-    if (t >= 0.5) chunky(s, String(year), 10, s.h - 71, 7, { face: pal.hot, side: pal.b, edge: [255, 255, 255], depth: 4 });
+    // Beside their picture when Twitch gave one; a long name shrinks to stay clear of the ribbons
+    const left = card.cover_url ? 71 : 10;
+    const width = 194 - left;
+    if (card.cover_url) sharpen(s, covers, card.cover_url, 10, 27, 52, t - 0.2, pal);
+    const name = { weight: 700, lines: 1, color: pal.hot };
+    const size = Math.max(12, Math.min(18, (width / s.front.measure(card.streamer, { ...name, size: 100 })) * 100));
+    // The two lines on the middle of the picture
+    const top = 53 - (9 + size) / 2;
+    s.front.type(labels.tagline, left, top, small(pal, { max: width }));
+    s.front.block(card.streamer, left, top + 8, width + 1, { ...name, size, shown: chars(t, 0.2, 24) });
+    // On the middle of the figures
+    if (t >= 0.5) chunky(s, String(year), 10, 97 + 2 * dy, 6, { face: pal.hot, side: pal.b, edge: [255, 255, 255], depth: 4 });
 
     const rise = stepped(span(t, 1, 2.6), 14);
     card.figures.forEach(({ value, label }, index) => {
@@ -489,8 +498,8 @@ const LINES = [
   [30.43, "buy", "shake", "mint"],
   [34.07, "concerts", "swing", "ember"],
 ];
-// "See you" with the year that ends, its reels, then the next year
-const SEE_YOU = 38.77;
+// "Thank you" for the year that ends, its reels, then "See you" in the next one
+const THANKS = 38.77;
 const SPINS = 41.82;
 const NEXT_YEAR = 46.09;
 // The reels of a whole line stop half a beat after each other
@@ -500,7 +509,7 @@ const finale = {
   duration: 60,
   draw(s, card, t, { labels, link, year }) {
     const y = Math.round(s.h / 2);
-    const line = t < SEE_YOU ? LINES.findLast(([at]) => t >= at) : null;
+    const line = t < THANKS ? LINES.findLast(([at]) => t >= at) : null;
     const pal = PALETTES[line?.[3] || "plum"];
     backdrop(s, pal);
     sky(s, t, { low: pal.b, high: pal.hot });
@@ -524,9 +533,7 @@ const finale = {
     }
 
     if (t < ANNOUNCE) {
-      // The same words, with the year that ends
-      const before = card.words.replace(String(year + 1), String(year));
-      return reels(s, card.words, y, t, { start: SPINS, stop: NEXT_YEAR, apart: BEAT, before, spins: /\d/ }, MOVES.rise(t - SEE_YOU));
+      return reels(s, card.words, y, t, { start: SPINS, stop: NEXT_YEAR, apart: APART, before: card.thanks }, MOVES.rise(t - THANKS));
     }
     if (t < HITS[0]) return typed(s, card.teaser, y, t - ANNOUNCE, 0.04);
 

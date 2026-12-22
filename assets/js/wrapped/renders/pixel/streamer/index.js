@@ -97,6 +97,14 @@ export const WrappedStreamer = {
     );
     el.querySelectorAll("[data-skip]").forEach((button) => button.addEventListener("click", () => this.sound.skip(Number(button.dataset.skip))));
     el.querySelector("[data-stop]").addEventListener("click", () => this.stop());
+    // The covers as they are, for the chat to see them, or as pixels: on every card until the next click
+    const sharp = el.querySelector("[data-sharp]");
+    sharp.addEventListener("click", (event) => {
+      // Clicked with the mouse, it lets the focus go: the arrows that follow would frame it
+      if (event.detail) sharp.blur();
+      this.context.covers.sharp = !this.context.covers.sharp;
+      sharp.setAttribute("aria-pressed", String(this.context.covers.sharp));
+    });
     el.querySelector("[data-start]").addEventListener("click", () => this.go(1));
     // The song is several megabytes: it is in the cache of the browser by the time its card comes
     const { song } = this.cards[this.cards.length - 1];

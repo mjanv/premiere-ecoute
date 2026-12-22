@@ -83,6 +83,9 @@ defmodule PremiereEcouteWeb.Wrapped.StreamerLive do
       </div>
 
       <nav class="wrapped-streamer-controls">
+        <button type="button" data-sharp aria-pressed="false" aria-label={gettext("Sharp covers")} title={gettext("Sharp covers")}>
+          <.icon name="hero-photo" class="size-4" />
+        </button>
         <button type="button" data-step="-1" aria-label={gettext("Previous")} title={gettext("Previous")}>
           <.icon name="hero-chevron-left" class="size-4" />
         </button>
@@ -162,6 +165,7 @@ defmodule PremiereEcouteWeb.Wrapped.StreamerLive do
     %{
       type: :finale,
       song: ~p"/wrapped/song.mp3",
+      thanks: gettext("Thank you for %{year}", year: year),
       words: gettext("See you in %{year}", year: year + 1),
       teaser: gettext("And one last thing..."),
       lines: finale_lines(year, Wrapped.community_year(year)),

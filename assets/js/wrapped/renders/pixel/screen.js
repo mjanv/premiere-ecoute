@@ -93,6 +93,7 @@ export class Screen {
   begin() {
     this.resize();
     this.data.fill(0);
+    this.pictures = [];
     for (const ctx of [this.ctx, this.frontCtx]) {
       ctx.setTransform(this.unit, 0, 0, this.unit, this.ox * this.unit, 0);
       ctx.globalAlpha = 1;
@@ -113,12 +114,46 @@ export class Screen {
 
     // From here on the whole grid is drawn, from its left edge
     ctx.setTransform(this.unit, 0, 0, this.unit, 0, 0);
+    this.pictures.forEach((picture) => this.paint(picture));
     this.gridCtx.putImageData(this.image, 0, 0);
     ctx.imageSmoothingEnabled = false;
     ctx.drawImage(this.gridCanvas, 0, 0, this.cols, this.h);
     ctx.imageSmoothingEnabled = true;
     ctx.drawImage(this.frontCanvas, 0, 0, this.cols, this.h);
     ctx.drawImage(this.papers[tone], 0, 0, this.cols, this.h);
+  }
+
+  // Shows a picture under the pixels, which are emptied there: those drawn after it stay over it. A `round` one is
+  // cut to a circle and turned by `angle`.
+  picture(image, x, y, size, { round = false, angle = 0 } = {}) {
+    for (let j = 0; j < size; j++) {
+      for (let i = 0; i < size; i++) {
+        if (!round || Math.hypot(i + 0.5 - size / 2, j + 0.5 - size / 2) < size / 2) this.erase(x + i, y + j);
+      }
+    }
+    this.pictures.push({ image, x, y, size, round, angle });
+  }
+
+  paint({ image, x, y, size, round, angle }) {
+    const ctx = this.ctx;
+    const half = size / 2;
+    ctx.save();
+    ctx.translate(x + this.ox + half, y + half);
+    ctx.rotate(angle);
+    if (round) {
+      ctx.beginPath();
+      ctx.arc(0, 0, half, 0, 2 * Math.PI);
+      ctx.clip();
+    }
+    ctx.drawImage(image, -half, -half, size, size);
+    ctx.restore();
+  }
+
+  erase(x, y) {
+    x = Math.round(x) + this.ox;
+    y = Math.round(y);
+    if (x < 0 || y < 0 || x >= this.cols || y >= this.h) return;
+    this.data[(y * this.cols + x) * 4 + 3] = 0;
   }
 
   px(x, y, color) {
