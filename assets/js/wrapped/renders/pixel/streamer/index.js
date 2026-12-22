@@ -275,22 +275,24 @@ export const WrappedStreamer = {
     unlock();
     this.stop();
     this.playing = "song";
-    // Seconds into the song, the times it went round, and whether it could not be heard
+    // Seconds into the song, where it was last heard and when, and whether it could not be heard
     this.at = 0;
-    this.laps = 0;
     this.heard = 0;
+    this.heardAt = 0;
     this.silent = false;
     this.silentFrom = SONG_WAIT_MS;
-    this.sound.play([url], 0);
+    this.sound.play([url], 0, { loop: false });
   },
 
   // The clock of the closing card: the song itself, so that nothing drifts; its own when there is no sound
   songTime() {
     const heard = this.silent ? null : this.sound.time();
     if (heard !== null) {
-      if (heard < this.heard - 5) this.laps += this.sound.duration();
-      this.heard = heard;
-      this.at = heard + this.laps;
+      this.heard = this.at = heard;
+      this.heardAt = this.elapsed;
+    } else if (!this.silent && this.heard > 0 && this.heard > this.sound.duration() - 1) {
+      // Over: the card stays as it ended, under a sky that still moves
+      this.at = this.heard + (this.elapsed - this.heardAt) / 1000;
     } else if (this.silent || (this.heard === 0 && this.elapsed > SONG_WAIT_MS)) {
       if (!this.silent) this.sound.fadeOut();
       this.silent = true;

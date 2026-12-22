@@ -31,7 +31,7 @@ export const unlock = () => {
 };
 
 // The tracks of one card at a time: each one plays to its end, then the next, back to the first after
-// the last; a card with one track loops it. A Howl can play several overlapping instances of itself,
+// the last; a card with one track loops it, unless told to play it once. A Howl can play several overlapping instances of itself,
 // so every call targets the single instance id started here; an outgoing track only lives for its fade-out.
 export class Sound {
   // `onTrack` is told the position of each track of a card as it starts to load
@@ -45,7 +45,7 @@ export class Sound {
   }
 
   // Crossfades to the tracks of a card; keeps playing when the next card has the same ones or none.
-  play(urls, fadeIn = FADE_IN_MS) {
+  play(urls, fadeIn = FADE_IN_MS, { loop = true } = {}) {
     const list = (urls || []).filter(Boolean);
     const key = list.join(" ");
     if (!list.length || key === this.key) return;
@@ -53,6 +53,7 @@ export class Sound {
     this.fadeOut();
     this.key = key;
     this.list = list;
+    this.loop = loop;
     this.load(0, fadeIn);
   }
 
@@ -60,7 +61,7 @@ export class Sound {
     this.position = position;
     this.onTrack(position);
     const single = this.list.length === 1;
-    const howl = new Howl({ src: [this.list[position]], format: ["mp3"], loop: single, volume: 0 });
+    const howl = new Howl({ src: [this.list[position]], format: ["mp3"], loop: single && this.loop, volume: 0 });
     // Only the track still playing moves on: one fading out after a change of card does not
     if (!single) howl.on("end", () => this.howl === howl && this.next(howl, position));
 
