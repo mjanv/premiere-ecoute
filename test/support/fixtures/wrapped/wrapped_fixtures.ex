@@ -2,7 +2,7 @@ defmodule PremiereEcoute.Wrapped.WrappedFixtures do
   @moduledoc """
   Database fixtures for the Wrapped: listening sessions with votes, and stored recaps.
 
-  Album `n` is "Album n" with three tracks, "Track One" (3:30), "Track Two" (3:00) and "Track Three" (no duration): an album of two tracks or fewer counts as a single. The default voter is the Twitch viewer `"viewer1"`.
+  Album `n` is "Album n" with three tracks, "Track One" (3:30), "Track Two" (3:00) and "Track Three" (no duration): an album of two tracks or fewer counts as a single. Albums and singles came out on the first day of the current year. The default voter is the Twitch viewer `"viewer1"`.
   """
 
   import Ecto.Query
@@ -35,7 +35,7 @@ defmodule PremiereEcoute.Wrapped.WrappedFixtures do
       %Track{provider_ids: %{spotify: "track#{n}3"}, name: "Track Three", track_number: 3, duration_ms: 0}
     ]
 
-    defaults = %{provider_ids: %{spotify: "album#{n}"}, name: "Album #{n}", tracks: tracks}
+    defaults = %{provider_ids: %{spotify: "album#{n}"}, name: "Album #{n}", release_date: this_year(), tracks: tracks}
     {:ok, album} = defaults |> Map.merge(attrs) |> AlbumFixtures.album_fixture() |> Album.create()
 
     album
@@ -84,7 +84,7 @@ defmodule PremiereEcoute.Wrapped.WrappedFixtures do
 
   def listened_single(streamer, n, value, opts) when is_integer(n) do
     {:ok, single} =
-      %{provider_ids: %{spotify: "single#{n}"}, name: "Single #{n}"}
+      %{provider_ids: %{spotify: "single#{n}"}, name: "Single #{n}", release_date: this_year()}
       |> SingleFixtures.single_fixture()
       |> Single.create_if_not_exists()
 
@@ -115,6 +115,8 @@ defmodule PremiereEcoute.Wrapped.WrappedFixtures do
 
     recap
   end
+
+  defp this_year, do: Date.new!(Date.utc_today().year, 1, 1)
 
   defp session(streamer, attrs, opts) do
     {:ok, session} =

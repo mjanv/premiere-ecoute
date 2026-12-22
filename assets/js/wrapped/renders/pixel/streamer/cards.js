@@ -118,7 +118,6 @@ const month = {
       clickable(best.play, 10, 49 + dy, 66);
       s.front.block(best.name, 10, 119 + dy, 100, { size: 6.6, weight: 700, lines: 1, color: pal.hot, shown: chars(t, 1) });
       if (best.artist) s.front.type(best.artist, 10, 128 + dy, small(pal, { max: 100 }));
-      if (t >= 1.6) chunky(s, score(best.score * stepped(span(t, 1.6, 2.4), 10)), 10, 136 + dy, 2, { face: pal.hot, side: pal.dim, depth: 2 });
     }
 
     // The calendar, on the right: the biggest square days the rows of the month leave room for
@@ -186,8 +185,8 @@ const attendance = {
     // The first in the middle, higher; the second on the left, the third on the right
     const places = [
       { center: 160, size: 92 },
-      { center: 66, size: 68 },
-      { center: 254, size: 68 },
+      { center: 56, size: 68 },
+      { center: 264, size: 68 },
     ];
     const ground = 120 + middle(s);
 
@@ -203,10 +202,11 @@ const attendance = {
       s.front.type(String(rank + 1), x + 5.5, y + size - 9.2, { size: 7, weight: 700, color: pal.bg, align: "center" });
       if (since < 0.8) return;
 
-      const width = size + 24;
-      s.front.type(session.name, center, ground + 5, { size: rank ? 6 : 7, weight: 700, color: pal.hot, align: "center", max: width });
-      if (session.artist) s.front.type(session.artist, center, ground + 14, small(pal, { align: "center", max: width }));
-      s.front.type(session.date, center, ground + 21, small(pal, { align: "center", alpha: 0.5 }));
+      // Narrower than the gap between two places: a long title takes a second line instead of its neighbour's room
+      const width = 98;
+      const y = s.front.block(session.name, center, ground + 5, width, { size: rank ? 6 : 7, weight: 700, color: pal.hot, align: "center", lines: 2 });
+      if (session.artist) s.front.type(session.artist, center, y + 2, small(pal, { align: "center", max: width }));
+      s.front.type(session.date, center, y + 9, small(pal, { align: "center", alpha: 0.5 }));
     });
   },
 };

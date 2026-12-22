@@ -22,6 +22,7 @@ defmodule PremiereEcoute.Wrapped.StreamerYear do
           artist: String.t() | nil,
           cover_url: String.t() | nil,
           date: Date.t(),
+          released: integer() | nil,
           chat: float() | nil,
           streamer: float() | nil,
           voters: integer(),
@@ -66,7 +67,7 @@ defmodule PremiereEcoute.Wrapped.StreamerYear do
   @doc """
   Builds the year of a streamer.
 
-  `albums` and `singles` rank what the chat scored best, once each, at most #{@top}. `attendance` gives the #{@attendance} sessions with the most viewers voting. `runs` gives the chat's #{@runs} best runs (`PremiereEcoute.Wrapped.Run`), one per album, each track voted by at least #{@run_voters} viewers. `sessions` lists every session, oldest first. `versus` gives the albums on which the chat and the streamer were furthest apart, at most #{@apart}, and the one they agreed on most among the others. `top_track` is the album track the chat rated best (among those at least #{@run_voters} viewers voted on when there are any). `best_tracks` gives, by album id, the #{@best_tracks} tracks the chat rated best, the best first (those at least #{@run_voters} viewers voted on when there are any), or the opening tracks without a score.
+  `albums` and `singles` rank what the chat scored best, once each, at most #{@top}; Apart from the calendar (`months`), rankings only take the albums and singles released during the year (a record without release date is left out): `attendance`, `albums`, `singles`, `runs`, `versus` and `top_track`. `attendance` gives the #{@attendance} sessions with the most viewers voting. `runs` gives the chat's #{@runs} best runs (`PremiereEcoute.Wrapped.Run`), one per album, each track voted by at least #{@run_voters} viewers. `sessions` lists every session, oldest first. `versus` gives the albums on which the chat and the streamer were furthest apart, at most #{@apart}, and the one they agreed on most among the others. `top_track` is the album track the chat rated best (among those at least #{@run_voters} viewers voted on when there are any). `best_tracks` gives, by album id, the #{@best_tracks} tracks the chat rated best, the best first (those at least #{@run_voters} viewers voted on when there are any), or the opening tracks without a score.
   """
   @spec build(User.t(), integer()) :: t()
   def build(%User{} = streamer, year) do
@@ -77,6 +78,10 @@ defmodule PremiereEcoute.Wrapped.StreamerYear do
 
     sessions = Enum.map(listened, &elem(&1, 1))
     {albums, singles} = Enum.split_with(sessions, &(&1.kind == :album))
+    # The rankings only take what came out during the year
+    contenders = Enum.filter(listened, fn {_record, session} -> session.released == year end)
+    ranking = Enum.map(contenders, &elem(&1, 1))
+    {new_albums, new_singles} = Enum.split_with(ranking, &(&1.kind == :album))
     votes = Sessions.count_chat_votes_by_year(streamer, year)
     track_scores = Sessions.chat_track_scores_by_session(streamer, year)
 
@@ -93,16 +98,16 @@ defmodule PremiereEcoute.Wrapped.StreamerYear do
       },
       months: Enum.map(1..12, &month(albums, &1)),
       attendance:
-        sessions
+        ranking
         |> Enum.filter(&(&1.voters > 0))
         |> Enum.sort_by(&{&1.voters, Date.to_gregorian_days(&1.date)}, :desc)
         |> Enum.take(@attendance),
-      albums: albums |> ranked() |> Enum.take(@top),
-      singles: singles |> ranked() |> Enum.take(@top),
-      runs: runs(listened, track_scores),
+      albums: new_albums |> ranked() |> Enum.take(@top),
+      singles: new_singles |> ranked() |> Enum.take(@top),
+      runs: runs(contenders, track_scores),
       sessions: sessions,
-      versus: versus(albums),
-      top_track: top_track(listened, track_scores),
+      versus: versus(new_albums),
+      top_track: top_track(contenders, track_scores),
       best_tracks: best_tracks(listened, track_scores)
     }
   end
@@ -231,6 +236,7 @@ defmodule PremiereEcoute.Wrapped.StreamerYear do
       artist: artist(record),
       cover_url: record.cover_url,
       date: DateTime.to_date(session.started_at),
+      released: released(record),
       chat: if(counts.voters > 0, do: score(summary["viewer_score"], scale)),
       streamer: if(counts.streamer > 0, do: score(summary["streamer_score"], scale)),
       voters: counts.voters,
@@ -248,6 +254,10 @@ defmodule PremiereEcoute.Wrapped.StreamerYear do
 
   defp summary(%{session_summary: %{} = summary}), do: summary
   defp summary(_report), do: %{}
+
+  # The year a record came out, when it is known
+  defp released(%{release_date: %Date{year: year}}), do: year
+  defp released(_record), do: nil
 
   defp artist(%{artists: [%{name: name} | _]}), do: name
   defp artist(_record), do: nil

@@ -29,6 +29,7 @@ defmodule PremiereEcoute.Discography.Single do
           artists: entity([Artist.t()]),
           duration_ms: integer() | nil,
           cover_url: String.t() | nil,
+          release_date: Date.t() | nil,
           inserted_at: DateTime.t() | nil,
           updated_at: DateTime.t() | nil
         }
@@ -39,6 +40,7 @@ defmodule PremiereEcoute.Discography.Single do
     field :slug, Slug.Type
     field :duration_ms, :integer
     field :cover_url, :string
+    field :release_date, :date
     field :artist, :any, virtual: true
 
     many_to_many :artists, Artist, join_through: SingleArtist, on_replace: :delete
@@ -121,7 +123,7 @@ defmodule PremiereEcoute.Discography.Single do
   @spec changeset(Ecto.Schema.t(), map()) :: Ecto.Changeset.t()
   def changeset(single, attrs) do
     single
-    |> cast(attrs, [:provider_ids, :name, :duration_ms, :cover_url])
+    |> cast(attrs, [:provider_ids, :name, :duration_ms, :cover_url, :release_date])
     |> validate_required([:provider_ids, :name])
     |> Slug.maybe_generate_slug()
     |> unique_constraint(:provider_ids, name: :singles_spotify_id_unique)

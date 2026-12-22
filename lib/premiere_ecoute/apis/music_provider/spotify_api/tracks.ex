@@ -51,7 +51,8 @@ defmodule PremiereEcoute.Apis.MusicProvider.SpotifyApi.Tracks do
       name: data["name"],
       artists: Parser.parse_artists(data["artists"]),
       duration_ms: data["duration_ms"] || 0,
-      cover_url: Parser.parse_album_cover_url(data["album"]["images"])
+      cover_url: Parser.parse_album_cover_url(data["album"]["images"]),
+      release_date: Parser.parse_release_date(data["album"]["release_date"])
     }
   end
 

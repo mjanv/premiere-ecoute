@@ -4,6 +4,8 @@ defmodule PremiereEcoute.Wrapped.StreamerYearTest do
   import PremiereEcoute.Wrapped.WrappedFixtures
 
   alias PremiereEcoute.Discography.Album.Track
+  alias PremiereEcoute.Discography.Single
+  alias PremiereEcoute.Discography.SingleFixtures
   alias PremiereEcoute.Wrapped.StreamerYear
 
   @year Date.utc_today().year
@@ -178,6 +180,25 @@ defmodule PremiereEcoute.Wrapped.StreamerYearTest do
       listened_single(streamer, 1, "10")
 
       assert StreamerYear.build(streamer, @year).top_track == nil
+    end
+
+    test "keeps a release of another year in the calendar, out of every ranking", %{streamer: streamer} do
+      old = %{release_date: Date.new!(@year - 1, 12, 31)}
+      listened(streamer, album_record(1, old), ~w(9 9 9), others: @others, is_streamer: true)
+
+      {:ok, single} =
+        %{provider_ids: %{spotify: "old-single"}, name: "Old Single"}
+        |> Map.merge(old)
+        |> SingleFixtures.single_fixture()
+        |> Single.create_if_not_exists()
+
+      listened_single(streamer, single, "9")
+
+      year = StreamerYear.build(streamer, @year)
+
+      assert %{sessions: 2, albums: 1, singles: 1} = year.totals
+      assert [%{name: "Album 1"}] = Enum.at(year.months, Date.utc_today().month - 1).albums
+      assert %{attendance: [], albums: [], singles: [], runs: [], versus: %{apart: []}, top_track: nil} = year
     end
 
     test "finds the three sessions with the most voters, albums and singles alike", %{streamer: streamer} do
