@@ -475,7 +475,7 @@ msgid "Joined"
 msgstr ""
 
 #: lib/premiere_ecoute_web/live/admin/admin_sessions_live.html.heex:76
-#: lib/premiere_ecoute_web/live/homepage_live.html.heex:130
+#: lib/premiere_ecoute_web/live/homepage_live.html.heex:36
 #, elixir-autogen, elixir-format
 msgid "Listening Sessions"
 msgstr ""
@@ -760,7 +760,6 @@ msgid "No albums listened during this period"
 msgstr ""
 
 #: lib/premiere_ecoute_web/components/navigation/sidebar.ex:92
-#: lib/premiere_ecoute_web/live/homepage_live.html.heex:150
 #: lib/premiere_ecoute_web/live/sessions/session_live.html.heex:215
 #, elixir-autogen, elixir-format
 msgid "Retrospective"
@@ -771,11 +770,6 @@ msgstr ""
 #: lib/premiere_ecoute_web/live/sessions/retrospective/votes_live.html.heex:50
 #, elixir-autogen, elixir-format
 msgid "Year"
-msgstr ""
-
-#: lib/premiere_ecoute_web/live/homepage_live.html.heex:108
-#, elixir-autogen, elixir-format
-msgid "Everything you need for music discovery"
 msgstr ""
 
 #: lib/premiere_ecoute_web/components/navigation/sidebar.ex:26
@@ -1310,7 +1304,6 @@ msgstr ""
 
 #: lib/premiere_ecoute_web/components/navigation/header.ex:94
 #: lib/premiere_ecoute_web/live/admin/admin_live.html.heex:199
-#: lib/premiere_ecoute_web/live/homepage_live.html.heex:170
 #, elixir-autogen, elixir-format
 msgid "Billboards"
 msgstr ""
@@ -2286,34 +2279,9 @@ msgstr ""
 msgid "No device"
 msgstr ""
 
-#: lib/premiere_ecoute_web/live/homepage_live.html.heex:172
-#, elixir-autogen, elixir-format
-msgid "Create your billboard playlist by merging hundred of community playlists together"
-msgstr ""
-
-#: lib/premiere_ecoute_web/live/homepage_live.html.heex:152
-#, elixir-autogen, elixir-format
-msgid "Global retros for streamers and personal recaps for every viewer to review your year"
-msgstr ""
-
-#: lib/premiere_ecoute_web/live/homepage_live.html.heex:132
-#, elixir-autogen, elixir-format
-msgid "Host album release listening sessions and let your chat votes for every track"
-msgstr ""
-
 #: lib/premiere_ecoute_web/live/sessions/components/spotify_player.ex:139
 #, elixir-autogen, elixir-format
 msgid "Playing"
-msgstr ""
-
-#: lib/premiere_ecoute_web/live/homepage_live.html.heex:14
-#, elixir-autogen, elixir-format
-msgid "Share and discover music with our audience. Start listening sessions, rate albums, and share playlists to unveil new gems."
-msgstr ""
-
-#: lib/premiere_ecoute_web/live/homepage_live.html.heex:111
-#, elixir-autogen, elixir-format
-msgid "Simple integrations for Twitch communities with Spotify and Deezer support"
 msgstr ""
 
 #: lib/premiere_ecoute_web/live/admin/admin_sessions_live.html.heex:332
@@ -3822,14 +3790,14 @@ msgstr ""
 msgid "for"
 msgstr ""
 
-#: lib/premiere_ecoute_web/live/homepage_live.html.heex:44
+#: lib/premiere_ecoute_web/live/homepage_live.html.heex:19
 #: lib/premiere_ecoute_web/live/sessions/album_pick_admin_live.html.heex:183
 #: lib/premiere_ecoute_web/live/sessions/session_live.html.heex:447
 #, elixir-autogen, elixir-format
 msgid "streamer"
 msgstr ""
 
-#: lib/premiere_ecoute_web/live/homepage_live.html.heex:72
+#: lib/premiere_ecoute_web/live/homepage_live.html.heex:25
 #: lib/premiere_ecoute_web/live/sessions/album_pick_admin_live.html.heex:176
 #, elixir-autogen, elixir-format
 msgid "viewer"
@@ -4374,6 +4342,7 @@ msgstr ""
 #: lib/premiere_ecoute_web/components/navigation/sidebar.ex:71
 #: lib/premiere_ecoute_web/live/accounts/account_features_live.html.heex:62
 #: lib/premiere_ecoute_web/live/collections/collection_sessions_live.html.heex:50
+#: lib/premiere_ecoute_web/live/homepage_live.html.heex:46
 #, elixir-autogen, elixir-format
 msgid "Collections"
 msgstr ""
@@ -5395,8 +5364,8 @@ msgstr ""
 msgid "speech segments"
 msgstr ""
 
-#: lib/premiere_ecoute_web/live/homepage_live.html.heex:43
-#: lib/premiere_ecoute_web/live/homepage_live.html.heex:71
+#: lib/premiere_ecoute_web/live/homepage_live.html.heex:19
+#: lib/premiere_ecoute_web/live/homepage_live.html.heex:25
 #, elixir-autogen, elixir-format
 msgid "I'm a Twitch"
 msgstr ""
@@ -8589,4 +8558,29 @@ msgstr ""
 #: lib/premiere_ecoute_web/live/admin/admin_wrapped_live.html.heex:70
 #, elixir-autogen, elixir-format
 msgid "Viewers who played"
+msgstr ""
+
+#: lib/premiere_ecoute_web/live/homepage_live.html.heex:41
+#, elixir-autogen, elixir-format
+msgid "Retrospectives"
+msgstr ""
+
+#: lib/premiere_ecoute_web/live/homepage_live.html.heex:47
+#, elixir-autogen, elixir-format
+msgid "Build a playlist with your chat: keep a track, reject it, or settle it with a duel"
+msgstr ""
+
+#: lib/premiere_ecoute_web/live/homepage_live.html.heex:42
+#, elixir-autogen, elixir-format
+msgid "Global retros for streamers and personal recaps for every viewer to review your year"
+msgstr ""
+
+#: lib/premiere_ecoute_web/live/homepage_live.html.heex:37
+#, elixir-autogen, elixir-format
+msgid "Host album release listening sessions and let your chat votes for every track"
+msgstr ""
+
+#: lib/premiere_ecoute_web/live/homepage_live.html.heex:10
+#, elixir-autogen, elixir-format
+msgid "Share and discover music with our audience. Start listening sessions, rate albums, and share playlists to unveil new gems."
 msgstr ""

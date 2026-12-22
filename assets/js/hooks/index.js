@@ -40,6 +40,7 @@ import { StarField } from "./star_field";
 import { FitSvgText } from "./fit_svg_text";
 import { ClipVolumeBar } from "./clip_volume_bar";
 import { WrappedRenders } from "../wrapped";
+import { Homepage } from "../homepage";
 
 export const Hooks = {
   AutoDismissFlash: AutoDismissFlash,
@@ -83,5 +84,6 @@ export const Hooks = {
   StarField: StarField,
   FitSvgText: FitSvgText,
   ClipVolumeBar: ClipVolumeBar,
+  Homepage: Homepage,
   ...WrappedRenders
 };

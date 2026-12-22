@@ -633,6 +633,30 @@ defmodule PremiereEcoute.Sessions.ListeningSession do
     all(where: [user_id: user.id, status: :stopped, source: :album], order_by: [desc: :started_at], limit: limit)
   end
 
+  @doc """
+  Returns the albums listened most recently on the whole platform, private sessions left out, most recent first.
+
+  They say nothing of who listened to them or how they were rated: they can be shown to anyone.
+  """
+  @spec latest_albums(integer()) :: [Album.t()]
+  def latest_albums(limit \\ 12) do
+    listened =
+      from(s in __MODULE__,
+        where: s.status == :stopped and s.source == :album and s.visibility != :private,
+        group_by: s.album_id,
+        select: %{album_id: s.album_id, at: max(s.started_at)}
+      )
+
+    from(a in Album,
+      join: l in subquery(listened),
+      on: l.album_id == a.id,
+      where: not is_nil(a.cover_url),
+      order_by: [desc: l.at],
+      limit: ^limit
+    )
+    |> Repo.all()
+  end
+
   @doc "Returns the total number of stopped sessions for a user."
   @spec count_stopped_sessions(User.t()) :: integer()
   def count_stopped_sessions(user) do

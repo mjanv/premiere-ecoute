@@ -6,6 +6,31 @@ defmodule PremiereEcouteWeb.Components.Header do
   use PremiereEcouteWeb, :html
 
   @doc """
+  Renders the mark of the application: a record.
+
+  Its grooves, the edge of its label and its spindle hole are cut out of it, so what is behind shows through.
+  """
+  @spec record(map()) :: Phoenix.LiveView.Rendered.t()
+  attr(:class, :string, default: nil)
+
+  def record(assigns) do
+    ~H"""
+    <svg class={@class} viewBox="0 0 24 24" aria-hidden="true">
+      <mask id="logo-grooves">
+        <circle cx="12" cy="12" r="12" fill="white" />
+        <g fill="none" stroke="black">
+          <circle cx="12" cy="12" r="9.6" stroke-width="0.5" />
+          <circle cx="12" cy="12" r="7.6" stroke-width="0.5" />
+          <circle cx="12" cy="12" r="5.6" stroke-width="1.1" />
+        </g>
+        <circle cx="12" cy="12" r="1.2" fill="black" />
+      </mask>
+      <circle cx="12" cy="12" r="12" fill="currentColor" mask="url(#logo-grooves)" />
+    </svg>
+    """
+  end
+
+  @doc """
   Renders the application header with navigation and user menu.
   """
   @spec app_header(map()) :: Phoenix.LiveView.Rendered.t()
@@ -46,22 +71,8 @@ defmodule PremiereEcouteWeb.Components.Header do
     <header class="border-b px-6 py-4" style="background-color: var(--color-dark-900); border-color: var(--color-dark-800);">
       <div class="max-w-7xl mx-auto w-full flex items-center justify-between">
         <div class="flex items-center space-x-4">
-          <%!-- The mark of the Wrapped: a record as wide as the type is high. Its grooves, the edge of its label
-               and its spindle hole are cut out of it, so the header shows through. --%>
           <.link href={~p"/"} class="flex items-center gap-[0.38em] text-2xl font-bold text-white hover:opacity-80 transition-opacity">
-            <svg class="w-[1em] h-[1em] shrink-0" viewBox="0 0 24 24" aria-hidden="true">
-              <mask id="logo-grooves">
-                <circle cx="12" cy="12" r="12" fill="white" />
-                <g fill="none" stroke="black">
-                  <circle cx="12" cy="12" r="9.6" stroke-width="0.5" />
-                  <circle cx="12" cy="12" r="7.6" stroke-width="0.5" />
-                  <circle cx="12" cy="12" r="5.6" stroke-width="1.1" />
-                </g>
-                <circle cx="12" cy="12" r="1.2" fill="black" />
-              </mask>
-              <circle cx="12" cy="12" r="12" fill="currentColor" mask="url(#logo-grooves)" />
-            </svg>
-            Premiere Ecoute
+            <.record class="w-[1em] h-[1em] shrink-0" /> Premiere Ecoute
           </.link>
         </div>
 

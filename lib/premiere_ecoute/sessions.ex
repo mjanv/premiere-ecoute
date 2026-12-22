@@ -29,6 +29,7 @@ defmodule PremiereEcoute.Sessions do
   defdelegate active_sessions(user), to: ListeningSession
   defdelegate upcoming_sessions(user), to: ListeningSession
   defdelegate stopped_sessions(user, limit \\ 10), to: ListeningSession
+  defdelegate latest_albums(limit \\ 12), to: ListeningSession
   defdelegate stopped_sessions_from_followed(user, limit \\ 10), to: ListeningSession
   defdelegate upcoming_sessions_from_followed(user), to: ListeningSession
   defdelegate viewer_voted_sessions(twitch_user_id, limit \\ 12), to: ListeningSession

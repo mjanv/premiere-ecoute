@@ -1,0 +1,298 @@
+/*
+  Public home page, in the look of the pixel Wrapped.
+
+  The Homepage hook draws on the canvases: the first screen, with the title and the wall of covers at the place of the
+  elements that carry a `data-slot`, and a picture for each feature. The colours are those of the palettes of the
+  pixel render (plum, ember, sea and mint in `kit.js`) and of its loud type.
+*/
+
+.homepage {
+  --homepage-night: #0d060c;
+  --homepage-paper: #fff0fb;
+  --homepage-magenta: #ff1fe0;
+  --homepage-orange: #ff5a0a;
+  --homepage-side: clamp(1.25rem, 6vw, 8rem);
+  /* As large as the title is printed, whose width is 1.62 times its height */
+  --homepage-title: min(84%, 42rem, 43vh * 1.62);
+  --homepage-ridge: clamp(3.5rem, 9vh, 6rem);
+  position: relative;
+  background: var(--homepage-night);
+  color: var(--homepage-paper);
+}
+
+.homepage canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+}
+
+.homepage-first {
+  position: relative;
+  height: 100svh;
+  min-height: 30rem;
+}
+
+/* All that is left of the header on this page */
+.homepage-record {
+  position: absolute;
+  z-index: 1;
+  top: 1.5rem;
+  left: var(--homepage-side);
+  transition: opacity 0.15s;
+}
+
+.homepage-record svg {
+  width: 2.25rem;
+  height: 2.25rem;
+}
+
+.homepage-record:hover {
+  opacity: 0.8;
+}
+
+.homepage-record:focus-visible {
+  outline: 3px solid var(--homepage-paper);
+  outline-offset: 4px;
+}
+
+.homepage-pitch {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  width: 50%;
+  height: 100%;
+  padding: clamp(3rem, 11vh, 8rem) 0 var(--homepage-ridge) var(--homepage-side);
+}
+
+/* Its place and its reading: the canvas prints it */
+.homepage-pitch h1 {
+  flex: none;
+  width: var(--homepage-title);
+  aspect-ratio: 1.62;
+  color: transparent;
+  font-size: 1rem;
+  overflow: hidden;
+  user-select: none;
+}
+
+.homepage-pitch p {
+  /* Centred on the title and a bit wider, to hold on two lines in every language */
+  --over: min(var(--homepage-side), 4.5rem);
+  width: calc(var(--homepage-title) + 2 * var(--over));
+  margin: 0 calc(-1 * var(--over));
+  font-size: clamp(0.9375rem, min(1.1vw, 2vh), 1.21rem);
+  text-align: center;
+  text-wrap: balance;
+  line-height: 1.55;
+}
+
+/* Centred on the title */
+.homepage-doors {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  width: var(--homepage-title);
+  margin: clamp(1.5rem, 5vh, 3rem) 0;
+  gap: 1.25rem;
+}
+
+/* A plate with stepped corners and a shadow printed off register, as the one of the QR code */
+.homepage-door {
+  --step: 4px;
+  filter: drop-shadow(5px 5px 0 var(--homepage-magenta));
+  transition: translate 0.08s steps(2), filter 0.08s steps(2);
+}
+
+.homepage-door-viewer {
+  filter: drop-shadow(5px 5px 0 var(--homepage-orange));
+}
+
+.homepage-door > span {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 1rem 1.5rem;
+  background: var(--homepage-paper);
+  color: var(--homepage-night);
+  font-size: 1.125rem;
+  clip-path: polygon(
+    0 calc(2 * var(--step)), var(--step) calc(2 * var(--step)), var(--step) var(--step), calc(2 * var(--step)) var(--step), calc(2 * var(--step)) 0,
+    calc(100% - 2 * var(--step)) 0, calc(100% - 2 * var(--step)) var(--step), calc(100% - var(--step)) var(--step), calc(100% - var(--step)) calc(2 * var(--step)), 100% calc(2 * var(--step)),
+    100% calc(100% - 2 * var(--step)), calc(100% - var(--step)) calc(100% - 2 * var(--step)), calc(100% - var(--step)) calc(100% - var(--step)), calc(100% - 2 * var(--step)) calc(100% - var(--step)), calc(100% - 2 * var(--step)) 100%,
+    calc(2 * var(--step)) 100%, calc(2 * var(--step)) calc(100% - var(--step)), var(--step) calc(100% - var(--step)), var(--step) calc(100% - 2 * var(--step)), 0 calc(100% - 2 * var(--step))
+  );
+}
+
+.homepage-door strong {
+  font-weight: 800;
+}
+
+.homepage-twitch {
+  width: 1.25rem;
+  height: 1.25rem;
+  flex-shrink: 0;
+}
+
+/* Pressed onto its shadow */
+.homepage-door:hover,
+.homepage-door:active {
+  translate: 3px 3px;
+  filter: drop-shadow(2px 2px 0 var(--homepage-magenta));
+}
+
+.homepage-door-viewer:hover,
+.homepage-door-viewer:active {
+  filter: drop-shadow(2px 2px 0 var(--homepage-orange));
+}
+
+.homepage-door:focus-visible {
+  outline: 3px solid var(--homepage-paper);
+  outline-offset: 4px;
+}
+
+/* To the edge of the page */
+.homepage-wall {
+  position: absolute;
+  inset: 0 0 0 52%;
+}
+
+/* Side by side from edge to edge, right under the ridge */
+.homepage-features {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.homepage-features article {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  padding: 1rem 1.25rem;
+  border: 4px solid var(--feature);
+  background: var(--ground);
+}
+
+.homepage-picture {
+  position: relative;
+  flex: none;
+  width: 8.125rem;
+  aspect-ratio: 1;
+}
+
+.homepage-features h2 {
+  color: var(--feature);
+  font-size: clamp(1.25rem, 1.6vw, 1.75rem);
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+
+.homepage-features p {
+  margin-top: 0.4rem;
+  line-height: 1.45;
+}
+
+.homepage-feature-ember { --feature: #ffa552; --ground: #0d0704; }
+.homepage-feature-sea { --feature: #66e0d0; --ground: #04090d; }
+.homepage-feature-mint { --feature: #ff93d2; --ground: #0e1a17; }
+
+/* Side by side under a smaller title */
+@media (min-width: 768px) and (max-width: 1500px), (min-width: 768px) and (max-height: 780px) {
+  .homepage-doors {
+    gap: 1rem;
+  }
+
+  .homepage-door > span {
+    gap: 0.6rem;
+    padding: 0.9rem 1rem;
+    font-size: 1rem;
+  }
+}
+
+@media (max-width: 767px) {
+  .homepage {
+    --homepage-title: min(100%, 30vh * 1.62);
+  }
+
+  .homepage-first {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .homepage-pitch {
+    width: auto;
+    height: auto;
+    padding: 5rem var(--homepage-side) 2rem;
+  }
+
+  .homepage-pitch h1 {
+    align-self: center;
+  }
+
+  .homepage-pitch p {
+    width: auto;
+    margin-inline: 0;
+    font-size: 1.0625rem;
+  }
+
+  .homepage-doors {
+    flex-wrap: nowrap;
+    width: auto;
+    gap: 1rem;
+  }
+
+  .homepage-door {
+    flex: 1;
+  }
+
+  .homepage-door > span {
+    height: 100%;
+    justify-content: center;
+    padding: 0.75rem;
+    font-size: 1rem;
+    line-height: 1.25;
+    text-align: center;
+  }
+
+  .homepage-twitch {
+    display: none;
+  }
+
+  .homepage-wall {
+    position: relative;
+    inset: auto;
+    flex: 1;
+    min-height: 0;
+  }
+
+  .homepage-features {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Too narrow for a picture beside the text in each of the three */
+@media (min-width: 768px) and (max-width: 1099px) {
+  .homepage-features article {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.75rem;
+  }
+
+  .homepage-picture {
+    width: 6.5rem;
+  }
+}
+
+@media (max-width: 767px) {
+  .homepage-picture {
+    width: 6.5rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .homepage-door {
+    transition: none;
+  }
+}

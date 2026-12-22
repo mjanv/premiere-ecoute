@@ -38,6 +38,8 @@ defmodule PremiereEcouteWeb.Layouts do
 
   attr :banners, :list, default: [], doc: "list of currently rate-limited API atoms"
 
+  attr :header, :boolean, default: true, doc: "whether the header is shown"
+
   slot :inner_block, required: true
 
   def app(assigns) do
@@ -57,7 +59,11 @@ defmodule PremiereEcouteWeb.Layouts do
 
         <!-- Right column: header + banners + main content -->
         <div class="flex flex-col flex-1 min-w-0">
-          <.app_header current_user={(@current_scope && Map.get(@current_scope, :user)) || nil} current_scope={@current_scope} />
+          <.app_header
+            :if={@header}
+            current_user={(@current_scope && Map.get(@current_scope, :user)) || nil}
+            current_scope={@current_scope}
+          />
 
           <!-- Spotify connection notification for streamers -->
           <%= if @current_scope && Map.get(@current_scope, :user) && Map.get(@current_scope, :user).role in [:streamer, :admin] && needs_spotify_connection?(Map.get(@current_scope, :user)) do %>
@@ -121,7 +127,7 @@ defmodule PremiereEcouteWeb.Layouts do
       <!-- Footer - spans full width under both sidebar and content -->
       <footer class="py-4 px-6 mt-auto" style="border-top: 1px solid var(--color-dark-800); background-color: var(--color-dark-900);">
         <div class="max-w-5xl mx-auto text-center">
-          <div class="flex justify-center items-center space-x-3">
+          <div class="flex flex-wrap justify-center items-center gap-x-3 gap-y-1">
             <span class="text-sm font-medium" style="color: var(--color-dark-300);">
               v{PremiereEcoute.version()}
             </span>

@@ -596,6 +596,46 @@ defmodule PremiereEcoute.Sessions.ListeningSessionTest do
     end
   end
 
+  describe "latest_albums/1" do
+    setup %{user: user} do
+      listen = fn name, day, attrs ->
+        tracks = [%Track{provider_ids: %{spotify: "track-#{name}"}, name: name, track_number: 1, duration_ms: 1_000}]
+        album = %{provider_ids: %{spotify: name}, name: name, cover_url: attrs[:cover_url], tracks: tracks}
+        {:ok, album} = Album.create(album_fixture(album))
+
+        {:ok, session} =
+          ListeningSession.create(%{user_id: user.id, album_id: album.id, visibility: attrs[:visibility] || :public})
+
+        session
+        |> Ecto.Changeset.change(status: attrs[:status] || :stopped, started_at: DateTime.new!(day, ~T[20:00:00]))
+        |> Repo.update!()
+
+        album
+      end
+
+      {:ok, %{listen: listen}}
+    end
+
+    test "returns the albums of stopped sessions once each, the last listened first", %{user: user, listen: listen} do
+      first = listen.("First", ~D[2026-01-01], cover_url: "http://example.com/1.jpg")
+      second = listen.("Second", ~D[2026-01-02], cover_url: "http://example.com/2.jpg")
+
+      {:ok, again} = ListeningSession.create(%{user_id: user.id, album_id: first.id, visibility: :public})
+      again |> Ecto.Changeset.change(status: :stopped, started_at: ~U[2026-01-03 20:00:00Z]) |> Repo.update!()
+
+      assert Enum.map(ListeningSession.latest_albums(), & &1.id) == [first.id, second.id]
+      assert Enum.map(ListeningSession.latest_albums(1), & &1.id) == [first.id]
+    end
+
+    test "leaves out private and unfinished sessions, and albums without a cover", %{listen: listen} do
+      listen.("Private", ~D[2026-01-01], cover_url: "http://example.com/1.jpg", visibility: :private)
+      listen.("Active", ~D[2026-01-02], cover_url: "http://example.com/2.jpg", status: :active)
+      listen.("Coverless", ~D[2026-01-03], cover_url: nil)
+
+      assert ListeningSession.latest_albums() == []
+    end
+  end
+
   describe "missed_sessions_from_followed/3" do
     test "lists a stopped session from a followed streamer the viewer did not vote in", %{
       viewer: viewer,

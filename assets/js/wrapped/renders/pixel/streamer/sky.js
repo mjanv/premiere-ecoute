@@ -20,7 +20,8 @@ const random = (i, k) => {
 
 const mix = (a, b, k) => a.map((v, i) => v + (b[i] - v) * k);
 
-export function sky(s, t, { low, high }) {
+// `shooting` tells whether stars also cross the sky
+export function sky(s, t, { low, high, shooting = true }) {
   const left = -s.ox;
   const px = (x, y, color, alpha) => s.back.rect(x, y, DOT, DOT, color, alpha);
 
@@ -47,6 +48,7 @@ export function sky(s, t, { low, high }) {
     px(x, y, colour, dim * level);
   }
 
+  if (!shooting) return;
   for (let i = 0; i < SHOOTERS; i++) {
     const period = 2.5 + random(i, 7) * 3;
     const at = t + random(i, 8) * period;

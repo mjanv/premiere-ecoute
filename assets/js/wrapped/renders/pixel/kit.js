@@ -148,7 +148,8 @@ export function chunky(s, text, x, y, scale, { depth = 4, face, side, edge, alig
 
 // A staggered grid of dots with a moving skyline: dots under it are lit, with a white crest,
 // and faint beams rise above its tallest columns. `level` is the average height, from 0 to 1.
-export function skyline(s, x, y, w, h, t, level, pal, seed = 0) {
+// With `sparks`, some of its dots light up at random.
+export function skyline(s, x, y, w, h, t, level, pal, seed = 0, sparks = true) {
   const tick = Math.floor(t * 5);
 
   for (let i = 0; i < w; i++) {
@@ -171,7 +172,7 @@ export function skyline(s, x, y, w, h, t, level, pal, seed = 0) {
         const depth = top - j;
         let color = mix(pal.a, pal.b, clamp(j / (h * 0.6)));
         if (depth < 3) color = pal.hot;
-        else if (hash(px, py, tick) > 0.93) color = pal.hot;
+        else if (sparks && hash(px, py, tick) > 0.93) color = pal.hot;
         s.px(px, py, color);
       } else if (dot) {
         const beam = top > h * 0.45 ? Math.exp(-(j - top) / (h * 0.35)) * hash(column, seed + 11) : 0;
