@@ -116,3 +116,8 @@
 
 /* Alpine.js cloak utility to prevent flash of unstyled content */
 [x-cloak] { display: none !important; }
+
+/* The page is being left: its connection is expected to close (see app.js) */
+[data-leaving] :is(#client-error, #server-error) {
+  display: none !important;
+}

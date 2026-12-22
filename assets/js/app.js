@@ -36,9 +36,16 @@ window.addEventListener("phx:page-loading-start", _info => topbar.show(300))
 window.addEventListener("phx:page-loading-stop", _info => topbar.hide())
 
 // Firefox closes the socket as soon as a full-page navigation starts (e.g. Twitch/Spotify OAuth
-// redirects), before the `pagehide` LiveView relies on: flag the unload early so the page does
-// not blink the connection error flash while the next page loads.
-window.addEventListener("beforeunload", () => { liveSocket.unloaded = true })
+// redirects): hide the connection error flashes (see app.css) while the next page loads. Do not set
+// `liveSocket.unloaded` for that: LiveView reloads an unloaded page when its socket opens, which
+// cancels the navigation when a link is clicked before the page is connected.
+let leaving
+window.addEventListener("beforeunload", () => {
+  document.documentElement.toggleAttribute("data-leaving", true)
+  clearTimeout(leaving)
+  // The page is still there when the navigation was cancelled, or was a download
+  leaving = setTimeout(() => document.documentElement.toggleAttribute("data-leaving", false), 10000)
+})
 
 liveSocket.connect()
 window.liveSocket = liveSocket
