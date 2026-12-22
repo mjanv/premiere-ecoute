@@ -204,9 +204,9 @@ const attendance = {
 
       // Narrower than the gap between two places: a long title takes a second line instead of its neighbour's room
       const width = 98;
-      const y = s.front.block(session.name, center, ground + 5, width, { size: rank ? 6 : 7, weight: 700, color: pal.hot, align: "center", lines: 2 });
-      if (session.artist) s.front.type(session.artist, center, y + 2, small(pal, { align: "center", max: width }));
-      s.front.type(session.date, center, y + 9, small(pal, { align: "center", alpha: 0.5 }));
+      const below = s.front.block(session.name, center, ground + 5, width, { size: rank ? 6 : 7, weight: 700, color: pal.hot, align: "center", lines: 2 });
+      if (session.artist) s.front.type(session.artist, center, below + 2, small(pal, { align: "center", max: width }));
+      s.front.type(session.date, center, below + 9, small(pal, { align: "center", alpha: 0.5 }));
     });
   },
 };
