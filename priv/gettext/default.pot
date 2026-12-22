@@ -8503,7 +8503,7 @@ msgstr ""
 
 #: lib/premiere_ecoute_web/live/wrapped/streamer_live.ex:201
 #, elixir-autogen, elixir-format
-msgid "But numbers are numbers"
+msgid "But numbers are *numbers*"
 msgstr ""
 
 #: lib/premiere_ecoute_web/live/wrapped/streamer_live.ex:203

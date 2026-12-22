@@ -8504,8 +8504,8 @@ msgstr "%{year} è stato pazzesco"
 
 #: lib/premiere_ecoute_web/live/wrapped/streamer_live.ex:201
 #, elixir-autogen, elixir-format
-msgid "But numbers are numbers"
-msgstr "Ma i numeri sono solo numeri"
+msgid "But numbers are *numbers*"
+msgstr "Ma i numeri sono *solo numeri*"
 
 #: lib/premiere_ecoute_web/live/wrapped/streamer_live.ex:203
 #, elixir-autogen, elixir-format

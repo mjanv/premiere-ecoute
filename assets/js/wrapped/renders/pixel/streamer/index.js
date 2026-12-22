@@ -5,6 +5,7 @@ import { fonts } from "../poster";
 import { Screen } from "../screen";
 import { ANNOUNCE, COLS, ROWS, scene, tinted } from "./cards";
 import { PALETTES } from "../kit";
+import { loudFont } from "./loud";
 import { Ribbons } from "./ribbons";
 import { Spectrum } from "./spectrum";
 
@@ -18,6 +19,8 @@ import { Spectrum } from "./spectrum";
 const DISSOLVE_MS = 480;
 // How long a card waits for its song before it goes on without it
 const SONG_WAIT_MS = 12000;
+// What a frame may spend printing the type of the closing card ahead
+const REHEARSAL_MS = 4;
 // The spectrum of the music: how far up the card it reaches, and how faint it is
 const SPECTRUM_HEIGHT = 0.45;
 const SPECTRUM_ALPHA = 0.4;
@@ -44,6 +47,13 @@ const playCovers = (value, found = new Map()) => {
     Object.values(value).forEach((item) => playCovers(item, found));
   }
   return found;
+};
+
+// The card asked for in the address, by its page number or as the last one, if any
+const opening = (count) => {
+  const asked = new URLSearchParams(window.location.search).get("card");
+  const index = asked === "last" ? count - 1 : /^\d+$/.test(asked || "") ? Math.min(Number(asked), count - 1) : 0;
+  return index > 0 ? index : null;
 };
 
 export const WrappedStreamer = {
@@ -75,6 +85,8 @@ export const WrappedStreamer = {
 
     this.screen = new Screen(el.querySelector("[data-screen]"), { cols: COLS, rows: ROWS, grow: true });
     fonts();
+    this.loud = false;
+    loudFont().then(() => (this.loud = true));
     this.reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     // Off, the progress bar still fills but the viewer moves to the next card
     this.autoplay = el.dataset.autoplay !== "false";
@@ -82,6 +94,10 @@ export const WrappedStreamer = {
     this.step = 0;
     this.elapsed = 0;
     this.stepAt = 0;
+    // ?card=<page> or ?card=last: the start button opens this card. It still takes a click, without which the browser
+    // plays no sound. Opened this way, the cards stay out of the statistics.
+    this.opening = opening(this.cards.length);
+    this.partial = this.opening !== null;
 
     el.querySelectorAll("[data-step]").forEach((button) =>
       button.addEventListener("click", (event) => {
@@ -128,6 +144,7 @@ export const WrappedStreamer = {
         if (this.autoplay && this.elapsed - this.stepAt >= length) this.go(1);
       }
       this.draw(now);
+      this.rehearse();
     };
     this.show(0);
     this.raf = requestAnimationFrame(this.frame);
@@ -182,6 +199,19 @@ export const WrappedStreamer = {
     this.el.querySelector("[data-player]").hidden = true;
   },
 
+  // Prints the type of the closing card a little at each frame, again when the size of the card changes
+  rehearse() {
+    if (this.reduced || !this.loud) return;
+    const size = `${this.screen.unit}|${this.screen.h}`;
+    if (this.rehearsedAt !== size) {
+      const card = this.cards[this.cards.length - 1];
+      this.rehearsedAt = size;
+      this.rehearsal = scene(card).rehearse?.(this.screen, card, this.context);
+    }
+    const until = performance.now() + REHEARSAL_MS;
+    while (this.rehearsal && performance.now() < until) if (this.rehearsal.next().done) this.rehearsal = null;
+  },
+
   // The last step of a card with several
   lastStep(index) {
     return (this.cards[index].steps || 1) - 1;
@@ -191,7 +221,11 @@ export const WrappedStreamer = {
   // previous card as it was left
   go(direction) {
     if (direction > 0) {
-      if (this.step < this.lastStep(this.index)) this.reveal(this.step + 1);
+      if (this.index === 0 && this.opening !== null) {
+        const index = this.opening;
+        this.opening = null;
+        this.show(index);
+      } else if (this.step < this.lastStep(this.index)) this.reveal(this.step + 1);
       else if (this.index < this.cards.length - 1) this.show(this.index + 1);
       else if (this.cards[this.index].song && this.at < ANNOUNCE) this.skipTo(ANNOUNCE);
     } else if (this.step > 0) {
@@ -206,7 +240,7 @@ export const WrappedStreamer = {
     this.changed = performance.now();
     this.index = index;
     this.elapsed = 0;
-    if (index > 0) seen(this, index);
+    if (index > 0 && !this.partial) seen(this, index);
     // Music shared with the card coming up plays on; anything else stops
     if (this.cards[index].autoplay !== this.playing) this.stop();
     // While waiting, the start button is the only control on the page

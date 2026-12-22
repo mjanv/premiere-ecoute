@@ -198,7 +198,7 @@ defmodule PremiereEcouteWeb.Wrapped.StreamerLive do
       collections: ngettext("%{count} playlist", "%{count} playlists", community.collections),
       albums: ngettext("%{count} album", "%{count} albums", community.albums),
       artists: ngettext("%{count} artist", "%{count} artists", community.artists),
-      numbers: gettext("But numbers are numbers"),
+      numbers: gettext("But numbers are *numbers*"),
       support: gettext("Support the artists"),
       buy: gettext("Buy their albums"),
       concerts: gettext("Go to concerts")

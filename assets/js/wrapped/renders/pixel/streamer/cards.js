@@ -1,5 +1,5 @@
 import { PALETTES, backdrop, brand, chars, chunky, cover, coverPalette, disc, score, span, stepped } from "../kit";
-import { reels, shout, stacked, typed } from "./loud";
+import { address, reels, rehearse, shout, stacked, typed } from "./loud";
 import { qr } from "./qr";
 import { sky } from "./sky";
 
@@ -473,6 +473,10 @@ export const ANNOUNCE = 49.28;
 const VOICE = 23.43;
 const HITS = [53.42, 53.78];
 const DROP = 54.33;
+// The chorus lasts sixteen bars from the drop
+const CHORUS_END = ON_BEAT + 64 * BEAT;
+// 1 on each beat, gone before the next
+const pulse = (t) => Math.exp(-7 * ((((t - ON_BEAT) % BEAT) + BEAT) % BEAT));
 
 // How a text comes in, from its age in seconds
 const settle = (age, length) => 1 - (1 - Math.min(1, age / length)) ** 3;
@@ -505,49 +509,72 @@ const NEXT_YEAR = 46.09;
 // The reels of a whole line stop half a beat after each other
 const APART = BEAT / 2;
 
+const lineAt = (t) => (t < THANKS ? LINES.findLast(([at]) => t >= at) : null);
+
+// What the closing card says at `t`
+function says(s, card, t, labels) {
+  const y = Math.round(s.h / 2);
+  // Only the stars, until the bass
+  if (t < BASS) return;
+
+  if (t < LINES[0][0]) {
+    // The year in one ink, what is said of it in another
+    const inks = card.lines.year.split(/\s+/).map((word) => (/\d/.test(word) ? 2 : 0));
+    const timing = { start: BASS, stop: CHORDS, apart: APART, inks };
+    return reels(s, card.lines.year, y, t, timing, { scale: settle(t - BASS, 0.3) });
+  }
+
+  const line = lineAt(t);
+  if (line) {
+    const [at, text, move] = line;
+    const { dx = 0, dy = 0, scale = 1, turn = 0, alpha = 1 } = MOVES[move](t - at);
+    // A light swell on each beat, but where the voice comes in
+    const beat = at === VOICE ? 0 : pulse(t);
+    return shout(s, card.lines[text], { x: 160 + dx, y: y + dy, scale: scale * (1 + 0.03 * beat), turn, alpha, ink: LINES.indexOf(line) });
+  }
+
+  if (t < ANNOUNCE) {
+    return reels(s, card.words, y, t, { start: SPINS, stop: NEXT_YEAR, apart: APART, before: card.thanks }, MOVES.rise(t - THANKS));
+  }
+  if (t < HITS[0]) return typed(s, card.teaser, y, t - ANNOUNCE, 0.04);
+
+  // One word for each hit, the last one with the drop, then all on the beat until the chorus ends
+  const beat = t >= ON_BEAT && t < CHORUS_END ? pulse(t) : 0;
+  stacked(s, labels.yours, 10, 158, (i, count) => {
+    const at = i === count - 1 ? DROP : HITS[i];
+    return t < at ? 0 : 1 + 0.9 * (1 - settle(t - at, 0.16)) + 0.05 * beat;
+  });
+}
+
+// The moments that show, together, everything it says: the reels all along, the rest once it is there
+const during = (from, to) => Array.from({ length: Math.ceil((to - from) * 30) }, (_, i) => from + i / 30);
+const REHEARSED = [...during(BASS, CHORDS + 0.1), ...LINES.map(([at]) => at), THANKS, ...during(SPINS, NEXT_YEAR + 0.1), HITS[0] - 0.01, DROP];
+
+const addressOf = (s, card, y) => address(s, card.address, 244, y, { size: 14, max: 132, color: PALETTES.plum.hot });
+
 const finale = {
   duration: 60,
-  draw(s, card, t, { labels, link, year }) {
-    const y = Math.round(s.h / 2);
-    const line = t < THANKS ? LINES.findLast(([at]) => t >= at) : null;
-    const pal = PALETTES[line?.[3] || "plum"];
+  draw(s, card, t, { labels, link }) {
+    const pal = PALETTES[lineAt(t)?.[3] || "plum"];
     backdrop(s, pal);
     sky(s, t, { low: pal.b, high: pal.hot });
-
-    // Only the stars, until the bass
-    if (t < BASS) return;
-
-    if (t < LINES[0][0]) {
-      // The year in one ink, what is said of it in another
-      const inks = card.lines.year.split(/\s+/).map((word) => (/\d/.test(word) ? 2 : 0));
-      const timing = { start: BASS, stop: CHORDS, apart: APART, inks };
-      return reels(s, card.lines.year, y, t, timing, { scale: settle(t - BASS, 0.3) });
-    }
-
-    if (line) {
-      const [at, text, move] = line;
-      const { dx = 0, dy = 0, scale = 1, turn = 0, alpha = 1 } = MOVES[move](t - at);
-      // A light swell on each beat, but where the voice comes in
-      const beat = at === VOICE ? 0 : Math.exp(-7 * ((((t - ON_BEAT) % BEAT) + BEAT) % BEAT));
-      return shout(s, card.lines[text], { x: 160 + dx, y: y + dy, scale: scale * (1 + 0.03 * beat), turn, alpha, ink: LINES.indexOf(line) });
-    }
-
-    if (t < ANNOUNCE) {
-      return reels(s, card.words, y, t, { start: SPINS, stop: NEXT_YEAR, apart: APART, before: card.thanks }, MOVES.rise(t - THANKS));
-    }
-    if (t < HITS[0]) return typed(s, card.teaser, y, t - ANNOUNCE, 0.04);
-
-    // One word for each hit, the last one with the drop
-    stacked(s, labels.yours, 10, 158, (i, count) => {
-      const at = i === count - 1 ? DROP : HITS[i];
-      return t < at ? 0 : 1 + 0.9 * (1 - settle(t - at, 0.16));
-    });
+    says(s, card, t, labels);
     if (t < DROP) return;
 
-    const { top, side } = qr(s, card.url, 244, y - 6, pal.bg);
-    const width = s.front.type(card.address, 244, top + side + 5, { size: 7, weight: 700, color: pal.hot, align: "center", max: 140 });
-    link(card.url, 244 - width / 2, top + side + 3, width, 11);
+    const { top, side } = qr(s, card.url, 244, Math.round(s.h / 2) - 7, pal);
+    const { width, height } = addressOf(s, card, top + side + 5);
+    link(card.url, 244 - width / 2, top + side + 5, width, height);
   },
+  // Its type, printed before the card comes
+  rehearse: (s, card, { labels }) =>
+    rehearse(
+      s,
+      (stage, t) => {
+        says(stage, card, t, labels);
+        if (t >= DROP) addressOf(stage, card, 0);
+      },
+      REHEARSED,
+    ),
 };
 
 const scenes = {
