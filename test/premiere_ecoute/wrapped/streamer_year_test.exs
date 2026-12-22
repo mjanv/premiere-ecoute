@@ -138,7 +138,7 @@ defmodule PremiereEcoute.Wrapped.StreamerYearTest do
       assert %{sessions: [%{chat: 6.0, streamer: nil}]} = StreamerYear.build(streamer, @year)
     end
 
-    test "finds the three albums the chat and the streamer scored furthest apart, and the closest of the others", %{
+    test "finds the album the chat and the streamer scored furthest apart, and the closest of the others", %{
       streamer: streamer
     } do
       # {album, streamer, chat}
@@ -151,10 +151,10 @@ defmodule PremiereEcoute.Wrapped.StreamerYearTest do
       assert %{apart: apart, together: %{name: "Album 4", chat: 6.0, streamer: 6.0}} =
                StreamerYear.build(streamer, @year).versus
 
-      assert Enum.map(apart, & &1.name) == ["Album 1", "Album 3", "Album 2"]
+      assert Enum.map(apart, & &1.name) == ["Album 1"]
     end
 
-    test "finds no album agreed on when three or fewer have both scores", %{streamer: streamer} do
+    test "finds no album agreed on when only one has both scores", %{streamer: streamer} do
       listened(streamer, 1, ["9"], others: [{"viewer2", "2"}], is_streamer: true)
 
       assert %{apart: [%{name: "Album 1"}], together: nil} = StreamerYear.build(streamer, @year).versus

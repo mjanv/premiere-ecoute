@@ -32,8 +32,10 @@ defmodule PremiereEcoute.Wrapped.Services.ResolveRooms do
   defp share(_sessions, total) when total in [nil, 0], do: nil
   defp share(sessions, total), do: min(round(sessions / total * 100), 100)
 
+  @doc "The Twitch profile picture of a user, or `nil` without one or when Twitch does not answer."
+  @spec avatar(User.t() | nil) :: String.t() | nil
   # The avatar is a nice-to-have: a failing lookup must never take the recap down with it
-  defp avatar(%User{twitch: %{user_id: twitch_id}}) when is_binary(twitch_id) do
+  def avatar(%User{twitch: %{user_id: twitch_id}}) when is_binary(twitch_id) do
     case Apis.twitch().get_user(twitch_id) do
       {:ok, %{"profile_image_url" => url}} when url != "" ->
         url
@@ -47,5 +49,5 @@ defmodule PremiereEcoute.Wrapped.Services.ResolveRooms do
     end
   end
 
-  defp avatar(_user), do: nil
+  def avatar(_user), do: nil
 end

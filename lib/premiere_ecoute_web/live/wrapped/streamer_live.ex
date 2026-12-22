@@ -30,7 +30,7 @@ defmodule PremiereEcouteWeb.Wrapped.StreamerLive do
       {:ok,
        socket
        |> assign(page_title: gettext("%{name}'s Premières Écoutes %{year}", name: streamer.username, year: year))
-       |> assign(year: year, data: data, playable: playable(data), cards: cards(data), labels: labels())}
+       |> assign(year: year, data: data, playable: playable(data), cards: cards(data, Wrapped.avatar(streamer)), labels: labels())}
     else
       _ -> {:ok, push_navigate(socket, to: ~p"/")}
     end
@@ -107,10 +107,10 @@ defmodule PremiereEcouteWeb.Wrapped.StreamerLive do
 
   # The cards in play order, each with what it draws: covers through the image proxy, plurals and dates resolved here.
   # A list of the best counts down to its second place: the card after it reveals the first.
-  defp cards(data) do
+  defp cards(data, avatar) do
     [
       %{type: :waiting, streamer: data.streamer},
-      %{type: :hero, streamer: data.streamer, figures: figures(data.totals)}
+      %{type: :hero, streamer: data.streamer, cover_url: proxy_url(avatar), figures: figures(data.totals)}
       | months(data) ++
           [
             data.attendance != [] && %{type: :attendance, sessions: Enum.map(data.attendance, &entry/1)},
@@ -281,6 +281,7 @@ defmodule PremiereEcouteWeb.Wrapped.StreamerLive do
       covers: gettext("Every cover, in order"),
       chat: gettext("The chat"),
       together: gettext("Most agreed"),
+      apart: gettext("Least agreed"),
       track_of_year: gettext("Track of the year"),
       yours: gettext("Your own Wrapped")
     }

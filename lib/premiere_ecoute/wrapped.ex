@@ -11,6 +11,7 @@ defmodule PremiereEcoute.Wrapped do
   alias PremiereEcoute.Wrapped.Services.BuildCards
   alias PremiereEcoute.Wrapped.Services.ComputeRecap
   alias PremiereEcoute.Wrapped.Services.ResolvePreviews
+  alias PremiereEcoute.Wrapped.Services.ResolveRooms
   alias PremiereEcoute.Wrapped.Services.TrackUsage
   alias PremiereEcoute.Wrapped.StreamerYear
 
@@ -42,6 +43,9 @@ defmodule PremiereEcoute.Wrapped do
 
   @doc "Tracks a viewer asked to hear, with their preview URL"
   defdelegate listen(tracks), to: ResolvePreviews
+
+  @doc "The Twitch profile picture of a user, or `nil`"
+  defdelegate avatar(user), to: ResolveRooms
 
   defdelegate streamer_year(streamer, year), to: StreamerYear, as: :build
 

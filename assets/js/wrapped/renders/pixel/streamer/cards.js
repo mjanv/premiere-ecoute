@@ -68,20 +68,23 @@ const waiting = {
 
 const hero = {
   duration: 7,
-  draw(s, card, t, { labels, year, ribbons }) {
+  draw(s, card, t, { labels, covers, year, ribbons }) {
     const pal = PALETTES.ember;
     const dy = middle(s);
     backdrop(s, pal);
     ribbons.paint(s, 196, 14, 114, 60 + dy, t, ribbonColors(pal));
 
     brand(s, 10, 10, 4.8, " Wrapped");
-    s.front.type(labels.tagline, 10, 32, small(pal));
-    s.front.block(card.streamer, 10, 39, 176, { size: 16, weight: 700, lines: 1, color: pal.hot, shown: chars(t, 0.2, 24) });
+    // Beside their picture when Twitch gave one
+    const left = card.cover_url ? 48 : 10;
+    if (card.cover_url) sharpen(s, covers, card.cover_url, 10, 29, 32, t - 0.2, pal);
+    s.front.type(labels.tagline, left, 32, small(pal, { max: 186 - left }));
+    s.front.block(card.streamer, left, 39, 186 - left, { size: 16, weight: 700, lines: 1, color: pal.hot, shown: chars(t, 0.2, 24) });
     if (t >= 0.5) chunky(s, String(year), 10, s.h - 71, 7, { face: pal.hot, side: pal.b, edge: [255, 255, 255], depth: 4 });
 
     const rise = stepped(span(t, 1, 2.6), 14);
     card.figures.forEach(({ value, label }, index) => {
-      const x = 196 + (index % 2) * 60;
+      const x = 188 + (index % 2) * 72;
       const y = 86 + 2 * dy + Math.floor(index / 2) * 40;
       const scale = String(value).length > 3 ? 2 : 3;
       chunky(s, String(Math.round(value * rise)), x, y, scale, { face: index % 3 ? pal.b : pal.hot, side: pal.dim, depth: 2 });
@@ -352,48 +355,43 @@ const top = (title, record) => ({
   },
 });
 
-// --- Where the chat and the streamer parted: three albums, both scores; and the one they agreed on most ---------
+// --- The chat and the streamer: the album they agreed on most, and the one they agreed on least ----------------
 
 const versus = {
-  duration: 10,
+  duration: 9,
   draw(s, card, t, { labels, covers, streamer, clickable }) {
     const pal = PALETTES.sea;
     const dy = middle(s);
     backdrop(s, pal);
     s.front.type(card.title.slice(0, chars(t, 0.1, 40)), 10, 12, { size: 10, weight: 700, color: pal.hot, max: 300 });
 
-    const left = Math.round((320 - (card.apart.length * 102 - 6)) / 2);
-    const scores = (session, x, y, scale) => {
-      [
-        [labels.chat, session.score, pal.hot],
-        [streamer, session.streamer, pal.b],
-      ].forEach(([label, value, face], i) => {
-        s.front.type(label, x + i * 50, y, small(pal, { max: 46 }));
-        chunky(s, score(value), x + i * 50, y + 6, scale, { face, side: pal.dim, depth: 2 });
-      });
-    };
+    const sides = [
+      [labels.together, card.together],
+      [labels.apart, card.apart[0]],
+    ].filter(([, session]) => session);
 
-    card.apart.forEach((session, index) => {
-      const x = left + index * 102;
-      const since = t - 0.5 - index * 0.6;
+    sides.forEach(([label, session], index) => {
+      // Two halves of the card, or its middle when there is only one album
+      const center = sides.length === 1 ? 160 : 85 + index * 150;
+      const since = t - 0.5 - index * 1.2;
       if (since < 0) return;
 
-      sharpen(s, covers, session.cover_url, x, 30 + dy, 44, since, pal);
-      clickable(session.play, x, 30 + dy, 44);
-      s.front.block(session.name, x, 78 + dy, 96, { size: 6.4, weight: 700, lines: 1, color: pal.hot, shown: chars(since, 0.2) });
-      if (session.artist) s.front.type(session.artist, x, 86.5 + dy, small(pal, { max: 96 }));
-      if (since >= 1) scores(session, x, 97 + dy, 2);
-    });
+      s.front.type(label, center, 29 + dy, { size: 7.5, weight: 700, color: pal.b, align: "center", max: 140 });
+      sharpen(s, covers, session.cover_url, center - 33, 40 + dy, 66, since, pal);
+      clickable(session.play, center - 33, 40 + dy, 66);
+      s.front.block(session.name, center, 111 + dy, 140, { size: 7, weight: 700, lines: 1, color: pal.hot, align: "center", shown: chars(since, 0.2) });
+      if (session.artist) s.front.type(session.artist, center, 120.5 + dy, small(pal, { align: "center", max: 140 }));
+      if (since < 1) return;
 
-    const together = card.together;
-    if (!together || t < 3) return;
-    for (let x = 10; x < 310; x += 2) s.px(x, 125 + dy, pal.dim);
-    sharpen(s, covers, together.cover_url, 10, 131 + dy, 26, t - 3, pal);
-    clickable(together.play, 10, 131 + dy, 26);
-    s.front.type(labels.together, 42, 133 + dy, small(pal, { alpha: 1 }));
-    s.front.block(together.name, 42, 141 + dy, 150, { size: 7, weight: 700, lines: 1, color: pal.hot });
-    if (together.artist) s.front.type(together.artist, 42, 150 + dy, small(pal, { max: 150 }));
-    scores(together, 214, 133 + dy, 2);
+      [
+        [labels.chat, session.score, pal.hot, -37],
+        [streamer, session.streamer, pal.b, 37],
+      ].forEach(([who, value, face, offset]) => {
+        s.front.type(who, center + offset, 130 + dy, small(pal, { align: "center", max: 54 }));
+        chunky(s, score(value), center + offset, 136 + dy, 3, { face, side: pal.dim, depth: 2, align: "center" });
+      });
+    });
+    if (sides.length === 2) for (let y = 30 + dy; y < 155 + dy; y += 2) s.px(160, y, pal.dim);
   },
 };
 

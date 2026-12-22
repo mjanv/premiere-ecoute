@@ -77,7 +77,7 @@
   cursor: default;
 }
 
-.wrapped-streamer-controls span {
+.wrapped-streamer-controls > span {
   min-width: 56px;
   text-align: center;
   font-variant-numeric: tabular-nums;

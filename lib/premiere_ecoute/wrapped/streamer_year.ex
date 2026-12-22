@@ -62,12 +62,12 @@ defmodule PremiereEcoute.Wrapped.StreamerYear do
   # Tracks of an album listened to from its cover
   @best_tracks 3
   # Albums the chat and the streamer disagreed on, shown
-  @apart 3
+  @apart 1
 
   @doc """
   Builds the year of a streamer.
 
-  `albums` and `singles` rank what the chat scored best, once each, at most #{@top}; Apart from the calendar (`months`), rankings only take the albums and singles released during the year (a record without release date is left out): `attendance`, `albums`, `singles`, `runs`, `versus` and `top_track`. `attendance` gives the #{@attendance} sessions with the most viewers voting. `runs` gives the chat's #{@runs} best runs (`PremiereEcoute.Wrapped.Run`), one per album, each track voted by at least #{@run_voters} viewers. `sessions` lists every session, oldest first. `versus` gives the albums on which the chat and the streamer were furthest apart, at most #{@apart}, and the one they agreed on most among the others. `top_track` is the album track the chat rated best (among those at least #{@run_voters} viewers voted on when there are any). `best_tracks` gives, by album id, the #{@best_tracks} tracks the chat rated best, the best first (those at least #{@run_voters} viewers voted on when there are any), or the opening tracks without a score.
+  `albums` and `singles` rank what the chat scored best, once each, at most #{@top}; Apart from the calendar (`months`), rankings only take the albums and singles released during the year (a record without release date is left out): `attendance`, `albums`, `singles`, `runs`, `versus` and `top_track`. `attendance` gives the #{@attendance} sessions with the most viewers voting. `runs` gives the chat's #{@runs} best runs (`PremiereEcoute.Wrapped.Run`), one per album, each track voted by at least #{@run_voters} viewers. `sessions` lists every session, oldest first. `versus` gives the album on which the chat and the streamer were furthest apart (`apart`, a list of at most #{@apart}), and the one they agreed on most among the others. `top_track` is the album track the chat rated best (among those at least #{@run_voters} viewers voted on when there are any). `best_tracks` gives, by album id, the #{@best_tracks} tracks the chat rated best, the best first (those at least #{@run_voters} viewers voted on when there are any), or the opening tracks without a score.
   """
   @spec build(User.t(), integer()) :: t()
   def build(%User{} = streamer, year) do
