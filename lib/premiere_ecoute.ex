@@ -21,6 +21,7 @@ defmodule PremiereEcoute do
       {Events, except: []},
       {Extension, except: []},
       {Festivals, except: []},
+      Health,
       {Models, except: []},
       {Notifications, except: []},
       {Playlists, except: []},
@@ -44,6 +45,14 @@ defmodule PremiereEcoute do
 
   @version Mix.Project.config()[:version]
   @commit System.cmd("git", ["rev-parse", "--short", "HEAD"], stderr_to_stdout: true) |> elem(0) |> String.trim()
+
+  # Recompiles this module when the commit changes, otherwise a cached build keeps reporting an old version.
+  @doc false
+  @spec __mix_recompile__?() :: boolean()
+  def __mix_recompile__? do
+    {commit, _} = System.cmd("git", ["rev-parse", "--short", "HEAD"], stderr_to_stdout: true)
+    String.trim(commit) != @commit
+  end
 
   @doc "Apply a command to the command bus"
   @spec apply(struct()) :: term()

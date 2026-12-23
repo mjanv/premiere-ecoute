@@ -212,14 +212,17 @@ jobs:
       - name: Health check
         id: health_check
         run: |
+          # /health answers 503 until every dependency is ready. The version proves that the new release is the one answering.
+          commit=$(git rev-parse --short HEAD)
           for i in $(seq 0 60); do
-            if curl -fsS -o /dev/null https://premiere-ecoute.fr/health; then
-              echo "Application is healthy"
+            if curl -fsS --max-time 5 https://premiere-ecoute.fr/health | jq -e --arg commit "$commit" '.version | endswith("-" + $commit)' > /dev/null; then
+              echo "Application is healthy on $commit"
               exit 0
             fi
             sleep 1
           done
-          echo "Application failed health check"
+          echo "Application failed health check on $commit"
+          curl -sS --max-time 5 https://premiere-ecoute.fr/health || true
           exit 1
 
       - name: Rollback on failed health check

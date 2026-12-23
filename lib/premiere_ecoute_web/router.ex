@@ -97,10 +97,15 @@ defmodule PremiereEcouteWeb.Router do
     storybook_assets()
   end
 
+  # No pipeline: a health check needs neither a session nor a user, and must answer when they cannot be loaded.
+  scope "/health", PremiereEcouteWeb do
+    get "/", HealthController, :index
+    get "/live", HealthController, :live
+  end
+
   scope "/", PremiereEcouteWeb do
     pipe_through [:browser]
 
-    get "/health", HealthController, :index
     get "/jul", JulController, :index
     get "/img", Images.ImageProxyController, :show
     oban_dashboard("/oban", resolver: PremiereEcouteWeb.ObanResolver)

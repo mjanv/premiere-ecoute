@@ -23,6 +23,15 @@ ssh root@68.183.219.251 'curl -fsS -X PUT -H "Content-Type: audio/mpeg" --data-b
 curl -fsS -X PUT -H "Content-Type: audio/mpeg" --data-binary @end_song.mp3 http://localhost:8888/wrapped/end_song.mp3 # local
 ```
 
+## Health checks
+
+| Route | Meaning | Failure |
+|---|---|---|
+| `/health` | Readiness: supervision tree started, database, event store and Oban queues available | 503, with the failed check in `checks` |
+| `/health/live` | Liveness: the VM answers | No response |
+
+The deployment polls `/health` for about a minute and rolls back unless it answers 200 with the version of the deployed commit. The reason of a failed check is only in the logs (`Health check <name> failed`). Do not restart the application on a failed `/health`: use `/health/live` for that.
+
 ## Monitoring logs on the server
 
 ```bash
