@@ -3,7 +3,7 @@ defmodule PremiereEcoute.Repo.Migrations.CreateUsersAuthTables do
 
   def change do
     create table(:users) do
-      add :email, :string, null: false, collate: :nocase
+      add :email, :string, null: false
       add :username, :string, null: false
       add :role, :string, default: "viewer", null: false
       add :hashed_password, :string
