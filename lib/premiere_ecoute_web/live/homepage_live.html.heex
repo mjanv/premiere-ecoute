@@ -1,5 +1,5 @@
 <Layouts.app flash={@flash} banners={assigns[:banners] || []} current_scope={assigns[:current_scope]} header={false}>
-  <div id="homepage" class="homepage" phx-hook="Homepage" phx-update="ignore" data-covers={Jason.encode!(@covers)}>
+  <div id="homepage" class="homepage" phx-hook="Homepage" phx-update="ignore" data-albums={Jason.encode!(@albums)}>
     <section class="homepage-first">
       <canvas data-stage aria-hidden="true"></canvas>
       <.link href={~p"/"} class="homepage-record" aria-label="Premiere Ecoute"><.record /></.link>
@@ -54,5 +54,7 @@
         </div>
       </article>
     </section>
+
+    <.preview_player />
   </div>
 </Layouts.app>

@@ -1,3 +1,4 @@
+import { Player } from "../wrapped/player";
 import { Covers } from "../wrapped/renders/pixel/covers";
 import { Screen } from "../wrapped/renders/pixel/screen";
 import { loudFont } from "../wrapped/renders/pixel/streamer/loud";
@@ -5,7 +6,8 @@ import { FEATURES } from "./features";
 import { Stage } from "./stage";
 
 // The public home page, drawn with the kit of the pixel Wrapped: the first screen, then a picture for each
-// feature under it. The page keeps its text and links in HTML.
+// feature under it. The page keeps its text and links in HTML. A click on a cover of the wall plays the previews of its
+// album.
 
 const FRAME_MS = 1000 / 30;
 // The pictures of the features move like a flipbook
@@ -17,10 +19,13 @@ export const Homepage = {
   mounted() {
     const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const covers = new Covers();
-    const urls = JSON.parse(this.el.dataset.covers);
+    const albums = JSON.parse(this.el.dataset.albums);
+    const urls = albums.map((album) => album.cover_url);
     urls.forEach((url) => covers.load(url));
 
-    const stage = new Stage(this.el, covers, urls, still);
+    const stage = new Stage(this.el, covers, albums, still);
+    this.player = new Player(this);
+    this.listenTo(stage);
     const blank = document.createElement("canvas");
     const features = [...this.el.querySelectorAll("[data-feature]")].map((canvas) => {
       const screen = new Screen(canvas, { cols: 52, rows: 52 });
@@ -52,6 +57,18 @@ export const Homepage = {
     });
   },
 
+  listenTo(stage) {
+    const wall = this.el.querySelector("[data-slot=wall]");
+    wall.addEventListener("click", (event) => {
+      const hit = stage.hit(event);
+      if (!hit) return;
+      this.player.listen(hit.album.id);
+      stage.clicked = hit;
+    });
+    wall.addEventListener("mousemove", (event) => (wall.style.cursor = stage.hit(event) ? "pointer" : ""));
+    stage.isPlaying = (album) => this.player.playing === album.id;
+  },
+
   tick(now) {
     this.frame = requestAnimationFrame((next) => this.tick(next));
     for (const part of this.parts) {
@@ -66,5 +83,6 @@ export const Homepage = {
     this.gone = true;
     cancelAnimationFrame(this.frame);
     this.observer.disconnect();
+    this.player.destroy();
   },
 };

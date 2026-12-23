@@ -14,6 +14,8 @@ const FINE = 2;
 // The side of a cover of the wall and the space between two, in units of the grid
 const COVER = 38;
 const GAP = 5;
+// The frame of the cover being played
+const PAPER = [255, 240, 251];
 // How often a cover turns over
 const TURN_S = 12;
 // What a frame may spend printing the title ahead
@@ -37,10 +39,14 @@ const through = (s, seen) => {
 };
 
 export class Stage {
-  constructor(el, covers, urls, still) {
+  constructor(el, covers, albums, still) {
     this.canvas = el.querySelector("[data-stage]");
     this.covers = covers;
-    this.urls = urls;
+    this.albums = albums;
+    // The covers of the wall as they were last drawn, and the one clicked last
+    this.hits = [];
+    this.clicked = null;
+    this.isPlaying = () => false;
     this.still = still;
     this.slots = Object.fromEntries([...el.querySelectorAll("[data-slot]")].map((slot) => [slot.dataset.slot, slot]));
     this.lines = this.slots.title.textContent.trim().split(/\s+/);
@@ -84,7 +90,16 @@ export class Stage {
     s.compose();
   }
 
-  // Covers side by side to the edge of the page, that turn over one after the other
+  // The cover of the wall under the pointer, if any
+  hit({ clientX, clientY }) {
+    const box = this.canvas.getBoundingClientRect();
+    const x = ((clientX - box.left) * this.s.cols) / box.width;
+    const y = ((clientY - box.top) * this.s.cols) / box.width;
+    return this.hits.find((hit) => x >= hit.x && x < hit.x + COVER && y >= hit.y && y < hit.y + COVER);
+  }
+
+  // Covers side by side to the edge of the page, that turn over one after the other. The one being played is framed and
+  // stays as it is
   wall(s, t) {
     const place = this.place(this.slots.wall);
     const box = { x: Math.round(place.x), y: Math.round(place.y), w: Math.ceil(place.w), h: Math.ceil(place.h) };
@@ -92,17 +107,31 @@ export class Stage {
     const edge = this.narrow ? 0 : box.w * 0.35;
     const view = through(s, (x, y) => y >= box.y && x >= box.x && (!edge || bayer(x, y) < (x - box.x) / edge));
     const cell = COVER + GAP;
+    this.hits = [];
 
     for (let row = 0; row * cell < box.h; row++) {
       for (let column = -1; column * cell < box.w; column++) {
         const index = column + 1 + row * 5;
+        const album = this.albums[index % Math.max(1, this.albums.length)];
+        const playing = album && this.isPlaying(album) && this.clicked?.row === row && this.clicked.column === column;
         const turned = (t + hash(row, column) * TURN_S) % TURN_S;
-        const res = this.still || turned > 0.9 ? COVER : turned < 0.3 || turned > 0.6 ? 8 : 4;
-        const url = this.urls[index % Math.max(1, this.urls.length)];
-        const x = box.x + column * cell + (row % 2 ? cell / 2 : 0);
-        cover(view, this.covers, url, x, box.y + row * cell, COVER, { res, pal: PALETTES.plum });
+        const res = this.still || playing || turned > 0.9 ? COVER : turned < 0.3 || turned > 0.6 ? 8 : 4;
+        const x = Math.round(box.x + column * cell + (row % 2 ? cell / 2 : 0));
+        const y = box.y + row * cell;
+        cover(view, this.covers, album?.cover_url, x, y, COVER, { res, pal: PALETTES.plum });
+        if (album) this.hits.push({ album, row, column, x, y });
+        if (playing) this.frame(view, x, y);
       }
     }
+  }
+
+  // In the space around a cover
+  frame(s, x, y) {
+    const [from, side] = [2, COVER + 4];
+    s.rect(x - from, y - from, side, 1, PAPER);
+    s.rect(x - from, y + COVER + 1, side, 1, PAPER);
+    s.rect(x - from, y - from, 1, side, PAPER);
+    s.rect(x + COVER + 1, y - from, 1, side, PAPER);
   }
 
   // Along the foot of the screen, in dots half the size of the others and unevenly inked. Its own sky is left out:

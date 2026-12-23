@@ -1,4 +1,5 @@
-import { Sound, analyser, unlock } from "../../../sound";
+import { Player } from "../../../player";
+import { analyser, unlock } from "../../../sound";
 import { seen } from "../../../usage";
 import { Covers } from "../covers";
 import { fonts } from "../poster";
@@ -77,10 +78,9 @@ export const WrappedStreamer = {
       link: (url, x, y, w, h) => this.hits.push({ url, x, y, w, h }),
     };
     this.hits = [];
-    this.tracks = [];
     this.playCovers = playCovers(this.cards);
     this.spectrum = new Spectrum();
-    this.sound = new Sound((position) => this.showTrack(position));
+    this.player = new Player(this);
     coverUrls(this.cards).forEach((url) => this.context.covers.load(url));
 
     this.screen = new Screen(el.querySelector("[data-screen]"), { cols: COLS, rows: ROWS, grow: true });
@@ -105,15 +105,13 @@ export const WrappedStreamer = {
         // tab: the retrospective stays where it is.
         const hit = button.classList.contains("wrapped-streamer-tap") && this.hit(event);
         if (hit?.url) window.open(hit.url, "_blank", "noopener");
-        else if (hit) this.listen(hit.key);
+        else if (hit) this.player.listen(hit.key);
         else this.go(Number(button.dataset.step));
       }),
     );
     el.querySelectorAll(".wrapped-streamer-tap").forEach((tap) =>
       tap.addEventListener("mousemove", (event) => (tap.style.cursor = this.hit(event) ? "pointer" : "")),
     );
-    el.querySelectorAll("[data-skip]").forEach((button) => button.addEventListener("click", () => this.sound.skip(Number(button.dataset.skip))));
-    el.querySelector("[data-stop]").addEventListener("click", () => this.stop());
     // The covers as they are, for the chat to see them, or as pixels: on every card until the next click
     const sharp = el.querySelector("[data-sharp]");
     sharp.addEventListener("click", (event) => {
@@ -153,7 +151,7 @@ export const WrappedStreamer = {
   destroyed() {
     cancelAnimationFrame(this.raf);
     window.removeEventListener("keydown", this.onKey);
-    this.sound.destroy();
+    this.player.destroy();
   },
 
   // What can be listened to under the pointer, if anything: the canvas is scaled to fit the window, its frame centred
@@ -165,38 +163,6 @@ export const WrappedStreamer = {
     const y = (clientY - box.top - (box.height - s.h * scale) / 2) / scale;
 
     return this.hits.find((hit) => x >= hit.x && x < hit.x + hit.w && y >= hit.y && y < hit.y + hit.h);
-  },
-
-  // Plays what was clicked (the best tracks of an album, the best first); clicked again, stops
-  listen(key) {
-    if (this.playing === key) return this.stop();
-
-    // Inside the click, or the browser keeps the sound off
-    unlock();
-    this.stop();
-    this.playing = key;
-    this.pushEvent("listen", { key }, ({ tracks }) => {
-      // Another click or another card since this one
-      if (this.playing !== key) return;
-      if (!tracks.length) return (this.playing = null);
-      this.tracks = tracks;
-      this.sound.play(tracks.map((track) => track.url));
-      this.el.querySelectorAll("[data-skip]").forEach((button) => (button.hidden = tracks.length < 2));
-      this.el.querySelector("[data-player]").hidden = false;
-    });
-  },
-
-  showTrack(position) {
-    const track = this.tracks[position];
-    this.el.querySelector("[data-number]").textContent = track?.number ? String(track.number).padStart(2, "0") : "";
-    this.el.querySelector("[data-title]").textContent = track?.name || "";
-    this.el.querySelector("[data-artist]").textContent = track?.artist || "";
-  },
-
-  stop() {
-    this.playing = null;
-    this.sound.fadeOut();
-    this.el.querySelector("[data-player]").hidden = true;
   },
 
   // Prints the type of the closing card a little at each frame, again when the size of the card changes
@@ -229,7 +195,7 @@ export const WrappedStreamer = {
       else if (this.index < this.cards.length - 1) this.show(this.index + 1);
       else if (this.cards[this.index].song && this.at < ANNOUNCE) this.skipTo(ANNOUNCE);
     } else if (this.step > 0) {
-      this.stop();
+      this.player.stop();
       this.reveal(this.step - 1);
     } else if (this.index > 0) this.show(this.index - 1, this.lastStep(this.index - 1));
   },
@@ -242,7 +208,7 @@ export const WrappedStreamer = {
     this.elapsed = 0;
     if (index > 0 && !this.partial) seen(this, index);
     // Music shared with the card coming up plays on; anything else stops
-    if (this.cards[index].autoplay !== this.playing) this.stop();
+    if (this.cards[index].autoplay !== this.player.playing) this.player.stop();
     // While waiting, the start button is the only control on the page
     const waiting = this.cards[index].type === "waiting";
     this.el.querySelector("[data-start]").hidden = !waiting;
@@ -265,36 +231,36 @@ export const WrappedStreamer = {
     });
     // The closing card is moved by its song
     const { song } = this.cards[this.index];
-    if (song && this.playing !== "song") this.sing(song);
+    if (song && this.player.playing !== "song") this.sing(song);
     // Some cards have their music: it starts once they are uncovered, still within the click or key that did it
     const { autoplay } = this.cards[this.index];
-    if (autoplay && autoplay !== this.playing && step === this.lastStep(this.index)) this.listen(autoplay);
+    if (autoplay && autoplay !== this.player.playing && step === this.lastStep(this.index)) this.player.listen(autoplay);
   },
 
   sing(url) {
     unlock();
-    this.stop();
-    this.playing = "song";
+    this.player.stop();
+    this.player.playing = "song";
     // Seconds into the song, where it was last heard and when, and whether it could not be heard
     this.at = 0;
     this.heard = 0;
     this.heardAt = 0;
     this.silent = false;
     this.silentFrom = SONG_WAIT_MS;
-    this.sound.play([url], 0, { loop: false });
+    this.player.sound.play([url], 0, { loop: false });
   },
 
   // The clock of the closing card: the song itself, so that nothing drifts; its own when there is no sound
   songTime() {
-    const heard = this.silent ? null : this.sound.time();
+    const heard = this.silent ? null : this.player.sound.time();
     if (heard !== null) {
       this.heard = this.at = heard;
       this.heardAt = this.elapsed;
-    } else if (!this.silent && this.heard > 0 && this.heard > this.sound.duration() - 1) {
+    } else if (!this.silent && this.heard > 0 && this.heard > this.player.sound.duration() - 1) {
       // Over: the card stays as it ended, under a sky that still moves
       this.at = this.heard + (this.elapsed - this.heardAt) / 1000;
     } else if (this.silent || (this.heard === 0 && this.elapsed > SONG_WAIT_MS)) {
-      if (!this.silent) this.sound.fadeOut();
+      if (!this.silent) this.player.sound.fadeOut();
       this.silent = true;
       this.at = (this.elapsed - this.silentFrom) / 1000;
     }
@@ -303,7 +269,7 @@ export const WrappedStreamer = {
 
   skipTo(seconds) {
     if (this.silent) this.silentFrom = this.elapsed - seconds * 1000;
-    else this.sound.seek(seconds);
+    else this.player.sound.seek(seconds);
   },
 
   draw(now) {
@@ -319,7 +285,7 @@ export const WrappedStreamer = {
     current.draw(s, card, t, this.context);
     this.frameOfPlaying(s);
     if (!["waiting", "finale"].includes(card.type)) this.foot(s);
-    if (this.playing && !this.reduced) this.behind(s, now);
+    if (this.player.playing && !this.reduced) this.behind(s, now);
     s.compose();
 
     if (!this.reduced) s.dissolve((now - this.changed) / DISSOLVE_MS);
@@ -329,7 +295,7 @@ export const WrappedStreamer = {
   // The spectrum over the backdrop, before the pixels and the type are laid on it
   behind(s, now) {
     const height = Math.round(s.h * SPECTRUM_HEIGHT);
-    this.spectrum.tint(tinted(this.context.covers, this.playCovers.get(this.playing), PALETTES.plum));
+    this.spectrum.tint(tinted(this.context.covers, this.playCovers.get(this.player.playing), PALETTES.plum));
     const frame = this.spectrum.draw(analyser(), now / 1000, s.cols * s.unit, height * s.unit);
     if (!frame) return;
 
@@ -343,7 +309,7 @@ export const WrappedStreamer = {
   // A frame around the album being played: singles and tracks, whose keys are words, get none
   frameOfPlaying(s) {
     for (const { key, x, y, w, h } of this.hits) {
-      if (key !== this.playing || typeof key === "string") continue;
+      if (key !== this.player.playing || typeof key === "string") continue;
       s.rect(x - 1, y - 1, w + 2, 1, s.ink);
       s.rect(x - 1, y + h, w + 2, 1, s.ink);
       s.rect(x - 1, y - 1, 1, h + 2, s.ink);

@@ -48,6 +48,9 @@ defmodule PremiereEcoute.Wrapped do
   @doc "Tracks a viewer asked to hear, with their preview URL"
   defdelegate listen(tracks), to: ResolvePreviews
 
+  @doc "The opening tracks of an album, with their preview URL"
+  defdelegate listen_album(id), to: ResolvePreviews
+
   @doc "The Twitch profile picture of a user, or `nil`"
   defdelegate avatar(user), to: ResolveRooms
 

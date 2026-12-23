@@ -9,6 +9,7 @@ defmodule PremiereEcouteWeb.Wrapped.StreamerLive do
   use Gettext, backend: PremiereEcoute.Gettext
 
   import PremiereEcouteWeb.Components.Images, only: [proxy_url: 1]
+  import PremiereEcouteWeb.Components.PreviewPlayer
   import PremiereEcouteWeb.Wrapped.Stories, only: [month: 1]
 
   alias PremiereEcoute.Accounts
@@ -80,22 +81,7 @@ defmodule PremiereEcouteWeb.Wrapped.StreamerLive do
 
       <button type="button" class="wrapped-streamer-start" data-start hidden>{gettext("Start")}</button>
 
-      <div class="wrapped-streamer-player" data-player hidden>
-        <b data-number></b>
-        <p aria-live="polite">
-          <strong data-title></strong>
-          <span data-artist></span>
-        </p>
-        <button type="button" data-skip="-1" aria-label={gettext("Previous track")} title={gettext("Previous track")}>
-          <.icon name="hero-backward-solid" class="size-5" />
-        </button>
-        <button type="button" data-skip="1" aria-label={gettext("Next track")} title={gettext("Next track")}>
-          <.icon name="hero-forward-solid" class="size-5" />
-        </button>
-        <button type="button" data-stop aria-label={gettext("Stop")} title={gettext("Stop")}>
-          <.icon name="hero-stop-solid" class="size-5" />
-        </button>
-      </div>
+      <.preview_player />
 
       <nav class="wrapped-streamer-controls">
         <button type="button" data-sharp aria-pressed="false" aria-label={gettext("Sharp covers")} title={gettext("Sharp covers")}>

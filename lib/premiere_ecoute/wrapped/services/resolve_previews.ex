@@ -6,6 +6,13 @@ defmodule PremiereEcoute.Wrapped.Services.ResolvePreviews do
   """
 
   alias PremiereEcoute.Apis
+  alias PremiereEcoute.Discography
+  alias PremiereEcoute.Discography.Album
+  alias PremiereEcouteCore.Cache
+
+  @opening_tracks 3
+  # Well under the 15 minutes a preview URL lasts, for the tracks to play until their end
+  @album_ttl to_timeout(minute: 5)
 
   @doc "Lists the preview URLs of each card, in card order and in the order of its tracks; a track without preview is left out. Every list is empty when sound is disabled."
   @spec previews([map()]) :: [[String.t()]]
@@ -32,6 +39,29 @@ defmodule PremiereEcoute.Wrapped.Services.ResolvePreviews do
 
     for {track, url} <- Enum.zip(tracks, urls), url, do: Map.put(track, :url, url)
   end
+
+  @doc "Gives the opening tracks of an album with their preview URL, as `listen/1` does. Kept a few minutes, since visitors who are not logged in can ask for them."
+  @spec listen_album(integer()) :: [map()]
+  def listen_album(id) do
+    case Cache.get(:previews, id) do
+      {:ok, tracks} when is_list(tracks) ->
+        tracks
+
+      _ ->
+        tracks = id |> Discography.get_album() |> opening_tracks() |> listen()
+        Cache.put(:previews, id, tracks, expire: @album_ttl)
+        tracks
+    end
+  end
+
+  defp opening_tracks(%Album{artists: [%{name: artist} | _], tracks: tracks}) do
+    tracks
+    |> Enum.sort_by(& &1.track_number)
+    |> Enum.take(@opening_tracks)
+    |> Enum.map(&%{artist: artist, number: &1.track_number, name: &1.name})
+  end
+
+  defp opening_tracks(_album), do: []
 
   # One URL or nil for each track, in order
   defp lookup(tracks) do

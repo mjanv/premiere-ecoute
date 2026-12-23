@@ -8,8 +8,10 @@ defmodule PremiereEcouteWeb.HomepageLive do
   use PremiereEcouteWeb, :live_view
 
   import PremiereEcouteWeb.Components.Header, only: [record: 1]
+  import PremiereEcouteWeb.Components.PreviewPlayer
 
   alias PremiereEcoute.Sessions
+  alias PremiereEcoute.Wrapped
   alias PremiereEcouteWeb.Components.Images
 
   @impl true
@@ -17,13 +19,20 @@ defmodule PremiereEcouteWeb.HomepageLive do
     if socket.assigns[:current_scope] && socket.assigns.current_scope.user do
       {:ok, redirect(socket, to: "/home")}
     else
-      {:ok, socket |> clear_login_flash() |> assign(:covers, covers())}
+      {:ok, socket |> clear_login_flash() |> assign(:albums, albums())}
     end
   end
 
   @impl true
   def handle_params(_params, _url, socket) do
     {:noreply, socket}
+  end
+
+  # A click on a cover of the wall. Anyone can send this event: only the albums of the wall are looked up
+  @impl true
+  def handle_event("listen", %{"key" => id}, socket) do
+    tracks = if Enum.any?(socket.assigns.albums, &(&1.id == id)), do: Wrapped.listen_album(id), else: []
+    {:reply, %{tracks: tracks}, socket}
   end
 
   # Protected pages send visitors here with "You must log in…" or "You must be a streamer…", which is useless above the
@@ -35,8 +44,8 @@ defmodule PremiereEcouteWeb.HomepageLive do
     end
   end
 
-  # The covers of the wall
-  defp covers, do: Enum.map(Sessions.latest_albums(), &Images.proxy_url(&1.cover_url))
+  # The albums of the wall
+  defp albums, do: Enum.map(Sessions.latest_albums(), &%{id: &1.id, cover_url: Images.proxy_url(&1.cover_url)})
 
   # The mark of Twitch
   defp twitch(assigns) do

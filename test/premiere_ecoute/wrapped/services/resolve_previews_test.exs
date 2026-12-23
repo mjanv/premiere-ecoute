@@ -3,6 +3,8 @@ defmodule PremiereEcoute.Wrapped.Services.ResolvePreviewsTest do
   use PremiereEcoute.DataCase, async: false
 
   alias PremiereEcoute.Apis.MusicProvider.DeezerApi.Mock, as: DeezerApi
+  alias PremiereEcoute.Discography.Album
+  alias PremiereEcoute.Discography.Album.Track
   alias PremiereEcoute.Wrapped
   alias PremiereEcoute.Wrapped.Appearance
   alias PremiereEcoute.Wrapped.Card
@@ -107,6 +109,43 @@ defmodule PremiereEcoute.Wrapped.Services.ResolvePreviewsTest do
 
     test "resolves nothing without card" do
       assert ResolvePreviews.previews([]) == []
+    end
+  end
+
+  describe "listen_album/1" do
+    setup do
+      tracks =
+        for number <- [4, 2, 1, 3] do
+          %Track{provider_ids: %{spotify: "track-#{number}"}, name: "Track #{number}", track_number: number, duration_ms: 1_000}
+        end
+
+      {:ok, album} = Album.create(album_fixture(%{tracks: tracks}))
+      {:ok, %{album: album, artist: hd(album.artists).name}}
+    end
+
+    test "gives the first three tracks with their preview, even with sound disabled", %{album: album, artist: artist} do
+      sound(false)
+      deezer(fn name -> {:ok, "https://preview/#{name}"} end)
+
+      assert ResolvePreviews.listen_album(album.id) ==
+               for(n <- 1..3, do: %{artist: artist, number: n, name: "Track #{n}", url: "https://preview/Track #{n}"})
+    end
+
+    test "looks the tracks of an album up once", %{album: album} do
+      deezer(fn _ -> {:ok, "https://preview"} end)
+
+      tracks = ResolvePreviews.listen_album(album.id)
+      for _ <- 1..3, do: assert_received({:lookup, _, _})
+
+      assert ResolvePreviews.listen_album(album.id) == tracks
+      refute_received {:lookup, _, _}
+    end
+
+    test "gives nothing for an unknown album" do
+      deezer(fn _ -> {:ok, "https://preview"} end)
+
+      assert ResolvePreviews.listen_album(-1) == []
+      refute_received {:lookup, _, _}
     end
   end
 end

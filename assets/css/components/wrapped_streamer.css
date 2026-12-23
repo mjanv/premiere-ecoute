@@ -115,82 +115,10 @@
   display: none;
 }
 
-/* The album being played: its track, next and stop */
-.wrapped-streamer-player {
-  position: absolute;
-  bottom: 12px;
-  left: 50%;
-  transform: translateX(-50%);
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  /* The same size whatever the track: long titles are cut */
-  width: min(380px, 50vw);
-  padding: 6px 8px 6px 16px;
-  background: #050506;
-  box-shadow: inset 0 0 0 2px #fff;
-}
-
-/* The number of the track on its album */
-.wrapped-streamer-player b {
-  flex: none;
-  min-width: 2ch;
-  margin-right: 8px;
-  font-size: 20px;
-  font-variant-numeric: tabular-nums;
-  opacity: 0.5;
-}
-
-.wrapped-streamer-player p {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  min-width: 0;
-  margin-right: 8px;
-  line-height: 1.3;
-}
-
-.wrapped-streamer-player :is(strong, span) {
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
-
-.wrapped-streamer-player strong {
-  font-size: 14px;
-}
-
-.wrapped-streamer-player span {
-  font-size: 11px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  opacity: 0.6;
-}
-
-.wrapped-streamer-player button {
-  display: inline-grid;
-  flex: none;
-  place-items: center;
-  width: 36px;
-  height: 36px;
-  cursor: pointer;
-}
-
-.wrapped-streamer-player button:hover {
-  background: #fff;
-  color: #050506;
-}
-
-.wrapped-streamer-player[hidden],
-.wrapped-streamer-player [hidden] {
-  display: none;
-}
-
 /* On a narrow window the player sits above the controls */
 @media (max-width: 720px) {
-  .wrapped-streamer-player {
+  .wrapped-streamer .preview-player {
     bottom: 52px;
-    width: calc(100vw - 24px);
   }
 }
 

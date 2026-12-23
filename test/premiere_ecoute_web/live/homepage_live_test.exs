@@ -5,6 +5,10 @@ defmodule PremiereEcouteWeb.HomepageLiveTest do
   import Phoenix.HTML, only: [html_escape: 1, safe_to_string: 1]
   import PremiereEcoute.Gettext
 
+  alias PremiereEcoute.Apis.MusicProvider.DeezerApi.Mock, as: DeezerApi
+  alias PremiereEcoute.Discography.Album
+  alias PremiereEcoute.Sessions.ListeningSession
+
   describe "homepage" do
     test "displays the homepage", %{conn: conn} do
       {:ok, _lv, html} = live(conn, ~p"/")
@@ -63,6 +67,46 @@ defmodule PremiereEcouteWeb.HomepageLiveTest do
       {:ok, lv, _html} = live(conn, ~p"/")
 
       refute has_element?(lv, "#flash-error")
+    end
+  end
+
+  describe "a click on a cover of the wall" do
+    setup do
+      test = self()
+
+      stub(DeezerApi, :get_track_preview, fn _artist, name ->
+        send(test, {:lookup, name})
+        {:ok, "https://preview/#{name}"}
+      end)
+
+      {:ok, album} = Album.create(album_fixture(%{cover_url: "http://example.com/cover.jpg"}))
+      {:ok, %{album: album}}
+    end
+
+    defp listened(album, visibility) do
+      {:ok, session} = ListeningSession.create(%{user_id: user_fixture().id, album_id: album.id, visibility: visibility})
+      {:ok, session} = ListeningSession.start(session)
+      {:ok, _session} = ListeningSession.stop(session)
+    end
+
+    test "plays the opening tracks of its album", %{conn: conn, album: album} do
+      listened(album, :public)
+      first = Enum.min_by(album.tracks, & &1.track_number).name
+
+      {:ok, lv, _html} = live(conn, ~p"/")
+      render_hook(lv, "listen", %{"key" => album.id})
+
+      assert_reply lv, %{tracks: [%{number: 1, name: ^first, url: "https://preview/" <> ^first} | _]}
+    end
+
+    test "plays nothing for an album that is not on the wall", %{conn: conn, album: album} do
+      listened(album, :private)
+
+      {:ok, lv, _html} = live(conn, ~p"/")
+      render_hook(lv, "listen", %{"key" => album.id})
+
+      assert_reply lv, %{tracks: []}
+      refute_received {:lookup, _}
     end
   end
 end
