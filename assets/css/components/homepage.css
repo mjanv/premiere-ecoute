@@ -197,6 +197,8 @@
 .homepage-feature-ember { --feature: #ffa552; --ground: #0d0704; }
 .homepage-feature-sea { --feature: #66e0d0; --ground: #04090d; }
 .homepage-feature-mint { --feature: #ff93d2; --ground: #0e1a17; }
+.homepage-feature-plum { --feature: #b08cf0; --ground: #0d060c; }
+.homepage-feature-lime { --feature: #c8e04f; --ground: #090c03; }
 
 /* The footer of the application, in the night of the page */
 .homepage-footer {

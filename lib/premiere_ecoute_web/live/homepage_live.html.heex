@@ -1,4 +1,10 @@
-<Layouts.app flash={@flash} banners={assigns[:banners] || []} current_scope={assigns[:current_scope]} header={false} footer_class="homepage-footer">
+<Layouts.app
+  flash={@flash}
+  banners={assigns[:banners] || []}
+  current_scope={assigns[:current_scope]}
+  header={false}
+  footer_class="homepage-footer"
+>
   <div id="homepage" class="homepage" phx-hook="Homepage" phx-update="ignore" data-albums={Jason.encode!(@albums)}>
     <section class="homepage-first">
       <canvas data-stage aria-hidden="true"></canvas>
@@ -51,6 +57,27 @@
         <div>
           <h2>{gettext("Collections")}</h2>
           <p>{gettext("Build a playlist with your chat: keep a track, reject it, or settle it with a duel")}</p>
+        </div>
+      </article>
+      <article class="homepage-feature-plum">
+        <div class="homepage-picture"><canvas data-feature="radio" aria-hidden="true"></canvas></div>
+        <div>
+          <h2>{gettext("Radio")}</h2>
+          <p>{gettext("Every track you play on stream is kept, so your viewers can find that song again")}</p>
+        </div>
+      </article>
+      <article class="homepage-feature-lime">
+        <div class="homepage-picture"><canvas data-feature="overlays" aria-hidden="true"></canvas></div>
+        <div>
+          <h2>{gettext("Stream overlays")}</h2>
+          <p>{gettext("Show the votes and the score of your chat live on your stream, straight from OBS")}</p>
+        </div>
+      </article>
+      <article class="homepage-feature-ember">
+        <div class="homepage-picture"><canvas data-feature="kinds" aria-hidden="true"></canvas></div>
+        <div>
+          <h2>{gettext("Not just albums")}</h2>
+          <p>{gettext("Rate a playlist, a single or a YouTube clip with your chat too")}</p>
         </div>
       </article>
     </section>
