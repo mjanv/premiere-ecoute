@@ -1,4 +1,4 @@
-<Layouts.app flash={@flash} banners={assigns[:banners] || []} current_scope={assigns[:current_scope]} header={false}>
+<Layouts.app flash={@flash} banners={assigns[:banners] || []} current_scope={assigns[:current_scope]} header={false} footer_class="homepage-footer">
   <div id="homepage" class="homepage" phx-hook="Homepage" phx-update="ignore" data-albums={Jason.encode!(@albums)}>
     <section class="homepage-first">
       <canvas data-stage aria-hidden="true"></canvas>

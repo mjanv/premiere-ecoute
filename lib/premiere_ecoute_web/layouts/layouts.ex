@@ -40,6 +40,10 @@ defmodule PremiereEcouteWeb.Layouts do
 
   attr :header, :boolean, default: true, doc: "whether the header is shown"
 
+  attr :footer_class, :string,
+    default: nil,
+    doc: "class of the footer, which can give it the colours of the page by setting the `--color-dark-*` variables it uses"
+
   slot :inner_block, required: true
 
   def app(assigns) do
@@ -125,7 +129,10 @@ defmodule PremiereEcouteWeb.Layouts do
       </div>
 
       <!-- Footer - spans full width under both sidebar and content -->
-      <footer class="py-4 px-6 mt-auto" style="border-top: 1px solid var(--color-dark-800); background-color: var(--color-dark-900);">
+      <footer
+        class={["py-4 px-6 mt-auto", @footer_class]}
+        style="border-top: 1px solid var(--color-dark-800); background-color: var(--color-dark-900);"
+      >
         <div class="max-w-5xl mx-auto text-center">
           <div class="flex flex-wrap justify-center items-center gap-x-3 gap-y-1">
             <span class="text-sm font-medium" style="color: var(--color-dark-300);">

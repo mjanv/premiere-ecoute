@@ -198,6 +198,41 @@
 .homepage-feature-sea { --feature: #66e0d0; --ground: #04090d; }
 .homepage-feature-mint { --feature: #ff93d2; --ground: #0e1a17; }
 
+/* The footer of the application, in the night of the page */
+.homepage-footer {
+  --color-dark-900: #0d060c;
+  --color-dark-800: #0d060c;
+  --color-dark-300: #fff0fbcc;
+  padding-block: 0.75rem;
+}
+
+.homepage-footer > div {
+  max-width: none;
+}
+
+.homepage-footer > div > div {
+  gap: 0.25rem clamp(1.5rem, 3vw, 3rem);
+}
+
+.homepage-footer :is(a, span) {
+  font-size: 1.0625rem;
+  font-weight: 500;
+}
+
+/* The dots between the links: all the spans but the version */
+.homepage-footer span:not(:first-child) {
+  display: none;
+}
+
+.homepage-footer a:hover {
+  color: #fff0fb !important;
+}
+
+.homepage-footer a:focus-visible {
+  outline: 3px solid #fff0fb;
+  outline-offset: 4px;
+}
+
 /* Side by side under a smaller title */
 @media (min-width: 768px) and (max-width: 1500px), (min-width: 768px) and (max-height: 780px) {
   .homepage-doors {
