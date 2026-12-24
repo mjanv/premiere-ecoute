@@ -415,6 +415,16 @@ defmodule PremiereEcouteWeb.UserAuth do
     end
   end
 
+  @doc """
+  Plug for public routes that may turn an anonymous visitor away.
+
+  Stores the page to come back to after log in, without requiring one: the LiveView decides who can see it, but cannot write to the session.
+  """
+  @spec remember_page(Plug.Conn.t(), keyword()) :: Plug.Conn.t()
+  def remember_page(conn, _opts) do
+    if conn.assigns.current_scope && conn.assigns.current_scope.user, do: conn, else: maybe_store_return_to(conn)
+  end
+
   defp maybe_store_return_to(%{method: "GET"} = conn) do
     put_session(conn, :user_return_to, current_path(conn))
   end

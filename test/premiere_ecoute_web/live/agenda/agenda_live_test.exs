@@ -71,7 +71,10 @@ defmodule PremiereEcouteWeb.Agenda.AgendaLiveTest do
   end
 
   test "sends a visitor who is not logged in to log in from the sale form", %{conn: conn} do
-    assert {:error, {:redirect, %{to: "/users/log-in"}}} = live(conn, ~p"/agenda/new")
+    conn = get(conn, ~p"/agenda/new")
+
+    assert redirected_to(conn) == ~p"/"
+    assert get_session(conn, :user_return_to) == "/agenda/new"
   end
 
   test "points streamers to the agenda overlay for their stream", %{conn: conn, user: viewer} do

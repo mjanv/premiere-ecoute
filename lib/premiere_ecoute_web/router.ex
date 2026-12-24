@@ -219,7 +219,7 @@ defmodule PremiereEcouteWeb.Router do
   end
 
   scope "/playlists", PremiereEcouteWeb.Playlists do
-    pipe_through [:browser]
+    pipe_through [:browser, :require_authenticated_user]
 
     live_session :playlists, on_mount: [{UserAuth, :viewer}] do
       live "/", LibraryLive, :index
@@ -248,6 +248,8 @@ defmodule PremiereEcouteWeb.Router do
       live "/overlay/:username", CollectionOverlayLive, :show
     end
 
+    pipe_through [:require_authenticated_user]
+
     live_session :collections, on_mount: [{UserAuth, :streamer}] do
       live "/", CollectionSessionsLive, :index
       live "/new", CollectionSessionNewLive, :new
@@ -256,7 +258,7 @@ defmodule PremiereEcouteWeb.Router do
   end
 
   scope "/festivals", PremiereEcouteWeb.Festivals do
-    pipe_through [:browser]
+    pipe_through [:browser, :require_authenticated_user]
 
     live_session :festivals, on_mount: [{UserAuth, :streamer}] do
       live "/new", PosterLive, :index
@@ -272,7 +274,7 @@ defmodule PremiereEcouteWeb.Router do
   end
 
   scope "/studio/podcasts", PremiereEcouteWeb.Podcasts.Studio do
-    pipe_through [:browser]
+    pipe_through [:browser, :require_authenticated_user]
 
     live_session :podcasts_studio, on_mount: [{UserAuth, :streamer}] do
       live "/", ShowsLive, :index
@@ -312,11 +314,12 @@ defmodule PremiereEcouteWeb.Router do
     end
 
     live_session :sessions_retrospective, on_mount: [{UserAuth, :current_scope}] do
-      live "/:username/:share_token/retrospective", RetrospectiveLive, :show
-    end
+      # Public or not depending on the session, which the page checks
+      scope "/" do
+        pipe_through [:remember_page]
 
-    live_session :streamer_retrospective, on_mount: [{UserAuth, :streamer}] do
-      live "/retrospective", Retrospective.StreamerLive, :index
+        live "/:username/:share_token/retrospective", RetrospectiveLive, :show
+      end
     end
 
     # Shared by streamers before the page was renamed
@@ -326,18 +329,28 @@ defmodule PremiereEcouteWeb.Router do
       live "/:username/backlog", BacklogSubmissionLive, :new
     end
 
-    live_session :sessions_streamer, on_mount: [{UserAuth, :streamer}] do
-      live "/", SessionsLive, :index
-      live "/new", SessionSelectionLive, :index
-      live "/:share_token/dashboard", DashboardLive, :show
-      live "/backlog", BacklogLive, :index
-      live "/backlog/planning", PlanningLive, :index
+    scope "/" do
+      pipe_through [:require_authenticated_user]
+
+      live_session :streamer_retrospective, on_mount: [{UserAuth, :streamer}] do
+        live "/retrospective", Retrospective.StreamerLive, :index
+      end
+
+      live_session :sessions_streamer, on_mount: [{UserAuth, :streamer}] do
+        live "/", SessionsLive, :index
+        live "/new", SessionSelectionLive, :index
+        live "/:share_token/dashboard", DashboardLive, :show
+        live "/backlog", BacklogLive, :index
+        live "/backlog/planning", PlanningLive, :index
+      end
     end
 
     # After /sessions/backlog/planning, which it would match
     live_session :public_planning, on_mount: [{UserAuth, :current_scope}] do
       live "/:username/planning", PublicPlanningLive, :index
     end
+
+    pipe_through [:require_authenticated_user]
 
     # viewer_retrospective merged into sessions_viewer (same :viewer on_mount) so
     # SessionLive -> Retrospective.VotesLive/TopsLive navigates in-process instead of full reload.
@@ -365,9 +378,15 @@ defmodule PremiereEcouteWeb.Router do
 
     live_session :agenda, on_mount: [{UserAuth, :current_scope}] do
       live "/", AgendaLive, :index
+
       # Before /:id, so /new does not match it.
-      live "/new", SaleFormLive, :new
-      live "/:id/edit", SaleFormLive, :edit
+      scope "/" do
+        pipe_through [:require_authenticated_user]
+
+        live "/new", SaleFormLive, :new
+        live "/:id/edit", SaleFormLive, :edit
+      end
+
       live "/:id", SaleLive, :show
     end
   end
@@ -393,6 +412,8 @@ defmodule PremiereEcouteWeb.Router do
       live "/donations/overlay", Donations.OverlayLive, :index
     end
 
+    pipe_through [:require_authenticated_user]
+
     live_session :admin, on_mount: [{UserAuth, :admin}] do
       live "/", AdminLive, :index
       live "/analytics", AdminAnalyticsLive, :index
@@ -415,7 +436,6 @@ defmodule PremiereEcouteWeb.Router do
       end
     end
 
-    pipe_through [:require_authenticated_user]
     post "/impersonation", ImpersonationController, :create
     delete "/impersonation", ImpersonationController, :delete
   end
