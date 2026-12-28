@@ -119,16 +119,14 @@ defmodule PremiereEcouteWeb.Accounts.AuthController do
   @doc """
   Completes registration after terms acceptance for new users.
 
-  Validates legal document acceptance, creates user account with provider data from session, records consent, cleans up temporary session data, and logs user in automatically.
+  Validates the acceptance of the terms of use (the privacy and cookies policies only inform, they are not accepted), creates user account with provider data from session, records consent, cleans up temporary session data, and logs user in automatically.
   """
   @spec complete(Plug.Conn.t(), map()) :: Plug.Conn.t()
   def complete(conn, %{} = params) do
-    with data <- Map.take(params, ["privacy", "cookies", "terms"]),
-         true <- Enum.all?(["privacy", "cookies", "terms"], fn k -> data[k] == "true" end),
-         documents <- %{privacy: Legal.document(:privacy), cookies: Legal.document(:cookies), terms: Legal.document(:terms)},
+    with true <- params["terms"] == "true",
          %{auth_data: auth_data} <- get_session(conn, :pending_twitch_auth),
          {:ok, user} <- AccountRegistration.register_twitch_user(auth_data),
-         {:ok, _} <- Consent.accept(user, documents) do
+         {:ok, _} <- Consent.accept(user, Legal.document(:terms)) do
       conn
       |> delete_session(:pending_twitch_auth)
       |> put_session(:user_return_to, get_session(conn, :user_return_to) || ~p"/home")

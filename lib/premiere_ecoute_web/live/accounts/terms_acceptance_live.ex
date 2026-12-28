@@ -2,28 +2,18 @@ defmodule PremiereEcouteWeb.Accounts.TermsAcceptanceLive do
   @moduledoc """
   Terms acceptance LiveView.
 
-  Displays legal documents (privacy policy, cookies policy, terms of service) and collects user consent during Twitch authentication flow.
+  Asks new users to accept the terms of use during the Twitch authentication flow, and informs them of the privacy and cookies policies.
   """
 
   use PremiereEcouteWeb, :live_view
 
-  alias PremiereEcouteWeb.Static.Legal
-
   @doc """
-  Initializes terms acceptance page with legal documents.
-
-  Validates pending authentication session, loads privacy policy, cookies policy, and terms of service documents, and initializes consent form state.
+  Initializes the terms acceptance page, or redirects home without a pending authentication session.
   """
   @impl true
   def mount(_params, session, socket) do
     if pending_auth = session["pending_twitch_auth"] do
-      socket
-      |> assign(
-        pending_auth: pending_auth,
-        documents: %{privacy: Legal.document(:privacy), cookies: Legal.document(:cookies), terms: Legal.document(:terms)},
-        consent_form: %{"privacy" => false, "cookies" => false, "terms" => false}
-      )
-      |> then(fn socket -> {:ok, socket} end)
+      {:ok, assign(socket, pending_auth: pending_auth)}
     else
       socket
       |> put_flash(:error, "Authentication session expired")
@@ -35,16 +25,12 @@ defmodule PremiereEcouteWeb.Accounts.TermsAcceptanceLive do
   @doc """
   Handles user consent events for legal document acceptance.
 
-  Validates complete consent acceptance and redirects to registration completion, or shows error if any required terms are not accepted, or handles registration decline.
+  Redirects to registration completion once the terms are accepted, shows an error if they are not, or handles registration decline.
   """
   @impl true
-  def handle_event(
-        "accept_terms",
-        %{"consent" => %{"privacy" => "true", "cookies" => "true", "terms" => "true"} = consent},
-        socket
-      ) do
+  def handle_event("accept_terms", %{"consent" => %{"terms" => "true"}}, socket) do
     socket
-    |> redirect(to: ~p"/auth/twitch/complete?#{consent}")
+    |> redirect(to: ~p"/auth/twitch/complete?terms=true")
     |> then(fn socket -> {:noreply, socket} end)
   end
 

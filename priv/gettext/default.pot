@@ -699,25 +699,27 @@ msgid "Changelog"
 msgstr ""
 
 #: lib/premiere_ecoute_web/layouts/layouts.ex:179
-#: lib/premiere_ecoute_web/live/legal/legal_live.ex:83
+#: lib/premiere_ecoute_web/live/legal/legal_live.ex:98
 #, elixir-autogen, elixir-format
 msgid "Contact"
 msgstr ""
 
 #: lib/premiere_ecoute_web/layouts/layouts.ex:163
-#: lib/premiere_ecoute_web/live/legal/legal_live.ex:81
+#: lib/premiere_ecoute_web/live/accounts/terms_acceptance_live.html.heex:29
+#: lib/premiere_ecoute_web/live/legal/legal_live.ex:96
 #, elixir-autogen, elixir-format
 msgid "Cookies"
 msgstr ""
 
 #: lib/premiere_ecoute_web/layouts/layouts.ex:155
-#: lib/premiere_ecoute_web/live/legal/legal_live.ex:80
+#: lib/premiere_ecoute_web/live/accounts/terms_acceptance_live.html.heex:28
+#: lib/premiere_ecoute_web/live/legal/legal_live.ex:95
 #, elixir-autogen, elixir-format
 msgid "Privacy"
 msgstr ""
 
 #: lib/premiere_ecoute_web/layouts/layouts.ex:171
-#: lib/premiere_ecoute_web/live/legal/legal_live.ex:82
+#: lib/premiere_ecoute_web/live/legal/legal_live.ex:97
 #, elixir-autogen, elixir-format
 msgid "Terms"
 msgstr ""
@@ -1259,27 +1261,17 @@ msgstr ""
 msgid "You don't have any playlists in your Spotify library yet."
 msgstr ""
 
-#: lib/premiere_ecoute_web/live/accounts/terms_acceptance_live.html.heex:99
+#: lib/premiere_ecoute_web/live/accounts/terms_acceptance_live.html.heex:34
 #, elixir-autogen, elixir-format
 msgid "Accept & Continue"
 msgstr ""
 
-#: lib/premiere_ecoute_web/live/accounts/terms_acceptance_live.html.heex:93
+#: lib/premiere_ecoute_web/live/accounts/terms_acceptance_live.html.heex:33
 #, elixir-autogen, elixir-format
 msgid "Decline"
 msgstr ""
 
-#: lib/premiere_ecoute_web/live/accounts/terms_acceptance_live.html.heex:72
-#, elixir-autogen, elixir-format
-msgid "I have read and agree to the Cookies Policy"
-msgstr ""
-
-#: lib/premiere_ecoute_web/live/accounts/terms_acceptance_live.html.heex:49
-#, elixir-autogen, elixir-format
-msgid "I have read and agree to the Privacy Policy"
-msgstr ""
-
-#: lib/premiere_ecoute_web/live/accounts/terms_acceptance_live.html.heex:26
+#: lib/premiere_ecoute_web/live/accounts/terms_acceptance_live.html.heex:22
 #, elixir-autogen, elixir-format
 msgid "I have read and agree to the Terms of Use"
 msgstr ""
@@ -1289,9 +1281,7 @@ msgstr ""
 msgid "Please review and accept our terms to continue"
 msgstr ""
 
-#: lib/premiere_ecoute_web/live/accounts/terms_acceptance_live.html.heex:35
-#: lib/premiere_ecoute_web/live/accounts/terms_acceptance_live.html.heex:58
-#: lib/premiere_ecoute_web/live/accounts/terms_acceptance_live.html.heex:81
+#: lib/premiere_ecoute_web/live/accounts/terms_acceptance_live.html.heex:23
 #, elixir-autogen, elixir-format
 msgid "Read"
 msgstr ""
@@ -8610,13 +8600,18 @@ msgstr ""
 msgid "Stream overlays"
 msgstr ""
 
-#: lib/premiere_ecoute_web/live/legal/legal_live.ex:44
-#: lib/premiere_ecoute_web/live/legal/legal_live.ex:55
+#: lib/premiere_ecoute_web/live/legal/legal_live.ex:52
+#: lib/premiere_ecoute_web/live/legal/legal_live.ex:70
 #, elixir-autogen, elixir-format
 msgid "Contents"
 msgstr ""
 
-#: lib/premiere_ecoute_web/live/legal/legal_live.ex:32
+#: lib/premiere_ecoute_web/live/legal/legal_live.ex:40
 #, elixir-autogen, elixir-format
 msgid "Legal pages"
+msgstr ""
+
+#: lib/premiere_ecoute_web/live/accounts/terms_acceptance_live.html.heex:27
+#, elixir-autogen, elixir-format
+msgid "How we use your data:"
 msgstr ""

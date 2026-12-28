@@ -700,25 +700,27 @@ msgid "Changelog"
 msgstr "Novidades"
 
 #: lib/premiere_ecoute_web/layouts/layouts.ex:179
-#: lib/premiere_ecoute_web/live/legal/legal_live.ex:83
+#: lib/premiere_ecoute_web/live/legal/legal_live.ex:98
 #, elixir-autogen, elixir-format
 msgid "Contact"
 msgstr "Contacto"
 
 #: lib/premiere_ecoute_web/layouts/layouts.ex:163
-#: lib/premiere_ecoute_web/live/legal/legal_live.ex:81
+#: lib/premiere_ecoute_web/live/accounts/terms_acceptance_live.html.heex:29
+#: lib/premiere_ecoute_web/live/legal/legal_live.ex:96
 #, elixir-autogen, elixir-format
 msgid "Cookies"
 msgstr "Política de cookies"
 
 #: lib/premiere_ecoute_web/layouts/layouts.ex:155
-#: lib/premiere_ecoute_web/live/legal/legal_live.ex:80
+#: lib/premiere_ecoute_web/live/accounts/terms_acceptance_live.html.heex:28
+#: lib/premiere_ecoute_web/live/legal/legal_live.ex:95
 #, elixir-autogen, elixir-format
 msgid "Privacy"
 msgstr "Política de privacidade"
 
 #: lib/premiere_ecoute_web/layouts/layouts.ex:171
-#: lib/premiere_ecoute_web/live/legal/legal_live.ex:82
+#: lib/premiere_ecoute_web/live/legal/legal_live.ex:97
 #, elixir-autogen, elixir-format
 msgid "Terms"
 msgstr "Termos e condições"
@@ -1260,27 +1262,17 @@ msgstr "Nome de utilizador"
 msgid "You don't have any playlists in your Spotify library yet."
 msgstr "Ainda não tem nenhuma playlist na sua biblioteca Spotify."
 
-#: lib/premiere_ecoute_web/live/accounts/terms_acceptance_live.html.heex:99
+#: lib/premiere_ecoute_web/live/accounts/terms_acceptance_live.html.heex:34
 #, elixir-autogen, elixir-format
 msgid "Accept & Continue"
 msgstr "Aceitar e Continuar"
 
-#: lib/premiere_ecoute_web/live/accounts/terms_acceptance_live.html.heex:93
+#: lib/premiere_ecoute_web/live/accounts/terms_acceptance_live.html.heex:33
 #, elixir-autogen, elixir-format
 msgid "Decline"
 msgstr "Recusar"
 
-#: lib/premiere_ecoute_web/live/accounts/terms_acceptance_live.html.heex:72
-#, elixir-autogen, elixir-format
-msgid "I have read and agree to the Cookies Policy"
-msgstr "Li e aceito a Política de Cookies"
-
-#: lib/premiere_ecoute_web/live/accounts/terms_acceptance_live.html.heex:49
-#, elixir-autogen, elixir-format
-msgid "I have read and agree to the Privacy Policy"
-msgstr "Li e aceito a Política de Privacidade"
-
-#: lib/premiere_ecoute_web/live/accounts/terms_acceptance_live.html.heex:26
+#: lib/premiere_ecoute_web/live/accounts/terms_acceptance_live.html.heex:22
 #, elixir-autogen, elixir-format
 msgid "I have read and agree to the Terms of Use"
 msgstr "Li e aceito os Termos de Utilização"
@@ -1290,9 +1282,7 @@ msgstr "Li e aceito os Termos de Utilização"
 msgid "Please review and accept our terms to continue"
 msgstr "Por favor, reveja e aceite os nossos termos para continuar"
 
-#: lib/premiere_ecoute_web/live/accounts/terms_acceptance_live.html.heex:35
-#: lib/premiere_ecoute_web/live/accounts/terms_acceptance_live.html.heex:58
-#: lib/premiere_ecoute_web/live/accounts/terms_acceptance_live.html.heex:81
+#: lib/premiere_ecoute_web/live/accounts/terms_acceptance_live.html.heex:23
 #, elixir-autogen, elixir-format
 msgid "Read"
 msgstr "Ler"
@@ -8611,13 +8601,18 @@ msgstr "Mostre os votos e a nota do chat ao vivo na sua live, direto no OBS"
 msgid "Stream overlays"
 msgstr "Overlays para a live"
 
-#: lib/premiere_ecoute_web/live/legal/legal_live.ex:44
-#: lib/premiere_ecoute_web/live/legal/legal_live.ex:55
+#: lib/premiere_ecoute_web/live/legal/legal_live.ex:52
+#: lib/premiere_ecoute_web/live/legal/legal_live.ex:70
 #, elixir-autogen, elixir-format
 msgid "Contents"
 msgstr "Índice"
 
-#: lib/premiere_ecoute_web/live/legal/legal_live.ex:32
+#: lib/premiere_ecoute_web/live/legal/legal_live.ex:40
 #, elixir-autogen, elixir-format
 msgid "Legal pages"
 msgstr "Páginas legais"
+
+#: lib/premiere_ecoute_web/live/accounts/terms_acceptance_live.html.heex:27
+#, elixir-autogen, elixir-format
+msgid "How we use your data:"
+msgstr "Como usamos os seus dados:"
