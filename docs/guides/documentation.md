@@ -23,10 +23,11 @@ priv/legal/
 ├── cookies.md     # Cookie policy
 ├── podcast_policy.md # Podcast content policy
 ├── privacy.md     # Privacy policy (GDPR compliant)
-└── terms.md       # Terms of service
+├── terms.md       # Terms of service
+└── en/            # English translations
 ```
 
-Legal documents use a special frontmatter format documented in [NimblePublisher](https://github.com/dashbitco/nimble_publisher). When making significant changes, do not forget to update `version` and `date` in frontmatter
+Legal documents use a special frontmatter format documented in [NimblePublisher](https://github.com/dashbitco/nimble_publisher). When making significant changes, do not forget to update `version` and `date` in frontmatter, in French and in English: a test compares both versions.
 
 
 ## 👩‍🚀 Release notes

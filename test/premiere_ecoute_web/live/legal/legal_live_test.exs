@@ -43,4 +43,28 @@ defmodule PremiereEcouteWeb.Legal.LegalLiveTest do
 
     assert has_element?(view, ".legal-tabs a[aria-current=page][href='/legal/cookies']")
   end
+
+  describe "language" do
+    test "is English for visitors who do not speak French", %{conn: conn} do
+      {:ok, view, _html} = conn |> put_req_header("accept-language", "it") |> live(~p"/legal/terms")
+
+      assert has_element?(view, "article[lang=en] h1", "Terms of Use")
+    end
+
+    test "can be switched", %{conn: conn} do
+      {:ok, view, _html} = conn |> put_req_header("accept-language", "en") |> live(~p"/legal/terms")
+
+      view |> element("a", "Lire en français") |> render_click()
+
+      assert_patch(view, "/legal/terms?lang=fr")
+      assert has_element?(view, "article[lang=fr] h1", "Conditions générales d'utilisation")
+    end
+
+    test "stays French when there is no translation", %{conn: conn} do
+      {:ok, view, _html} = conn |> put_req_header("accept-language", "en") |> live(~p"/legal/podcast")
+
+      assert has_element?(view, "article[lang=fr]")
+      refute has_element?(view, ".legal-language")
+    end
+  end
 end

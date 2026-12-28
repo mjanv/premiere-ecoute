@@ -2,7 +2,8 @@ defmodule PremiereEcouteWeb.Legal.LegalLive do
   @moduledoc """
   Legal pages: privacy, cookies, terms, contact and podcast policy, one per live action.
 
-  Documents come from `priv/legal/*.md`, compiled by `PremiereEcouteWeb.Static.Legal`.
+  Documents come from `priv/legal/*.md`, compiled by `PremiereEcouteWeb.Static.Legal`. They are shown in French
+  to French speakers and in English to everyone else, unless `?lang=` asks for one of the two.
   """
 
   use PremiereEcouteWeb, :live_view
@@ -15,13 +16,20 @@ defmodule PremiereEcouteWeb.Legal.LegalLive do
   @min_toc 4
 
   @impl true
-  def mount(_params, _session, socket) do
-    document = Legal.document(socket.assigns.live_action)
+  def mount(_params, _session, socket), do: {:ok, socket}
+
+  @impl true
+  def handle_params(params, _url, %{assigns: %{live_action: id}} = socket) do
+    document = Legal.document(id, language(params))
 
     socket
     |> assign(page_title: document.title, document: document, toc?: length(document.toc) >= @min_toc)
-    |> then(fn socket -> {:ok, socket} end)
+    |> assign(:translated?, Legal.document(id, "en").language == "en")
+    |> then(fn socket -> {:noreply, socket} end)
   end
+
+  defp language(%{"lang" => language}) when language in ["fr", "en"], do: language
+  defp language(_params), do: if(Gettext.get_locale(PremiereEcoute.Gettext) == "fr", do: "fr", else: "en")
 
   @impl true
   def render(assigns) do
@@ -49,6 +57,13 @@ defmodule PremiereEcouteWeb.Legal.LegalLive do
               <header>
                 <h1>{@document.title}</h1>
                 <p class="legal-date">{updated_on(@document)} · Version {@document.version}</p>
+                <p :if={@translated?} class="legal-language">
+                  <%= if @document.language == "fr" do %>
+                    <.link patch="?lang=en" lang="en">Read in English</.link>
+                  <% else %>
+                    This is a translation: the French version prevails. <.link patch="?lang=fr" lang="fr">Lire en français</.link>
+                  <% end %>
+                </p>
               </header>
 
               <details :if={@toc?} class="legal-toc-mobile">

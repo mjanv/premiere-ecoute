@@ -100,8 +100,10 @@
   letter-spacing: -0.02em;
 }
 
-.legal-date {
-  margin: 0.75rem 0 2rem;
+.legal-document header { margin-bottom: 2rem; }
+
+.legal-document :is(.legal-date, .legal-language) {
+  margin: 0.75rem 0 0;
   font-size: 0.875rem;
   color: color-mix(in oklab, var(--color-base-content) 70%, transparent);
 }

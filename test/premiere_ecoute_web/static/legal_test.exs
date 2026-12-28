@@ -16,5 +16,22 @@ defmodule PremiereEcouteWeb.Static.LegalTest do
                body: _
              } = document
     end
+
+    test "retrieves the translation of a document" do
+      assert %LegalDocument{id: "terms", language: "en", title: "Terms of Use"} = Legal.document(:terms, "en")
+    end
+
+    test "falls back to French without a translation" do
+      assert %LegalDocument{id: "podcast_policy", language: "fr"} = Legal.document(:podcast_policy, "en")
+    end
+
+    test "keeps the translations at the version and structure of the French documents" do
+      for %LegalDocument{language: "en"} = translation <- Legal.documents() do
+        french = Enum.find(Legal.documents(), &(&1.id == translation.id and &1.language == "fr"))
+
+        assert {translation.version, translation.date} == {french.version, french.date}
+        assert length(translation.toc) == length(french.toc)
+      end
+    end
   end
 end
