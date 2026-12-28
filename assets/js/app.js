@@ -20,6 +20,7 @@
 import "phoenix_html"
 import {Socket} from "phoenix"
 import {LiveSocket} from "phoenix_live_view"
+import Alpine from "alpinejs"
 import topbar from "../vendor/topbar"
 import {Hooks} from "./hooks/index.js"
 import {bind, play, setEnabled} from "cuelume"
@@ -49,6 +50,9 @@ window.addEventListener("beforeunload", () => {
 
 liveSocket.connect()
 window.liveSocket = liveSocket
+
+window.Alpine = Alpine
+Alpine.start()
 
 // Interaction sound effects (data-cuelume-* attributes), toggled via user profile preference
 setEnabled(document.documentElement.dataset.soundEnabled !== "false")

@@ -1,5 +1,6 @@
 {
   "dependencies": {
+    "alpinejs": "^3.17.6",
     "cuelume": "^0.1.2",
     "howler": "^2.2.4",
     "motion": "^12.35.1",

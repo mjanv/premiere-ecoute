@@ -1,6 +1,12 @@
 defmodule PremiereEcouteWeb.Layouts.RootTest do
   use PremiereEcouteWeb.ConnCase, async: false
 
+  test "loads no script from another host", %{conn: conn} do
+    html = conn |> get(~p"/legal/privacy") |> html_response(200)
+
+    assert html |> LazyHTML.from_document() |> LazyHTML.query("script[src^='http'], script[src^='//']") |> Enum.empty?()
+  end
+
   describe "PostHog" do
     setup do
       config = Application.get_all_env(:posthog)
