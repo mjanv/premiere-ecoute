@@ -6,7 +6,7 @@
 }
 ---
 
-Premiere Ecoute only uses the cookies it needs to work. There are **no advertising, analytics or tracking cookies**, and so no consent banner.
+Premiere Ecoute only sets the cookies it needs to work: **no advertising, analytics or tracking cookies**. The third-party services you use from the site may set their own, described in section 4.
 
 ## 1. What is a cookie?
 
@@ -26,6 +26,8 @@ Your browser also remembers a few display settings in its local storage, such as
 
 You can delete or block these cookies in the settings of your browser. Without them, you will no longer be able to log in to your account.
 
-## 4. Twitch and Spotify cookies
+## 4. Twitch, Spotify and YouTube cookies
 
 When you log in with Twitch or connect your Spotify account, you go through their website, which may set its own cookies. They are governed by the [Twitch privacy notice](https://www.twitch.tv/p/legal/privacy-notice/) and the [Spotify privacy policy](https://www.spotify.com/legal/privacy-policy/).
+
+When you open a track that comes with a video, the embedded YouTube player may set Google cookies, governed by its [privacy policy](https://policies.google.com/privacy?hl=en).

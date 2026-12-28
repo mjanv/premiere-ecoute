@@ -6,7 +6,7 @@
 }
 ---
 
-Premiere Ecoute utilise uniquement des cookies nécessaires à son fonctionnement. Il n'y a **aucun cookie publicitaire, d'analyse ou de suivi**, et donc pas de bandeau de consentement.
+Premiere Ecoute dépose uniquement des cookies nécessaires à son fonctionnement : **aucun cookie publicitaire, d'analyse ou de suivi**. Les services tiers que vous utilisez depuis le site peuvent déposer les leurs, décrits à la section 4.
 
 ## 1. Qu'est-ce qu'un cookie ?
 
@@ -26,6 +26,8 @@ Votre navigateur retient aussi, dans son stockage local, quelques réglages d'af
 
 Vous pouvez supprimer ou bloquer ces cookies dans les paramètres de votre navigateur. Sans eux, vous ne pourrez plus vous connecter à votre compte.
 
-## 4. Cookies de Twitch et de Spotify
+## 4. Cookies de Twitch, Spotify et YouTube
 
 Lorsque vous vous connectez avec Twitch ou associez votre compte Spotify, vous passez par leur site, qui peut déposer ses propres cookies. Ils sont régis par la [politique de confidentialité de Twitch](https://www.twitch.tv/p/fr-fr/legal/privacy-notice/) et la [politique de confidentialité de Spotify](https://www.spotify.com/fr/legal/privacy-policy/).
+
+Lorsque vous ouvrez un morceau accompagné d'une vidéo, le lecteur YouTube intégré peut déposer des cookies de Google, régis par ses [règles de confidentialité](https://policies.google.com/privacy?hl=fr).
