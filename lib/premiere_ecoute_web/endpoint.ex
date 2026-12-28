@@ -59,7 +59,8 @@ defmodule PremiereEcouteWeb.Endpoint do
     # amplification surface on unauthenticated endpoints. Microphone audio and
     # podcast uploads travel over the LiveView socket, which is dispatched before
     # this plug and enforces its own limits — they do not pass through here.
-    length: 5_000_000
+    length: 5_000_000,
+    file_length: 5_000_000
 
   plug Plug.MethodOverride
   plug PremiereEcouteWeb.Plugs.StashMethod

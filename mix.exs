@@ -124,7 +124,8 @@ defmodule PremiereEcoute.MixProject do
       {:ueberauth_twitch, "~> 0.2"},
       {:ueberauth_spotify, "~> 0.2"},
       {:nimble_publisher, "~> 2.0"},
-      {:mdex, "~> 0.15"},
+      # mdex 0.16 needs a parser that phoenix_storybook 1.5.0 does not declare, so it no longer compiles
+      {:mdex, "~> 0.15.3"},
       {:makeup_elixir, "~> 1.0"},
       {:makeup_erlang, "~> 1.1"},
       {:oban, "~> 2.24"},
