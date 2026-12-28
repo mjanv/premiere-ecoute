@@ -184,6 +184,9 @@ config :premiere_ecoute, PremiereEcoute.Wrapped,
   autoplay: false,
   min_albums: 2
 
+# streamers: Twitch identifiers of those whose retrospective has the cards of their Music Friday (flonflon)
+config :premiere_ecoute, PremiereEcoute.Wrapped.MusicFriday, streamers: ["468884133"]
+
 config :premiere_ecoute, PremiereEcoute.Telemetry.PromEx,
   disabled: false,
   manual_metrics_start_delay: :no_delay,

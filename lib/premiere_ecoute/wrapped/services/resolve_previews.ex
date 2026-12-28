@@ -32,13 +32,16 @@ defmodule PremiereEcoute.Wrapped.Services.ResolvePreviews do
     end
   end
 
-  @doc "Gives the tracks a viewer asked to hear their preview URL, in order, whether or not sound plays behind the cards; a track without preview is left out."
+  @doc "Gives the tracks a viewer asked to hear their preview URL, in order, whether or not sound plays behind the cards; a track without preview is left out. A track with its `deezer` ID is looked up by it, the others by name."
   @spec listen([%{:artist => String.t(), :name => String.t(), optional(atom()) => any()}]) :: [map()]
   def listen(tracks) do
-    urls = tracks |> Enum.map(&%{"artist" => &1.artist, "name" => &1.name}) |> lookup()
+    urls = tracks |> Enum.map(&wanted/1) |> lookup()
 
     for {track, url} <- Enum.zip(tracks, urls), url, do: Map.put(track, :url, url)
   end
+
+  defp wanted(%{deezer: id}), do: %{"deezer" => id}
+  defp wanted(track), do: %{"artist" => track.artist, "name" => track.name}
 
   @doc "Gives the opening tracks of an album with their preview URL, as `listen/1` does. Kept a few minutes, since visitors who are not logged in can ask for them."
   @spec listen_album(integer()) :: [map()]
@@ -77,8 +80,8 @@ defmodule PremiereEcoute.Wrapped.Services.ResolvePreviews do
   defp tracks(_card), do: []
 
   # Sound is optional: a failing lookup must never take the page down with it
-  defp preview(%{"artist" => artist, "name" => name}) do
-    case Apis.deezer().get_track_preview(artist, name) do
+  defp preview(track) do
+    case find(track) do
       {:ok, url} -> url
       _ -> nil
     end
@@ -88,7 +91,9 @@ defmodule PremiereEcoute.Wrapped.Services.ResolvePreviews do
     :exit, _ -> nil
   end
 
-  defp preview(_track), do: nil
+  defp find(%{"deezer" => id}), do: Apis.deezer().get_track_preview(id)
+  defp find(%{"artist" => artist, "name" => name}), do: Apis.deezer().get_track_preview(artist, name)
+  defp find(_track), do: nil
 
   defp sound?, do: Application.get_env(:premiere_ecoute, PremiereEcoute.Wrapped, [])[:sound] || false
 end

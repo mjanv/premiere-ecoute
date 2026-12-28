@@ -2,7 +2,7 @@ defmodule PremiereEcouteWeb.Wrapped.StreamerLive do
   @moduledoc """
   Year of a streamer's Premières Écoutes: wide pixel cards to go through one after the other, in the style of the pixel render of the viewer Wrapped.
 
-  While it is tested, shown to admins and to the testers of the `:streamer_wrapped` flag only, not to the streamer as such. Built on each visit from the sessions of the year (`Wrapped.streamer_year/2`). The cards are drawn on one canvas by the `WrappedStreamer` hook. The server sends the year as data, with covers served by the image proxy, plus the translated labels. A plain list of what the cards say is kept for screen readers.
+  While it is tested, shown to admins and to the testers of the `:streamer_wrapped` flag only, not to the streamer as such. Built on each visit from the sessions of the year (`Wrapped.streamer_year/2`), and for a streamer who has one, from their Music Friday (`Wrapped.music_friday/2`). The cards are drawn on one canvas by the `WrappedStreamer` hook. The server sends the year as data, with covers served by the image proxy, plus the translated labels. A plain list of what the cards say is kept for screen readers.
   """
 
   use PremiereEcouteWeb, :live_view
@@ -24,6 +24,7 @@ defmodule PremiereEcouteWeb.Wrapped.StreamerLive do
          %User{} = streamer <- Accounts.get_user_by_username(username),
          true <- allowed?(socket.assigns[:current_scope]) do
       data = Wrapped.streamer_year(streamer, year)
+      friday = Wrapped.music_friday(streamer, year)
 
       {:ok,
        socket
@@ -32,8 +33,9 @@ defmodule PremiereEcouteWeb.Wrapped.StreamerLive do
          year: year,
          streamer_id: streamer.id,
          data: data,
-         playable: playable(data),
-         cards: cards(data, Wrapped.avatar(streamer)),
+         friday: friday,
+         playable: Map.merge(playable(data), friday_playable(friday)),
+         cards: cards(data, friday, Wrapped.avatar(streamer)),
          labels: labels()
        )}
     else
@@ -72,6 +74,7 @@ defmodule PremiereEcouteWeb.Wrapped.StreamerLive do
       data-autoplay={to_string(Wrapped.autoplay?())}
       data-cards={Jason.encode!(@cards)}
       data-labels={Jason.encode!(@labels)}
+      data-friday={@friday && Jason.encode!(friday_tracks(@friday))}
     >
       <div class="wrapped-streamer-stage">
         <canvas data-screen aria-hidden="true"></canvas>
@@ -100,7 +103,7 @@ defmodule PremiereEcouteWeb.Wrapped.StreamerLive do
       </nav>
 
       <ol class="sr-only">
-        <li :for={line <- summary(@data)}>{line}</li>
+        <li :for={line <- summary(@data) ++ friday_summary(@friday)}>{line}</li>
       </ol>
     </div>
     """
@@ -108,7 +111,7 @@ defmodule PremiereEcouteWeb.Wrapped.StreamerLive do
 
   # The cards in play order, each with what it draws: covers through the image proxy, plurals and dates resolved here.
   # A list of the best counts down to its second place: the card after it reveals the first.
-  defp cards(data, avatar) do
+  defp cards(data, friday, avatar) do
     [
       %{type: :waiting, streamer: data.streamer},
       %{type: :hero, streamer: data.streamer, cover_url: proxy_url(avatar), figures: figures(data.totals)}
@@ -123,12 +126,78 @@ defmodule PremiereEcouteWeb.Wrapped.StreamerLive do
             data.top_track && top_track(data.top_track),
             countdown(:singles, data.singles),
             data.singles != [] && %{type: :single, session: entry(hd(data.singles))},
-            data.totals.albums > 0 && %{type: :wall, covers: wall(data.sessions)},
-            finale(data.year)
-          ]
+            data.totals.albums > 0 && %{type: :wall, covers: wall(data.sessions)}
+          ] ++ friday_cards(friday) ++ [finale(data.year)]
     ]
     |> Enum.filter(& &1)
   end
+
+  # The picks of the Fridays of the year: they have no score, the cards tell who came back and how often
+  defp friday_cards(nil), do: []
+
+  defp friday_cards(friday) do
+    [
+      %{type: :friday},
+      %{type: :friday_year, figures: friday_figures(friday.totals)},
+      %{type: :friday_regulars, artists: Enum.map(friday.regulars, &friday_artist/1)},
+      %{type: :friday_little_known, artists: Enum.map(friday.little_known, &%{friday_artist(&1) | play: friday_artist_key(&1)})},
+      %{type: :friday_extremes, tracks: Enum.map([friday.shortest, friday.longest], &friday_track/1)},
+      %{type: :friday_wall}
+    ]
+  end
+
+  defp friday_figures(totals) do
+    [
+      %{value: totals.tracks, label: ngettext("track", "tracks", totals.tracks)},
+      %{value: totals.artists, label: ngettext("artist", "artists", totals.artists)},
+      %{value: totals.hours, label: ngettext("hour of music", "hours of music", totals.hours)}
+    ]
+  end
+
+  # An artist with their latest track, and where each of their tracks is in the year
+  defp friday_artist(%{tracks: tracks} = artist) do
+    latest = List.last(tracks)
+
+    %{
+      name: artist.name,
+      count: artist.fridays,
+      followers: artist.followers,
+      cover_url: proxy_url(latest.cover_url),
+      play: friday_key(latest),
+      picks: Enum.map(tracks, & &1.index)
+    }
+  end
+
+  defp friday_track(track) do
+    track |> Map.take([:name, :artist, :seconds]) |> Map.merge(%{cover_url: proxy_url(track.cover_url), play: friday_key(track)})
+  end
+
+  # What several of these cards draw: every track of the year, the picture with all the covers, and the address of each cover,
+  # for when it is shown large
+  defp friday_tracks(friday) do
+    %{
+      sprite: Map.put(friday.sprite, :url, PremiereEcouteWeb.Endpoint.static_path(friday_picture(friday.year))),
+      covers: Enum.map(friday.covers, &proxy_url/1),
+      fridays: friday.fridays,
+      tracks: Enum.map(friday.tracks, &Map.take(&1, [:cover, :friday, :name, :artist, :artists, :filters]))
+    }
+  end
+
+  defp friday_picture(year), do: "/images/wrapped/music_friday_#{year}.webp"
+
+  defp friday_playable(nil), do: %{}
+
+  # A cover plays its track; a little known artist, all of theirs in the order of the year
+  defp friday_playable(friday) do
+    preview = &%{artist: &1.artist, number: nil, name: &1.name, deezer: &1.deezer}
+    tracks = Map.new(friday.tracks, &{friday_key(&1), [preview.(&1)]})
+
+    Enum.into(friday.little_known, tracks, &{friday_artist_key(&1), Enum.map(&1.tracks, preview)})
+  end
+
+  defp friday_key(%{index: index}), do: "friday-#{index}"
+
+  defp friday_artist_key(%{tracks: [first | _]}), do: "friday-artist-#{first.index}"
 
   # One click for each place, from the last to the second
   defp countdown(type, sessions) when length(sessions) > 1,
@@ -300,7 +369,25 @@ defmodule PremiereEcouteWeb.Wrapped.StreamerLive do
       together: gettext("Most agreed"),
       apart: gettext("Least agreed"),
       track_of_year: gettext("Track of the year"),
-      yours: gettext("Your own Wrapped")
+      yours: gettext("Your own Wrapped"),
+      friday: gettext("Friday is"),
+      friday_year: gettext("The year, Friday by Friday"),
+      friday_regulars: gettext("The regulars"),
+      friday_little_known: gettext("Less known, often picked"),
+      friday_extremes: gettext("From the shortest to the longest"),
+      fridays: gettext("Fridays"),
+      # A list, to keep their order
+      friday_filters: [
+        [:all, gettext("All")],
+        [:smaller, gettext("Smaller artists")],
+        [:regular, gettext("Regulars")],
+        [:collab, gettext("Collabs")],
+        [:us, gettext("USA")],
+        [:fr, gettext("France")],
+        [:gb, gettext("UK")],
+        [:kr, gettext("Korea")]
+      ],
+      followers: gettext("Spotify followers")
     }
   end
 
@@ -320,6 +407,19 @@ defmodule PremiereEcouteWeb.Wrapped.StreamerLive do
         "#{month(month.month)}: #{Enum.map_join(month.albums, ", ", &named/1)}"
       end
     )
+  end
+
+  defp friday_summary(nil), do: []
+
+  defp friday_summary(friday) do
+    artists = fn list -> Enum.map_join(list, ", ", &"#{&1.name} (#{&1.fridays})") end
+
+    [
+      "Music Friday: " <> Enum.map_join(friday_figures(friday.totals), ", ", &"#{&1.value} #{&1.label}"),
+      gettext("The regulars") <> ": " <> artists.(friday.regulars),
+      gettext("Less known, often picked") <> ": " <> artists.(friday.little_known),
+      gettext("From the shortest to the longest") <> ": " <> named(friday.shortest) <> ", " <> named(friday.longest)
+    ]
   end
 
   defp run_words(%{session: session, tracks: tracks, average: average}),

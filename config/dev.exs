@@ -85,6 +85,9 @@ config :premiere_ecoute, PremiereEcoute.Accounts.Mailer, adapter: Swoosh.Adapter
 
 config :premiere_ecoute, dev_routes: true
 
+# The Music Friday cards on every streamer retrospective: their streamer has no account here
+config :premiere_ecoute, PremiereEcoute.Wrapped.MusicFriday, streamers: :all
+
 config :logger, level: :info
 
 config :phoenix, :stacktrace_depth, 20

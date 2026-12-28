@@ -31,4 +31,18 @@ defmodule PremiereEcoute.Apis.MusicProvider.DeezerApi.TracksTest do
              } = track
     end
   end
+
+  describe "get_track_preview/1" do
+    test "returns the preview of a track from its identifier" do
+      ApiMock.expect(
+        DeezerApi,
+        path: {:get, "/track/3135556"},
+        headers: [{"content-type", "application/json"}],
+        response: "deezer_api/albums/get_track/response.json",
+        status: 200
+      )
+
+      assert {:ok, "http" <> _} = DeezerApi.get_track_preview("3135556")
+    end
+  end
 end

@@ -21,6 +21,7 @@ defmodule PremiereEcoute.Apis.MusicProvider.DeezerApi do
     @callback search_album(title :: String.t(), artist :: String.t()) :: {:ok, [map()]} | {:error, term()}
     @callback get_artist(artist_id :: String.t()) :: {:ok, map()} | {:error, term()}
     @callback get_artist_albums(artist_id :: String.t()) :: {:ok, [map()]} | {:error, term()}
+    @callback get_track_preview(track_id :: String.t()) :: {:ok, String.t() | nil} | {:error, term()}
     @callback get_track_preview(artist :: String.t(), title :: String.t()) :: {:ok, String.t() | nil} | {:error, term()}
 
     @callback placeholder() :: any()
@@ -52,6 +53,7 @@ defmodule PremiereEcoute.Apis.MusicProvider.DeezerApi do
   # Albums
   defdelegate get_album(album_id), to: __MODULE__.Albums
   defdelegate get_track(track_id), to: __MODULE__.Tracks
+  defdelegate get_track_preview(track_id), to: __MODULE__.Tracks
 
   # Artists
   defdelegate search_artist(name), to: __MODULE__.Artists

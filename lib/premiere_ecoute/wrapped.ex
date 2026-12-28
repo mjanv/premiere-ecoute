@@ -10,6 +10,7 @@ defmodule PremiereEcoute.Wrapped do
   alias PremiereEcoute.Collections
   alias PremiereEcoute.Discography
   alias PremiereEcoute.Sessions
+  alias PremiereEcoute.Wrapped.MusicFriday
   alias PremiereEcoute.Wrapped.Recap
   alias PremiereEcoute.Wrapped.Services.BuildCards
   alias PremiereEcoute.Wrapped.Services.ComputeRecap
@@ -55,6 +56,7 @@ defmodule PremiereEcoute.Wrapped do
   defdelegate avatar(user), to: ResolveRooms
 
   defdelegate streamer_year(streamer, year), to: StreamerYear, as: :build
+  defdelegate music_friday(streamer, year), to: MusicFriday, as: :build
 
   @doc "The year of the whole site: what all its streamers held (sessions and collections, admins left out), and what entered the discography."
   @spec community_year(integer()) :: %{sessions: integer(), collections: integer(), albums: integer(), artists: integer()}

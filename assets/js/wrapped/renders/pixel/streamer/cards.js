@@ -1,5 +1,7 @@
 import { PALETTES, backdrop, brand, chars, chunky, cover, coverPalette, disc, score, span, stepped } from "../kit";
+import * as friday from "./friday";
 import { address, reels, rehearse, shout, stacked, typed } from "./loud";
+import { heading, middle, sharpen, small } from "./parts";
 import { qr } from "./qr";
 import { sky } from "./sky";
 
@@ -13,29 +15,13 @@ import { sky } from "./sky";
 export const COLS = 320;
 export const ROWS = 170;
 
-// How far the body of a card moves down from where it sits on a card 180 rows high. Never up: on a shorter
-// card it would run into the headings.
-const middle = (s) => Math.max(0, Math.round((s.h - 180) / 2));
-
 // Long after anything that moves on arrival
 const SETTLED = 60;
 
 const MONTHS = [PALETTES.mint, PALETTES.sea, PALETTES.ember, PALETTES.plum];
 
-const small = (pal, extra = {}) => ({ size: 3.8, mono: true, upper: true, spacing: 0.2, color: pal.hot, alpha: 0.72, ...extra });
-const heading = (s, text, pal, t) => s.front.type(text.slice(0, chars(t, 0.1, 40)), 10, 12, { size: 10, weight: 700, color: pal.hot });
 // A record turns in small jumps, like the records of the viewer Wrapped
 const turn = (t) => Math.floor(t * 10) * 0.35;
-
-// A cover sharpening from one block to its full mosaic, `since` seconds after it starts; then to the picture itself
-// when the covers are asked sharp
-function sharpen(s, covers, url, x, y, size, since, pal) {
-  if (since < 0) return s.dither(x, y, size, size, null, pal.dim, 0.5);
-  const res = [1, 2, 4, 8, 16, 64][Math.min(5, Math.floor(since / 0.12))];
-  const picture = covers.sharp && res === 64 && covers.picture(url, size * s.unit);
-  if (picture) return s.picture(picture, Math.round(x), Math.round(y), size);
-  cover(s, covers, url, x, y, size, { res, pal });
-}
 
 // The colours of a cover: its average for the ground, its most vivid part for the light. The fallback until it loads.
 export function tinted(covers, url, fallback) {
@@ -591,6 +577,12 @@ const scenes = {
   single: best("single_of_year", true),
   singles: top("singles", true),
   wall,
+  friday: friday.opening,
+  friday_year: friday.year,
+  friday_regulars: friday.regulars,
+  friday_little_known: friday.littleKnown,
+  friday_extremes: friday.extremes,
+  friday_wall: friday.wall,
 };
 
 // A card this page does not know: an empty card, passed quickly

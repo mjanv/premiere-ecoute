@@ -4,6 +4,8 @@ defmodule PremiereEcouteWeb.Wrapped.StreamerLiveTest do
   import Phoenix.LiveViewTest
   import PremiereEcoute.Wrapped.WrappedFixtures
 
+  alias PremiereEcoute.Apis.MusicProvider.DeezerApi.Mock, as: DeezerApi
+  alias PremiereEcoute.Apis.Streaming.TwitchApi.Mock, as: TwitchApi
   alias PremiereEcoute.Events.Store
   alias PremiereEcoute.Events.WrappedCardSeen
   alias PremiereEcouteCore.FeatureFlag
@@ -101,5 +103,61 @@ defmodule PremiereEcouteWeb.Wrapped.StreamerLiveTest do
     {:ok, view, _html} = conn |> log_in_user(tester) |> live(year_path(streamer))
 
     assert [%{"type" => "waiting"}, %{"type" => "hero"}, %{"type" => "finale"}] = cards(view)
+  end
+
+  describe "the Music Friday" do
+    @friday_cards ~w(friday friday_year friday_regulars friday_little_known friday_extremes friday_wall)
+
+    setup %{conn: conn, tester: tester} do
+      streamer = user_fixture(%{role: :streamer, twitch: %{user_id: "468884133"}})
+      stub(TwitchApi, :get_user, fn _id -> {:error, :unavailable} end)
+
+      {:ok, conn: log_in_user(conn, tester), streamer: streamer}
+    end
+
+    test "comes just before the last card, for its streamer", %{conn: conn, streamer: streamer} do
+      {:ok, view, _html} = live(conn, year_path(streamer, 2026))
+      types = view |> cards() |> Enum.map(& &1["type"])
+
+      assert types == ["waiting", "hero"] ++ @friday_cards ++ ["finale"]
+      assert has_element?(view, "#wrapped-streamer[data-friday]")
+    end
+
+    test "is not shown for another streamer", %{conn: conn} do
+      other = user_fixture(%{role: :streamer, twitch: %{user_id: "1"}})
+      {:ok, view, _html} = live(conn, year_path(other, 2026))
+
+      refute Enum.any?(cards(view), &(&1["type"] in @friday_cards))
+      refute has_element?(view, "#wrapped-streamer[data-friday]")
+    end
+
+    test "plays every track of a little known artist, in the order of the year", %{conn: conn, streamer: streamer} do
+      stub(DeezerApi, :get_track_preview, fn id -> {:ok, "https://preview/#{id}"} end)
+
+      {:ok, view, _html} = live(conn, year_path(streamer, 2026))
+
+      %{"artists" => [%{"play" => key, "picks" => picks} | _]} =
+        view |> cards() |> Enum.find(&(&1["type"] == "friday_little_known"))
+
+      tracks = PremiereEcoute.Wrapped.music_friday(streamer, 2026).tracks
+      expected = for index <- picks, track = Enum.at(tracks, index), do: {track.name, "https://preview/#{track.deezer}"}
+
+      render_hook(view, "listen", %{"key" => key})
+
+      assert_reply view, %{tracks: played}
+      assert [_, _ | _] = expected
+      assert Enum.map(played, &{&1.name, &1.url}) == expected
+    end
+
+    test "plays the track of a cover", %{conn: conn, streamer: streamer} do
+      stub(DeezerApi, :get_track_preview, fn id -> {:ok, "https://preview/#{id}"} end)
+      [%{name: name, deezer: id} | _] = PremiereEcoute.Wrapped.music_friday(streamer, 2026).tracks
+      url = "https://preview/#{id}"
+
+      {:ok, view, _html} = live(conn, year_path(streamer, 2026))
+      render_hook(view, "listen", %{"key" => "friday-0"})
+
+      assert_reply view, %{tracks: [%{name: ^name, url: ^url}]}
+    end
   end
 end

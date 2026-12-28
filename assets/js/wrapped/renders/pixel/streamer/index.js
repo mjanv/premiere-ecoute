@@ -4,11 +4,13 @@ import { seen } from "../../../usage";
 import { Covers } from "../covers";
 import { fonts } from "../poster";
 import { Screen } from "../screen";
+import { Blocks } from "./blocks";
 import { ANNOUNCE, COLS, ROWS, scene, tinted } from "./cards";
 import { PALETTES } from "../kit";
 import { loudFont } from "./loud";
 import { Ribbons } from "./ribbons";
 import { Spectrum } from "./spectrum";
+import { Sprite } from "./sprite";
 
 // Wrapped of a streamer: wide pixel cards gone through one after the other, drawn on one canvas with the
 // kit of the pixel render. The server sends the cards as data; this hook runs the playback (navigation,
@@ -76,7 +78,18 @@ export const WrappedStreamer = {
       clickable: (key, x, y, w, h = w) => key && this.hits.push({ key, x, y, w, h }),
       // And where an address is, that a click opens
       link: (url, x, y, w, h) => this.hits.push({ url, x, y, w, h }),
+      // And where a button of the card is, that a click runs; without `run`, a click there does nothing
+      button: (run, x, y, w, h) => this.hits.push({ run, x, y, w, h }),
+      // The tracks of the Music Friday of the streamer, if they have one, and their covers on one picture
+      friday: el.dataset.friday ? JSON.parse(el.dataset.friday) : null,
+      // Where the mouse is on the card, in its units, or null
+      pointer: null,
     };
+    const { friday } = this.context;
+    if (friday) {
+      friday.sprite = new Sprite(friday.sprite);
+      this.context.blocks = new Blocks();
+    }
     this.hits = [];
     this.playCovers = playCovers(this.cards);
     this.spectrum = new Spectrum();
@@ -87,7 +100,7 @@ export const WrappedStreamer = {
     fonts();
     this.loud = false;
     loudFont().then(() => (this.loud = true));
-    this.reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    this.reduced = this.context.reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     // Off, the progress bar still fills but the viewer moves to the next card
     this.autoplay = el.dataset.autoplay !== "false";
     this.index = 0;
@@ -105,13 +118,19 @@ export const WrappedStreamer = {
         // tab: the retrospective stays where it is.
         const hit = button.classList.contains("wrapped-streamer-tap") && this.hit(event);
         if (hit?.url) window.open(hit.url, "_blank", "noopener");
+        else if (hit && "run" in hit) hit.run?.();
         else if (hit) this.player.listen(hit.key);
         else this.go(Number(button.dataset.step));
       }),
     );
     el.querySelectorAll(".wrapped-streamer-tap").forEach((tap) =>
-      tap.addEventListener("mousemove", (event) => (tap.style.cursor = this.hit(event) ? "pointer" : "")),
+      tap.addEventListener("mousemove", (event) => {
+        this.context.pointer = this.locate(event);
+        const hit = this.hit(event);
+        tap.style.cursor = !hit ? "" : hit.run === null ? "default" : "pointer";
+      }),
     );
+    el.querySelector(".wrapped-streamer-stage").addEventListener("mouseleave", () => (this.context.pointer = null));
     // The covers as they are, for the chat to see them, or as pixels: on every card until the next click
     const sharp = el.querySelector("[data-sharp]");
     sharp.addEventListener("click", (event) => {
@@ -154,14 +173,19 @@ export const WrappedStreamer = {
     this.player.destroy();
   },
 
-  // What can be listened to under the pointer, if anything: the canvas is scaled to fit the window, its frame centred
-  hit({ clientX, clientY }) {
+  // Where the pointer is on the card: the canvas is scaled to fit the window, its frame centred
+  locate({ clientX, clientY }) {
     const s = this.screen;
     const box = s.canvas.getBoundingClientRect();
     const scale = Math.min(box.width / s.cols, box.height / s.h);
     const x = (clientX - box.left - (box.width - s.cols * scale) / 2) / scale - s.ox;
     const y = (clientY - box.top - (box.height - s.h * scale) / 2) / scale;
+    return { x, y };
+  },
 
+  // What can be listened to under the pointer, if anything
+  hit(event) {
+    const { x, y } = this.locate(event);
     return this.hits.find((hit) => x >= hit.x && x < hit.x + hit.w && y >= hit.y && y < hit.y + hit.h);
   },
 
@@ -281,6 +305,7 @@ export const WrappedStreamer = {
     s.begin();
     this.hits = [];
     this.context.step = this.step;
+    this.context.playing = this.player.playing;
     this.context.since = this.reduced ? SETTLED_S : (this.elapsed - this.stepAt) / 1000;
     current.draw(s, card, t, this.context);
     this.frameOfPlaying(s);
