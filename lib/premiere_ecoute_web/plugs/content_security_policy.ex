@@ -4,7 +4,7 @@ defmodule PremiereEcouteWeb.Plugs.ContentSecurityPolicy do
 
   The policy is derived from the external origins the frontend actually uses:
 
-    * Scripts   — self, Alpine.js (unpkg), PostHog, the YouTube IFrame API + its player host (ytimg)
+    * Scripts   — self, PostHog (off, see `config :posthog`), the YouTube IFrame API + its player host (ytimg)
     * Frames    — YouTube and Spotify embeds
     * Connect   — self (incl. the LiveView websocket) and PostHog ingestion
     * Images    — self, data: URIs, and YouTube/Spotify thumbnail hosts
@@ -27,7 +27,7 @@ defmodule PremiereEcouteWeb.Plugs.ContentSecurityPolicy do
 
   @policy [
             "default-src 'self'",
-            "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://unpkg.com https://eu.i.posthog.com https://www.youtube.com https://s.ytimg.com",
+            "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://eu.i.posthog.com https://www.youtube.com https://s.ytimg.com",
             "style-src 'self' 'unsafe-inline'",
             "img-src 'self' data: https://i.ytimg.com https://i.scdn.co",
             "font-src 'self'",

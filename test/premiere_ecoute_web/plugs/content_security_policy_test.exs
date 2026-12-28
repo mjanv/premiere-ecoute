@@ -28,10 +28,10 @@ defmodule PremiereEcouteWeb.Plugs.ContentSecurityPolicyTest do
     assert policy =~ "base-uri 'self'"
     assert policy =~ "form-action 'self'"
     # Origins the frontend actually needs
-    assert policy =~ "https://unpkg.com"
     assert policy =~ "https://eu.i.posthog.com"
     assert policy =~ "https://www.youtube.com"
-    # Fonts are self-hosted
+    # Fonts and Alpine.js are self-hosted
+    refute policy =~ "https://unpkg.com"
     refute policy =~ "https://fonts.googleapis.com"
     refute policy =~ "https://fonts.gstatic.com"
     # Alpine.js evaluates directive expressions via new Function()
