@@ -36,12 +36,12 @@ defmodule PremiereEcoute.Radio.EventHandler do
 
       user ->
         if Accounts.profile(user, [:radio_settings, :enabled], false) do
-          Logger.info("[PremiereEcoute.Radio] starting radio for user #{user.username}")
+          Logger.info("[PremiereEcoute.Radio] starting radio for user #{user.id}")
           TrackSpotifyPlayback.now(%{user_id: user.id})
         end
 
         if Accounts.profile(user, [:chat_settings, :save_wantlist], false) do
-          Logger.info("[PremiereEcoute.Radio] subscribing chat for user #{user.username}")
+          Logger.info("[PremiereEcoute.Radio] subscribing chat for user #{user.id}")
           Apis.twitch().subscribe(Scope.for_user(user), "channel.chat.message")
         end
     end
@@ -57,12 +57,12 @@ defmodule PremiereEcoute.Radio.EventHandler do
 
       user ->
         if Accounts.profile(user, [:radio_settings, :enabled], false) do
-          Logger.info("[PremiereEcoute.Radio] stopping radio for user #{user.username}")
+          Logger.info("[PremiereEcoute.Radio] stopping radio for user #{user.id}")
           TrackSpotifyPlayback.cancel_all(user_id: user.id)
         end
 
         if Accounts.profile(user, [:chat_settings, :save_wantlist], false) do
-          Logger.info("[PremiereEcoute.Radio] unsubscribing chat for user #{user.username}")
+          Logger.info("[PremiereEcoute.Radio] unsubscribing chat for user #{user.id}")
           Apis.twitch().unsubscribe(Scope.for_user(user), "channel.chat.message")
         end
     end

@@ -51,7 +51,7 @@ defmodule PremiereEcouteWeb.Webhooks.BuyMeACoffeeController do
             send_resp(conn, 202, "")
 
           {:error, changeset} ->
-            Logger.error("Failed to create donation record: #{inspect(changeset.errors)} payload=#{inspect(conn.body_params)}")
+            Logger.error("Failed to create donation record: #{inspect(changeset.errors)} transaction_id=#{data.transaction_id}")
 
             send_resp(conn, 202, "")
         end
@@ -76,7 +76,7 @@ defmodule PremiereEcouteWeb.Webhooks.BuyMeACoffeeController do
         end
 
       {:error, :invalid_payload} ->
-        Logger.warning("Invalid BuyMeACoffee webhook payload: #{inspect(conn.body_params)}")
+        Logger.warning("Invalid BuyMeACoffee webhook payload: type=#{inspect(conn.body_params["type"])}")
         send_resp(conn, 400, "Invalid payload")
     end
   end
