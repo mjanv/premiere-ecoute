@@ -12,12 +12,15 @@ defmodule PremiereEcoute.Discography.Single do
 
   defmodule Slug do
     @moduledoc false
-    use EctoAutoslugField.Slug, from: :name, to: :slug, always_change: true
+
+    # Set once: `UniqueSlug` may change it at creation, and links must keep working
+    use EctoAutoslugField.Slug, from: :name, to: :slug
   end
 
   alias PremiereEcoute.Discography.Artist
   alias PremiereEcoute.Discography.Single.Slug
   alias PremiereEcoute.Discography.SingleArtist
+  alias PremiereEcoute.Discography.UniqueSlug
   alias PremiereEcoute.Repo
 
   @type t :: %__MODULE__{
@@ -95,6 +98,7 @@ defmodule PremiereEcoute.Discography.Single do
       %__MODULE__{}
       |> changeset(attrs)
       |> put_assoc(:artists, persisted_artists)
+      |> UniqueSlug.put(persisted_artists)
       |> Repo.insert()
     end)
     |> preload()
@@ -128,6 +132,7 @@ defmodule PremiereEcoute.Discography.Single do
     |> Slug.maybe_generate_slug()
     |> unique_constraint(:provider_ids, name: :singles_spotify_id_unique)
     |> unique_constraint(:provider_ids, name: :singles_deezer_id_unique)
+    |> unique_constraint(:slug)
   end
 
   @doc "Returns the last N singles ordered by insertion date."

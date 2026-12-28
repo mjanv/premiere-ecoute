@@ -14,13 +14,15 @@ defmodule PremiereEcoute.Discography.Album do
   defmodule Slug do
     @moduledoc false
 
-    use EctoAutoslugField.Slug, from: :name, to: :slug, always_change: true
+    # Set once: `UniqueSlug` may change it at creation, and links must keep working
+    use EctoAutoslugField.Slug, from: :name, to: :slug
   end
 
   alias PremiereEcoute.Discography.Album.Slug
   alias PremiereEcoute.Discography.Album.Track
   alias PremiereEcoute.Discography.AlbumArtist
   alias PremiereEcoute.Discography.Artist
+  alias PremiereEcoute.Discography.UniqueSlug
   alias PremiereEcoute.Events.AlbumAdded
   alias PremiereEcoute.Events.Store
   alias PremiereEcoute.Repo
@@ -78,6 +80,7 @@ defmodule PremiereEcoute.Discography.Album do
     |> Slug.maybe_generate_slug()
     |> unique_constraint(:provider_ids, name: :albums_spotify_id_unique)
     |> unique_constraint(:provider_ids, name: :albums_deezer_id_unique)
+    |> unique_constraint(:slug)
   end
 
   @doc """
@@ -123,6 +126,7 @@ defmodule PremiereEcoute.Discography.Album do
       %__MODULE__{}
       |> changeset(attrs)
       |> put_assoc(:artists, artists)
+      |> UniqueSlug.put(artists)
       |> Repo.insert()
     end)
     |> preload()

@@ -13,10 +13,12 @@ defmodule PremiereEcoute.Discography.Artist do
   defmodule Slug do
     @moduledoc false
 
-    use EctoAutoslugField.Slug, from: :name, to: :slug, always_change: true
+    # Set once: `UniqueSlug` may change it at creation, and links must keep working
+    use EctoAutoslugField.Slug, from: :name, to: :slug
   end
 
   alias PremiereEcoute.Discography.Artist.Slug
+  alias PremiereEcoute.Discography.UniqueSlug
   alias PremiereEcoute.Events.ArtistAdded
   alias PremiereEcoute.Events.Store
 
@@ -81,13 +83,14 @@ defmodule PremiereEcoute.Discography.Artist do
     artist
     |> Map.from_struct()
     |> Map.update(:images, [], fn images -> Enum.map(images, &Map.from_struct/1) end)
-    |> then(fn attrs -> %__MODULE__{} |> changeset(attrs) |> Repo.insert() end)
+    |> then(fn attrs -> %__MODULE__{} |> changeset(attrs) |> UniqueSlug.put() |> Repo.insert() end)
     |> Store.ok("artist", fn artist -> %ArtistAdded{id: artist.id, name: artist.name} end)
   end
 
   def create(attrs) when is_map(attrs) do
     %__MODULE__{}
     |> changeset(attrs)
+    |> UniqueSlug.put()
     |> Repo.insert()
     |> Store.ok("artist", fn artist -> %ArtistAdded{id: artist.id, name: artist.name} end)
   end
@@ -151,6 +154,7 @@ defmodule PremiereEcoute.Discography.Artist do
     |> unique_constraint(:name)
     |> cast_embed(:images)
     |> Slug.maybe_generate_slug()
+    |> unique_constraint(:slug)
   end
 
   @doc "Returns the count of artists that have a Wikipedia external link."
