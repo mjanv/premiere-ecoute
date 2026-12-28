@@ -15,12 +15,13 @@ Documentation quality can be checked using [Doctor](https://github.com/akoutmos/
 
 ## 👩‍⚖️ Legal documentation
 
-Legal documents are stored in `priv/legal/` and automatically served as HTML pages via the router through the `legal/` scope.
+Legal documents are stored in `priv/legal/` and automatically served as HTML pages via the router through the `legal/` scope. Start sections at `##`: the page title is the `<h1>`, and each `##` feeds the table of contents.
 
 ```
 priv/legal/
 ├── contact.md     # Contact information
 ├── cookies.md     # Cookie policy
+├── podcast_policy.md # Podcast content policy
 ├── privacy.md     # Privacy policy (GDPR compliant)
 └── terms.md       # Terms of service
 ```

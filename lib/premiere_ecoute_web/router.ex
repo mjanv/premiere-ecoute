@@ -461,14 +461,16 @@ defmodule PremiereEcouteWeb.Router do
     end
   end
 
-  scope "/legal", PremiereEcouteWeb.Static.Legal do
+  scope "/legal", PremiereEcouteWeb.Legal do
     pipe_through :browser
 
-    get "/privacy", LegalController, :privacy
-    get "/cookies", LegalController, :cookies
-    get "/terms", LegalController, :terms
-    get "/podcast", LegalController, :podcast
-    get "/contact", LegalController, :contact
+    live_session :legal, on_mount: [{UserAuth, :current_scope}] do
+      live "/privacy", LegalLive, :privacy
+      live "/cookies", LegalLive, :cookies
+      live "/terms", LegalLive, :terms
+      live "/podcast", LegalLive, :podcast_policy
+      live "/contact", LegalLive, :contact
+    end
   end
 
   scope "/twitch", PremiereEcouteWeb.Twitch do

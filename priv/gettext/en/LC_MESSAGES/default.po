@@ -323,8 +323,8 @@ msgstr "Previous"
 msgid "Progress:"
 msgstr "Progress:"
 
-#: lib/premiere_ecoute_web/layouts/layouts.ex:275
-#: lib/premiere_ecoute_web/layouts/layouts.ex:287
+#: lib/premiere_ecoute_web/layouts/layouts.ex:277
+#: lib/premiere_ecoute_web/layouts/layouts.ex:289
 #, elixir-autogen, elixir-format
 msgid "Attempting to reconnect"
 msgstr "Attempting to reconnect"
@@ -339,12 +339,12 @@ msgstr "Log Out"
 msgid "My Sessions"
 msgstr "My Sessions"
 
-#: lib/premiere_ecoute_web/layouts/layouts.ex:282
+#: lib/premiere_ecoute_web/layouts/layouts.ex:284
 #, elixir-autogen, elixir-format
 msgid "Something went wrong!"
 msgstr "Something went wrong!"
 
-#: lib/premiere_ecoute_web/layouts/layouts.ex:270
+#: lib/premiere_ecoute_web/layouts/layouts.ex:272
 #, elixir-autogen, elixir-format
 msgid "We can't find the internet"
 msgstr "We can't find the internet"
@@ -700,21 +700,25 @@ msgid "Changelog"
 msgstr "Changelog"
 
 #: lib/premiere_ecoute_web/layouts/layouts.ex:179
+#: lib/premiere_ecoute_web/live/legal/legal_live.ex:83
 #, elixir-autogen, elixir-format
 msgid "Contact"
 msgstr "Contact"
 
 #: lib/premiere_ecoute_web/layouts/layouts.ex:163
+#: lib/premiere_ecoute_web/live/legal/legal_live.ex:81
 #, elixir-autogen, elixir-format
 msgid "Cookies"
 msgstr "Cookies"
 
 #: lib/premiere_ecoute_web/layouts/layouts.ex:155
+#: lib/premiere_ecoute_web/live/legal/legal_live.ex:80
 #, elixir-autogen, elixir-format
 msgid "Privacy"
 msgstr "Privacy"
 
 #: lib/premiere_ecoute_web/layouts/layouts.ex:171
+#: lib/premiere_ecoute_web/live/legal/legal_live.ex:82
 #, elixir-autogen, elixir-format
 msgid "Terms"
 msgstr "Terms"
@@ -778,11 +782,6 @@ msgstr "Year"
 #, elixir-autogen, elixir-format
 msgid "Home"
 msgstr "Home"
-
-#: lib/premiere_ecoute_web/controllers/static/legal/html/document.html.heex:3
-#, elixir-autogen, elixir-format
-msgid "Homepage"
-msgstr "Homepage"
 
 #: lib/premiere_ecoute_web/live/playlists/playlist_live.html.heex:811
 #, elixir-autogen, elixir-format, fuzzy
@@ -8611,3 +8610,14 @@ msgstr "Show the votes and the score of your chat live on your stream, straight 
 #, elixir-autogen, elixir-format
 msgid "Stream overlays"
 msgstr "Stream overlays"
+
+#: lib/premiere_ecoute_web/live/legal/legal_live.ex:44
+#: lib/premiere_ecoute_web/live/legal/legal_live.ex:55
+#, elixir-autogen, elixir-format
+msgid "Contents"
+msgstr ""
+
+#: lib/premiere_ecoute_web/live/legal/legal_live.ex:32
+#, elixir-autogen, elixir-format
+msgid "Legal pages"
+msgstr ""

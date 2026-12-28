@@ -1,5 +1,9 @@
 <!DOCTYPE html>
-<html lang="en" data-theme={get_user_theme(assigns)} data-sound-enabled={get_sound_effects_enabled(assigns)}>
+<html
+  lang={Gettext.get_locale(PremiereEcoute.Gettext)}
+  data-theme={get_user_theme(assigns)}
+  data-sound-enabled={get_sound_effects_enabled(assigns)}
+>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />

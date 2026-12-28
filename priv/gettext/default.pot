@@ -322,8 +322,8 @@ msgstr ""
 msgid "Progress:"
 msgstr ""
 
-#: lib/premiere_ecoute_web/layouts/layouts.ex:275
-#: lib/premiere_ecoute_web/layouts/layouts.ex:287
+#: lib/premiere_ecoute_web/layouts/layouts.ex:277
+#: lib/premiere_ecoute_web/layouts/layouts.ex:289
 #, elixir-autogen, elixir-format
 msgid "Attempting to reconnect"
 msgstr ""
@@ -338,12 +338,12 @@ msgstr ""
 msgid "My Sessions"
 msgstr ""
 
-#: lib/premiere_ecoute_web/layouts/layouts.ex:282
+#: lib/premiere_ecoute_web/layouts/layouts.ex:284
 #, elixir-autogen, elixir-format
 msgid "Something went wrong!"
 msgstr ""
 
-#: lib/premiere_ecoute_web/layouts/layouts.ex:270
+#: lib/premiere_ecoute_web/layouts/layouts.ex:272
 #, elixir-autogen, elixir-format
 msgid "We can't find the internet"
 msgstr ""
@@ -699,21 +699,25 @@ msgid "Changelog"
 msgstr ""
 
 #: lib/premiere_ecoute_web/layouts/layouts.ex:179
+#: lib/premiere_ecoute_web/live/legal/legal_live.ex:83
 #, elixir-autogen, elixir-format
 msgid "Contact"
 msgstr ""
 
 #: lib/premiere_ecoute_web/layouts/layouts.ex:163
+#: lib/premiere_ecoute_web/live/legal/legal_live.ex:81
 #, elixir-autogen, elixir-format
 msgid "Cookies"
 msgstr ""
 
 #: lib/premiere_ecoute_web/layouts/layouts.ex:155
+#: lib/premiere_ecoute_web/live/legal/legal_live.ex:80
 #, elixir-autogen, elixir-format
 msgid "Privacy"
 msgstr ""
 
 #: lib/premiere_ecoute_web/layouts/layouts.ex:171
+#: lib/premiere_ecoute_web/live/legal/legal_live.ex:82
 #, elixir-autogen, elixir-format
 msgid "Terms"
 msgstr ""
@@ -776,11 +780,6 @@ msgstr ""
 #: lib/premiere_ecoute_web/live/changelog/changelog_live.ex:31
 #, elixir-autogen, elixir-format
 msgid "Home"
-msgstr ""
-
-#: lib/premiere_ecoute_web/controllers/static/legal/html/document.html.heex:3
-#, elixir-autogen, elixir-format
-msgid "Homepage"
 msgstr ""
 
 #: lib/premiere_ecoute_web/live/playlists/playlist_live.html.heex:811
@@ -8609,4 +8608,15 @@ msgstr ""
 #: lib/premiere_ecoute_web/live/homepage_live.html.heex:72
 #, elixir-autogen, elixir-format
 msgid "Stream overlays"
+msgstr ""
+
+#: lib/premiere_ecoute_web/live/legal/legal_live.ex:44
+#: lib/premiere_ecoute_web/live/legal/legal_live.ex:55
+#, elixir-autogen, elixir-format
+msgid "Contents"
+msgstr ""
+
+#: lib/premiere_ecoute_web/live/legal/legal_live.ex:32
+#, elixir-autogen, elixir-format
+msgid "Legal pages"
 msgstr ""
