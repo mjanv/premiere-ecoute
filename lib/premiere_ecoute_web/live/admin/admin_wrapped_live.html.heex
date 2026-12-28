@@ -35,7 +35,7 @@
       </div>
     </div>
 
-    <div class="grid grid-cols-2 lg:grid-cols-5 gap-4 mb-8">
+    <div class="grid grid-cols-2 lg:grid-cols-6 gap-4 mb-8">
       <PremiereEcouteWeb.Admin.AdminComponents.stat_card value={@eligible} label={gettext("Voters")} color="blue">
         <:icon><.icon name="hero-users" class="w-6 h-6 text-blue-300" /></:icon>
       </PremiereEcouteWeb.Admin.AdminComponents.stat_card>
@@ -55,6 +55,9 @@
         color="red"
       >
         <:icon><.icon name="hero-exclamation-triangle" class="w-6 h-6 text-red-300" /></:icon>
+      </PremiereEcouteWeb.Admin.AdminComponents.stat_card>
+      <PremiereEcouteWeb.Admin.AdminComponents.stat_card value={@drafts} label={gettext("Ready before login")} color="blue">
+        <:icon><.icon name="hero-user-plus" class="w-6 h-6 text-blue-300" /></:icon>
       </PremiereEcouteWeb.Admin.AdminComponents.stat_card>
       <PremiereEcouteWeb.Admin.AdminComponents.stat_card value={@pending} label={gettext("Jobs pending")} color="purple">
         <:icon><.icon name="hero-clock" class="w-6 h-6 text-purple-300" /></:icon>

@@ -81,6 +81,8 @@ defmodule PremiereEcoute.Sessions do
   # Retrospective
   defdelegate get_viewer_votes_by_year(user, year, source), to: Retrospective.History
   defdelegate list_voter_ids(year), to: Retrospective.History
+  defdelegate list_guest_voters(year), to: Retrospective.History
+  defdelegate last_vote_at(viewer_id, year), to: Retrospective.History
   defdelegate count_sessions_by_year(streamer, year), to: Retrospective.History
   defdelegate count_streamer_sessions(year), to: Retrospective.History
   defdelegate list_sessions_by_year(streamer, year), to: Retrospective.History

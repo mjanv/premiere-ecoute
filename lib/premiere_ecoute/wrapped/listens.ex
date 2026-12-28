@@ -18,15 +18,15 @@ defmodule PremiereEcoute.Wrapped.Listens do
   @single_tracks 2
 
   @doc """
-  Lists what a user voted on during a year, oldest vote first: one listen per album, per rated track of these albums, and per single.
+  Lists what a user, or a Twitch account given by its id, voted on during a year, oldest vote first: one listen per album, per rated track of these albums, and per single.
   """
-  @spec all(User.t(), integer()) :: [Listen.t()]
-  def all(%User{} = user, year) do
-    Enum.sort_by(albums(user, year) ++ singles(user, year), & &1.result.voted_at, DateTime)
+  @spec all(User.t() | String.t(), integer()) :: [Listen.t()]
+  def all(viewer, year) do
+    Enum.sort_by(albums(viewer, year) ++ singles(viewer, year), & &1.result.voted_at, DateTime)
   end
 
-  defp albums(user, year) do
-    votes = Sessions.get_viewer_votes_by_year(user, year, :album)
+  defp albums(viewer, year) do
+    votes = Sessions.get_viewer_votes_by_year(viewer, year, :album)
     albums = votes |> Enum.map(& &1.album_id) |> Enum.uniq() |> Discography.list_albums_by_ids() |> Map.new(&{&1.id, &1})
 
     votes
@@ -35,8 +35,8 @@ defmodule PremiereEcoute.Wrapped.Listens do
     |> Enum.flat_map(fn {album_id, listens} -> album_listens(albums[album_id], listens) end)
   end
 
-  defp singles(user, year) do
-    votes = Sessions.get_viewer_votes_by_year(user, year, :track)
+  defp singles(viewer, year) do
+    votes = Sessions.get_viewer_votes_by_year(viewer, year, :track)
     singles = votes |> Enum.map(& &1.single_id) |> Enum.uniq() |> Discography.list_singles_by_ids() |> Map.new(&{&1.id, &1})
 
     votes

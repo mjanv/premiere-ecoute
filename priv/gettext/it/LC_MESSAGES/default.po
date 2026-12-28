@@ -48,7 +48,7 @@ msgstr "Annulla"
 #: lib/premiere_ecoute_web/live/admin/admin_podcasts_live.ex:85
 #: lib/premiere_ecoute_web/live/admin/admin_reviews_live.html.heex:252
 #: lib/premiere_ecoute_web/live/admin/admin_sessions_live.html.heex:336
-#: lib/premiere_ecoute_web/live/admin/admin_wrapped_live.html.heex:217
+#: lib/premiere_ecoute_web/live/admin/admin_wrapped_live.html.heex:220
 #: lib/premiere_ecoute_web/live/admin/donations/donations_live.html.heex:219
 #: lib/premiere_ecoute_web/live/admin/donations/goal_live.html.heex:210
 #: lib/premiere_ecoute_web/live/agenda/sale_live.html.heex:150
@@ -173,7 +173,7 @@ msgid "Display votes"
 msgstr "Mostra voti"
 
 #: lib/premiere_ecoute_web/live/admin/admin_sessions_live.html.heex:256
-#: lib/premiere_ecoute_web/live/admin/admin_wrapped_live.html.heex:137
+#: lib/premiere_ecoute_web/live/admin/admin_wrapped_live.html.heex:140
 #: lib/premiere_ecoute_web/live/playlists/automations/show_live.html.heex:94
 #: lib/premiere_ecoute_web/live/playlists/playlist_live.html.heex:747
 #: lib/premiere_ecoute_web/live/sessions/components/session_components.ex:47
@@ -581,7 +581,7 @@ msgid "Start Listening Session"
 msgstr "Inizia Sessione di Ascolto"
 
 #: lib/premiere_ecoute_web/live/admin/admin_sessions_live.html.heex:246
-#: lib/premiere_ecoute_web/live/admin/admin_wrapped_live.html.heex:133
+#: lib/premiere_ecoute_web/live/admin/admin_wrapped_live.html.heex:136
 #: lib/premiere_ecoute_web/live/playlists/automations/show_live.html.heex:93
 #, elixir-autogen, elixir-format
 msgid "Started"
@@ -618,8 +618,8 @@ msgstr "Utente Sconosciuto"
 #: lib/premiere_ecoute_web/live/admin/admin_reviews_live.html.heex:59
 #: lib/premiere_ecoute_web/live/admin/admin_sessions_live.html.heex:87
 #: lib/premiere_ecoute_web/live/admin/admin_users_live.html.heex:101
-#: lib/premiere_ecoute_web/live/admin/admin_wrapped_live.html.heex:130
-#: lib/premiere_ecoute_web/live/admin/admin_wrapped_live.html.heex:166
+#: lib/premiere_ecoute_web/live/admin/admin_wrapped_live.html.heex:133
+#: lib/premiere_ecoute_web/live/admin/admin_wrapped_live.html.heex:169
 #, elixir-autogen, elixir-format
 msgid "User"
 msgstr "Utente"
@@ -1178,7 +1178,7 @@ msgstr "Nessuna playlist selezionata"
 msgid "No playlists found"
 msgstr "Nessuna playlist trovata"
 
-#: lib/premiere_ecoute_web/live/admin/admin_wrapped_live.html.heex:204
+#: lib/premiere_ecoute_web/live/admin/admin_wrapped_live.html.heex:207
 #: lib/premiere_ecoute_web/live/billboards/dashboard_live.html.heex:389
 #: lib/premiere_ecoute_web/live/home/viewer.html.heex:262
 #: lib/premiere_ecoute_web/live/playlists/playlist_live.html.heex:262
@@ -7629,12 +7629,12 @@ msgstr "Il tuo singolo dell'anno"
 msgid "Your track of the year"
 msgstr "Il tuo brano dell'anno"
 
-#: lib/premiere_ecoute_web/live/admin/admin_wrapped_live.html.heex:169
+#: lib/premiere_ecoute_web/live/admin/admin_wrapped_live.html.heex:172
 #, elixir-autogen, elixir-format
 msgid "Cards"
 msgstr "Schede"
 
-#: lib/premiere_ecoute_web/live/admin/admin_wrapped_live.ex:42
+#: lib/premiere_ecoute_web/live/admin/admin_wrapped_live.ex:43
 #, elixir-autogen, elixir-format
 msgid "Computation of every eligible viewer enqueued"
 msgstr "Calcolo di tutti gli spettatori idonei messo in coda"
@@ -7649,32 +7649,32 @@ msgstr "Calcola tutto"
 msgid "Compute the Wrapped of every eligible viewer of %{year}?"
 msgstr "Calcolare il Wrapped di tutti gli spettatori idonei del %{year}?"
 
-#: lib/premiere_ecoute_web/live/admin/admin_wrapped_live.html.heex:175
+#: lib/premiere_ecoute_web/live/admin/admin_wrapped_live.html.heex:178
 #, elixir-autogen, elixir-format
 msgid "Computed"
 msgstr "Calcolato il"
 
-#: lib/premiere_ecoute_web/live/admin/admin_wrapped_live.ex:60
+#: lib/premiere_ecoute_web/live/admin/admin_wrapped_live.ex:61
 #, elixir-autogen, elixir-format
 msgid "Could not delete the recap"
 msgstr "Impossibile eliminare il riepilogo"
 
-#: lib/premiere_ecoute_web/live/admin/admin_wrapped_live.ex:51
+#: lib/premiere_ecoute_web/live/admin/admin_wrapped_live.ex:52
 #, elixir-autogen, elixir-format
 msgid "Could not enqueue the recompute"
 msgstr "Impossibile mettere in coda il ricalcolo"
 
-#: lib/premiere_ecoute_web/live/admin/admin_wrapped_live.html.heex:215
+#: lib/premiere_ecoute_web/live/admin/admin_wrapped_live.html.heex:218
 #, elixir-autogen, elixir-format
 msgid "Delete the Wrapped of %{user}?"
 msgstr "Eliminare il Wrapped di %{user}?"
 
-#: lib/premiere_ecoute_web/live/admin/admin_wrapped_live.html.heex:59
+#: lib/premiere_ecoute_web/live/admin/admin_wrapped_live.html.heex:62
 #, elixir-autogen, elixir-format
 msgid "Jobs pending"
 msgstr "Job in attesa"
 
-#: lib/premiere_ecoute_web/live/admin/admin_wrapped_live.html.heex:222
+#: lib/premiere_ecoute_web/live/admin/admin_wrapped_live.html.heex:225
 #, elixir-autogen, elixir-format
 msgid "No recap yet"
 msgstr "Ancora nessun riepilogo"
@@ -7684,23 +7684,23 @@ msgstr "Ancora nessun riepilogo"
 msgid "Outdated"
 msgstr "Obsoleti"
 
-#: lib/premiere_ecoute_web/live/admin/admin_wrapped_live.ex:58
+#: lib/premiere_ecoute_web/live/admin/admin_wrapped_live.ex:59
 #, elixir-autogen, elixir-format
 msgid "Recap deleted"
 msgstr "Riepilogo eliminato"
 
 #: lib/premiere_ecoute_web/live/admin/admin_wrapped_live.html.heex:42
-#: lib/premiere_ecoute_web/live/admin/admin_wrapped_live.html.heex:158
+#: lib/premiere_ecoute_web/live/admin/admin_wrapped_live.html.heex:161
 #, elixir-autogen, elixir-format
 msgid "Recaps"
 msgstr "Riepiloghi"
 
-#: lib/premiere_ecoute_web/live/admin/admin_wrapped_live.html.heex:207
+#: lib/premiere_ecoute_web/live/admin/admin_wrapped_live.html.heex:210
 #, elixir-autogen, elixir-format
 msgid "Recompute"
 msgstr "Ricalcola"
 
-#: lib/premiere_ecoute_web/live/admin/admin_wrapped_live.ex:49
+#: lib/premiere_ecoute_web/live/admin/admin_wrapped_live.ex:50
 #, elixir-autogen, elixir-format
 msgid "Recompute enqueued for %{user}"
 msgstr "Ricalcolo messo in coda per %{user}"
@@ -7710,12 +7710,12 @@ msgstr "Ricalcolo messo in coda per %{user}"
 msgid "Refresh"
 msgstr "Aggiorna"
 
-#: lib/premiere_ecoute_web/live/admin/admin_wrapped_live.html.heex:154
+#: lib/premiere_ecoute_web/live/admin/admin_wrapped_live.html.heex:157
 #, elixir-autogen, elixir-format
 msgid "Search by username…"
 msgstr "Cerca per nome utente…"
 
-#: lib/premiere_ecoute_web/live/admin/admin_wrapped_live.html.heex:172
+#: lib/premiere_ecoute_web/live/admin/admin_wrapped_live.html.heex:175
 #, elixir-autogen, elixir-format
 msgid "Version"
 msgstr "Versione"
@@ -7737,8 +7737,8 @@ msgstr "Senza schede"
 
 #: lib/premiere_ecoute_web/live/admin/admin_live.html.heex:241
 #: lib/premiere_ecoute_web/live/admin/admin_wrapped_live.html.heex:5
-#: lib/premiere_ecoute_web/live/admin/admin_wrapped_live.html.heex:102
-#: lib/premiere_ecoute_web/live/admin/admin_wrapped_live.html.heex:131
+#: lib/premiere_ecoute_web/live/admin/admin_wrapped_live.html.heex:105
+#: lib/premiere_ecoute_web/live/admin/admin_wrapped_live.html.heex:134
 #, elixir-autogen, elixir-format
 msgid "Wrapped"
 msgstr "Wrapped"
@@ -8499,57 +8499,57 @@ msgstr "Copertine nitide"
 msgid "Thank you for %{year}"
 msgstr "Grazie per il %{year}"
 
-#: lib/premiere_ecoute_web/live/admin/admin_wrapped_live.html.heex:103
+#: lib/premiere_ecoute_web/live/admin/admin_wrapped_live.html.heex:106
 #, elixir-autogen, elixir-format
 msgid "Card"
 msgstr "Carta"
 
-#: lib/premiere_ecoute_web/live/admin/admin_wrapped_live.html.heex:124
+#: lib/premiere_ecoute_web/live/admin/admin_wrapped_live.html.heex:127
 #, elixir-autogen, elixir-format
 msgid "Latest plays"
 msgstr "Ultime riproduzioni"
 
-#: lib/premiere_ecoute_web/live/admin/admin_wrapped_live.html.heex:107
+#: lib/premiere_ecoute_web/live/admin/admin_wrapped_live.html.heex:110
 #, elixir-autogen, elixir-format
 msgid "Median time"
 msgstr "Tempo mediano"
 
-#: lib/premiere_ecoute_web/live/admin/admin_wrapped_live.html.heex:105
+#: lib/premiere_ecoute_web/live/admin/admin_wrapped_live.html.heex:108
 #, elixir-autogen, elixir-format
 msgid "Plays"
 msgstr "Riproduzioni"
 
-#: lib/premiere_ecoute_web/live/admin/admin_wrapped_live.html.heex:96
+#: lib/premiere_ecoute_web/live/admin/admin_wrapped_live.html.heex:99
 #, elixir-autogen, elixir-format
 msgid "Plays by card"
 msgstr "Riproduzioni per carta"
 
-#: lib/premiere_ecoute_web/live/admin/admin_wrapped_live.html.heex:135
+#: lib/premiere_ecoute_web/live/admin/admin_wrapped_live.html.heex:138
 #, elixir-autogen, elixir-format
 msgid "Reached"
 msgstr "Carta raggiunta"
 
-#: lib/premiere_ecoute_web/live/admin/admin_wrapped_live.html.heex:82
+#: lib/premiere_ecoute_web/live/admin/admin_wrapped_live.html.heex:85
 #, elixir-autogen, elixir-format
 msgid "Shares"
 msgstr "Condivisioni"
 
-#: lib/premiere_ecoute_web/live/admin/admin_wrapped_live.html.heex:87
+#: lib/premiere_ecoute_web/live/admin/admin_wrapped_live.html.heex:90
 #, elixir-autogen, elixir-format
 msgid "Streamer plays"
 msgstr "Riproduzioni streamer"
 
-#: lib/premiere_ecoute_web/live/admin/admin_wrapped_live.html.heex:65
+#: lib/premiere_ecoute_web/live/admin/admin_wrapped_live.html.heex:68
 #, elixir-autogen, elixir-format
 msgid "Viewer plays"
 msgstr "Riproduzioni spettatori"
 
-#: lib/premiere_ecoute_web/live/admin/admin_wrapped_live.html.heex:77
+#: lib/premiere_ecoute_web/live/admin/admin_wrapped_live.html.heex:80
 #, elixir-autogen, elixir-format
 msgid "Viewer plays finished"
 msgstr "Riproduzioni completate"
 
-#: lib/premiere_ecoute_web/live/admin/admin_wrapped_live.html.heex:70
+#: lib/premiere_ecoute_web/live/admin/admin_wrapped_live.html.heex:73
 #, elixir-autogen, elixir-format
 msgid "Viewers who played"
 msgstr "Spettatori unici"
@@ -8699,3 +8699,8 @@ msgstr "USA"
 #, elixir-autogen, elixir-format
 msgid "Regulars"
 msgstr "Abituali"
+
+#: lib/premiere_ecoute_web/live/admin/admin_wrapped_live.html.heex:59
+#, elixir-autogen, elixir-format
+msgid "Ready before login"
+msgstr "Pronti prima dell'accesso"

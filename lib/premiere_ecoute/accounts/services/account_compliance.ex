@@ -21,6 +21,7 @@ defmodule PremiereEcoute.Accounts.Services.AccountCompliance do
   alias PremiereEcoute.Sessions
   alias PremiereEcoute.Sessions.ListeningSession
   alias PremiereEcoute.Sessions.Scores.Vote
+  alias PremiereEcoute.Wrapped.Draft
 
   @doc """
   Exports user data for GDPR compliance as JSON.
@@ -60,7 +61,9 @@ defmodule PremiereEcoute.Accounts.Services.AccountCompliance do
   end
 
   defp maybe_delete_votes(multi, %{twitch: %{user_id: twitch_user_id}}) do
-    Ecto.Multi.delete_all(multi, :votes, from(v in Vote, where: v.viewer_id == ^twitch_user_id))
+    multi
+    |> Ecto.Multi.delete_all(:votes, from(v in Vote, where: v.viewer_id == ^twitch_user_id))
+    |> Ecto.Multi.delete_all(:wrapped_drafts, from(d in Draft, where: d.viewer_id == ^twitch_user_id))
   end
 
   defp maybe_delete_votes(multi, _user) do

@@ -699,12 +699,15 @@ defmodule PremiereEcoute.Sessions.Retrospective.History do
   end
 
   @doc """
-  Lists the votes a user cast during a year in album sessions (`:album`) or single sessions (`:track`).
+  Lists the votes a user, or a Twitch account given by its id, cast during a year in album sessions (`:album`) or single sessions (`:track`).
 
   Sessions requested by a viewer are left out, here and in every query of a year below. Every other vote of their Twitch account counts, whatever the visibility of the session and whether or not it was cast as the streamer. A vote belongs to the UTC year it was cast in.
   """
-  @spec get_viewer_votes_by_year(User.t(), integer(), :album | :track) :: [viewer_vote()]
-  def get_viewer_votes_by_year(%User{twitch: %{user_id: viewer_id}}, year, source) when is_binary(viewer_id) do
+  @spec get_viewer_votes_by_year(User.t() | String.t(), integer(), :album | :track) :: [viewer_vote()]
+  def get_viewer_votes_by_year(%User{twitch: %{user_id: viewer_id}}, year, source) when is_binary(viewer_id),
+    do: get_viewer_votes_by_year(viewer_id, year, source)
+
+  def get_viewer_votes_by_year(viewer_id, year, source) when is_binary(viewer_id) do
     {from, to} = year_bounds(year)
 
     Repo.all(
@@ -736,19 +739,40 @@ defmodule PremiereEcoute.Sessions.Retrospective.History do
   @doc "Lists the ids of the users whose Twitch account voted in an album or a single session during a year."
   @spec list_voter_ids(integer()) :: [integer()]
   def list_voter_ids(year) do
-    {from, to} = year_bounds(year)
-
-    viewers =
-      from v in Vote,
-        join: s in ListeningSession,
-        on: v.session_id == s.id,
-        where: v.inserted_at >= ^from and v.inserted_at < ^to,
-        where: s.source in [:album, :track],
-        where: not_requested(s),
-        distinct: true,
-        select: v.viewer_id
+    viewers = from(v in votes_of_year(year), distinct: true, select: v.viewer_id)
 
     Repo.all(from(u in User, join: t in assoc(u, :twitch), where: t.user_id in subquery(viewers), select: u.id))
+  end
+
+  @doc "Lists the Twitch accounts that voted in an album or a single session during a year and belong to no user, with the time of their last vote."
+  @spec list_guest_voters(integer()) :: [{String.t(), DateTime.t()}]
+  def list_guest_voters(year) do
+    users = from(u in User, join: t in assoc(u, :twitch), where: t.user_id == parent_as(:vote).viewer_id)
+
+    Repo.all(
+      from v in votes_of_year(year),
+        where: not exists(users),
+        group_by: v.viewer_id,
+        select: {v.viewer_id, max(v.inserted_at)}
+    )
+  end
+
+  defp votes_of_year(year) do
+    {from, to} = year_bounds(year)
+
+    from v in Vote,
+      as: :vote,
+      join: s in ListeningSession,
+      on: v.session_id == s.id,
+      where: v.inserted_at >= ^from and v.inserted_at < ^to,
+      where: s.source in [:album, :track],
+      where: not_requested(s)
+  end
+
+  @doc "When a Twitch account last voted in an album or a single session of a year, or `nil`."
+  @spec last_vote_at(String.t(), integer()) :: DateTime.t() | nil
+  def last_vote_at(viewer_id, year) do
+    Repo.aggregate(from(v in votes_of_year(year), where: v.viewer_id == ^viewer_id), :max, :inserted_at)
   end
 
   @doc "Counts the album and single sessions a streamer started during a year."

@@ -36,6 +36,7 @@ defmodule PremiereEcouteWeb.Admin.AdminWrappedLive do
 
   def handle_event("compute_all", _params, %{assigns: %{year: year}} = socket) do
     Wrapped.schedule(year)
+    Wrapped.prepare_guests(year)
 
     {:noreply,
      socket
@@ -66,6 +67,7 @@ defmodule PremiereEcouteWeb.Admin.AdminWrappedLive do
       page: Wrapped.list_recaps(year, search, page_number, @page_size),
       stats: Wrapped.recap_stats(year),
       eligible: length(Wrapped.eligible_ids(year)),
+      drafts: Wrapped.count_drafts(year),
       pending: Wrapped.pending(),
       usage: Wrapped.usage(year),
       years: Enum.to_list(Date.utc_today().year..2026//-1)

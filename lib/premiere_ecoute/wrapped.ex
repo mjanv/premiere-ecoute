@@ -10,10 +10,12 @@ defmodule PremiereEcoute.Wrapped do
   alias PremiereEcoute.Collections
   alias PremiereEcoute.Discography
   alias PremiereEcoute.Sessions
+  alias PremiereEcoute.Wrapped.Draft
   alias PremiereEcoute.Wrapped.MusicFriday
   alias PremiereEcoute.Wrapped.Recap
   alias PremiereEcoute.Wrapped.Services.BuildCards
   alias PremiereEcoute.Wrapped.Services.ComputeRecap
+  alias PremiereEcoute.Wrapped.Services.PrepareDrafts
   alias PremiereEcoute.Wrapped.Services.ResolvePreviews
   alias PremiereEcoute.Wrapped.Services.ResolveRooms
   alias PremiereEcoute.Wrapped.Services.TrackUsage
@@ -35,6 +37,9 @@ defmodule PremiereEcoute.Wrapped do
   defdelegate schedule(year), to: ComputeRecap
   defdelegate schedule_missing(year), to: ComputeRecap
   defdelegate ensure_recap(user), to: ComputeRecap, as: :ensure
+  defdelegate claim_recap(user, year), to: PrepareDrafts, as: :claim
+  defdelegate prepare_guests(year), to: PrepareDrafts, as: :schedule
+  defdelegate count_drafts(year), to: Draft, as: :ready
   defdelegate pending(), to: ComputeRecap
 
   defdelegate list_recaps(year, search, page, page_size), to: Recap, as: :list_for_admin

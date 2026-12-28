@@ -104,7 +104,7 @@ defmodule PremiereEcouteWeb.Wrapped.WrappedLive do
 
       true ->
         if connected?(socket), do: PremiereEcoute.PubSub.subscribe(Wrapped.topic(user))
-        recap = Wrapped.get_recap(user, socket.assigns.year)
+        recap = Wrapped.claim_recap(user, socket.assigns.year)
         if is_nil(recap) and connected?(socket), do: Wrapped.request_recap(user, socket.assigns.year)
 
         {:ok, socket |> assign_render(params, user) |> present(recap || Wrapped.get_recap(user, socket.assigns.year))}

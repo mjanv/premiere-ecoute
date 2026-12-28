@@ -10,9 +10,11 @@ defmodule PremiereEcoute.Wrapped.Services.ComputeRecap do
   alias PremiereEcoute.Accounts.User
   alias PremiereEcoute.PubSub
   alias PremiereEcoute.Sessions
+  alias PremiereEcoute.Wrapped.Card
   alias PremiereEcoute.Wrapped.Listens
   alias PremiereEcoute.Wrapped.Recap
   alias PremiereEcoute.Wrapped.Services.BuildCards
+  alias PremiereEcoute.Wrapped.Services.PrepareDrafts
   alias PremiereEcoute.Wrapped.Services.ResolveRooms
   alias PremiereEcoute.Wrapped.Workers
 
@@ -27,8 +29,7 @@ defmodule PremiereEcoute.Wrapped.Services.ComputeRecap do
   """
   @spec compute(User.t(), integer()) :: {:ok, Recap.t()} | {:error, Ecto.Changeset.t()}
   def compute(%User{} = user, year) do
-    cards = user |> Listens.all(year) |> BuildCards.cards() |> ResolveRooms.resolve(year)
-    attrs = %{cards: cards, version: Recap.version(), computed_at: DateTime.utc_now(:second)}
+    attrs = %{cards: cards(user, year), version: Recap.version(), computed_at: DateTime.utc_now(:second)}
 
     with {:ok, recap} <- Recap.store(user.id, year, attrs) do
       recap = Recap.get(recap.id)
@@ -36,6 +37,10 @@ defmodule PremiereEcoute.Wrapped.Services.ComputeRecap do
       {:ok, recap}
     end
   end
+
+  @doc "Computes the cards of a year from the votes of a user, or of a Twitch account given by its id, without storing them."
+  @spec cards(User.t() | String.t(), integer()) :: [Card.t()]
+  def cards(viewer, year), do: viewer |> Listens.all(year) |> BuildCards.cards() |> ResolveRooms.resolve(year)
 
   @doc "Enqueues the computation of the recap of a user."
   @spec request(User.t(), integer()) :: {:ok, Oban.Job.t()} | {:error, term()}
@@ -57,7 +62,7 @@ defmodule PremiereEcoute.Wrapped.Services.ComputeRecap do
   @spec ensure(User.t()) :: :ok
   def ensure(%User{} = user) do
     with year when not is_nil(year) <- Recap.campaign_year(),
-         nil <- Recap.current(user, year) do
+         nil <- PrepareDrafts.claim(user, year) do
       request(user, year)
     end
 
