@@ -225,7 +225,10 @@ config :tailwind,
     cd: Path.expand("../assets", __DIR__)
   ]
 
+# Analytics are off: no script, cookie or event. Set `enable: true` to turn them back on, after updating
+# the privacy and cookies policies (priv/legal), which state that there are none.
 config :posthog,
+  enable: false,
   api_url: "https://eu.i.posthog.com",
   api_key: System.get_env("POSTHOG_API_KEY"),
   test_mode: config_env() in [:test]

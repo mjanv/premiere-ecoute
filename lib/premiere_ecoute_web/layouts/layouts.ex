@@ -241,10 +241,12 @@ defmodule PremiereEcouteWeb.Layouts do
   end
 
   @doc """
-  Returns the PostHog API key, or `nil` when analytics are not configured.
+  Returns the PostHog API key, or `nil` when analytics are disabled or not configured.
   """
   @spec posthog_api_key() :: String.t() | nil
-  def posthog_api_key, do: Application.get_env(:posthog, :api_key)
+  def posthog_api_key do
+    if Application.get_env(:posthog, :enable, true), do: Application.get_env(:posthog, :api_key)
+  end
 
   @doc """
   Shows the flash group with standard titles and content.
