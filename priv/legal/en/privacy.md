@@ -88,13 +88,13 @@ We use your data to:
 
 We **never** sell your personal data, and we use **no analytics or behavioural tracking platform** (tracking, analytics, advertising).
 
-The only situations in which data may be shared are strictly limited to the use of the service:
+Your data is only shared in the following cases:
 
-* **Logging in with Twitch or Spotify**: we only use their OAuth authentication mechanisms to connect you to your account. No other data is shared with these platforms beyond what is strictly necessary for identification.
+* **Technical providers**: we rely on providers for hosting, backups and technical monitoring of the service (logs and errors). They may process personal data on our behalf, solely to provide this service.
+* **Twitch and Spotify**: we send them the actions you take from Premiere Ecoute, such as logging in, sending a chat message, starting a poll, controlling playback or editing a playlist.
+* **Embedded content**: some covers, videos and audio previews are loaded by your browser directly from Spotify, YouTube or Deezer, which then receive your IP address.
 * **Legal obligation**: if the law or a competent judicial authority requires it, we may have to pass on certain information.
 * **Protection of our rights**: in case of abuse or unlawful behaviour, we may use the data needed to protect the security of the service or assert our rights.
-
-Outside these cases, your data remains **strictly confidential** and is **not passed on to any third party**.
 
 ## 6. Retention
 
@@ -122,11 +122,9 @@ For any other request, write to us at [maxime.janvier@gmail.com](mailto:maxime.j
 
 ## 8. Transfers outside the EU
 
-Our platform does not directly transfer any personal data outside the European Union.
+The application, its database and its monitoring tools are hosted **in the European Union**. Some of our technical providers are American companies, however: access from a country outside the EU cannot be ruled out entirely.
 
-The only interactions with third-party services (Twitch and Spotify in particular) go through their interfaces, solely to authenticate users. We do not send any personal data to these services; on the contrary, **we retrieve minimal information provided by their APIs, with your explicit authorisation**.
-
-These services may process data outside the EU under their own privacy policies. For more information, see those of [Twitch](https://www.twitch.tv/p/legal/privacy-notice/) and [Spotify](https://www.spotify.com/legal/privacy-policy/).
+Twitch, Spotify, YouTube and Deezer may process data outside the EU, under their own privacy policies: [Twitch](https://www.twitch.tv/p/legal/privacy-notice/), [Spotify](https://www.spotify.com/legal/privacy-policy/), [YouTube](https://policies.google.com/privacy?hl=en) and [Deezer](https://www.deezer.com/legal/personal-datas).
 
 ## 9. Data security
 

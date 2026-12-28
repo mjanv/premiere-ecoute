@@ -88,13 +88,13 @@ Nous utilisons vos données afin de :
 
 Nous ne vendons **jamais** vos données personnelles, et nous n'utilisons **aucune plateforme d'analyse ou de suivi comportemental** (tracking, analytics, publicité).
 
-Les seules situations dans lesquelles des données peuvent être partagées sont strictement limitées à l'usage du service :
+Vos données ne sont partagées que dans les cas suivants :
 
-* **Connexion via Twitch ou Spotify** : nous utilisons exclusivement leurs mécanismes d'authentification OAuth pour vous connecter à votre compte. Aucune autre donnée n'est partagée avec ces plateformes en dehors du strict nécessaire à l'identification.
+* **Prestataires techniques** : nous faisons appel à des prestataires pour l'hébergement, les sauvegardes et la surveillance technique du service (journaux et erreurs). Ils peuvent traiter des données personnelles pour notre compte, uniquement pour fournir ce service.
+* **Twitch et Spotify** : nous leur transmettons les actions que vous faites depuis Premiere Ecoute, comme vous connecter, envoyer un message dans le chat, lancer un sondage, contrôler la lecture ou modifier une playlist.
+* **Contenus intégrés** : certaines pochettes, vidéos et extraits audio sont chargés par votre navigateur directement depuis Spotify, YouTube ou Deezer, qui reçoivent alors votre adresse IP.
 * **Obligation légale** : si la loi ou une autorité judiciaire compétente l'exige, nous pourrions être amenés à transmettre certaines informations.
 * **Protection de nos droits** : en cas d'abus ou de comportement illicite, nous pouvons utiliser les données nécessaires pour protéger la sécurité du service ou faire valoir nos droits.
-
-En dehors de ces cas, vos données restent **strictement confidentielles** et ne sont **transmises à aucun tiers**.
 
 ## 6. Durée de conservation
 
@@ -122,11 +122,9 @@ Pour toute autre demande, écrivez-nous à [maxime.janvier@gmail.com](mailto:max
 
 ## 8. Transferts hors UE
 
-Aucun transfert de données personnelles hors de l'Union européenne n'est effectué directement par notre plateforme.
+L'application, sa base de données et ses outils de surveillance sont hébergés **dans l'Union européenne**. Certains de nos prestataires techniques sont toutefois des sociétés américaines : un accès depuis un pays situé hors de l'UE ne peut pas être totalement exclu.
 
-Les seules interactions avec des services tiers (notamment Twitch et Spotify) se font via leurs interfaces, uniquement pour authentifier les utilisateurs. Aucune donnée personnelle n'est transmise de notre part à ces services ; au contraire, **nous récupérons des informations minimales fournies par leurs API, avec votre autorisation explicite**.
-
-Ces services peuvent, de leur côté, traiter des données en dehors de l'UE conformément à leurs propres politiques de confidentialité. Pour plus d'informations, nous vous invitons à consulter celles de [Twitch](https://www.twitch.tv/p/legal/privacy-policy/) et [Spotify](https://www.spotify.com/legal/privacy-policy/).
+Twitch, Spotify, YouTube et Deezer peuvent traiter des données en dehors de l'UE, selon leurs propres politiques de confidentialité : [Twitch](https://www.twitch.tv/p/fr-fr/legal/privacy-notice/), [Spotify](https://www.spotify.com/fr/legal/privacy-policy/), [YouTube](https://policies.google.com/privacy?hl=fr) et [Deezer](https://www.deezer.com/legal/personal-datas).
 
 ## 9. Sécurité des données
 
