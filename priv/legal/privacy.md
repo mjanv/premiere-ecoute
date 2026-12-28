@@ -1,26 +1,21 @@
 %{
   language: "fr",
-  version: "1.1",
-  date: "2026-04-08",
+  version: "1.2",
+  date: "2026-12-28",
   title: "Politique de confidentialité"
 }
 ---
 
 Chez **Premiere Ecoute**, nous nous engageons à protéger et respecter votre vie privée. Cette politique de confidentialité explique comment nous collectons, utilisons et protégeons vos données personnelles, conformément au **Règlement Général sur la Protection des Données (RGPD)** et à la législation française.
 
-
 ## 1. Responsable du traitement
 
-Le responsable du traitement des données est :
+Le responsable du traitement des données est Maxime Janvier, éditeur de Premiere Ecoute.
 
-**Premiere Ecoute**
-
-- Personne morale : Janvier Maxime
-- Adresse e-mail : [maxime.janvier@gmail.com](mailto:maxime.janvier@gmail.com)
-- Twitch [@Lanfeust313](https://twitch.tv/lanfeust313)
+- E-mail : [maxime.janvier@gmail.com](mailto:maxime.janvier@gmail.com)
+- Twitch : [@Lanfeust313](https://twitch.tv/lanfeust313)
 
 Pour toute question relative à cette politique, vous pouvez nous contacter à ces adresses.
-
 
 ## 2. Données personnelles collectées
 
@@ -28,36 +23,54 @@ Pour toute question relative à cette politique, vous pouvez nous contacter à c
 
 Lorsque vous vous connectez avec votre compte Twitch, nous collectons et stockons :
 
-* **Nom d'utilisateur Twitch**
-* **Identifiant unique d'utilisateur Twitch**
-* **Jetons d’accès sécurisés** (pour accéder à vos données de streaming: comptes suivis)
+* **Nom d'utilisateur et identifiant unique Twitch**
+* **Adresse e-mail** du compte Twitch, qui identifie votre compte Premiere Ecoute
+* **Chaînes suivies**, parmi les streamers inscrits sur Premiere Ecoute
+* **Jetons d'accès sécurisés**, pour lire vos chaînes suivies et, si vous êtes streamer, pour lire et écrire dans votre chat, gérer vos sondages, vos annonces et vos récompenses de points de chaîne
 
 ### 2.2 Connexion via Spotify
 
 Si vous connectez votre compte Spotify, nous collectons et stockons :
 
-* **Identifiant unique utilisateur Spotify**
-* **Jetons d’accès sécurisés** (pour accéder aux données musicales de l'API Spotify: état et contrôle du lecteur Spotify)
+* **Nom d'utilisateur et identifiant unique Spotify**
+* **Jetons d'accès sécurisés**, pour lire l'état du lecteur et le contrôler, et pour lire et modifier vos playlists
 
-### 2.3 Données de session et d’utilisation
+Spotify nous transmet aussi l'adresse e-mail, le pays et le type d'abonnement du compte. Nous ne les conservons pas.
 
-Lors de l’utilisation de la plateforme, nous collectons :
+### 2.3 Données d'utilisation
 
-* **Historique des sessions** (créées ou rejointes)
-* **Votes et évaluations** de morceaux et d’albums
-* **Messages de chat Twitch du broadcaster** lors des sessions d’écoute, **uniquement lorsqu’ils sont identifiés comme un vote ou une évaluation**
-* **Identifiants uniques des messages Twitch** liés aux votes ou évaluations
-* **Aucune donnée technique** (comme l’adresse IP, le navigateur ou le système d’exploitation) n’est collectée
+Lors de l'utilisation de la plateforme, nous collectons :
 
+* **Sessions d'écoute** que vous créez, avec leurs notes et leurs réglages
+* **Votes et évaluations** de morceaux et d'albums
+* **Critiques**, avec leur texte, leur note et leurs étiquettes
+* **Listes d'envies, playlists et propositions** de morceaux ou d'albums
+* **Morceaux joués en stream**, si vous êtes streamer et activez la radio
+* **Préférences** de votre profil et notifications
+* **Journal d'activité** de votre compte : connexions, chaînes suivies, ajouts et suppressions
+* **Aucune donnée technique** (comme l'adresse IP, le navigateur ou le système d'exploitation) n'est collectée
+
+### 2.4 Votes dans le chat, sans compte
+
+Pendant une session d'écoute, les messages du chat Twitch du streamer sont lus pour y trouver des votes, **que leur auteur ait ou non un compte Premiere Ecoute**. Pour chaque vote, nous conservons l'identifiant Twitch de son auteur, la note et la date. Le texte du message n'est pas conservé avec le vote.
+
+Si vous n'avez pas de compte et souhaitez la suppression de vos votes, écrivez-nous en indiquant votre nom d'utilisateur Twitch.
+
+### 2.5 Dons
+
+Si vous faites un don via Buy Me a Coffee, nous recevons et conservons les informations de la transaction que ce service nous envoie, dont votre nom, votre adresse e-mail, votre message éventuel, le montant et la date. Nous ne recevons pas vos données bancaires.
+
+### 2.6 Export de données Twitch
+
+Si vous déposez une archive de vos données Twitch sur la page d'historique, elle est conservée sur notre serveur pour vous en afficher le contenu. Écrivez-nous pour la faire supprimer.
 
 ## 3. Base juridique du traitement
 
 Le traitement de vos données repose sur les bases légales suivantes :
 
-* **Exécution d’un contrat** : pour fournir le service (authentification, sessions d’écoute, votes)
-* **Intérêt légitime** : pour améliorer le service, assurer sa sécurité et prévenir les abus
+* **Exécution d'un contrat** : pour fournir le service (authentification, sessions d'écoute, votes)
+* **Intérêt légitime** : pour compter les votes du chat, améliorer le service, assurer sa sécurité et prévenir les abus
 * **Obligation légale** : pour répondre à des exigences réglementaires ou judiciaires
-
 
 ## 4. Utilisation des données
 
@@ -71,28 +84,25 @@ Nous utilisons vos données afin de :
 * Assurer la sécurité du service
 * Respecter les obligations légales en vigueur
 
-
 ## 5. Partage des données
 
-Nous ne vendons **jamais** vos données personnelles, et nous n’utilisons **aucune plateforme d’analyse ou de suivi comportemental** (tracking, analytics, publicité).
+Nous ne vendons **jamais** vos données personnelles, et nous n'utilisons **aucune plateforme d'analyse ou de suivi comportemental** (tracking, analytics, publicité).
 
-Les seules situations dans lesquelles des données peuvent être partagées sont strictement limitées à l’usage du service :
+Les seules situations dans lesquelles des données peuvent être partagées sont strictement limitées à l'usage du service :
 
-* **Connexion via Twitch ou Spotify** : nous utilisons exclusivement leurs mécanismes d’authentification OAuth pour vous connecter à votre compte. Aucune autre donnée n’est partagée avec ces plateformes en dehors du strict nécessaire à l’identification.
-* **Obligation légale** : si la loi ou une autorité judiciaire compétente l’exige, nous pourrions être amenés à transmettre certaines informations.
-* **Protection de nos droits** : en cas d’abus ou de comportement illicite, nous pouvons utiliser les données nécessaires pour protéger la sécurité du service ou faire valoir nos droits.
+* **Connexion via Twitch ou Spotify** : nous utilisons exclusivement leurs mécanismes d'authentification OAuth pour vous connecter à votre compte. Aucune autre donnée n'est partagée avec ces plateformes en dehors du strict nécessaire à l'identification.
+* **Obligation légale** : si la loi ou une autorité judiciaire compétente l'exige, nous pourrions être amenés à transmettre certaines informations.
+* **Protection de nos droits** : en cas d'abus ou de comportement illicite, nous pouvons utiliser les données nécessaires pour protéger la sécurité du service ou faire valoir nos droits.
 
 En dehors de ces cas, vos données restent **strictement confidentielles** et ne sont **transmises à aucun tiers**.
-
 
 ## 6. Durée de conservation
 
 Nous conservons vos données pour les durées suivantes :
 
 * **Données de compte** : tant que le compte est actif
-* **Données de session** : jusqu’à 3 ans après la dernière activité
-* **Données liées à la sécurité** : 1 an après résolution d’un incident
-
+* **Données de session** : jusqu'à 3 ans après la dernière activité
+* **Données liées à la sécurité** : 1 an après résolution d'un incident
 
 ## 7. Vos droits (RGPD)
 
@@ -106,28 +116,27 @@ Vous disposez des droits suivants sur vos données :
 * **Opposition** : refuser certains traitements
 * **Retrait du consentement** : à tout moment, pour les traitements basés sur celui-ci
 
-Pour exercer vos droits, écrivez-nous à [maxime.janvier@gmail.com](mailto:maxime.janvier@gmail.com). Nous répondons et mettrons en place vos demandes au maximum sous 30 jours.
+Depuis la page de votre compte, vous pouvez **télécharger vos données** et **supprimer votre compte** vous-même.
 
+Pour toute autre demande, écrivez-nous à [maxime.janvier@gmail.com](mailto:maxime.janvier@gmail.com). Nous y répondons sous 30 jours au maximum.
 
 ## 8. Transferts hors UE
 
-Aucun transfert de données personnelles hors de l’Union européenne n’est effectué directement par notre plateforme.
+Aucun transfert de données personnelles hors de l'Union européenne n'est effectué directement par notre plateforme.
 
-Les seules interactions avec des services tiers (notamment Twitch et Spotify) se font via leurs interfaces, uniquement pour authentifier les utilisateurs. Aucune donnée personnelle n’est transmise de notre part à ces services ; au contraire, **nous récupérons des informations minimales fournies par leurs API, avec votre autorisation explicite**.
+Les seules interactions avec des services tiers (notamment Twitch et Spotify) se font via leurs interfaces, uniquement pour authentifier les utilisateurs. Aucune donnée personnelle n'est transmise de notre part à ces services ; au contraire, **nous récupérons des informations minimales fournies par leurs API, avec votre autorisation explicite**.
 
-Ces services peuvent, de leur côté, traiter des données en dehors de l’UE conformément à leurs propres politiques de confidentialité. Pour plus d'informations, nous vous invitons à consulter celles de [Twitch](https://www.twitch.tv/p/legal/privacy-policy/) et [Spotify](https://www.spotify.com/legal/privacy-policy/).
-
+Ces services peuvent, de leur côté, traiter des données en dehors de l'UE conformément à leurs propres politiques de confidentialité. Pour plus d'informations, nous vous invitons à consulter celles de [Twitch](https://www.twitch.tv/p/legal/privacy-policy/) et [Spotify](https://www.spotify.com/legal/privacy-policy/).
 
 ## 9. Sécurité des données
 
 Nous mettons en œuvre des mesures techniques et organisationnelles robustes, telles que :
 
 * Chiffrement des données en transit et au repos
-* Contrôle d’accès restreint
+* Contrôle d'accès restreint
 * Surveillance de la plateforme
 * Tests réguliers de sécurité
-* Sensibilisation de l’équipe à la protection des données
-
+* Sensibilisation de l'équipe à la protection des données
 
 ## 10. Cookies
 
@@ -137,33 +146,29 @@ Nous utilisons uniquement des **cookies strictement nécessaires** au bon foncti
 * Garantir la sécurité de votre navigation
 * Retenir vos préférences de langue
 
-Ces cookies ne nécessitent pas de consentement. Pour plus d’informations, consultez notre [Politique de Cookies](/legal/cookies).
-
+Ces cookies ne nécessitent pas de consentement. Pour plus d'informations, consultez notre [Politique de cookies](/legal/cookies).
 
 ## 11. Utilisation par des mineurs
 
 Nos services ne sont pas destinés aux personnes de moins de 16 ans. Si un mineur nous a transmis des données personnelles par erreur, merci de nous le signaler immédiatement.
 
-
 ## 12. Modifications de la politique
 
-Nous pouvons mettre à jour cette politique à tout moment. En cas de changement important, nous vous en informerons au moins 30 jours à l’avance par email ou via la plateforme.
+Nous pouvons mettre à jour cette politique à tout moment. En cas de changement important, nous vous en informerons au moins 30 jours à l'avance par email ou via la plateforme.
 
-
-## 13. Réclamation auprès de l’autorité de contrôle
+## 13. Réclamation auprès de l'autorité de contrôle
 
 Si vous estimez que vos droits ne sont pas respectés, vous pouvez déposer une réclamation auprès de la **CNIL** :
 
 > **[CNIL](https://www.cnil.fr)**
 >
-> 3 Place de Fontenoy – TSA 80715
-> 75334 Paris CEDEX 07 – France
-> 📞 +33 1 53 73 22 22
-
+> 3 Place de Fontenoy – TSA 80715\
+> 75334 Paris CEDEX 07 – France\
+> Téléphone : +33 1 53 73 22 22
 
 ## 14. Contact
 
-Pour toute question liée à cette politique ou l’exercice de vos droits :
+Pour toute question liée à cette politique ou l'exercice de vos droits :
 
-**Email** : [maxime.janvier@gmail.com](mailto:maxime.janvier@gmail.com)
-**Délai de réponse** : sous 30 jours maximum
+- E-mail : [maxime.janvier@gmail.com](mailto:maxime.janvier@gmail.com)
+- Délai de réponse : 30 jours maximum
