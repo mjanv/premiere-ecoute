@@ -10,8 +10,7 @@ defmodule PremiereEcouteWeb.Plugs.ContentSecurityPolicy do
     * Images    — self, data: URIs, and YouTube/Spotify thumbnail hosts
     * Media     — self, blob: URIs, Deezer's preview CDN (Wrapped 30 s previews) and data: URIs
       (Howler plays a silent data: clip to unlock audio on mobile)
-    * Fonts/CSS — self-hosted, plus Google Fonts (Bricolage Grotesque is `@import`ed from
-      fonts.googleapis.com, with the actual font files served from fonts.gstatic.com)
+    * Fonts/CSS — self-hosted
 
   `script-src` and `style-src` keep `'unsafe-inline'`: the layout ships inline `<script>` blocks
   (PostHog init, theme) and templates use inline `style=` attributes for the always-dark chrome.
@@ -29,9 +28,9 @@ defmodule PremiereEcouteWeb.Plugs.ContentSecurityPolicy do
   @policy [
             "default-src 'self'",
             "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://unpkg.com https://eu.i.posthog.com https://www.youtube.com https://s.ytimg.com",
-            "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+            "style-src 'self' 'unsafe-inline'",
             "img-src 'self' data: https://i.ytimg.com https://i.scdn.co",
-            "font-src 'self' https://fonts.gstatic.com",
+            "font-src 'self'",
             "connect-src 'self' https://eu.i.posthog.com https://*.dzcdn.net",
             "frame-src https://www.youtube.com https://www.youtube-nocookie.com https://open.spotify.com",
             "media-src 'self' blob: data: https://*.dzcdn.net",
