@@ -13,7 +13,9 @@ config :premiere_ecoute, PremiereEcoute.Repo,
 
 config :premiere_ecoute, PremiereEcoute.Events.Store,
   ssl: false,
-  pool_size: 5
+  pool_size: 10,
+  queue_target: 1_000,
+  queue_interval: 5_000
 
 config :premiere_ecoute, PremiereEcouteWeb.Endpoint, cache_static_manifest: "priv/static/cache_manifest.json"
 
