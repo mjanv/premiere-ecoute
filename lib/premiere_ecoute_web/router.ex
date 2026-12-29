@@ -194,6 +194,12 @@ defmodule PremiereEcouteWeb.Router do
       live "/:year/preview", WrappedLive, :preview
       live "/:year/s/:share_token", WrappedLive, :shared
       live "/:year/streamers/:username", StreamerLive, :show
+    end
+
+    pipe_through [:require_authenticated_user]
+
+    # Its own session: coming from a shared recap reloads the page, so that a visitor is sent to log in and brought back
+    live_session :wrapped, on_mount: [{UserAuth, :viewer}] do
       live "/:year", WrappedLive, :own
     end
   end

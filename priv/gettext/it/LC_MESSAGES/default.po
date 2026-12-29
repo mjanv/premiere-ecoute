@@ -7059,7 +7059,7 @@ msgid "Back to artist"
 msgstr "Torna all'artista"
 
 #: lib/premiere_ecoute_web/live/sessions/session_live.ex:426
-#: lib/premiere_ecoute_web/live/wrapped/wrapped_live.ex:217
+#: lib/premiere_ecoute_web/live/wrapped/wrapped_live.ex:202
 #, elixir-autogen, elixir-format, fuzzy
 msgid "Back to home"
 msgstr "Torna alla home"
@@ -7384,7 +7384,7 @@ msgstr "Votare per l'intero album"
 msgid "Votes are open for the whole album! One vote each, your first vote counts."
 msgstr "Le votazioni sono aperte per tutto l'album! Un voto a testa, conta solo il tuo primo voto."
 
-#: lib/premiere_ecoute_web/live/wrapped/wrapped_live.ex:49
+#: lib/premiere_ecoute_web/live/wrapped/wrapped_live.ex:44
 #, elixir-autogen, elixir-format
 msgid "%{name}'s Wrapped %{year}"
 msgstr "Il Wrapped %{year} di %{name}"
@@ -7397,7 +7397,7 @@ msgstr "Il Wrapped %{year} di %{name}"
 msgid "Every cover, in order"
 msgstr "Tutte le copertine, in ordine"
 
-#: lib/premiere_ecoute_web/live/wrapped/wrapped_live.ex:216
+#: lib/premiere_ecoute_web/live/wrapped/wrapped_live.ex:201
 #, elixir-autogen, elixir-format
 msgid "Link Twitch"
 msgstr "Collega Twitch"
@@ -7414,12 +7414,12 @@ msgstr "Link copiato"
 msgid "Mute"
 msgstr "Disattiva l'audio"
 
-#: lib/premiere_ecoute_web/live/wrapped/wrapped_live.ex:201
+#: lib/premiere_ecoute_web/live/wrapped/wrapped_live.ex:196
 #, elixir-autogen, elixir-format
 msgid "Not enough albums rated this year to make a Wrapped. See you in the chat for the next ones."
 msgstr "Non abbastanza album votati quest'anno per fare un Wrapped. Ci vediamo in chat per i prossimi."
 
-#: lib/premiere_ecoute_web/live/wrapped/wrapped_live.ex:198
+#: lib/premiere_ecoute_web/live/wrapped/wrapped_live.ex:193
 #, elixir-autogen, elixir-format
 msgid "Putting your year together, it only takes a moment."
 msgstr "Stiamo mettendo insieme il tuo anno, ci vuole solo un attimo."
@@ -7471,7 +7471,7 @@ msgstr "Tu"
 msgid "You and the chat"
 msgstr "Tu e la chat"
 
-#: lib/premiere_ecoute_web/live/wrapped/wrapped_live.ex:214
+#: lib/premiere_ecoute_web/live/wrapped/wrapped_live.ex:199
 #, elixir-autogen, elixir-format
 msgid "Your Wrapped is built from your votes in Twitch chat. Link your Twitch account to see it."
 msgstr "Il tuo Wrapped è costruito dai tuoi voti nella chat di Twitch. Collega il tuo account Twitch per vederlo."
@@ -7769,20 +7769,10 @@ msgstr "Un anno di album ascoltati in diretta con la chat su Premiere Ecoute"
 msgid "Here is what you listened to, what you loved, and what you bring home."
 msgstr "Ecco cosa hai ascoltato, cosa hai amato e cosa ti porti a casa."
 
-#: lib/premiere_ecoute_web/live/wrapped/wrapped_live.ex:85
+#: lib/premiere_ecoute_web/live/wrapped/wrapped_live.ex:80
 #, elixir-autogen, elixir-format
 msgid "Wrapped %{year} preview"
 msgstr "Anteprima del Wrapped %{year}"
-
-#: lib/premiere_ecoute_web/live/wrapped/wrapped_live.ex:211
-#, elixir-autogen, elixir-format
-msgid "Continue with Twitch"
-msgstr "Continua con Twitch"
-
-#: lib/premiere_ecoute_web/live/wrapped/wrapped_live.ex:204
-#, elixir-autogen, elixir-format
-msgid "Your Wrapped is built from your votes in Twitch chat. Sign in with Twitch to see it."
-msgstr "Il tuo Wrapped è costruito dai tuoi voti nella chat di Twitch. Accedi con Twitch per vederlo."
 
 #: lib/premiere_ecoute_web/live/agenda/components.ex:96
 #, elixir-autogen, elixir-format

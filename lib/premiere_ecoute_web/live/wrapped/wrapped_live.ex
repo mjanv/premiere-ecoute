@@ -2,7 +2,7 @@ defmodule PremiereEcouteWeb.Wrapped.WrappedLive do
   @moduledoc """
   Viewer Wrapped page.
 
-  `:own` shows the recap of the logged-in viewer and waits for it when it is not computed yet, or asks a visitor to sign in with Twitch and brings them back, `:shared` replays a recap from its share token, `:admin` opens any stored recap by id, `:preview` is the public pixel render on sample cards, to collect feedback, `:demo` (dev only) plays sample cards with any render.
+  `:own` shows the recap of the logged-in viewer and waits for it when it is not computed yet, `:shared` replays a recap from its share token, `:admin` opens any stored recap by id, `:preview` is the public pixel render on sample cards, to collect feedback, `:demo` (dev only) plays sample cards with any render.
   """
 
   use PremiereEcouteWeb, :live_view
@@ -28,12 +28,7 @@ defmodule PremiereEcouteWeb.Wrapped.WrappedLive do
     end
   end
 
-  defp load(socket, :own, params) do
-    case socket.assigns[:current_scope] do
-      %{user: %User{} = user} -> own(socket, user, params)
-      _ -> {:ok, assign(socket, :state, :anonymous)}
-    end
-  end
+  defp load(socket, :own, params), do: own(socket, socket.assigns.current_scope.user, params)
 
   defp load(socket, :shared, %{"share_token" => token} = params) do
     with %{cards: [_ | _] = cards} = recap <- Wrapped.get_shared_recap(socket.assigns.year, token),
@@ -200,16 +195,6 @@ defmodule PremiereEcouteWeb.Wrapped.WrappedLive do
           <p :if={@state == :empty} class="wrapped-lead">
             {gettext("Not enough albums rated this year to make a Wrapped. See you in the chat for the next ones.")}
           </p>
-          <p :if={@state == :anonymous} class="wrapped-lead">
-            {gettext("Your Wrapped is built from your votes in Twitch chat. Sign in with Twitch to see it.")}
-          </p>
-          <.link
-            :if={@state == :anonymous}
-            href={~p"/auth/twitch?#{[role: "viewer", return_to: ~p"/wrapped/#{@year}"]}"}
-            class="wrapped-cta"
-          >
-            {gettext("Continue with Twitch")}
-          </.link>
           <p :if={@state == :no_twitch} class="wrapped-lead">
             {gettext("Your Wrapped is built from your votes in Twitch chat. Link your Twitch account to see it.")}
           </p>

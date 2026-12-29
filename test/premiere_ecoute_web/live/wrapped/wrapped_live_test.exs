@@ -3,6 +3,8 @@ defmodule PremiereEcouteWeb.Wrapped.WrappedLiveTest do
 
   import Phoenix.LiveViewTest
 
+  alias PremiereEcoute.ApiMock
+  alias PremiereEcoute.Apis.Streaming.TwitchApi
   alias PremiereEcoute.Events.Store
   alias PremiereEcoute.Events.WrappedCardSeen
   alias PremiereEcoute.Events.WrappedShared
@@ -64,12 +66,49 @@ defmodule PremiereEcouteWeb.Wrapped.WrappedLiveTest do
     recap
   end
 
-  describe "own Wrapped" do
-    test "asks visitors who are not logged in to sign in with Twitch, and brings them back", %{conn: conn} do
-      {:ok, lv, html} = live(conn, ~p"/wrapped/#{@year}")
+  # The homepage is where the visitor picks a Twitch login
+  defp log_in_from_wrapped(conn) do
+    ApiMock.expect(TwitchApi,
+      path: {:post, "/oauth2/token"},
+      response: "twitch_api/accounts/authorization_code/response.json",
+      status: 200
+    )
 
-      assert html =~ "Sign in with Twitch to see it"
-      assert has_element?(lv, ~s|a.wrapped-cta[href="/auth/twitch?role=viewer&return_to=%2Fwrapped%2F#{@year}"]|)
+    ApiMock.expect(TwitchApi,
+      path: {:get, "/helix/users"},
+      response: "twitch_api/users/get_users/response.json",
+      status: 200
+    )
+
+    conn
+    |> get(~p"/wrapped/#{@year}")
+    |> get(~p"/")
+    |> get(~p"/auth/twitch?role=viewer")
+    |> get(~p"/auth/twitch/callback?code=code")
+  end
+
+  describe "own Wrapped" do
+    test "sends visitors who are not logged in to log in, and remembers the page", %{conn: conn} do
+      conn = get(conn, ~p"/wrapped/#{@year}")
+
+      assert redirected_to(conn) == ~p"/"
+      assert get_session(conn, :user_return_to) == ~p"/wrapped/#{@year}"
+    end
+
+    test "is where the Twitch login leads back to", %{conn: conn} do
+      user_fixture(%{email: "not-real@email.com"})
+
+      assert conn |> log_in_from_wrapped() |> redirected_to() == ~p"/wrapped/#{@year}"
+    end
+
+    test "is where a new account leads back to, once the terms are accepted", %{conn: conn} do
+      conn = log_in_from_wrapped(conn)
+      assert redirected_to(conn) == ~p"/users/terms-acceptance"
+
+      conn = get(conn, ~p"/auth/twitch/complete?terms=true")
+
+      assert redirected_to(conn) == ~p"/wrapped/#{@year}"
+      assert get_session(conn, :user_token)
     end
 
     test "redirects while the feature is disabled", %{conn: conn} do
