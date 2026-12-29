@@ -1,0 +1,879 @@
+{
+  "uid": "wrapped-live",
+  "title": "Premiere Ecoute - Wrapped live",
+  "tags": [
+    "premiere-ecoute",
+    "wrapped"
+  ],
+  "timezone": "browser",
+  "refresh": "30s",
+  "time": {
+    "from": "now-3h",
+    "to": "now"
+  },
+  "schemaVersion": 39,
+  "graphTooltip": 1,
+  "templating": {
+    "list": []
+  },
+  "annotations": {
+    "list": []
+  },
+  "links": [
+    {
+      "type": "link",
+      "title": "Feature flags",
+      "url": "https://premiere-ecoute.fr/feature-flags",
+      "targetBlank": true
+    },
+    {
+      "type": "link",
+      "title": "Wrapped admin",
+      "url": "https://premiere-ecoute.fr/admin/wrapped",
+      "targetBlank": true
+    },
+    {
+      "type": "link",
+      "title": "Logs",
+      "url": "/d/premiere-ecoute-logs/premiere-ecoute-logs",
+      "targetBlank": true
+    }
+  ],
+  "panels": [
+    {
+      "id": 1,
+      "type": "stat",
+      "title": "App",
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 4,
+        "h": 4
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "grafanacloud-prom"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "min(up{environment=\"production\"}) or vector(0)",
+          "instant": true
+        }
+      ],
+      "options": {
+        "colorMode": "background",
+        "graphMode": "none",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": {
+                  "text": "DOWN",
+                  "color": "red"
+                },
+                "1": {
+                  "text": "UP",
+                  "color": "green"
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 2,
+      "type": "stat",
+      "title": "Wrapped errors",
+      "description": "Since the app last started: 5xx answers on /wrapped and /auth, plus crashes of the Wrapped pages. Expected: 0.",
+      "gridPos": {
+        "x": 4,
+        "y": 0,
+        "w": 4,
+        "h": 4
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "grafanacloud-prom"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "(sum(premiere_ecoute_prom_ex_phoenix_http_requests_total{environment=\"production\",path=~\"/(wrapped|auth).*\",status=~\"5..\"}) or vector(0)) + (sum({__name__=~\"premiere_ecoute_prom_ex_phoenix_live_view_(mount|handle_event)_exception_duration_milliseconds_count\",environment=\"production\",module=~\".*Wrapped.*\"}) or vector(0))",
+          "instant": true
+        }
+      ],
+      "options": {
+        "colorMode": "background",
+        "graphMode": "none",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "decimals": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 0.5
+              }
+            ]
+          }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 3,
+      "type": "stat",
+      "title": "Wrapped jobs waiting",
+      "description": "One job at a time. Climbing means viewers are on the waiting screen.",
+      "gridPos": {
+        "x": 8,
+        "y": 0,
+        "w": 4,
+        "h": 4
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "grafanacloud-prom"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(premiere_ecoute_prom_ex_oban_queue_length_count{environment=\"production\",queue=\"wrapped\",state=~\"available|scheduled|executing|retryable\"})",
+          "instant": true
+        }
+      ],
+      "options": {
+        "colorMode": "background",
+        "graphMode": "none",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "decimals": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 20
+              },
+              {
+                "color": "red",
+                "value": 100
+              }
+            ]
+          }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 4,
+      "type": "stat",
+      "title": "Viewer Wrappeds started",
+      "description": "Plays started by their owner since the app last started. Replays count too.",
+      "gridPos": {
+        "x": 12,
+        "y": 0,
+        "w": 4,
+        "h": 4
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "grafanacloud-prom"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(premiere_ecoute_prom_ex_phoenix_live_view_handle_event_duration_milliseconds_count{environment=\"production\",module=\"PremiereEcouteWeb.Wrapped.WrappedLive\",event=\"started\"}) or vector(0)",
+          "instant": true
+        }
+      ],
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "decimals": 0,
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "purple"
+          }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 5,
+      "type": "stat",
+      "title": "New accounts",
+      "description": "Rows inserted in users since the app last started.",
+      "gridPos": {
+        "x": 16,
+        "y": 0,
+        "w": 4,
+        "h": 4
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "grafanacloud-prom"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(premiere_ecoute_prom_ex_ecto_repo_query_results_returned_sum{environment=\"production\",source=\"users\",command=\"insert\"}) or vector(0)",
+          "instant": true
+        }
+      ],
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "decimals": 0,
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "purple"
+          }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 6,
+      "type": "stat",
+      "title": "Drafts used",
+      "description": "Wrappeds prepared before the login and handed over, since the app last started. On December 29: 1,186 drafts, 529 of them with cards.",
+      "gridPos": {
+        "x": 20,
+        "y": 0,
+        "w": 4,
+        "h": 4
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "grafanacloud-prom"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(premiere_ecoute_prom_ex_ecto_repo_query_results_returned_sum{environment=\"production\",source=\"wrapped_drafts\",command=\"delete\"}) or vector(0)",
+          "instant": true
+        }
+      ],
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "decimals": 0,
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "purple"
+          }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 10,
+      "type": "row",
+      "title": "The rush",
+      "collapsed": false,
+      "gridPos": {
+        "x": 0,
+        "y": 4,
+        "w": 24,
+        "h": 1
+      },
+      "panels": []
+    },
+    {
+      "id": 11,
+      "type": "timeseries",
+      "title": "From the link to the Wrapped, per minute",
+      "description": "Logged-out visits are sent to the homepage to log in: a peak there should be followed by one on Twitch returns, then on plays started. A gap points to the step that fails.",
+      "gridPos": {
+        "x": 0,
+        "y": 5,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "grafanacloud-prom"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "legendFormat": "/wrapped/2026, redirected (logged out or flag off)",
+          "expr": "sum(rate(premiere_ecoute_prom_ex_phoenix_http_requests_total{environment=\"production\",path=\"/wrapped/:year\",status=\"302\"}[2m])) * 60 or vector(0)"
+        },
+        {
+          "refId": "B",
+          "legendFormat": "Sent to Twitch",
+          "expr": "sum(rate(premiere_ecoute_prom_ex_phoenix_http_requests_total{environment=\"production\",path=\"/auth/:provider\"}[2m])) * 60 or vector(0)"
+        },
+        {
+          "refId": "C",
+          "legendFormat": "Back from Twitch",
+          "expr": "sum(rate(premiere_ecoute_prom_ex_phoenix_http_requests_total{environment=\"production\",path=\"/auth/:provider/callback\"}[2m])) * 60 or vector(0)"
+        },
+        {
+          "refId": "D",
+          "legendFormat": "/wrapped/2026, opened",
+          "expr": "sum(rate(premiere_ecoute_prom_ex_phoenix_http_requests_total{environment=\"production\",path=\"/wrapped/:year\",status=\"200\"}[2m])) * 60 or vector(0)"
+        },
+        {
+          "refId": "E",
+          "legendFormat": "Plays started",
+          "expr": "sum(rate(premiere_ecoute_prom_ex_phoenix_live_view_handle_event_duration_milliseconds_count{environment=\"production\",module=\"PremiereEcouteWeb.Wrapped.WrappedLive\",event=\"started\"}[2m])) * 60 or vector(0)"
+        }
+      ],
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "min": 0,
+          "decimals": 1,
+          "custom": {
+            "lineWidth": 2,
+            "fillOpacity": 0
+          }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 12,
+      "type": "timeseries",
+      "title": "Accounts and Wrappeds, per minute",
+      "description": "New accounts, drafts handed over, and Wrappeds computed by a job (viewers without a usable draft).",
+      "gridPos": {
+        "x": 12,
+        "y": 5,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "grafanacloud-prom"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "legendFormat": "New accounts",
+          "expr": "sum(rate(premiere_ecoute_prom_ex_ecto_repo_query_results_returned_sum{environment=\"production\",source=\"users\",command=\"insert\"}[2m])) * 60 or vector(0)"
+        },
+        {
+          "refId": "B",
+          "legendFormat": "Drafts handed over",
+          "expr": "sum(rate(premiere_ecoute_prom_ex_ecto_repo_query_results_returned_sum{environment=\"production\",source=\"wrapped_drafts\",command=\"delete\"}[2m])) * 60 or vector(0)"
+        },
+        {
+          "refId": "C",
+          "legendFormat": "Computed by a job",
+          "expr": "sum(rate(premiere_ecoute_prom_ex_oban_job_processing_duration_milliseconds_count{environment=\"production\",worker=\"PremiereEcoute.Wrapped.Workers.ComputeRecap\"}[2m])) * 60 or vector(0)"
+        }
+      ],
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "min": 0,
+          "decimals": 1,
+          "custom": {
+            "lineWidth": 2,
+            "fillOpacity": 10
+          }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 13,
+      "type": "timeseries",
+      "title": "Activity on the Wrapped pages, per minute",
+      "description": "Cards shown to viewers, cards shown by streamers (flonflon), extracts played by streamers, shared Wrappeds opened.",
+      "gridPos": {
+        "x": 0,
+        "y": 13,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "grafanacloud-prom"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "legendFormat": "Viewers, cards",
+          "expr": "sum(rate(premiere_ecoute_prom_ex_phoenix_live_view_handle_event_duration_milliseconds_count{environment=\"production\",module=\"PremiereEcouteWeb.Wrapped.WrappedLive\",event=\"card\"}[2m])) * 60 or vector(0)"
+        },
+        {
+          "refId": "B",
+          "legendFormat": "Streamers, cards",
+          "expr": "sum(rate(premiere_ecoute_prom_ex_phoenix_live_view_handle_event_duration_milliseconds_count{environment=\"production\",module=\"PremiereEcouteWeb.Wrapped.StreamerLive\",event=\"card\"}[2m])) * 60 or vector(0)"
+        },
+        {
+          "refId": "C",
+          "legendFormat": "Streamers, extracts",
+          "expr": "sum(rate(premiere_ecoute_prom_ex_phoenix_live_view_handle_event_duration_milliseconds_count{environment=\"production\",module=\"PremiereEcouteWeb.Wrapped.StreamerLive\",event=\"listen\"}[2m])) * 60 or vector(0)"
+        },
+        {
+          "refId": "D",
+          "legendFormat": "Shared links opened",
+          "expr": "sum(rate(premiere_ecoute_prom_ex_phoenix_http_requests_total{environment=\"production\",path=\"/wrapped/:year/s/:share_token\"}[2m])) * 60 or vector(0)"
+        }
+      ],
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "min": 0,
+          "decimals": 1,
+          "custom": {
+            "lineWidth": 2,
+            "fillOpacity": 0
+          }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 14,
+      "type": "timeseries",
+      "title": "Wrapped queue",
+      "description": "Retryable or discarded jobs mean failures: see query C of the troubleshooting note.",
+      "gridPos": {
+        "x": 12,
+        "y": 13,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "grafanacloud-prom"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "legendFormat": "{{state}}",
+          "expr": "sum by (state) (premiere_ecoute_prom_ex_oban_queue_length_count{environment=\"production\",queue=\"wrapped\",state=~\"available|executing|retryable|discarded\"})"
+        }
+      ],
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "min": 0,
+          "decimals": 0,
+          "custom": {
+            "lineWidth": 2,
+            "fillOpacity": 10
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "retryable|discarded"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "red"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": 20,
+      "type": "row",
+      "title": "Is the app keeping up?",
+      "collapsed": false,
+      "gridPos": {
+        "x": 0,
+        "y": 21,
+        "w": 24,
+        "h": 1
+      },
+      "panels": []
+    },
+    {
+      "id": 21,
+      "type": "timeseries",
+      "title": "Response time, 95th percentile",
+      "description": "Empty without traffic.",
+      "gridPos": {
+        "x": 0,
+        "y": 22,
+        "w": 8,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "grafanacloud-prom"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "legendFormat": "Wrapped pages",
+          "expr": "histogram_quantile(0.95, sum by (le) (rate(premiere_ecoute_prom_ex_phoenix_http_request_duration_milliseconds_bucket{environment=\"production\",path=~\"/wrapped.*\"}[5m])))"
+        },
+        {
+          "refId": "B",
+          "legendFormat": "Login",
+          "expr": "histogram_quantile(0.95, sum by (le) (rate(premiere_ecoute_prom_ex_phoenix_http_request_duration_milliseconds_bucket{environment=\"production\",path=~\"/auth.*\"}[5m])))"
+        },
+        {
+          "refId": "C",
+          "legendFormat": "Whole site",
+          "expr": "histogram_quantile(0.95, sum by (le) (rate(premiere_ecoute_prom_ex_phoenix_http_request_duration_milliseconds_bucket{environment=\"production\"}[5m])))"
+        }
+      ],
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ms",
+          "min": 0,
+          "custom": {
+            "lineWidth": 2,
+            "fillOpacity": 0,
+            "showPoints": "auto"
+          }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 22,
+      "type": "timeseries",
+      "title": "Wait for a database connection",
+      "description": "10 connections. The average is normally under 1 ms. The p95 sits just under 10 ms at rest because that is the smallest step measured: only a rise above it means something.",
+      "gridPos": {
+        "x": 8,
+        "y": 22,
+        "w": 8,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "grafanacloud-prom"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "legendFormat": "p95",
+          "expr": "histogram_quantile(0.95, sum by (le) (rate(premiere_ecoute_prom_ex_ecto_repo_query_queue_time_milliseconds_bucket{environment=\"production\",repo=\"PremiereEcoute.Repo\"}[5m])))"
+        },
+        {
+          "refId": "B",
+          "legendFormat": "average",
+          "expr": "sum(rate(premiere_ecoute_prom_ex_ecto_repo_query_queue_time_milliseconds_sum{environment=\"production\",repo=\"PremiereEcoute.Repo\"}[5m])) / sum(rate(premiere_ecoute_prom_ex_ecto_repo_query_queue_time_milliseconds_count{environment=\"production\",repo=\"PremiereEcoute.Repo\"}[5m]))"
+        }
+      ],
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ms",
+          "min": 0,
+          "custom": {
+            "lineWidth": 2,
+            "fillOpacity": 0
+          }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 23,
+      "type": "timeseries",
+      "title": "CPU backlog and memory of the app",
+      "description": "Backlog: processes waiting for a CPU, normally near 0. Memory: allocated by the Erlang VM, on a server of 2 GB.",
+      "gridPos": {
+        "x": 16,
+        "y": 22,
+        "w": 8,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "grafanacloud-prom"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "legendFormat": "CPU backlog",
+          "expr": "sum(premiere_ecoute_prom_ex_beam_stats_run_queue_count{environment=\"production\"})"
+        },
+        {
+          "refId": "B",
+          "legendFormat": "Memory",
+          "expr": "premiere_ecoute_prom_ex_beam_memory_allocated_bytes{environment=\"production\"}"
+        }
+      ],
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "min": 0,
+          "custom": {
+            "lineWidth": 2,
+            "fillOpacity": 0
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Memory"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "bytes"
+              },
+              {
+                "id": "custom.axisPlacement",
+                "value": "right"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": 30,
+      "type": "row",
+      "title": "What is failing?",
+      "collapsed": false,
+      "gridPos": {
+        "x": 0,
+        "y": 30,
+        "w": 24,
+        "h": 1
+      },
+      "panels": []
+    },
+    {
+      "id": 31,
+      "type": "timeseries",
+      "title": "Errors on Wrapped and login pages, total",
+      "description": "Running total since the app last started: each step up is a new error. 5xx: the app failed. 4xx on /auth: a login refused or cancelled, or a bot.",
+      "gridPos": {
+        "x": 0,
+        "y": 31,
+        "w": 12,
+        "h": 7
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "grafanacloud-prom"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "legendFormat": "{{path}} {{status}}",
+          "expr": "sum by (path, status) (premiere_ecoute_prom_ex_phoenix_http_requests_total{environment=\"production\",path=~\"/(wrapped|auth).*\",status=~\"[45]..\"})"
+        }
+      ],
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "min": 0,
+          "decimals": 0,
+          "noValue": "No error",
+          "custom": {
+            "lineWidth": 2,
+            "fillOpacity": 10
+          }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 32,
+      "type": "timeseries",
+      "title": "Calls to Twitch and Deezer, per minute",
+      "description": "Deezer gives the sound: errors there mean silent cards.",
+      "gridPos": {
+        "x": 12,
+        "y": 31,
+        "w": 12,
+        "h": 7
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "grafanacloud-prom"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "legendFormat": "{{provider}} {{status}}",
+          "expr": "sum by (provider, status) (rate(premiere_ecoute_apis_api_call_count{environment=\"production\",provider=~\"twitch|deezer\"}[2m])) * 60"
+        }
+      ],
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "min": 0,
+          "decimals": 1,
+          "custom": {
+            "lineWidth": 2,
+            "fillOpacity": 0
+          }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 33,
+      "type": "logs",
+      "title": "Errors in the logs",
+      "gridPos": {
+        "x": 0,
+        "y": 38,
+        "w": 24,
+        "h": 9
+      },
+      "datasource": {
+        "type": "loki",
+        "uid": "grafanacloud-logs"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "{app=\"premiere-ecoute\",env=\"prod\"} |~ \"\\\\[(error|critical|alert|emergency)\\\\]\" != \"PromEx\""
+        }
+      ],
+      "options": {
+        "showTime": true,
+        "wrapLogMessage": true,
+        "sortOrder": "Descending",
+        "enableLogDetails": true
+      }
+    }
+  ]
+}
