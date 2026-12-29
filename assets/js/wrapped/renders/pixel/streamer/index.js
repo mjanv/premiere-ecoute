@@ -312,7 +312,8 @@ export const WrappedStreamer = {
     current.draw(s, card, t, this.context);
     this.frameOfPlaying(s);
     if (!["waiting", "finale"].includes(card.type)) this.foot(s);
-    if (this.player.playing && !this.reduced) this.behind(s, now);
+    // Not on the waiting card: the song there only tests the sound
+    if (this.player.playing && !this.reduced && card.type !== "waiting") this.behind(s, now);
     s.compose();
 
     if (!this.reduced) s.dissolve((now - this.changed) / DISSOLVE_MS);
