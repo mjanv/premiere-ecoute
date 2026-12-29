@@ -31,6 +31,24 @@ defmodule PremiereEcoute.Wrapped.StreamerYearTest do
     {:ok, streamer: user_fixture(%{role: :streamer})}
   end
 
+  describe "promoted/2" do
+    # An admin opens it without the flag, whose cache is shared by the tests running at once
+    setup do
+      {:ok, streamer: user_fixture(%{role: :admin})}
+    end
+
+    test "gives the year of the running campaign", %{streamer: streamer} do
+      listened(streamer, 1, ["8"])
+
+      assert StreamerYear.promoted(streamer, Date.new!(@year, 12, 20)) == @year
+      assert StreamerYear.promoted(streamer, Date.new!(@year, 12, 1)) == nil
+    end
+
+    test "gives nothing without a session during the year", %{streamer: streamer} do
+      assert StreamerYear.promoted(streamer, Date.new!(@year, 12, 20)) == nil
+    end
+  end
+
   describe "build/2" do
     test "counts the sessions, the albums, the singles and the chat's votes of the year", %{streamer: streamer} do
       album = listened(streamer, 1, ["8", "6"])

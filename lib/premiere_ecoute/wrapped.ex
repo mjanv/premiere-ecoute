@@ -61,6 +61,8 @@ defmodule PremiereEcoute.Wrapped do
   defdelegate avatar(user), to: ResolveRooms
 
   defdelegate streamer_year(streamer, year), to: StreamerYear, as: :build
+  defdelegate streamer_year_visible?(user), to: StreamerYear, as: :visible?
+  defdelegate promoted_streamer_year(streamer), to: StreamerYear, as: :promoted
   defdelegate music_friday(streamer, year), to: MusicFriday, as: :build
 
   @doc "The year of the whole site: what all its streamers held (sessions and collections, admins left out), and what entered the discography."

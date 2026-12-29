@@ -277,8 +277,8 @@ msgstr "Échec de la lecture : %{reason}"
 #: lib/premiere_ecoute_web/live/sessions/components/spotify_player.ex:227
 #: lib/premiere_ecoute_web/live/wrapped/pixel_stories.ex:77
 #: lib/premiere_ecoute_web/live/wrapped/stories.ex:87
-#: lib/premiere_ecoute_web/live/wrapped/streamer_live.ex:82
-#: lib/premiere_ecoute_web/live/wrapped/streamer_live.ex:97
+#: lib/premiere_ecoute_web/live/wrapped/streamer_live.ex:79
+#: lib/premiere_ecoute_web/live/wrapped/streamer_live.ex:94
 #, elixir-autogen, elixir-format
 msgid "Next"
 msgstr "Suivant"
@@ -312,8 +312,8 @@ msgstr "Lecture"
 #: lib/premiere_ecoute_web/live/sessions/components/spotify_player.ex:195
 #: lib/premiere_ecoute_web/live/wrapped/pixel_stories.ex:76
 #: lib/premiere_ecoute_web/live/wrapped/stories.ex:86
-#: lib/premiere_ecoute_web/live/wrapped/streamer_live.ex:81
-#: lib/premiere_ecoute_web/live/wrapped/streamer_live.ex:93
+#: lib/premiere_ecoute_web/live/wrapped/streamer_live.ex:78
+#: lib/premiere_ecoute_web/live/wrapped/streamer_live.ex:90
 #, elixir-autogen, elixir-format
 msgid "Previous"
 msgstr "Précédent"
@@ -731,7 +731,7 @@ msgstr "Conditions générales"
 #: lib/premiere_ecoute_web/live/playlists/playlist_live.html.heex:962
 #: lib/premiere_ecoute_web/live/wrapped/pixel_stories.ex:58
 #: lib/premiere_ecoute_web/live/wrapped/stories.ex:55
-#: lib/premiere_ecoute_web/live/wrapped/streamer_live.ex:100
+#: lib/premiere_ecoute_web/live/wrapped/streamer_live.ex:97
 #, elixir-autogen, elixir-format
 msgid "Close"
 msgstr "Fermer"
@@ -1980,7 +1980,7 @@ msgstr "Ajouté par"
 #: lib/premiere_ecoute_web/live/playlists/playlist_live.html.heex:544
 #: lib/premiere_ecoute_web/live/playlists/playlist_live.html.heex:580
 #: lib/premiere_ecoute_web/live/sessions/retrospective/tops_live.html.heex:57
-#: lib/premiere_ecoute_web/live/wrapped/streamer_live.ex:381
+#: lib/premiere_ecoute_web/live/wrapped/streamer_live.ex:378
 #, elixir-autogen, elixir-format
 msgid "All"
 msgstr "Tous"
@@ -2155,7 +2155,7 @@ msgstr "Votre bibliothèque est vide"
 #: lib/premiere_ecoute_web/live/playlists/playlist_live.html.heex:137
 #: lib/premiere_ecoute_web/live/playlists/submission_live.html.heex:243
 #: lib/premiere_ecoute_web/live/sessions/dashboard_live.html.heex:453
-#: lib/premiere_ecoute_web/live/wrapped/streamer_live.ex:151
+#: lib/premiere_ecoute_web/live/wrapped/streamer_live.ex:148
 #, elixir-autogen, elixir-format
 msgid "track"
 msgid_plural "tracks"
@@ -2822,7 +2822,7 @@ msgid "Upload festival posters and create playlists for your events"
 msgstr "Téléchargez des affiches de festivals et créez des playlists pour vos événements"
 
 #: lib/premiere_ecoute_web/live/festivals/poster_live.html.heex:139
-#: lib/premiere_ecoute_web/live/wrapped/streamer_live.ex:152
+#: lib/premiere_ecoute_web/live/wrapped/streamer_live.ex:149
 #, elixir-autogen, elixir-format
 msgid "artist"
 msgid_plural "artists"
@@ -3857,12 +3857,12 @@ msgstr "Fermer les votes"
 msgid "Copy URL"
 msgstr "Copier l'URL"
 
-#: lib/premiere_ecoute_web/live/home_live.ex:242
+#: lib/premiere_ecoute_web/live/home_live.ex:243
 #, elixir-autogen, elixir-format
 msgid "Failed to start radio"
 msgstr "Impossible de démarrer la radio"
 
-#: lib/premiere_ecoute_web/live/home_live.ex:250
+#: lib/premiere_ecoute_web/live/home_live.ex:251
 #, elixir-autogen, elixir-format
 msgid "Failed to stop radio"
 msgstr "Impossible d'arrêter la radio"
@@ -5408,7 +5408,7 @@ msgstr "Ajoutez des albums, pistes ou artistes depuis les pages discographie ou 
 msgid "Add to wantlist"
 msgstr "Ajouter à la liste"
 
-#: lib/premiere_ecoute_web/live/home_live.ex:261
+#: lib/premiere_ecoute_web/live/home_live.ex:262
 #, elixir-autogen, elixir-format
 msgid "Added to wantlist"
 msgstr "Ajouté à la liste"
@@ -5416,7 +5416,7 @@ msgstr "Ajouté à la liste"
 #: lib/premiere_ecoute_web/live/discography/album_live.ex:234
 #: lib/premiere_ecoute_web/live/discography/artist_live.ex:57
 #: lib/premiere_ecoute_web/live/discography/single_live.ex:52
-#: lib/premiere_ecoute_web/live/home_live.ex:264
+#: lib/premiere_ecoute_web/live/home_live.ex:265
 #, elixir-autogen, elixir-format
 msgid "Could not add to wantlist"
 msgstr "Impossible d'ajouter à la liste"
@@ -6187,9 +6187,9 @@ msgstr "Recevoir les mises à jour de la playlist sur %{email}"
 msgid "Send"
 msgstr "Envoyer"
 
-#: lib/premiere_ecoute_web/live/home_live.ex:174
-#: lib/premiere_ecoute_web/live/home_live.ex:197
-#: lib/premiere_ecoute_web/live/home_live.ex:234
+#: lib/premiere_ecoute_web/live/home_live.ex:175
+#: lib/premiere_ecoute_web/live/home_live.ex:198
+#: lib/premiere_ecoute_web/live/home_live.ex:235
 #, elixir-autogen, elixir-format
 msgid "Something went wrong. Please try again."
 msgstr "Une erreur est survenue. Veuillez réessayer."
@@ -6875,7 +6875,7 @@ msgstr[1] "%{n} manquées"
 msgid "Next sessions"
 msgstr "Prochaines sessions"
 
-#: lib/premiere_ecoute_web/live/home/components.ex:164
+#: lib/premiere_ecoute_web/live/home/components.ex:206
 #, elixir-autogen, elixir-format
 msgid "You didn't vote in this session"
 msgstr "Vous n'avez pas voté pendant cette session"
@@ -7392,7 +7392,7 @@ msgstr "Le Wrapped %{year} de %{name}"
 #: lib/premiere_ecoute_web/live/wrapped/pixel_stories.ex:117
 #: lib/premiere_ecoute_web/live/wrapped/pixel_stories.ex:151
 #: lib/premiere_ecoute_web/live/wrapped/stories.ex:135
-#: lib/premiere_ecoute_web/live/wrapped/streamer_live.ex:367
+#: lib/premiere_ecoute_web/live/wrapped/streamer_live.ex:364
 #, elixir-autogen, elixir-format
 msgid "Every cover, in order"
 msgstr "Toutes les pochettes, dans l'ordre"
@@ -7432,7 +7432,7 @@ msgstr "Voir le tien"
 
 #: lib/premiere_ecoute_web/live/wrapped/pixel_stories.ex:65
 #: lib/premiere_ecoute_web/live/wrapped/stories.ex:72
-#: lib/premiere_ecoute_web/live/wrapped/streamer_live.ex:85
+#: lib/premiere_ecoute_web/live/wrapped/streamer_live.ex:82
 #, elixir-autogen, elixir-format
 msgid "Start"
 msgstr "Commencer"
@@ -7440,7 +7440,7 @@ msgstr "Commencer"
 #: lib/premiere_ecoute_web/live/wrapped/pixel_stories.ex:131
 #: lib/premiere_ecoute_web/live/wrapped/pixel_stories.ex:205
 #: lib/premiere_ecoute_web/live/wrapped/stories.ex:374
-#: lib/premiere_ecoute_web/live/wrapped/streamer_live.ex:368
+#: lib/premiere_ecoute_web/live/wrapped/streamer_live.ex:365
 #, elixir-autogen, elixir-format
 msgid "The chat"
 msgstr "Le chat"
@@ -7482,7 +7482,7 @@ msgstr "Ton Wrapped est construit à partir de tes votes dans le chat Twitch. Li
 #: lib/premiere_ecoute_web/live/wrapped/pixel_stories.ex:146
 #: lib/premiere_ecoute_web/live/wrapped/stories.ex:114
 #: lib/premiere_ecoute_web/live/wrapped/stories.ex:275
-#: lib/premiere_ecoute_web/live/wrapped/streamer_live.ex:267
+#: lib/premiere_ecoute_web/live/wrapped/streamer_live.ex:264
 #, elixir-autogen, elixir-format
 msgid "album"
 msgid_plural "albums"
@@ -7744,12 +7744,12 @@ msgid "Wrapped"
 msgstr "Wrapped"
 
 #: lib/premiere_ecoute_web/components/navigation/header.ex:89
-#: lib/premiere_ecoute_web/live/home/components.ex:44
+#: lib/premiere_ecoute_web/live/home/components.ex:36
 #, elixir-autogen, elixir-format
 msgid "Wrapped %{year}"
 msgstr "Wrapped %{year}"
 
-#: lib/premiere_ecoute_web/live/home/components.ex:45
+#: lib/premiere_ecoute_web/live/home/components.ex:37
 #, elixir-autogen, elixir-format
 msgid "Your year in music is ready"
 msgstr "Ton année en musique est prête"
@@ -8258,67 +8258,67 @@ msgstr "du temps"
 msgid "you were there %{share}% of the time"
 msgstr "tu étais là %{share} % du temps"
 
-#: lib/premiere_ecoute_web/live/wrapped/streamer_live.ex:31
+#: lib/premiere_ecoute_web/live/wrapped/streamer_live.ex:30
 #, elixir-autogen, elixir-format
 msgid "%{name}'s Premières Écoutes %{year}"
 msgstr "Les Premières Écoutes %{year} de %{name}"
 
-#: lib/premiere_ecoute_web/live/wrapped/streamer_live.ex:359
-#: lib/premiere_ecoute_web/live/wrapped/streamer_live.ex:397
+#: lib/premiere_ecoute_web/live/wrapped/streamer_live.ex:356
+#: lib/premiere_ecoute_web/live/wrapped/streamer_live.ex:394
 #, elixir-autogen, elixir-format
 msgid "A year of Premières Écoutes"
 msgstr "Une année de Premières Écoutes"
 
-#: lib/premiere_ecoute_web/live/wrapped/streamer_live.ex:360
+#: lib/premiere_ecoute_web/live/wrapped/streamer_live.ex:357
 #, elixir-autogen, elixir-format
 msgid "Chat's favourite"
 msgstr "Le préféré du chat"
 
-#: lib/premiere_ecoute_web/live/wrapped/streamer_live.ex:268
+#: lib/premiere_ecoute_web/live/wrapped/streamer_live.ex:265
 #, elixir-autogen, elixir-format
 msgid "hour live"
 msgid_plural "hours live"
 msgstr[0] "heure en live"
 msgstr[1] "heures en live"
 
-#: lib/premiere_ecoute_web/live/wrapped/streamer_live.ex:269
+#: lib/premiere_ecoute_web/live/wrapped/streamer_live.ex:266
 #, elixir-autogen, elixir-format
 msgid "vote"
 msgid_plural "votes"
 msgstr[0] "vote"
 msgstr[1] "votes"
 
-#: lib/premiere_ecoute_web/live/wrapped/streamer_live.ex:270
+#: lib/premiere_ecoute_web/live/wrapped/streamer_live.ex:267
 #, elixir-autogen, elixir-format
 msgid "voter"
 msgid_plural "voters"
 msgstr[0] "votant"
 msgstr[1] "votants"
 
-#: lib/premiere_ecoute_web/live/wrapped/streamer_live.ex:362
+#: lib/premiere_ecoute_web/live/wrapped/streamer_live.ex:359
 #, elixir-autogen, elixir-format
 msgid "Album of the year"
 msgstr "Album de l'année"
 
-#: lib/premiere_ecoute_web/live/wrapped/streamer_live.ex:365
+#: lib/premiere_ecoute_web/live/wrapped/streamer_live.ex:362
 #, elixir-autogen, elixir-format
 msgid "Single of the year"
 msgstr "Single de l'année"
 
-#: lib/premiere_ecoute_web/live/wrapped/streamer_live.ex:363
-#: lib/premiere_ecoute_web/live/wrapped/streamer_live.ex:399
+#: lib/premiere_ecoute_web/live/wrapped/streamer_live.ex:360
+#: lib/premiere_ecoute_web/live/wrapped/streamer_live.ex:396
 #, elixir-autogen, elixir-format
 msgid "The 10 best albums"
 msgstr "Les 10 meilleurs albums"
 
-#: lib/premiere_ecoute_web/live/wrapped/streamer_live.ex:366
-#: lib/premiere_ecoute_web/live/wrapped/streamer_live.ex:402
+#: lib/premiere_ecoute_web/live/wrapped/streamer_live.ex:363
+#: lib/premiere_ecoute_web/live/wrapped/streamer_live.ex:399
 #, elixir-autogen, elixir-format
 msgid "The 10 best singles"
 msgstr "Les 10 meilleurs singles"
 
-#: lib/premiere_ecoute_web/live/wrapped/streamer_live.ex:361
-#: lib/premiere_ecoute_web/live/wrapped/streamer_live.ex:398
+#: lib/premiere_ecoute_web/live/wrapped/streamer_live.ex:358
+#: lib/premiere_ecoute_web/live/wrapped/streamer_live.ex:395
 #, elixir-autogen, elixir-format
 msgid "The most attended sessions"
 msgstr "Les sessions les plus suivies"
@@ -8349,8 +8349,8 @@ msgstr "Tes meilleurs titres d'albums"
 msgid "no vote"
 msgstr "pas de vote"
 
-#: lib/premiere_ecoute_web/live/wrapped/streamer_live.ex:364
-#: lib/premiere_ecoute_web/live/wrapped/streamer_live.ex:400
+#: lib/premiere_ecoute_web/live/wrapped/streamer_live.ex:361
+#: lib/premiere_ecoute_web/live/wrapped/streamer_live.ex:397
 #, elixir-autogen, elixir-format
 msgid "The best runs"
 msgstr "Les meilleurs enchaînements"
@@ -8369,8 +8369,8 @@ msgctxt "wrapped"
 msgid "Replay"
 msgstr "Revoir"
 
-#: lib/premiere_ecoute_web/live/wrapped/streamer_live.ex:254
-#: lib/premiere_ecoute_web/live/wrapped/streamer_live.ex:285
+#: lib/premiere_ecoute_web/live/wrapped/streamer_live.ex:251
+#: lib/premiere_ecoute_web/live/wrapped/streamer_live.ex:282
 #, elixir-autogen, elixir-format
 msgid "%{count} album"
 msgid_plural "%{count} albums"
@@ -8392,99 +8392,99 @@ msgstr "Arrêter"
 msgid "Previous track"
 msgstr "Titre précédent"
 
-#: lib/premiere_ecoute_web/live/wrapped/streamer_live.ex:239
+#: lib/premiere_ecoute_web/live/wrapped/streamer_live.ex:236
 #, elixir-autogen, elixir-format
 msgid "See you in %{year}"
 msgstr "Rendez-vous en %{year}"
 
-#: lib/premiere_ecoute_web/live/wrapped/streamer_live.ex:369
+#: lib/premiere_ecoute_web/live/wrapped/streamer_live.ex:366
 #, elixir-autogen, elixir-format
 msgid "Most agreed"
 msgstr "Le plus d'accord"
 
-#: lib/premiere_ecoute_web/live/wrapped/streamer_live.ex:211
+#: lib/premiere_ecoute_web/live/wrapped/streamer_live.ex:208
 #, elixir-autogen, elixir-format
 msgid "The chat against %{name}"
 msgstr "Le chat contre %{name}"
 
-#: lib/premiere_ecoute_web/live/wrapped/streamer_live.ex:371
-#: lib/premiere_ecoute_web/live/wrapped/streamer_live.ex:401
+#: lib/premiere_ecoute_web/live/wrapped/streamer_live.ex:368
+#: lib/premiere_ecoute_web/live/wrapped/streamer_live.ex:398
 #, elixir-autogen, elixir-format
 msgid "Track of the year"
 msgstr "Le titre de l'année"
 
-#: lib/premiere_ecoute_web/live/wrapped/streamer_live.ex:372
+#: lib/premiere_ecoute_web/live/wrapped/streamer_live.ex:369
 #, elixir-autogen, elixir-format
 msgid "Your own Wrapped"
 msgstr "Ton propre Wrapped"
 
-#: lib/premiere_ecoute_web/live/wrapped/streamer_live.ex:240
+#: lib/premiere_ecoute_web/live/wrapped/streamer_live.ex:237
 #, elixir-autogen, elixir-format
 msgid "And one last thing..."
 msgstr "Et une dernière chose..."
 
-#: lib/premiere_ecoute_web/live/wrapped/streamer_live.ex:370
+#: lib/premiere_ecoute_web/live/wrapped/streamer_live.ex:367
 #, elixir-autogen, elixir-format
 msgid "Least agreed"
 msgstr "Le moins d'accord"
 
-#: lib/premiere_ecoute_web/live/wrapped/streamer_live.ex:255
+#: lib/premiere_ecoute_web/live/wrapped/streamer_live.ex:252
 #, elixir-autogen, elixir-format
 msgid "%{count} artist"
 msgid_plural "%{count} artists"
 msgstr[0] "%{count} artiste"
 msgstr[1] "%{count} artistes"
 
-#: lib/premiere_ecoute_web/live/wrapped/streamer_live.ex:253
+#: lib/premiere_ecoute_web/live/wrapped/streamer_live.ex:250
 #, elixir-autogen, elixir-format
 msgid "%{count} playlist"
 msgid_plural "%{count} playlists"
 msgstr[0] "%{count} playlist"
 msgstr[1] "%{count} playlists"
 
-#: lib/premiere_ecoute_web/live/wrapped/streamer_live.ex:252
+#: lib/premiere_ecoute_web/live/wrapped/streamer_live.ex:249
 #, elixir-autogen, elixir-format
 msgid "%{count} premiere ecoute"
 msgid_plural "%{count} premiere ecoutes"
 msgstr[0] "%{count} première écoute"
 msgstr[1] "%{count} premières écoutes"
 
-#: lib/premiere_ecoute_web/live/wrapped/streamer_live.ex:250
+#: lib/premiere_ecoute_web/live/wrapped/streamer_live.ex:247
 #, elixir-autogen, elixir-format
 msgid "%{year} was a blast"
 msgstr "%{year} était dingue"
 
-#: lib/premiere_ecoute_web/live/wrapped/streamer_live.ex:256
+#: lib/premiere_ecoute_web/live/wrapped/streamer_live.ex:253
 #, elixir-autogen, elixir-format
 msgid "But numbers are *numbers*"
 msgstr "Mais ce ne sont *que des chiffres*"
 
-#: lib/premiere_ecoute_web/live/wrapped/streamer_live.ex:258
+#: lib/premiere_ecoute_web/live/wrapped/streamer_live.ex:255
 #, elixir-autogen, elixir-format
 msgid "Buy their albums"
 msgstr "Achète leurs albums"
 
-#: lib/premiere_ecoute_web/live/wrapped/streamer_live.ex:259
+#: lib/premiere_ecoute_web/live/wrapped/streamer_live.ex:256
 #, elixir-autogen, elixir-format
 msgid "Go to concerts"
 msgstr "Va les voir en concert"
 
-#: lib/premiere_ecoute_web/live/wrapped/streamer_live.ex:251
+#: lib/premiere_ecoute_web/live/wrapped/streamer_live.ex:248
 #, elixir-autogen, elixir-format
 msgid "Hours of live listening to music"
 msgstr "Des heures de musique en live"
 
-#: lib/premiere_ecoute_web/live/wrapped/streamer_live.ex:257
+#: lib/premiere_ecoute_web/live/wrapped/streamer_live.ex:254
 #, elixir-autogen, elixir-format
 msgid "Support the artists"
 msgstr "Soutiens les artistes"
 
-#: lib/premiere_ecoute_web/live/wrapped/streamer_live.ex:90
+#: lib/premiere_ecoute_web/live/wrapped/streamer_live.ex:87
 #, elixir-autogen, elixir-format
 msgid "Sharp covers"
 msgstr "Pochettes nettes"
 
-#: lib/premiere_ecoute_web/live/wrapped/streamer_live.ex:238
+#: lib/premiere_ecoute_web/live/wrapped/streamer_live.ex:235
 #, elixir-autogen, elixir-format
 msgid "Thank you for %{year}"
 msgstr "Merci pour %{year}"
@@ -8610,82 +8610,82 @@ msgstr "Pages légales"
 msgid "How we use your data:"
 msgstr "Comment nous utilisons vos données :"
 
-#: lib/premiere_ecoute_web/live/wrapped/streamer_live.ex:373
+#: lib/premiere_ecoute_web/live/wrapped/streamer_live.ex:370
 #, elixir-autogen, elixir-format
 msgid "Friday is"
 msgstr "Le vendredi c'est"
 
-#: lib/premiere_ecoute_web/live/wrapped/streamer_live.ex:378
+#: lib/premiere_ecoute_web/live/wrapped/streamer_live.ex:375
 #, elixir-autogen, elixir-format
 msgid "Fridays"
 msgstr "vendredis"
 
-#: lib/premiere_ecoute_web/live/wrapped/streamer_live.ex:377
-#: lib/premiere_ecoute_web/live/wrapped/streamer_live.ex:421
+#: lib/premiere_ecoute_web/live/wrapped/streamer_live.ex:374
+#: lib/premiere_ecoute_web/live/wrapped/streamer_live.ex:418
 #, elixir-autogen, elixir-format
 msgid "From the shortest to the longest"
 msgstr "Du plus court au plus long"
 
-#: lib/premiere_ecoute_web/live/wrapped/streamer_live.ex:376
-#: lib/premiere_ecoute_web/live/wrapped/streamer_live.ex:420
+#: lib/premiere_ecoute_web/live/wrapped/streamer_live.ex:373
+#: lib/premiere_ecoute_web/live/wrapped/streamer_live.ex:417
 #, elixir-autogen, elixir-format
 msgid "Less known, often picked"
 msgstr "Moins connus, souvent choisis"
 
-#: lib/premiere_ecoute_web/live/wrapped/streamer_live.ex:390
+#: lib/premiere_ecoute_web/live/wrapped/streamer_live.ex:387
 #, elixir-autogen, elixir-format
 msgid "Spotify followers"
 msgstr "abonnés Spotify"
 
-#: lib/premiere_ecoute_web/live/wrapped/streamer_live.ex:375
-#: lib/premiere_ecoute_web/live/wrapped/streamer_live.ex:419
+#: lib/premiere_ecoute_web/live/wrapped/streamer_live.ex:372
+#: lib/premiere_ecoute_web/live/wrapped/streamer_live.ex:416
 #, elixir-autogen, elixir-format
 msgid "The regulars"
 msgstr "Les habitués"
 
-#: lib/premiere_ecoute_web/live/wrapped/streamer_live.ex:374
+#: lib/premiere_ecoute_web/live/wrapped/streamer_live.ex:371
 #, elixir-autogen, elixir-format
 msgid "The year, Friday by Friday"
 msgstr "L'année, vendredi par vendredi"
 
-#: lib/premiere_ecoute_web/live/wrapped/streamer_live.ex:153
+#: lib/premiere_ecoute_web/live/wrapped/streamer_live.ex:150
 #, elixir-autogen, elixir-format
 msgid "hour of music"
 msgid_plural "hours of music"
 msgstr[0] "heure de musique"
 msgstr[1] "heures de musique"
 
-#: lib/premiere_ecoute_web/live/wrapped/streamer_live.ex:384
+#: lib/premiere_ecoute_web/live/wrapped/streamer_live.ex:381
 #, elixir-autogen, elixir-format
 msgid "Collabs"
 msgstr "Collabs"
 
-#: lib/premiere_ecoute_web/live/wrapped/streamer_live.ex:382
+#: lib/premiere_ecoute_web/live/wrapped/streamer_live.ex:379
 #, elixir-autogen, elixir-format
 msgid "Smaller artists"
 msgstr "Petits artistes"
 
-#: lib/premiere_ecoute_web/live/wrapped/streamer_live.ex:386
+#: lib/premiere_ecoute_web/live/wrapped/streamer_live.ex:383
 #, elixir-autogen, elixir-format
 msgid "France"
 msgstr "France"
 
-#: lib/premiere_ecoute_web/live/wrapped/streamer_live.ex:388
+#: lib/premiere_ecoute_web/live/wrapped/streamer_live.ex:385
 #, elixir-autogen, elixir-format
 msgid "Korea"
 msgstr "Corée"
 
-#: lib/premiere_ecoute_web/live/wrapped/streamer_live.ex:387
+#: lib/premiere_ecoute_web/live/wrapped/streamer_live.ex:384
 #, elixir-autogen, elixir-format
 msgid "UK"
 msgstr "UK"
 
-#: lib/premiere_ecoute_web/live/wrapped/streamer_live.ex:385
+#: lib/premiere_ecoute_web/live/wrapped/streamer_live.ex:382
 #, elixir-autogen, elixir-format
 msgid "USA"
 msgstr "USA"
 
-#: lib/premiere_ecoute_web/live/wrapped/streamer_live.ex:383
+#: lib/premiere_ecoute_web/live/wrapped/streamer_live.ex:380
 #, elixir-autogen, elixir-format
 msgid "Regulars"
 msgstr "Habitués"
@@ -8694,3 +8694,13 @@ msgstr "Habitués"
 #, elixir-autogen, elixir-format
 msgid "Ready before login"
 msgstr "Prêts avant connexion"
+
+#: lib/premiere_ecoute_web/live/home/components.ex:45
+#, elixir-autogen, elixir-format
+msgid "Premières Écoutes %{year}"
+msgstr "Premières Écoutes %{year}"
+
+#: lib/premiere_ecoute_web/live/home/components.ex:46
+#, elixir-autogen, elixir-format
+msgid "Your year as a streamer is ready"
+msgstr "Ton année de streamer est prête"

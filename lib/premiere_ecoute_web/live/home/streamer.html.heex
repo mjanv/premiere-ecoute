@@ -7,7 +7,7 @@
             {gettext("Hello, %{name}", name: @current_user.username)}
           </h2>
 
-          <.wrapped_banner recap={@wrapped_recap} />
+          <.wrapped_banner recap={@wrapped_recap} streamer={@current_user} streamer_year={@wrapped_streamer_year} />
 
           <%!-- Recently listened --%>
           <section class="mb-12">

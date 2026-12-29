@@ -90,6 +90,7 @@ defmodule PremiereEcouteWeb.HomeLive do
     socket
     |> assign(:current_user, User.preload(user))
     |> assign(:wrapped_recap, wrapped_recap(socket, user))
+    |> assign(:wrapped_streamer_year, Wrapped.promoted_streamer_year(user))
     |> assign(
       current_session: Sessions.current_session(user),
       listening_sessions: Sessions.stopped_sessions(user),

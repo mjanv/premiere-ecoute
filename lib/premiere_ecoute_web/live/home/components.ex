@@ -16,33 +16,75 @@ defmodule PremiereEcouteWeb.Home.Components do
   alias PremiereEcoute.Sessions.ListeningSession
 
   @doc """
-  Highlights the Wrapped of the current user once it is ready. Renders nothing without a recap.
+  Highlights the Wrapped of the current user once it is ready, and next to it, for a streamer, the year of their Premières Écoutes. Renders nothing without any of them.
   """
   attr(:recap, :any, default: nil, doc: "the available `Wrapped.Recap`, if any")
+  attr(:streamer, :any, default: nil, doc: "the streamer whose year is linked")
+  attr(:streamer_year, :integer, default: nil, doc: "the year of the streamer to link, if any")
 
   @spec wrapped_banner(map()) :: Phoenix.LiveView.Rendered.t()
   def wrapped_banner(assigns) do
+    assigns = assign(assigns, :both, assigns.recap != nil and assigns.streamer_year != nil)
+
+    ~H"""
+    <div :if={@recap || @streamer_year} class={["mb-8 grid gap-4", @both && "lg:grid-cols-2"]}>
+      <.wrapped_link
+        :if={@recap}
+        id="wrapped-banner"
+        navigate={~p"/wrapped/#{@recap.year}"}
+        icon="hero-sparkles"
+        title={gettext("Wrapped %{year}", year: @recap.year)}
+        subtitle={gettext("Your year in music is ready")}
+        half={@both}
+      />
+      <.wrapped_link
+        :if={@streamer_year}
+        id="wrapped-streamer-banner"
+        navigate={~p"/wrapped/#{@streamer_year}/streamers/#{@streamer.username}"}
+        icon="hero-microphone"
+        title={gettext("Premières Écoutes %{year}", year: @streamer_year)}
+        subtitle={gettext("Your year as a streamer is ready")}
+        half={@both}
+      />
+    </div>
+    """
+  end
+
+  attr(:id, :string, required: true)
+  attr(:navigate, :string, required: true)
+  attr(:icon, :string, required: true)
+  attr(:title, :string, required: true)
+  attr(:subtitle, :string, required: true)
+  attr(:half, :boolean, required: true, doc: "shares the row: the subtitle goes below the title")
+
+  defp wrapped_link(assigns) do
     ~H"""
     <.link
-      :if={@recap}
-      id="wrapped-banner"
-      navigate={~p"/wrapped/#{@recap.year}"}
-      class="group relative isolate mb-8 flex min-h-36 items-center justify-between gap-4 overflow-hidden rounded-xl px-8 py-10 text-white shadow-lg shadow-purple-900/20 ring-1 ring-white/20"
+      id={@id}
+      navigate={@navigate}
+      class={[
+        "group relative isolate flex min-h-36 items-center justify-between gap-4 overflow-hidden rounded-xl py-10 text-white shadow-lg shadow-purple-900/20 ring-1 ring-white/20",
+        if(@half, do: "px-5 sm:px-8", else: "px-8")
+      ]}
       style="background: linear-gradient(to right, #4a22b0, #93184f);"
     >
       <%!-- Veils of light folding over plum, behind the text (LightVeils hook) --%>
       <canvas
-        id="wrapped-banner-veils"
+        id={"#{@id}-veils"}
         phx-hook="LightVeils"
         phx-update="ignore"
         aria-hidden="true"
         class="absolute inset-0 -z-10 h-full w-full"
       ></canvas>
       <div class="flex items-center gap-4 min-w-0 [text-shadow:0_1px_12px_rgb(30_8_50/0.6)]">
-        <PremiereEcouteWeb.CoreComponents.icon name="hero-sparkles" class="w-9 h-9 flex-shrink-0" />
-        <p class="truncate text-2xl sm:text-4xl">
-          <span class="font-extrabold">{gettext("Wrapped %{year}", year: @recap.year)}</span>
-          <span class="text-white/85">· {gettext("Your year in music is ready")}</span>
+        <PremiereEcouteWeb.CoreComponents.icon name={@icon} class="w-9 h-9 flex-shrink-0" />
+        <p :if={!@half} class="truncate text-2xl sm:text-4xl">
+          <span class="font-extrabold">{@title}</span>
+          <span class="text-white/85">· {@subtitle}</span>
+        </p>
+        <p :if={@half} class="min-w-0">
+          <span class="block text-xl sm:text-3xl font-extrabold">{@title}</span>
+          <span class="block text-sm sm:text-lg text-white/85">{@subtitle}</span>
         </p>
       </div>
       <PremiereEcouteWeb.CoreComponents.icon

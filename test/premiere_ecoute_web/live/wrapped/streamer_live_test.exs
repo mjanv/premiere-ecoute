@@ -8,6 +8,7 @@ defmodule PremiereEcouteWeb.Wrapped.StreamerLiveTest do
   alias PremiereEcoute.Apis.Streaming.TwitchApi.Mock, as: TwitchApi
   alias PremiereEcoute.Events.Store
   alias PremiereEcoute.Events.WrappedCardSeen
+  alias PremiereEcoute.Wrapped.Recap
   alias PremiereEcouteCore.FeatureFlag
 
   @year Date.utc_today().year
@@ -78,6 +79,20 @@ defmodule PremiereEcouteWeb.Wrapped.StreamerLiveTest do
     admin = user_fixture(%{role: :admin})
 
     assert {:ok, _view, _html} = conn |> log_in_user(admin) |> live(year_path(streamer))
+  end
+
+  test "is linked from the home page of a streamer who can open it, while it is promoted", %{conn: conn, streamer: streamer} do
+    conn = log_in_user(conn, streamer)
+    link = ~s|a#wrapped-streamer-banner[href="#{year_path(streamer)}"]|
+
+    {:ok, home, _html} = live(conn, ~p"/home")
+    refute has_element?(home, link)
+
+    FeatureFlag.enable(:streamer_wrapped, for_actor: streamer)
+
+    {:ok, home, _html} = live(conn, ~p"/home")
+    # From December 14th only: the sessions are of the current year
+    assert has_element?(home, link) == (Recap.campaign_year() == @year)
   end
 
   test "sends anyone else away", %{conn: conn, streamer: streamer} do

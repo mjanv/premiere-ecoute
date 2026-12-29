@@ -15,7 +15,6 @@ defmodule PremiereEcouteWeb.Wrapped.StreamerLive do
   alias PremiereEcoute.Accounts
   alias PremiereEcoute.Accounts.User
   alias PremiereEcoute.Wrapped
-  alias PremiereEcouteCore.FeatureFlag
 
   @impl true
   def mount(%{"year" => year, "username" => username}, _session, socket) do
@@ -43,9 +42,7 @@ defmodule PremiereEcouteWeb.Wrapped.StreamerLive do
     end
   end
 
-  # While it is tested: admins, and the testers of the `:streamer_wrapped` flag. Not the streamer as such.
-  defp allowed?(%{user: %User{role: :admin}}), do: true
-  defp allowed?(%{user: %User{} = user}), do: FeatureFlag.enabled?(:streamer_wrapped, for: user)
+  defp allowed?(%{user: %User{} = user}), do: Wrapped.streamer_year_visible?(user)
   defp allowed?(_scope), do: false
 
   # The waiting card comes before the first of the year: it is not part of the play
