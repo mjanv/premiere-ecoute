@@ -16,6 +16,9 @@ defmodule PremiereEcouteWeb.Wrapped.StreamerLive do
   alias PremiereEcoute.Accounts.User
   alias PremiereEcoute.Wrapped
 
+  # Played from the waiting card to check the sound before the year starts: a classic, which gives nothing away
+  @sound_check %{artist: "Daft Punk", number: nil, name: "One More Time", deezer: "3135553"}
+
   @impl true
   def mount(%{"year" => year, "username" => username}, _session, socket) do
     with {year, ""} <- Integer.parse(year),
@@ -33,7 +36,7 @@ defmodule PremiereEcouteWeb.Wrapped.StreamerLive do
          streamer_id: streamer.id,
          data: data,
          friday: friday,
-         playable: Map.merge(playable(data), friday_playable(friday)),
+         playable: data |> playable() |> Map.merge(friday_playable(friday)) |> Map.put("sound-check", [@sound_check]),
          cards: cards(data, friday, Wrapped.avatar(streamer)),
          labels: labels()
        )}
@@ -79,7 +82,10 @@ defmodule PremiereEcouteWeb.Wrapped.StreamerLive do
         <button type="button" class="wrapped-streamer-tap" data-step="1" aria-label={gettext("Next")}></button>
       </div>
 
-      <button type="button" class="wrapped-streamer-start" data-start hidden>{gettext("Start")}</button>
+      <div class="wrapped-streamer-waiting" data-waiting hidden>
+        <button type="button" data-start>{gettext("Start")}</button>
+        <button type="button" data-listen="sound-check">{gettext("Test the sound")}</button>
+      </div>
 
       <.preview_player />
 

@@ -140,6 +140,8 @@ export const WrappedStreamer = {
       sharp.setAttribute("aria-pressed", String(this.context.covers.sharp));
     });
     el.querySelector("[data-start]").addEventListener("click", () => this.go(1));
+    const check = el.querySelector("[data-listen]");
+    check.addEventListener("click", () => this.player.listen(check.dataset.listen));
     // The song is several megabytes: it is in the cache of the browser by the time its card comes
     const { song } = this.cards[this.cards.length - 1];
     if (song) fetch(song).then((response) => response.arrayBuffer()).catch(() => {});
@@ -233,9 +235,9 @@ export const WrappedStreamer = {
     if (index > 0 && !this.partial) seen(this, index);
     // Music shared with the card coming up plays on; anything else stops
     if (this.cards[index].autoplay !== this.player.playing) this.player.stop();
-    // While waiting, the start button is the only control on the page
+    // While waiting, the buttons to start and to test the sound are the only controls on the page
     const waiting = this.cards[index].type === "waiting";
-    this.el.querySelector("[data-start]").hidden = !waiting;
+    this.el.querySelector("[data-waiting]").hidden = !waiting;
     this.el.querySelectorAll(".wrapped-streamer-tap, .wrapped-streamer-controls").forEach((control) => (control.hidden = waiting));
 
     // The waiting card is number 0, before the cards of the year

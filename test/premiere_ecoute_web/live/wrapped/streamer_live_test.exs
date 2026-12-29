@@ -68,6 +68,20 @@ defmodule PremiereEcouteWeb.Wrapped.StreamerLiveTest do
     assert first.streamer_id == streamer.id
   end
 
+  test "plays a classic from the waiting card, to test the sound", %{conn: conn, streamer: streamer, tester: tester} do
+    # As the real one, which only takes the ID as a string
+    stub(DeezerApi, :get_track_preview, fn id when is_binary(id) -> {:ok, "https://preview/#{id}"} end)
+
+    {:ok, view, _html} = conn |> log_in_user(tester) |> live(year_path(streamer))
+
+    [key] =
+      view |> element("[data-waiting] [data-listen]") |> render() |> Floki.parse_fragment!() |> Floki.attribute("data-listen")
+
+    render_hook(view, "listen", %{"key" => key})
+
+    assert_reply view, %{tracks: [%{name: "One More Time", artist: "Daft Punk", url: "https://preview/3135553"}]}
+  end
+
   test "does not tell how many viewers came to a session", %{conn: conn, streamer: streamer, tester: tester} do
     {:ok, view, _html} = conn |> log_in_user(tester) |> live(year_path(streamer))
 

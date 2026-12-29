@@ -88,12 +88,19 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* The one button of the waiting card, under the year */
-.wrapped-streamer-start {
+/* The buttons of the waiting card, under the year: start, and test the sound */
+.wrapped-streamer-waiting {
   position: absolute;
   top: 70%;
-  left: 50%;
-  transform: translateX(-50%);
+  left: 0;
+  right: 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 16px;
+}
+
+.wrapped-streamer-waiting button {
   height: 44px;
   min-width: 160px;
   padding: 0 24px;
@@ -105,12 +112,12 @@
   cursor: pointer;
 }
 
-.wrapped-streamer-start:hover {
+.wrapped-streamer-waiting button:hover {
   background: #fff;
   color: #050506;
 }
 
-.wrapped-streamer-start[hidden],
+.wrapped-streamer-waiting[hidden],
 .wrapped-streamer-controls[hidden] {
   display: none;
 }
