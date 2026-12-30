@@ -38,6 +38,17 @@ defmodule PremiereEcouteWeb.Accounts.AuthController do
     end
   end
 
+  # Linking Twitch from a page of the app: viewers are asked for the permissions of a viewer, the other roles for those of a streamer
+  def request(conn, %{"provider" => "twitch"} = params) do
+    role =
+      case conn.assigns[:current_scope] do
+        %{user: %User{role: role}} when role != :viewer -> "streamer"
+        _ -> "viewer"
+      end
+
+    request(conn, Map.put(params, "role", role))
+  end
+
   def request(conn, %{"provider" => "spotify"}) do
     client_id = Application.get_env(:premiere_ecoute, :spotify_client_id)
     redirect_uri = Application.get_env(:premiere_ecoute, :spotify_redirect_uri)
