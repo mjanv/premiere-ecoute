@@ -32,7 +32,7 @@ defmodule PremiereEcouteWeb.Router do
     plug :fetch_session
   end
 
-  # Podcast feed/audio must not negotiate content (podcast apps send arbitrary Accept
+  # Podcast feed/audio and session feeds must not negotiate content (clients send arbitrary Accept
   # headers) — no `plug :accepts`, responses set their own content type / redirect.
   pipeline :podcast_public do
     plug Plugs.PodcastRateLimit
@@ -278,6 +278,14 @@ defmodule PremiereEcouteWeb.Router do
       live "/:username/:show_slug", ShowLive, :show
       live "/:username/:show_slug/episodes/:guid", EpisodeLive, :show
     end
+  end
+
+  # Before /sessions/:username/:share_token, so feed.xml does not match it.
+  scope "/sessions", PremiereEcouteWeb.Sessions do
+    pipe_through [:podcast_public]
+
+    get "/feed.xml", FeedController, :index
+    get "/:username/feed.xml", FeedController, :show
   end
 
   scope "/sessions", PremiereEcouteWeb.Sessions do

@@ -13,6 +13,7 @@ defmodule PremiereEcoute.Sessions do
   alias PremiereEcoute.Sessions.ListeningSession
   alias PremiereEcoute.Sessions.Retrospective
   alias PremiereEcoute.Sessions.Scores
+  alias PremiereEcoute.Sessions.Services.Feed
   alias PremiereEcoute.Sessions.Services.ReplayVideo
   alias PremiereEcoute.Sessions.Workers.ForgetReplayWorker
 
@@ -29,6 +30,8 @@ defmodule PremiereEcoute.Sessions do
   defdelegate active_sessions(user), to: ListeningSession
   defdelegate upcoming_sessions(user), to: ListeningSession
   defdelegate stopped_sessions(user, limit \\ 10), to: ListeningSession
+  defdelegate public_sessions(user, limit \\ 20), to: ListeningSession
+  defdelegate latest_public_sessions(limit \\ 20), to: ListeningSession
   defdelegate latest_albums(limit \\ 12), to: ListeningSession
   defdelegate stopped_sessions_from_followed(user, limit \\ 10), to: ListeningSession
   defdelegate upcoming_sessions_from_followed(user), to: ListeningSession
@@ -40,6 +43,14 @@ defmodule PremiereEcoute.Sessions do
   defdelegate can_view_retrospective?(session, scope), to: ListeningSession
   defdelegate schedule_upload_checks(session_id), to: ReplayVideo
   defdelegate backfill_replay(session_id), to: ReplayVideo
+
+  @doc "Renders the RSS feed XML of the public sessions of a user."
+  @spec render_feed(User.t(), map()) :: String.t()
+  def render_feed(%User{} = user, urls), do: Feed.render(user, public_sessions(user), urls)
+
+  @doc "Renders the RSS feed XML of the latest public sessions of every streamer."
+  @spec render_feed(map()) :: String.t()
+  def render_feed(urls), do: Feed.render(nil, latest_public_sessions(), urls)
 
   @doc "Cleans the sessions of `user_id` after the replay `replay_id` was deleted from their settings."
   @spec forget_replay(integer(), String.t()) :: {:ok, Oban.Job.t()} | {:error, term()}
@@ -64,12 +75,14 @@ defmodule PremiereEcoute.Sessions do
   def publish_poll(event), do: PremiereEcouteCore.publish(Scores.PollPipeline, event)
 
   # Votes
-  @doc "Retrieves all votes cast by viewer"
+  @doc "Retrieves all votes cast by viewer, none without a linked Twitch account"
   @spec viewer_votes(User.t()) :: list(Scores.Vote.t())
+  def viewer_votes(%User{twitch: nil}), do: []
   def viewer_votes(user), do: Scores.Vote.all(where: [viewer_id: user.twitch.user_id])
 
-  @doc "Counts all votes cast by a viewer"
+  @doc "Counts all votes cast by a viewer, none without a linked Twitch account"
   @spec count_viewer_votes(User.t()) :: integer()
+  def count_viewer_votes(%User{twitch: nil}), do: 0
   def count_viewer_votes(%User{twitch: twitch}), do: Scores.Vote.count_for_viewer(twitch.user_id)
 
   defdelegate create_vote(vote), to: Scores.Vote, as: :create

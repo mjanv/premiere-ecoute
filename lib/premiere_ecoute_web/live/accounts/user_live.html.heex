@@ -80,6 +80,13 @@
               >
                 <span class="hero-radio w-4 h-4 shrink-0 text-pink-400"></span> Radio
               </.link>
+              <.link
+                href={@feed_url}
+                title={gettext("RSS feed")}
+                class="flex items-center gap-2 px-3 py-2 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-slate-300 hover:text-white text-sm transition-all"
+              >
+                <.icon name="hero-rss" class="w-4 h-4 shrink-0 text-orange-400" /> RSS
+              </.link>
             <% end %>
             <%!-- Follow button --%>
             <%= if assigns[:current_scope] && assigns[:current_scope].user && assigns[:current_scope].user.id != @user.id do %>

@@ -634,6 +634,31 @@ defmodule PremiereEcoute.Sessions.ListeningSession do
   end
 
   @doc """
+  Returns the last ended sessions of a user that anyone can see, whatever they listened to, most recent first.
+
+  Protected sessions are left out: they need a logged-in user.
+  """
+  @spec public_sessions(User.t(), integer()) :: [t()]
+  def public_sessions(%User{id: user_id}, limit \\ 20) do
+    limit |> public_sessions_query() |> where([s], s.user_id == ^user_id) |> Repo.all() |> Enum.map(&put_album_artist/1)
+  end
+
+  @doc "Returns the last ended sessions of the whole platform that anyone can see, with their streamer, most recent first."
+  @spec latest_public_sessions(integer()) :: [t()]
+  def latest_public_sessions(limit \\ 20) do
+    limit |> public_sessions_query() |> preload([:user]) |> Repo.all() |> Enum.map(&put_album_artist/1)
+  end
+
+  defp public_sessions_query(limit) do
+    from(s in __MODULE__,
+      where: s.status == :stopped and s.visibility == :public and not is_nil(s.ended_at),
+      order_by: [desc: s.ended_at],
+      limit: ^limit,
+      preload: [:playlist, album: :artists, single: :artists]
+    )
+  end
+
+  @doc """
   Returns the albums listened most recently on the whole platform, private sessions left out, most recent first.
 
   They say nothing of who listened to them or how they were rated: they can be shown to anyone.

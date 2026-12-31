@@ -61,6 +61,13 @@ defmodule PremiereEcoute.Accounts.Services.AccountComplianceTest do
   end
 
   describe "download_associated_data/1" do
+    test "exports the data of a user without a Twitch account" do
+      user = User.preload(user_fixture(%{role: :viewer}))
+
+      assert {:ok, data} = Accounts.download_associated_data(Scope.for_user(user))
+      assert %{"data" => %{"activity" => %{"votes" => []}}} = Jason.decode!(data)
+    end
+
     test "download viewer data as JSON", %{viewer: viewer} do
       {:ok, data} = Accounts.download_associated_data(Scope.for_user(viewer))
 

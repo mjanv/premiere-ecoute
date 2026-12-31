@@ -53,6 +53,7 @@ defmodule PremiereEcouteWeb.Accounts.UserLive do
 
         socket
         |> assign(:user, user)
+        |> assign(:feed_url, if(user.role in [:streamer, :admin], do: ~p"/sessions/#{user.username}/feed.xml"))
         |> assign(:sessions, sessions)
         |> assign(:votes, votes)
         |> assign(:reviews, reviews)
