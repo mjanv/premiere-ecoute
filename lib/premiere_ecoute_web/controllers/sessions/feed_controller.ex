@@ -3,6 +3,7 @@ defmodule PremiereEcouteWeb.Sessions.FeedController do
   Serves the RSS feeds of public listening sessions: those of every streamer, or of a single one.
 
   Unauthenticated and without content negotiation, as feed readers send arbitrary Accept headers.
+  Sent as `application/xml`: browsers display it, while they download `application/rss+xml`.
   """
 
   use PremiereEcouteWeb, :controller
@@ -42,7 +43,7 @@ defmodule PremiereEcouteWeb.Sessions.FeedController do
 
   defp send_feed(conn, xml) do
     conn
-    |> put_resp_content_type("application/rss+xml")
+    |> put_resp_content_type("application/xml")
     |> send_resp(200, xml)
   end
 end

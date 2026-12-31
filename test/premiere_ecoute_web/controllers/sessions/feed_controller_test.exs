@@ -17,7 +17,7 @@ defmodule PremiereEcouteWeb.Sessions.FeedControllerTest do
     new = ended(user, %{album_id: album.id, ended_at: ~U[2026-12-02 20:00:00Z]})
 
     resp = conn |> put_req_header("accept", "application/rss+xml") |> get(~p"/sessions/rss_streamer/feed.xml")
-    assert resp |> get_resp_header("content-type") |> hd() =~ "application/rss+xml"
+    assert resp |> get_resp_header("content-type") |> hd() =~ "application/xml"
     body = response(resp, 200)
     {_, _} = body |> String.to_charlist() |> :xmerl_scan.string(quiet: true)
     assert body =~ "Rock &amp; &lt;Roll&gt;"
