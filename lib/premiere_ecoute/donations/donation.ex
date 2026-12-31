@@ -1,6 +1,6 @@
 defmodule PremiereEcoute.Donations.Donation do
   @moduledoc """
-  Donation schema representing payments from supporters via BuyMeACoffee.
+  Donation schema representing payments from supporters via BuyMeACoffee and Ko-fi.
 
   Stores donation information including amount, provider, status, and full webhook payload.
   Each donation is linked to a goal and can be revoked (status changed to :refunded).
@@ -16,7 +16,7 @@ defmodule PremiereEcoute.Donations.Donation do
           id: integer() | nil,
           amount: Decimal.t(),
           currency: String.t(),
-          provider: :buymeacoffee,
+          provider: :buymeacoffee | :kofi,
           status: :created | :refunded,
           external_id: String.t(),
           donor_name: String.t() | nil,
@@ -31,7 +31,7 @@ defmodule PremiereEcoute.Donations.Donation do
   schema "donations" do
     field :amount, :decimal
     field :currency, :string
-    field :provider, Ecto.Enum, values: [:buymeacoffee], default: :buymeacoffee
+    field :provider, Ecto.Enum, values: [:buymeacoffee, :kofi], default: :buymeacoffee
     field :status, Ecto.Enum, values: [:created, :refunded], default: :created
     field :external_id, :string
     field :donor_name, :string
@@ -72,7 +72,7 @@ defmodule PremiereEcoute.Donations.Donation do
     ])
     |> validate_number(:amount, greater_than: 0)
     |> validate_length(:currency, is: 3)
-    |> validate_inclusion(:provider, [:buymeacoffee])
+    |> validate_inclusion(:provider, [:buymeacoffee, :kofi])
     |> validate_inclusion(:status, [:created, :refunded])
     |> unique_constraint(:external_id)
     |> foreign_key_constraint(:goal_id)

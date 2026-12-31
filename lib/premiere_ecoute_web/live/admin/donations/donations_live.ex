@@ -1,11 +1,13 @@
 defmodule PremiereEcouteWeb.Admin.Donations.DonationsLive do
   @moduledoc """
-  Admin donations goals management LiveView.
+  Admin donations and goals management LiveView.
 
-  Provides donation goal listing with create/edit modal forms, activation/deactivation toggles, deletion functionality, and form validation for managing fundraising goals.
+  Provides donation goal listing with create/edit modal forms, activation/deactivation toggles, deletion functionality, and form validation for managing fundraising goals. Lists every donation received, including those without a goal.
   """
 
   use PremiereEcouteWeb, :live_view
+
+  import PremiereEcouteWeb.Admin.Donations.DonationsComponents
 
   alias PremiereEcoute.Donations
   alias PremiereEcoute.Donations.Goal
@@ -21,6 +23,7 @@ defmodule PremiereEcouteWeb.Admin.Donations.DonationsLive do
 
     socket
     |> assign(:goals, goals)
+    |> assign(:donations, fetch_donations())
     |> assign(:selected_goal, nil)
     |> assign(:show_goal_modal, false)
     |> assign(:modal_action, :create)
@@ -146,6 +149,21 @@ defmodule PremiereEcouteWeb.Admin.Donations.DonationsLive do
     end
   end
 
+  def handle_event("delete_donation", %{"donation_id" => donation_id}, socket) do
+    case donation_id |> Donations.get_donation() |> Donations.revoke_donation() do
+      {:ok, _} ->
+        socket
+        |> assign(:donations, fetch_donations())
+        |> put_flash(:info, gettext("Donation has been revoked successfully"))
+        |> then(fn socket -> {:noreply, socket} end)
+
+      {:error, _reason} ->
+        socket
+        |> put_flash(:error, gettext("Failed to revoke donation"))
+        |> then(fn socket -> {:noreply, socket} end)
+    end
+  end
+
   defp create_goal(socket, goal_params) do
     goal_params = Map.put(goal_params, "target_amount", Decimal.new(goal_params["target_amount"]))
 
@@ -193,6 +211,10 @@ defmodule PremiereEcouteWeb.Admin.Donations.DonationsLive do
         |> assign(:goal_form, form)
         |> then(fn socket -> {:noreply, socket} end)
     end
+  end
+
+  defp fetch_donations do
+    Donations.all_donations(order_by: [desc: :created_at])
   end
 
   defp fetch_goals do

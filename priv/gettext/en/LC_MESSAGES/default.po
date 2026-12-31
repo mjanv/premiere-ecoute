@@ -20,8 +20,8 @@ msgstr "Are you sure you want to delete this listening session? This action cann
 #: lib/premiere_ecoute_web/live/accounts/account_live.html.heex:683
 #: lib/premiere_ecoute_web/live/accounts/account_live.html.heex:714
 #: lib/premiere_ecoute_web/live/admin/admin_sessions_live.html.heex:335
-#: lib/premiere_ecoute_web/live/admin/donations/donations_live.html.heex:354
-#: lib/premiere_ecoute_web/live/admin/donations/goal_live.html.heex:418
+#: lib/premiere_ecoute_web/live/admin/donations/donations_live.html.heex:359
+#: lib/premiere_ecoute_web/live/admin/donations/goal_live.html.heex:325
 #: lib/premiere_ecoute_web/live/agenda/sale_form_live.html.heex:179
 #: lib/premiere_ecoute_web/live/billboards/new_live.html.heex:117
 #: lib/premiere_ecoute_web/live/billboards/show_live.html.heex:359
@@ -69,7 +69,7 @@ msgstr "Delete"
 msgid "Delete Session"
 msgstr "Delete Session"
 
-#: lib/premiere_ecoute_web/components/navigation/header.ex:249
+#: lib/premiere_ecoute_web/components/navigation/header.ex:250
 #: lib/premiere_ecoute_web/live/admin/admin_user_live.html.heex:41
 #, elixir-autogen, elixir-format
 msgid "Account"
@@ -124,9 +124,9 @@ msgstr "Delete session"
 #: lib/premiere_ecoute_web/live/admin/admin_billboards_live.html.heex:99
 #: lib/premiere_ecoute_web/live/admin/admin_sessions_live.html.heex:96
 #: lib/premiere_ecoute_web/live/admin/admin_users_live.html.heex:113
+#: lib/premiere_ecoute_web/live/admin/donations/donations_components.ex:51
 #: lib/premiere_ecoute_web/live/admin/donations/donations_live.html.heex:140
 #: lib/premiere_ecoute_web/live/admin/donations/goal_live.html.heex:148
-#: lib/premiere_ecoute_web/live/admin/donations/goal_live.html.heex:250
 #, elixir-autogen, elixir-format
 msgid "Actions"
 msgstr "Actions"
@@ -324,13 +324,13 @@ msgstr "Previous"
 msgid "Progress:"
 msgstr "Progress:"
 
-#: lib/premiere_ecoute_web/layouts/layouts.ex:277
-#: lib/premiere_ecoute_web/layouts/layouts.ex:289
+#: lib/premiere_ecoute_web/layouts/layouts.ex:285
+#: lib/premiere_ecoute_web/layouts/layouts.ex:297
 #, elixir-autogen, elixir-format
 msgid "Attempting to reconnect"
 msgstr "Attempting to reconnect"
 
-#: lib/premiere_ecoute_web/components/navigation/header.ex:266
+#: lib/premiere_ecoute_web/components/navigation/header.ex:267
 #, elixir-autogen, elixir-format
 msgid "Log Out"
 msgstr "Log Out"
@@ -340,17 +340,17 @@ msgstr "Log Out"
 msgid "My Sessions"
 msgstr "My Sessions"
 
-#: lib/premiere_ecoute_web/layouts/layouts.ex:284
+#: lib/premiere_ecoute_web/layouts/layouts.ex:292
 #, elixir-autogen, elixir-format
 msgid "Something went wrong!"
 msgstr "Something went wrong!"
 
-#: lib/premiere_ecoute_web/layouts/layouts.ex:272
+#: lib/premiere_ecoute_web/layouts/layouts.ex:280
 #, elixir-autogen, elixir-format
 msgid "We can't find the internet"
 msgstr "We can't find the internet"
 
-#: lib/premiere_ecoute_web/components/navigation/header.ex:199
+#: lib/premiere_ecoute_web/components/navigation/header.ex:200
 #: lib/premiere_ecoute_web/live/admin/admin_user_live.html.heex:135
 #: lib/premiere_ecoute_web/live/admin/admin_users_live.html.heex:85
 #, elixir-autogen, elixir-format
@@ -591,9 +591,9 @@ msgstr "Started"
 #: lib/premiere_ecoute_web/live/admin/admin_billboards_live.html.heex:90
 #: lib/premiere_ecoute_web/live/admin/admin_podcasts_live.ex:58
 #: lib/premiere_ecoute_web/live/admin/admin_sessions_live.html.heex:84
+#: lib/premiere_ecoute_web/live/admin/donations/donations_components.ex:45
 #: lib/premiere_ecoute_web/live/admin/donations/donations_live.html.heex:137
 #: lib/premiere_ecoute_web/live/admin/donations/goal_live.html.heex:142
-#: lib/premiere_ecoute_web/live/admin/donations/goal_live.html.heex:244
 #: lib/premiere_ecoute_web/live/playlists/automations/show_live.html.heex:92
 #, elixir-autogen, elixir-format
 msgid "Status"
@@ -1727,9 +1727,9 @@ msgstr "This playlist has already been submitted"
 
 #: lib/premiere_ecoute_web/live/admin/admin_billboards_live.html.heex:84
 #: lib/premiere_ecoute_web/live/admin/donations/donations_live.html.heex:128
-#: lib/premiere_ecoute_web/live/admin/donations/donations_live.html.heex:240
+#: lib/premiere_ecoute_web/live/admin/donations/donations_live.html.heex:245
 #: lib/premiere_ecoute_web/live/admin/donations/goal_live.html.heex:133
-#: lib/premiere_ecoute_web/live/admin/donations/goal_live.html.heex:327
+#: lib/premiere_ecoute_web/live/admin/donations/goal_live.html.heex:234
 #: lib/premiere_ecoute_web/live/billboards/new_live.html.heex:49
 #: lib/premiere_ecoute_web/live/playlists/library_live.html.heex:397
 #: lib/premiere_ecoute_web/live/playlists/playlist_live.html.heex:743
@@ -2365,8 +2365,8 @@ msgstr "Off"
 msgid "Decrease track count"
 msgstr "Decrease track count"
 
-#: lib/premiere_ecoute_web/live/admin/donations/donations_live.html.heex:257
-#: lib/premiere_ecoute_web/live/admin/donations/goal_live.html.heex:344
+#: lib/premiere_ecoute_web/live/admin/donations/donations_live.html.heex:262
+#: lib/premiere_ecoute_web/live/admin/donations/goal_live.html.heex:251
 #: lib/premiere_ecoute_web/live/playlists/automations/form_live.html.heex:39
 #: lib/premiere_ecoute_web/live/playlists/library_live.html.heex:408
 #: lib/premiere_ecoute_web/live/podcasts/studio/show_form_live.ex:125
@@ -2517,7 +2517,8 @@ msgid "All Billboards"
 msgstr "All Billboards"
 
 #: lib/premiere_ecoute_web/live/admin/admin_billboards_live.html.heex:220
-#: lib/premiere_ecoute_web/live/admin/donations/goal_live.html.heex:266
+#: lib/premiere_ecoute_web/live/admin/donations/donations_components.ex:67
+#: lib/premiere_ecoute_web/live/admin/donations/overlay_live.html.heex:42
 #, elixir-autogen, elixir-format
 msgid "Anonymous"
 msgstr "Anonymous"
@@ -2677,7 +2678,7 @@ msgstr "Owner"
 msgid "Playlist Selection"
 msgstr "Playlist Selection"
 
-#: lib/premiere_ecoute_web/live/admin/donations/goal_live.html.heex:241
+#: lib/premiere_ecoute_web/live/admin/donations/donations_components.ex:39
 #: lib/premiere_ecoute_web/live/sessions/components/session_components.ex:92
 #: lib/premiere_ecoute_web/live/sessions/components/session_components.ex:141
 #: lib/premiere_ecoute_web/live/sessions/components/session_components.ex:184
@@ -2866,8 +2867,8 @@ msgstr "Votes close in 30 seconds !"
 msgid "You can retrieve all your notes by registering to premiere-ecoute.fr using your Twitch account"
 msgstr "You can retrieve all your notes by registering to premiere-ecoute.fr using your Twitch account"
 
-#: lib/premiere_ecoute_web/live/admin/donations/donations_live.html.heex:278
-#: lib/premiere_ecoute_web/live/admin/donations/goal_live.html.heex:381
+#: lib/premiere_ecoute_web/live/admin/donations/donations_live.html.heex:283
+#: lib/premiere_ecoute_web/live/admin/donations/goal_live.html.heex:288
 #, elixir-autogen, elixir-format
 msgid "100.00"
 msgstr "100.00"
@@ -2883,20 +2884,20 @@ msgid "Active Goals"
 msgstr "Active Goals"
 
 #: lib/premiere_ecoute_web/live/admin/donations/goal_live.html.heex:124
-#: lib/premiere_ecoute_web/live/admin/donations/goal_live.html.heex:321
-#: lib/premiere_ecoute_web/live/admin/donations/goal_live.html.heex:411
+#: lib/premiere_ecoute_web/live/admin/donations/goal_live.html.heex:228
+#: lib/premiere_ecoute_web/live/admin/donations/goal_live.html.heex:318
 #, elixir-autogen, elixir-format
 msgid "Add Expense"
 msgstr "Add Expense"
 
+#: lib/premiere_ecoute_web/live/admin/donations/donations_components.ex:36
 #: lib/premiere_ecoute_web/live/admin/donations/goal_live.html.heex:139
-#: lib/premiere_ecoute_web/live/admin/donations/goal_live.html.heex:238
-#: lib/premiere_ecoute_web/live/admin/donations/goal_live.html.heex:374
+#: lib/premiere_ecoute_web/live/admin/donations/goal_live.html.heex:281
 #, elixir-autogen, elixir-format, fuzzy
 msgid "Amount"
 msgstr "Amount"
 
-#: lib/premiere_ecoute_web/live/admin/donations/goal_live.html.heex:385
+#: lib/premiere_ecoute_web/live/admin/donations/goal_live.html.heex:292
 #, elixir-autogen, elixir-format
 msgid "Amount is required"
 msgstr "Amount is required"
@@ -2911,7 +2912,7 @@ msgstr "Are you sure you want to delete this expense?"
 msgid "Are you sure you want to delete this goal?"
 msgstr "Are you sure you want to delete this goal?"
 
-#: lib/premiere_ecoute_web/live/admin/donations/goal_live.html.heex:295
+#: lib/premiere_ecoute_web/live/admin/donations/donations_components.ex:106
 #, elixir-autogen, elixir-format, fuzzy
 msgid "Are you sure you want to revoke this donation?"
 msgstr "Are you sure you want to revoke this donation?"
@@ -2921,19 +2922,19 @@ msgstr "Are you sure you want to revoke this donation?"
 msgid "Back to Donations"
 msgstr "Back to Donations"
 
-#: lib/premiere_ecoute_web/live/admin/donations/overlay_live.html.heex:45
+#: lib/premiere_ecoute_web/live/admin/donations/overlay_live.html.heex:47
 #, elixir-autogen, elixir-format
 msgid "Be the first to donate"
 msgstr "Be the first to donate"
 
 #: lib/premiere_ecoute_web/live/admin/donations/goal_live.html.heex:136
-#: lib/premiere_ecoute_web/live/admin/donations/goal_live.html.heex:357
+#: lib/premiere_ecoute_web/live/admin/donations/goal_live.html.heex:264
 #: lib/premiere_ecoute_web/live/podcasts/studio/show_form_live.ex:136
 #, elixir-autogen, elixir-format
 msgid "Category"
 msgstr "Category"
 
-#: lib/premiere_ecoute_web/live/admin/donations/goal_live.html.heex:367
+#: lib/premiere_ecoute_web/live/admin/donations/goal_live.html.heex:274
 #, elixir-autogen, elixir-format
 msgid "Category is required"
 msgstr "Category is required"
@@ -2944,8 +2945,8 @@ msgid "Collected"
 msgstr "Collected"
 
 #: lib/premiere_ecoute_web/live/admin/donations/donations_live.html.heex:119
-#: lib/premiere_ecoute_web/live/admin/donations/donations_live.html.heex:234
-#: lib/premiere_ecoute_web/live/admin/donations/donations_live.html.heex:344
+#: lib/premiere_ecoute_web/live/admin/donations/donations_live.html.heex:239
+#: lib/premiere_ecoute_web/live/admin/donations/donations_live.html.heex:349
 #, elixir-autogen, elixir-format, fuzzy
 msgid "Create Goal"
 msgstr "Create Goal"
@@ -2955,19 +2956,19 @@ msgstr "Create Goal"
 msgid "Create and manage fundraising goals"
 msgstr "Create and manage fundraising goals"
 
-#: lib/premiere_ecoute_web/live/admin/donations/donations_live.html.heex:288
+#: lib/premiere_ecoute_web/live/admin/donations/donations_live.html.heex:293
 #, elixir-autogen, elixir-format, fuzzy
 msgid "Currency"
 msgstr "Currency"
 
-#: lib/premiere_ecoute_web/live/admin/donations/donations_live.html.heex:299
+#: lib/premiere_ecoute_web/live/admin/donations/donations_live.html.heex:304
 #, elixir-autogen, elixir-format
 msgid "Currency is required"
 msgstr "Currency is required"
 
+#: lib/premiere_ecoute_web/live/admin/donations/donations_components.ex:48
 #: lib/premiere_ecoute_web/live/admin/donations/goal_live.html.heex:145
-#: lib/premiere_ecoute_web/live/admin/donations/goal_live.html.heex:247
-#: lib/premiere_ecoute_web/live/admin/donations/goal_live.html.heex:392
+#: lib/premiere_ecoute_web/live/admin/donations/goal_live.html.heex:299
 #: lib/premiere_ecoute_web/live/agenda/sale_form_live.html.heex:141
 #: lib/premiere_ecoute_web/live/playlists/automations/form_live.html.heex:66
 #: lib/premiere_ecoute_web/live/sessions/retrospective/streamer_live.html.heex:97
@@ -2980,17 +2981,18 @@ msgstr "Date"
 msgid "Date Range"
 msgstr "Date Range"
 
-#: lib/premiere_ecoute_web/live/admin/donations/goal_live.html.heex:401
+#: lib/premiere_ecoute_web/live/admin/donations/goal_live.html.heex:308
 #, elixir-autogen, elixir-format
 msgid "Date is required"
 msgstr "Date is required"
 
-#: lib/premiere_ecoute_web/live/admin/donations/goal_live.ex:122
+#: lib/premiere_ecoute_web/live/admin/donations/donations_live.ex:157
+#: lib/premiere_ecoute_web/live/admin/donations/goal_live.ex:124
 #, elixir-autogen, elixir-format
 msgid "Donation has been revoked successfully"
 msgstr "Donation has been revoked successfully"
 
-#: lib/premiere_ecoute_web/live/admin/donations/goal_live.html.heex:225
+#: lib/premiere_ecoute_web/live/admin/donations/donations_components.ex:23
 #, elixir-autogen, elixir-format, fuzzy
 msgid "Donations"
 msgstr "Donations"
@@ -3000,7 +3002,7 @@ msgstr "Donations"
 msgid "Donations Management"
 msgstr "Donations Management"
 
-#: lib/premiere_ecoute_web/live/admin/donations/goal_live.html.heex:235
+#: lib/premiere_ecoute_web/live/admin/donations/donations_components.ex:33
 #, elixir-autogen, elixir-format
 msgid "Donor"
 msgstr "Donor"
@@ -3016,47 +3018,47 @@ msgstr "Donor"
 msgid "Edit"
 msgstr "Edit"
 
-#: lib/premiere_ecoute_web/live/admin/donations/donations_live.html.heex:234
+#: lib/premiere_ecoute_web/live/admin/donations/donations_live.html.heex:239
 #, elixir-autogen, elixir-format
 msgid "Edit Goal"
 msgstr "Edit Goal"
 
-#: lib/premiere_ecoute_web/live/admin/donations/donations_live.html.heex:323
+#: lib/premiere_ecoute_web/live/admin/donations/donations_live.html.heex:328
 #, elixir-autogen, elixir-format
 msgid "End Date"
 msgstr "End Date"
 
-#: lib/premiere_ecoute_web/live/admin/donations/donations_live.html.heex:332
+#: lib/premiere_ecoute_web/live/admin/donations/donations_live.html.heex:337
 #, elixir-autogen, elixir-format
 msgid "End date must be after start date"
 msgstr "End date must be after start date"
 
-#: lib/premiere_ecoute_web/live/admin/donations/goal_live.html.heex:348
+#: lib/premiere_ecoute_web/live/admin/donations/goal_live.html.heex:255
 #, elixir-autogen, elixir-format
 msgid "Enter expense description"
 msgstr "Enter expense description"
 
-#: lib/premiere_ecoute_web/live/admin/donations/goal_live.html.heex:333
+#: lib/premiere_ecoute_web/live/admin/donations/goal_live.html.heex:240
 #, elixir-autogen, elixir-format
 msgid "Enter expense title"
 msgstr "Enter expense title"
 
-#: lib/premiere_ecoute_web/live/admin/donations/donations_live.html.heex:261
+#: lib/premiere_ecoute_web/live/admin/donations/donations_live.html.heex:266
 #, elixir-autogen, elixir-format
 msgid "Enter goal description"
 msgstr "Enter goal description"
 
-#: lib/premiere_ecoute_web/live/admin/donations/donations_live.html.heex:246
+#: lib/premiere_ecoute_web/live/admin/donations/donations_live.html.heex:251
 #, elixir-autogen, elixir-format
 msgid "Enter goal title"
 msgstr "Enter goal title"
 
-#: lib/premiere_ecoute_web/live/admin/donations/goal_live.ex:78
+#: lib/premiere_ecoute_web/live/admin/donations/goal_live.ex:80
 #, elixir-autogen, elixir-format
 msgid "Expense has been added successfully"
 msgstr "Expense has been added successfully"
 
-#: lib/premiere_ecoute_web/live/admin/donations/goal_live.ex:101
+#: lib/premiere_ecoute_web/live/admin/donations/goal_live.ex:103
 #, elixir-autogen, elixir-format
 msgid "Expense has been deleted successfully"
 msgstr "Expense has been deleted successfully"
@@ -3066,52 +3068,53 @@ msgstr "Expense has been deleted successfully"
 msgid "Expenses"
 msgstr "Expenses"
 
-#: lib/premiere_ecoute_web/live/admin/donations/donations_live.ex:104
+#: lib/premiere_ecoute_web/live/admin/donations/donations_live.ex:107
 #, elixir-autogen, elixir-format, fuzzy
 msgid "Failed to activate goal"
 msgstr "Failed to activate goal"
 
-#: lib/premiere_ecoute_web/live/admin/donations/donations_live.ex:123
+#: lib/premiere_ecoute_web/live/admin/donations/donations_live.ex:126
 #, elixir-autogen, elixir-format, fuzzy
 msgid "Failed to deactivate goal"
 msgstr "Failed to deactivate goal"
 
-#: lib/premiere_ecoute_web/live/admin/donations/goal_live.ex:106
+#: lib/premiere_ecoute_web/live/admin/donations/goal_live.ex:108
 #, elixir-autogen, elixir-format, fuzzy
 msgid "Failed to delete expense"
 msgstr "Failed to delete expense"
 
-#: lib/premiere_ecoute_web/live/admin/donations/donations_live.ex:144
+#: lib/premiere_ecoute_web/live/admin/donations/donations_live.ex:147
 #, elixir-autogen, elixir-format, fuzzy
 msgid "Failed to delete goal"
 msgstr "Failed to delete goal"
 
-#: lib/premiere_ecoute_web/live/admin/donations/goal_live.ex:127
+#: lib/premiere_ecoute_web/live/admin/donations/donations_live.ex:162
+#: lib/premiere_ecoute_web/live/admin/donations/goal_live.ex:129
 #, elixir-autogen, elixir-format, fuzzy
 msgid "Failed to revoke donation"
 msgstr "Failed to revoke donation"
 
-#: lib/premiere_ecoute_web/live/admin/donations/donations_live.ex:99
+#: lib/premiere_ecoute_web/live/admin/donations/donations_live.ex:102
 #, elixir-autogen, elixir-format
 msgid "Goal has been activated successfully"
 msgstr "Goal has been activated successfully"
 
-#: lib/premiere_ecoute_web/live/admin/donations/donations_live.ex:161
+#: lib/premiere_ecoute_web/live/admin/donations/donations_live.ex:179
 #, elixir-autogen, elixir-format
 msgid "Goal has been created successfully"
 msgstr "Goal has been created successfully"
 
-#: lib/premiere_ecoute_web/live/admin/donations/donations_live.ex:118
+#: lib/premiere_ecoute_web/live/admin/donations/donations_live.ex:121
 #, elixir-autogen, elixir-format
 msgid "Goal has been deactivated successfully"
 msgstr "Goal has been deactivated successfully"
 
-#: lib/premiere_ecoute_web/live/admin/donations/donations_live.ex:139
+#: lib/premiere_ecoute_web/live/admin/donations/donations_live.ex:142
 #, elixir-autogen, elixir-format, fuzzy
 msgid "Goal has been deleted successfully"
 msgstr "Goal has been deleted successfully"
 
-#: lib/premiere_ecoute_web/live/admin/donations/donations_live.ex:186
+#: lib/premiere_ecoute_web/live/admin/donations/donations_live.ex:204
 #, elixir-autogen, elixir-format
 msgid "Goal has been updated successfully"
 msgstr "Goal has been updated successfully"
@@ -3138,12 +3141,12 @@ msgstr "Last Donation"
 msgid "Manage fundraising goals and track donations"
 msgstr "Manage fundraising goals and track donations"
 
-#: lib/premiere_ecoute_web/live/admin/donations/overlay_live.html.heex:60
+#: lib/premiere_ecoute_web/live/admin/donations/overlay_live.html.heex:62
 #, elixir-autogen, elixir-format, fuzzy
 msgid "No Active Goal"
 msgstr "No Active Goal"
 
-#: lib/premiere_ecoute_web/live/admin/donations/goal_live.html.heex:258
+#: lib/premiere_ecoute_web/live/admin/donations/donations_components.ex:59
 #, elixir-autogen, elixir-format
 msgid "No donations received yet"
 msgstr "No donations received yet"
@@ -3174,7 +3177,7 @@ msgid "Remaining"
 msgstr "Remaining"
 
 #: lib/premiere_ecoute_web/live/accounts/account_live.html.heex:349
-#: lib/premiere_ecoute_web/live/admin/donations/goal_live.html.heex:306
+#: lib/premiere_ecoute_web/live/admin/donations/donations_components.ex:117
 #, elixir-autogen, elixir-format, fuzzy
 msgid "Revoke"
 msgstr "Revoke"
@@ -3184,29 +3187,29 @@ msgstr "Revoke"
 msgid "Spent"
 msgstr "Spent"
 
-#: lib/premiere_ecoute_web/live/admin/donations/donations_live.html.heex:308
+#: lib/premiere_ecoute_web/live/admin/donations/donations_live.html.heex:313
 #, elixir-autogen, elixir-format, fuzzy
 msgid "Start Date"
 msgstr "Start Date"
 
-#: lib/premiere_ecoute_web/live/admin/donations/donations_live.html.heex:317
+#: lib/premiere_ecoute_web/live/admin/donations/donations_live.html.heex:322
 #, elixir-autogen, elixir-format
 msgid "Start date is required"
 msgstr "Start date is required"
 
 #: lib/premiere_ecoute_web/live/admin/donations/donations_live.html.heex:131
-#: lib/premiere_ecoute_web/live/admin/donations/donations_live.html.heex:271
+#: lib/premiere_ecoute_web/live/admin/donations/donations_live.html.heex:276
 #, elixir-autogen, elixir-format, fuzzy
 msgid "Target Amount"
 msgstr "Target Amount"
 
-#: lib/premiere_ecoute_web/live/admin/donations/donations_live.html.heex:282
+#: lib/premiere_ecoute_web/live/admin/donations/donations_live.html.heex:287
 #, elixir-autogen, elixir-format
 msgid "Target amount is required"
 msgstr "Target amount is required"
 
-#: lib/premiere_ecoute_web/live/admin/donations/donations_live.html.heex:250
-#: lib/premiere_ecoute_web/live/admin/donations/goal_live.html.heex:337
+#: lib/premiere_ecoute_web/live/admin/donations/donations_live.html.heex:255
+#: lib/premiere_ecoute_web/live/admin/donations/goal_live.html.heex:244
 #, elixir-autogen, elixir-format
 msgid "Title is required"
 msgstr "Title is required"
@@ -3216,7 +3219,7 @@ msgstr "Title is required"
 msgid "Total Goals"
 msgstr "Total Goals"
 
-#: lib/premiere_ecoute_web/live/admin/donations/goal_live.html.heex:226
+#: lib/premiere_ecoute_web/live/admin/donations/donations_components.ex:24
 #, elixir-autogen, elixir-format
 msgid "Total donations: "
 msgstr "Total donations: "
@@ -3226,7 +3229,7 @@ msgstr "Total donations: "
 msgid "Total expenses: "
 msgstr "Total expenses: "
 
-#: lib/premiere_ecoute_web/live/admin/donations/donations_live.html.heex:295
+#: lib/premiere_ecoute_web/live/admin/donations/donations_live.html.heex:300
 #, elixir-autogen, elixir-format
 msgid "USD"
 msgstr "USD"
@@ -3236,12 +3239,12 @@ msgstr "USD"
 msgid "Upcoming Goals"
 msgstr "Upcoming Goals"
 
-#: lib/premiere_ecoute_web/live/admin/donations/donations_live.html.heex:346
+#: lib/premiere_ecoute_web/live/admin/donations/donations_live.html.heex:351
 #, elixir-autogen, elixir-format, fuzzy
 msgid "Update Goal"
 msgstr "Update Goal"
 
-#: lib/premiere_ecoute_web/live/admin/donations/goal_live.html.heex:363
+#: lib/premiere_ecoute_web/live/admin/donations/goal_live.html.heex:270
 #, elixir-autogen, elixir-format
 msgid "e.g., hosting, server, bandwidth"
 msgstr "e.g., hosting, server, bandwidth"
@@ -4143,21 +4146,21 @@ msgstr "Released"
 
 #: lib/premiere_ecoute_web/live/admin/admin_reviews_live.ex:60
 #: lib/premiere_ecoute_web/live/discography/album_live.ex:169
-#: lib/premiere_ecoute_web/live/sessions/retrospective_live.ex:205
+#: lib/premiere_ecoute_web/live/sessions/retrospective_live.ex:206
 #: lib/premiere_ecoute_web/live/sessions/session_live.ex:244
 #, elixir-autogen, elixir-format, fuzzy
 msgid "Review deleted"
 msgstr "Reviewed"
 
 #: lib/premiere_ecoute_web/live/discography/album_live.ex:172
-#: lib/premiere_ecoute_web/live/sessions/retrospective_live.ex:208
+#: lib/premiere_ecoute_web/live/sessions/retrospective_live.ex:209
 #: lib/premiere_ecoute_web/live/sessions/session_live.ex:247
 #, elixir-autogen, elixir-format
 msgid "Review not found"
 msgstr ""
 
 #: lib/premiere_ecoute_web/live/discography/album_live.ex:148
-#: lib/premiere_ecoute_web/live/sessions/retrospective_live.ex:184
+#: lib/premiere_ecoute_web/live/sessions/retrospective_live.ex:185
 #: lib/premiere_ecoute_web/live/sessions/session_live.ex:223
 #, elixir-autogen, elixir-format, fuzzy
 msgid "Review saved"
@@ -4198,7 +4201,7 @@ msgid "Write a review"
 msgstr ""
 
 #: lib/premiere_ecoute_web/live/discography/album_live.ex:175
-#: lib/premiere_ecoute_web/live/sessions/retrospective_live.ex:211
+#: lib/premiere_ecoute_web/live/sessions/retrospective_live.ex:212
 #: lib/premiere_ecoute_web/live/sessions/session_live.ex:250
 #, elixir-autogen, elixir-format
 msgid "You must be logged in to delete a review"
@@ -4211,7 +4214,7 @@ msgid "You must be logged in to like a review"
 msgstr ""
 
 #: lib/premiere_ecoute_web/live/discography/album_live.ex:154
-#: lib/premiere_ecoute_web/live/sessions/retrospective_live.ex:190
+#: lib/premiere_ecoute_web/live/sessions/retrospective_live.ex:191
 #: lib/premiere_ecoute_web/live/sessions/session_live.ex:229
 #, elixir-autogen, elixir-format
 msgid "You must be logged in to write a review"
@@ -4392,7 +4395,7 @@ msgstr "End Session"
 msgid "Failed to create collection: %{reason}"
 msgstr "Failed to create playlist: %{reason}"
 
-#: lib/premiere_ecoute_web/live/sessions/retrospective_live.ex:187
+#: lib/premiere_ecoute_web/live/sessions/retrospective_live.ex:188
 #, elixir-autogen, elixir-format, fuzzy
 msgid "Failed to save review"
 msgstr "Failed to remove playlist"
@@ -5464,7 +5467,7 @@ msgstr "Music you want to explore"
 msgid "My Wantlist"
 msgstr "My Wantlist"
 
-#: lib/premiere_ecoute_web/components/navigation/header.ex:129
+#: lib/premiere_ecoute_web/components/navigation/header.ex:130
 #, elixir-autogen, elixir-format
 msgid "My wantlist"
 msgstr "My wantlist"
@@ -6404,6 +6407,7 @@ msgstr ""
 msgid "Podcast not found"
 msgstr ""
 
+#: lib/premiere_ecoute_web/live/accounts/user_live.html.heex:85
 #: lib/premiere_ecoute_web/live/podcasts/show_live.ex:76
 #: lib/premiere_ecoute_web/live/podcasts/studio/show_dashboard_live.ex:132
 #, elixir-autogen, elixir-format
@@ -8781,3 +8785,14 @@ msgstr ""
 #, elixir-autogen, elixir-format
 msgid "Disconnect this application? It will lose access to your account."
 msgstr ""
+
+#: lib/premiere_ecoute_web/live/admin/donations/donations_components.ex:42
+#, elixir-autogen, elixir-format
+msgid "Goal"
+msgstr "Goal"
+
+#: lib/premiere_ecoute_web/components/navigation/kofi_link.ex:26
+#: lib/premiere_ecoute_web/components/navigation/kofi_link.ex:27
+#, elixir-autogen, elixir-format
+msgid "Support us on Ko-fi"
+msgstr "Support us on Ko-fi"

@@ -473,6 +473,7 @@ defmodule PremiereEcouteWeb.Router do
     post "/twitch", TwitchController, :handle
     post "/twilio", TwilioController, :handle
     post "/buymeacoffee", BuyMeACoffeeController, :handle
+    post "/kofi", KofiController, :handle
   end
 
   scope "/changelog", PremiereEcouteWeb.Changelog do

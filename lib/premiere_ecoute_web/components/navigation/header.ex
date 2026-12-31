@@ -122,6 +122,7 @@ defmodule PremiereEcouteWeb.Components.Header do
               </.link>
             <% end %>
             <div class="w-px h-4 bg-gray-700 mx-2"></div>
+            <PremiereEcouteWeb.Components.Navigation.KofiLink.kofi_link />
             <!-- Wantlist icon -->
             <.link
               href={~p"/wantlist"}

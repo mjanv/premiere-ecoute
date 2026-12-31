@@ -9,7 +9,7 @@ Set under GitHub → Settings → Secrets and variables → Actions. CI rebuilds
 | Database | `POSTGRES_DATABASE`, `POSTGRES_USERNAME`, `POSTGRES_PASSWORD`, `POSTGRES_ENCRYPTION_KEY` (`mix guardian.gen.secret \| base64`) |
 | Spotify | `SPOTIFY_CLIENT_ID`, `SPOTIFY_CLIENT_SECRET`, `SPOTIFY_REDIRECT_URI` |
 | Twitch | `TWITCH_CLIENT_ID`, `TWITCH_CLIENT_SECRET`, `TWITCH_REDIRECT_URI`, `TWITCH_WEBHOOK_CALLBACK_URL`, `TWITCH_EXTENSION_SECRET` |
-| Other APIs | `DISCORD_BOT_TOKEN`, `BUYMEACOFFEE_API_KEY`, `RESEND_API_KEY`, `OPENAI_API_KEY`, `MISTRAL_API_KEY`, `SENTRY_DSN` |
+| Other APIs | `DISCORD_BOT_TOKEN`, `BUYMEACOFFEE_API_KEY`, `KOFI_USERNAME`, `KOFI_WEBHOOK_TOKEN`, `RESEND_API_KEY`, `OPENAI_API_KEY`, `MISTRAL_API_KEY`, `SENTRY_DSN` |
 | Feature flags admin | `AUTH_USERNAME`, `AUTH_PASSWORD` |
 
 Adding a new env var: add the secret, add it to the workflow's `.env.production` step, add it to `.env.production.example`, and read it in `config/runtime.exs`.

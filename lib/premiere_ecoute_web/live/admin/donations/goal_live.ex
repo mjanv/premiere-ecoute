@@ -7,6 +7,8 @@ defmodule PremiereEcouteWeb.Admin.Donations.GoalLive do
 
   use PremiereEcouteWeb, :live_view
 
+  import PremiereEcouteWeb.Admin.Donations.DonationsComponents
+
   alias PremiereEcoute.Donations
   alias PremiereEcoute.Repo
 
