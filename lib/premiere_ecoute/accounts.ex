@@ -5,12 +5,17 @@ defmodule PremiereEcoute.Accounts do
 
   use PremiereEcouteCore.Context
 
+  alias PremiereEcoute.Accounts.ConnectedApps
   alias PremiereEcoute.Accounts.Services
   alias PremiereEcoute.Accounts.User
   alias PremiereEcoute.Accounts.User.Follow
   alias PremiereEcoute.Accounts.User.OauthToken
   alias PremiereEcoute.Accounts.User.Profile
   alias PremiereEcoute.Accounts.User.Token
+
+  ## Applications connected through OAuth
+  defdelegate list_connected_apps(user), to: ConnectedApps, as: :list
+  defdelegate disconnect_app(user, client_id), to: ConnectedApps, as: :disconnect
 
   ## User
   defdelegate preload_user(user), to: User, as: :preload

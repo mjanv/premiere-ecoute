@@ -45,6 +45,7 @@ defmodule PremiereEcouteWeb.Endpoint do
     cookie_key: "request_logger"
 
   plug Plug.RequestId
+  plug PremiereEcouteWeb.Plugs.ClientIp
   plug PromEx.Plug, prom_ex_module: PremiereEcoute.Telemetry.PromEx
   plug Plug.Telemetry, event_prefix: [:phoenix, :endpoint]
 

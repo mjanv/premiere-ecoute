@@ -22,7 +22,7 @@ defmodule PremiereEcouteWeb.Oauth.RegistrationControllerTest do
       body = json_response(conn, 201)
       assert body["redirect_uris"] == ["https://claude.ai/api/mcp/auth_callback"]
       assert body["client_name"] == "claude.ai"
-      assert body["grant_types"] == ["client_credentials", "authorization_code"]
+      assert body["grant_types"] == ["authorization_code", "refresh_token"]
       assert is_integer(body["client_id_issued_at"])
 
       stored = Admin.get_client!(client_id)

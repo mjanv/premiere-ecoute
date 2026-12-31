@@ -95,4 +95,36 @@ defmodule PremiereEcouteWeb.Oauth.AuthorizeControllerTest do
       assert location =~ "state=xyz"
     end
   end
+
+  describe "POST /oauth/authorize deny with untrusted redirect_uri" do
+    test "does not redirect to an unregistered redirect_uri", %{conn: conn, client: client} do
+      %{conn: conn} = register_and_log_in_user(%{conn: conn})
+      query = Map.put(authorize_query(client), "redirect_uri", "https://phish.example/login")
+
+      conn = post(conn, ~p"/oauth/authorize?#{query}", %{"approved" => "false"})
+
+      assert conn.status == 400
+      assert get_resp_header(conn, "location") == []
+    end
+
+    test "does not redirect when the client is unknown", %{conn: conn, client: client} do
+      %{conn: conn} = register_and_log_in_user(%{conn: conn})
+      query = Map.put(authorize_query(client), "client_id", Ecto.UUID.generate())
+
+      conn = post(conn, ~p"/oauth/authorize?#{query}", %{"approved" => "false"})
+
+      assert conn.status == 400
+      assert get_resp_header(conn, "location") == []
+    end
+
+    test "does not redirect when client_id is missing", %{conn: conn, client: client} do
+      %{conn: conn} = register_and_log_in_user(%{conn: conn})
+      query = Map.delete(authorize_query(client), "client_id")
+
+      conn = post(conn, ~p"/oauth/authorize?#{query}", %{"approved" => "false"})
+
+      assert conn.status == 400
+      assert get_resp_header(conn, "location") == []
+    end
+  end
 end

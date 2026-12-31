@@ -31,6 +31,7 @@ defmodule PremiereEcouteWeb.Accounts.AccountLive do
     |> assign(:profile_form, profile_form)
     |> assign(:timezones, PremiereEcouteCore.Timezone.list())
     |> assign(:api_tokens, if(current_user, do: Accounts.list_user_api_tokens(current_user), else: []))
+    |> assign(:connected_apps, if(current_user, do: Accounts.list_connected_apps(current_user), else: []))
     |> assign(:show_token_modal, false)
     |> assign(:new_api_token, nil)
     |> assign(:new_token_name, "")
@@ -242,6 +243,14 @@ defmodule PremiereEcouteWeb.Accounts.AccountLive do
     |> assign(:api_tokens, [])
     |> assign(:new_api_token, nil)
     |> then(fn socket -> {:noreply, socket} end)
+  end
+
+  @impl true
+  def handle_event("disconnect_app", %{"id" => client_id}, socket) do
+    user = socket.assigns.current_user
+    :ok = Accounts.disconnect_app(user, client_id)
+
+    {:noreply, assign(socket, :connected_apps, Accounts.list_connected_apps(user))}
   end
 
   @impl true

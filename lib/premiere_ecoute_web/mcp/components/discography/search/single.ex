@@ -6,6 +6,8 @@ defmodule PremiereEcouteWeb.Mcp.Components.Discography.Search.Single do
   alias Hermes.Server.Response
   alias PremiereEcoute.Discography.Single
 
+  @max_results 50
+
   schema do
     field :name, :string, required: true
   end
@@ -15,6 +17,7 @@ defmodule PremiereEcouteWeb.Mcp.Components.Discography.Search.Single do
     singles =
       name
       |> Single.search()
+      |> Enum.take(@max_results)
       |> Enum.map(fn single ->
         %{
           id: single.id,

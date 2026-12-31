@@ -14,8 +14,10 @@ defmodule PremiereEcouteWeb.Oauth.AuthorizeController do
 
   alias Boruta.Oauth.AuthorizationSuccess
   alias Boruta.Oauth.AuthorizeResponse
+  alias Boruta.Oauth.Client
   alias Boruta.Oauth.Error
   alias Boruta.Oauth.ResourceOwner
+  alias PremiereEcoute.Telemetry.McpMetrics
   alias PremiereEcouteWeb.Oauth.AuthorizeHTML
 
   # The consent decision is only read from a POST body (CSRF-protected), never from the query
@@ -39,10 +41,10 @@ defmodule PremiereEcouteWeb.Oauth.AuthorizeController do
   end
 
   @impl Boruta.Oauth.AuthorizeApplication
-  def preauthorize_success(conn, %AuthorizationSuccess{client: client, scope: scope}) do
+  def preauthorize_success(conn, %AuthorizationSuccess{client: client, redirect_uri: redirect_uri}) do
     conn
     |> put_view(AuthorizeHTML)
-    |> render(:consent, client: client, scope: scope, query_string: conn.query_string)
+    |> render(:consent, client: client, destination: destination(redirect_uri), query_string: conn.query_string)
   end
 
   @impl Boruta.Oauth.AuthorizeApplication
@@ -50,6 +52,7 @@ defmodule PremiereEcouteWeb.Oauth.AuthorizeController do
 
   @impl Boruta.Oauth.AuthorizeApplication
   def authorize_success(conn, %AuthorizeResponse{} = response) do
+    McpMetrics.authorization(:approved)
     redirect(conn, external: AuthorizeResponse.redirect_to_url(response))
   end
 
@@ -60,27 +63,49 @@ defmodule PremiereEcouteWeb.Oauth.AuthorizeController do
 
   def authorize_error(conn, %Error{} = error), do: render_error(conn, error)
 
+  # The part of the redirect_uri that says who receives the authorization code. An application
+  # scheme is shown with its host, which alone could pass for a website.
+  defp destination(redirect_uri) do
+    case URI.parse(redirect_uri) do
+      %URI{scheme: scheme, host: host} when scheme in ["http", "https"] -> host
+      %URI{scheme: scheme, host: host} -> "#{scheme}://#{host}"
+    end
+  end
+
   defp resource_owner(%Plug.Conn{assigns: %{current_scope: %{user: user}}}) do
     %ResourceOwner{sub: to_string(user.id), username: user.email}
   end
 
-  defp deny(%Plug.Conn{query_params: %{"redirect_uri" => redirect_uri, "state" => state}} = conn) do
-    redirect(conn,
-      external:
-        redirect_uri <>
-          "?error=access_denied&error_description=The+resource+owner+denied+the+request&state=#{URI.encode_www_form(state)}"
-    )
+  # The redirect_uri comes from the query string, so it is only trusted once it matches one of the
+  # redirect_uris registered for the client (same check Boruta applies on approval).
+  defp deny(%Plug.Conn{query_params: %{"client_id" => client_id, "redirect_uri" => redirect_uri} = params} = conn)
+       when is_binary(client_id) and is_binary(redirect_uri) do
+    with %Client{} = client <- Boruta.ClientsAdapter.get_client(client_id),
+         :ok <- Client.check_redirect_uri(client, redirect_uri) do
+      McpMetrics.authorization(:denied)
+      redirect(conn, external: denied_url(redirect_uri, params["state"]))
+    else
+      _ -> invalid_redirect(conn)
+    end
   end
 
-  defp deny(%Plug.Conn{query_params: %{"redirect_uri" => redirect_uri}} = conn) do
-    redirect(conn, external: redirect_uri <> "?error=access_denied&error_description=The+resource+owner+denied+the+request")
+  defp deny(conn), do: invalid_redirect(conn)
+
+  defp denied_url(redirect_uri, state) do
+    query =
+      [error: "access_denied", error_description: "The resource owner denied the request"]
+      |> Kernel.++(if is_binary(state), do: [state: state], else: [])
+      |> URI.encode_query()
+
+    separator = if String.contains?(redirect_uri, "?"), do: "&", else: "?"
+    redirect_uri <> separator <> query
   end
 
-  defp deny(conn) do
+  defp invalid_redirect(conn) do
     render_error(conn, %Error{
       status: :bad_request,
       error: :invalid_request,
-      error_description: "Missing redirect_uri."
+      error_description: "Invalid client or redirect_uri."
     })
   end
 

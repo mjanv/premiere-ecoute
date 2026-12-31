@@ -39,12 +39,21 @@ defmodule PremiereEcouteWeb.Router do
     plug :put_secure_browser_headers
   end
 
+  # claude.ai calls from a few shared addresses, hence the room left by these limits.
   pipeline :oauth do
+    plug Plugs.RateLimit, bucket: "oauth", limit: 300
+    plug :accepts, ["json"]
+  end
+
+  # Registration is open to anyone and each call creates a client.
+  pipeline :oauth_register do
+    plug Plugs.RateLimit, bucket: "oauth_register", limit: 30
     plug :accepts, ["json"]
   end
 
   pipeline :mcp do
     plug Plugs.McpAuth
+    plug Plugs.RateLimit, bucket: "mcp", limit: 120, by: :user
   end
 
   pipeline :api do
@@ -530,9 +539,14 @@ defmodule PremiereEcouteWeb.Router do
   end
 
   scope "/oauth", PremiereEcouteWeb.Oauth do
-    pipe_through [:oauth]
+    pipe_through [:oauth_register]
 
     post "/register", RegistrationController, :create
+  end
+
+  scope "/oauth", PremiereEcouteWeb.Oauth do
+    pipe_through [:oauth]
+
     post "/token", TokenController, :token
     post "/revoke", RevokeController, :revoke
     post "/introspect", IntrospectController, :introspect

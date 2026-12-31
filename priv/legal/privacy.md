@@ -64,6 +64,12 @@ Si vous faites un don via Buy Me a Coffee, nous recevons et conservons les infor
 
 Si vous déposez une archive de vos données Twitch sur la page d'historique, elle est conservée sur notre serveur pour vous en afficher le contenu. Écrivez-nous pour la faire supprimer.
 
+### 2.7 Applications connectées
+
+Vous pouvez autoriser une application, par exemple un assistant d'intelligence artificielle, à accéder à votre compte. Elle peut alors consulter votre nom d'utilisateur, votre adresse e-mail, vos préférences, les streamers que vous suivez et votre liste d'envies, ajouter et retirer des éléments de cette liste et, si vous êtes streamer, consulter vos sessions d'écoute et leurs notes. Nous conservons le nom de l'application et les jetons qui lui donnent cet accès.
+
+Vous pouvez retirer cet accès à tout moment depuis la page de votre compte.
+
 ## 3. Base juridique du traitement
 
 Le traitement de vos données repose sur les bases légales suivantes :
@@ -92,6 +98,7 @@ Vos données ne sont partagées que dans les cas suivants :
 
 * **Prestataires techniques** : nous faisons appel à des prestataires pour l'hébergement, les sauvegardes et la surveillance technique du service (journaux et erreurs). Ils peuvent traiter des données personnelles pour notre compte, uniquement pour fournir ce service.
 * **Twitch et Spotify** : nous leur transmettons les actions que vous faites depuis Premiere Ecoute, comme vous connecter, envoyer un message dans le chat, lancer un sondage, contrôler la lecture ou modifier une playlist.
+* **Applications que vous autorisez** : les données décrites au point 2.7 leur sont transmises à votre demande. Leur éditeur les traite selon sa propre politique de confidentialité.
 * **Contenus intégrés** : certaines pochettes, vidéos et extraits audio sont chargés par votre navigateur directement depuis Spotify, YouTube ou Deezer, qui reçoivent alors votre adresse IP.
 * **Obligation légale** : si la loi ou une autorité judiciaire compétente l'exige, nous pourrions être amenés à transmettre certaines informations.
 * **Protection de nos droits** : en cas d'abus ou de comportement illicite, nous pouvons utiliser les données nécessaires pour protéger la sécurité du service ou faire valoir nos droits.

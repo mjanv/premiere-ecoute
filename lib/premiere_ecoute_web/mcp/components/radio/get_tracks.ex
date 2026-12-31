@@ -7,6 +7,8 @@ defmodule PremiereEcouteWeb.Mcp.Components.Radio.GetTracks do
   alias PremiereEcoute.Accounts.User
   alias PremiereEcoute.Radio
 
+  @max_tracks 200
+
   schema do
     field :username, :string, required: true
     field :date_from, :string, description: "Start date in YYYY-MM-DD format. Defaults to today."
@@ -20,15 +22,14 @@ defmodule PremiereEcouteWeb.Mcp.Components.Radio.GetTracks do
          :ok <- validate_range(date_from, date_to),
          user when not is_nil(user) <- User.get_by(username: username),
          :public <- radio_visibility(user) do
-      tracks =
-        Radio.get_tracks_range(user.id, date_from, date_to)
-        |> Enum.map(&format/1)
+      {tracks, rest} = user.id |> Radio.get_tracks_range(date_from, date_to) |> Enum.split(@max_tracks)
 
       {:reply,
        Response.json(Response.tool(), %{
          date_from: Date.to_iso8601(date_from),
          date_to: Date.to_iso8601(date_to),
-         tracks: tracks
+         tracks: Enum.map(tracks, &format/1),
+         truncated: rest != []
        }), frame}
     else
       nil ->

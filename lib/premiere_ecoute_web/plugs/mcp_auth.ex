@@ -1,7 +1,7 @@
 defmodule PremiereEcouteWeb.Plugs.McpAuth do
   @moduledoc """
-  Gates `/mcp` behind authentication so MCP clients (e.g. claude.ai custom connectors) discover
-  that OAuth is required.
+  Gates `/mcp` behind authentication and assigns the request's `current_user`. MCP clients (e.g.
+  claude.ai custom connectors) discover from the rejection that OAuth is required.
 
   Accepts either the long-lived `x-api-key` header (for CLI agents like Claude Code) or an OAuth
   `Authorization: Bearer` access token issued by Boruta. On failure, halts with 401 and a
@@ -18,7 +18,7 @@ defmodule PremiereEcouteWeb.Plugs.McpAuth do
   def init(opts), do: opts
 
   @doc """
-  Authenticates the MCP request from its API key or bearer token.
+  Authenticates the MCP request from its API key or bearer token and assigns `current_user`.
   """
   @spec call(Plug.Conn.t(), any()) :: Plug.Conn.t()
   def call(conn, _opts) do
@@ -26,7 +26,7 @@ defmodule PremiereEcouteWeb.Plugs.McpAuth do
     authorization = get_req_header(conn, "authorization")
 
     case Server.authenticate(api_key, authorization) do
-      {:ok, _user} -> conn
+      {:ok, user} -> assign(conn, :current_user, user)
       :error -> unauthorized(conn)
     end
   end

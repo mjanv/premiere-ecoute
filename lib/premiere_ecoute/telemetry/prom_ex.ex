@@ -19,6 +19,7 @@ defmodule PremiereEcoute.Telemetry.PromEx do
       Plugins.Oban,
       Plugins.PhoenixLiveView,
       PremiereEcoute.Telemetry.ApiMetrics,
+      PremiereEcoute.Telemetry.McpMetrics,
       PremiereEcoute.Telemetry.PodcastMetrics
     ]
   end

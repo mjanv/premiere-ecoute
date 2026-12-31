@@ -3,11 +3,11 @@ defmodule PremiereEcouteWeb.Mcp.Server do
 
   alias Boruta.Oauth.Authorization.AccessToken
   alias Hermes.MCP.Error
-  alias Hermes.Server.Frame
   alias Hermes.Server.Handlers
   alias PremiereEcoute.Accounts.User
   alias PremiereEcoute.Accounts.User.Token
   alias PremiereEcoute.Repo
+  alias PremiereEcoute.Telemetry.McpMetrics
   alias PremiereEcouteWeb.Mcp.Components
 
   use Hermes.Server,
@@ -31,33 +31,57 @@ defmodule PremiereEcouteWeb.Mcp.Server do
   component(Components.Radio.GetTracks)
   component(Components.Radio.SaveTracks)
 
-  # Must always return {:ok, frame} — the Hermes notifications/initialized handler
-  # (hermes_mcp's base.ex) only pattern-matches {:ok, frame} from init/2 and crashes the session
-  # GenServer on anything else. Rejection happens per-request in handle_request/2 below instead.
-  @impl true
-  def init(_client_info, frame) do
-    api_key = Frame.get_req_header(frame, "x-api-key")
-    authorization = Frame.get_req_header(frame, "authorization")
-
-    case authenticate(api_key, authorization) do
-      {:ok, user} -> {:ok, Frame.assign(frame, :current_user, user)}
-      :error -> {:ok, frame}
-    end
-  end
-
   # tools/list, prompts/list, resources/list and similar discovery calls stay
   # unauthenticated so claude.ai can display the connector's capabilities before OAuth completes;
-  # only calls that actually execute something require an authenticated current_user. The
+  # only calls that actually execute something require an authenticated current_user.
+  #
+  # current_user must only come from conn.assigns (set by Plugs.McpAuth), which Hermes merges into
+  # the frame on every request. One frame is shared by all sessions of this process, so anything
+  # stored in it from a callback such as init/2 would be seen by the other users. The
   # fallback clause for every other method is injected by Hermes.Server's @before_compile hook
   # (def handle_request(%{} = request, frame), do: Handlers.handle(...)) — do not redefine it here.
   @impl true
   def handle_request(%{"method" => method} = request, frame)
       when method in ["tools/call", "prompts/get", "resources/read"] do
-    case frame.assigns[:current_user] do
-      %User{} -> Handlers.handle(request, __MODULE__, frame)
-      _ -> {:error, Error.execution("Unauthorized"), frame}
+    started_at = System.monotonic_time()
+    name = component_name(method, request["params"])
+    record = &McpMetrics.request(method, name, &1, elapsed_ms(started_at))
+
+    try do
+      case frame.assigns[:current_user] do
+        %User{} -> Handlers.handle(request, __MODULE__, frame)
+        _ -> {:error, Error.execution("Unauthorized"), frame}
+      end
+    catch
+      kind, reason ->
+        record.(:exception)
+        :erlang.raise(kind, reason, __STACKTRACE__)
+    else
+      result ->
+        record.(outcome(result, frame))
+        result
     end
   end
+
+  # Hermes.Server.Handlers.handle/3 specifies a %Response{} where it returns a plain map.
+  @dialyzer {:nowarn_function, outcome: 2}
+  defp outcome(_result, %{assigns: assigns}) when not is_map_key(assigns, :current_user), do: :unauthorized
+  defp outcome({:reply, %{"isError" => true}, _frame}, _), do: :tool_error
+  defp outcome({:reply, _response, _frame}, _), do: :ok
+  defp outcome(_error, _), do: :error
+
+  # The name is a metric label: only the names of our components, whatever the client sends.
+  defp component_name("tools/call", %{"name" => name}), do: known(__components__(:tool), :name, name)
+  defp component_name("prompts/get", %{"name" => name}), do: known(__components__(:prompt), :name, name)
+  defp component_name("resources/read", %{"uri" => uri}), do: known(__components__(:resource), :uri, uri)
+  defp component_name(_method, _params), do: "unknown"
+
+  defp known(components, key, value) do
+    if Enum.any?(components, &(Map.get(&1, key) == value)), do: value, else: "unknown"
+  end
+
+  defp elapsed_ms(started_at),
+    do: System.convert_time_unit(System.monotonic_time() - started_at, :native, :millisecond)
 
   @doc false
   @spec authenticate([String.t()] | String.t() | nil, [String.t()] | String.t() | nil) ::

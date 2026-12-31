@@ -6,6 +6,8 @@ defmodule PremiereEcouteWeb.Mcp.Components.Discography.Search.Album do
   alias Hermes.Server.Response
   alias PremiereEcoute.Discography.Album
 
+  @max_results 50
+
   schema do
     field :name, :string
     field :artist_id, :integer
@@ -24,6 +26,7 @@ defmodule PremiereEcouteWeb.Mcp.Components.Discography.Search.Album do
   def execute(%{name: name}, frame) when not is_nil(name) do
     albums =
       Album.search(name)
+      |> Enum.take(@max_results)
       |> Enum.map(&format/1)
 
     {:reply, Response.json(Response.tool(), %{albums: albums}), frame}

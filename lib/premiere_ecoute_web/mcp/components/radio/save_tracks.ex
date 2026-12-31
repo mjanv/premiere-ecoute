@@ -8,6 +8,9 @@ defmodule PremiereEcouteWeb.Mcp.Components.Radio.SaveTracks do
   alias PremiereEcoute.Radio
   alias PremiereEcoute.Wantlists
 
+  # Each unknown track is looked up on Spotify while the other clients wait.
+  @max_tracks 20
+
   schema do
     field :username, :string, required: true
     field :date, :string, description: "Date in YYYY-MM-DD format. Defaults to today."
@@ -28,6 +31,7 @@ defmodule PremiereEcouteWeb.Mcp.Components.Radio.SaveTracks do
           {:reply, Response.error(Response.tool(), "No matching tracks found."), frame}
 
         tracks ->
+          {tracks, rest} = Enum.split(tracks, @max_tracks)
           results = Enum.map(tracks, &save_track(user.id, &1))
           saved = Enum.count(results, &match?({:ok, _}, &1))
           failed = Enum.count(results, &match?({:error, _}, &1))
@@ -39,7 +43,7 @@ defmodule PremiereEcouteWeb.Mcp.Components.Radio.SaveTracks do
               true -> "Saved #{saved} track(s), #{failed} failed (#{Date.to_iso8601(date)})."
             end
 
-          {:reply, Response.text(Response.tool(), msg), frame}
+          {:reply, Response.text(Response.tool(), msg <> remaining(rest)), frame}
       end
     else
       nil -> {:reply, Response.error(Response.tool(), "Streamer not found."), frame}
@@ -47,6 +51,9 @@ defmodule PremiereEcouteWeb.Mcp.Components.Radio.SaveTracks do
       {:error, :invalid_date} -> {:reply, Response.error(Response.tool(), "Invalid date format. Use YYYY-MM-DD."), frame}
     end
   end
+
+  defp remaining([]), do: ""
+  defp remaining(rest), do: " #{length(rest)} more matched: narrow the search by track or artist name."
 
   defp build_filters(params) do
     [

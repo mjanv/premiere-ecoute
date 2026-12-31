@@ -10,6 +10,9 @@ defmodule PremiereEcouteWeb.Oauth.RegistrationController do
   use PremiereEcouteWeb, :controller
 
   alias Boruta.Ecto.Admin
+  alias Boruta.Ecto.Client
+  alias PremiereEcoute.Repo
+  alias PremiereEcoute.Telemetry.McpMetrics
 
   require Logger
 
@@ -32,10 +35,37 @@ defmodule PremiereEcouteWeb.Oauth.RegistrationController do
   @spec create(Plug.Conn.t(), map()) :: Plug.Conn.t()
   def create(conn, registration_params) do
     params = build_registration_params(registration_params)
-    conn = Plug.Conn.put_private(conn, :pkce_required, params[:token_endpoint_auth_method] == "none")
 
-    Boruta.Openid.register_client(conn, drop_none_auth_method(params), __MODULE__)
+    if allowed_redirect_uris?(Map.get(params, :redirect_uris, [])) do
+      conn = Plug.Conn.put_private(conn, :pkce_required, params[:token_endpoint_auth_method] == "none")
+      Boruta.Openid.register_client(conn, drop_none_auth_method(params), __MODULE__)
+    else
+      McpMetrics.registration(:rejected)
+
+      conn
+      |> put_status(:bad_request)
+      |> json(%{error: "invalid_redirect_uri", error_description: "Use https, http on localhost or an application scheme."})
+    end
   end
+
+  # Anyone can register, and the authorization code goes to the redirect_uri: it must not travel in
+  # clear over the network, nor be a uri the browser would execute. Other schemes are how native
+  # applications receive their code (RFC 8252).
+  @loopback_hosts ["localhost", "127.0.0.1", "::1"]
+  @unsafe_schemes ["javascript", "data", "file", "vbscript", "about", "blob"]
+
+  defp allowed_redirect_uris?(uris) when is_list(uris), do: Enum.all?(uris, &allowed_redirect_uri?/1)
+  defp allowed_redirect_uris?(_uris), do: false
+
+  defp allowed_redirect_uri?(uri) when is_binary(uri) do
+    case URI.new(uri) do
+      {:ok, %URI{scheme: "http", host: host}} -> host in @loopback_hosts
+      {:ok, %URI{scheme: scheme}} -> scheme not in @unsafe_schemes
+      {:error, _} -> false
+    end
+  end
+
+  defp allowed_redirect_uri?(_uri), do: false
 
   defp build_registration_params(params) do
     params
@@ -70,7 +100,8 @@ defmodule PremiereEcouteWeb.Oauth.RegistrationController do
   """
   @spec client_registered(Plug.Conn.t(), term()) :: Plug.Conn.t()
   def client_registered(conn, client) do
-    maybe_grant_pkce(conn, client)
+    client = grant(conn, client)
+    McpMetrics.registration(:registered)
 
     conn
     |> put_status(:created)
@@ -88,24 +119,35 @@ defmodule PremiereEcouteWeb.Oauth.RegistrationController do
   # Boruta >= 2.3.7 fixed CVE-2026-65635 (over-privileged self-registered OAuth clients) by no
   # longer letting POST /oauth/register callers cast :pkce/:confidential/:supported_grant_types
   # (registration_changeset only casts a safe attribute subset — see @registration_attributes in
-  # deps/boruta/lib/boruta/adapters/ecto/schemas/client.ex). "none"-auth clients (PKCE public
-  # clients, e.g. claude.ai) still need pkce: true to complete their flow, so it's granted here via
-  # Admin.update_client/2 (update_changeset, the authenticated/trusted path) right after creation —
-  # never from caller-supplied params. `client` here is a Boruta.Oauth.Client (converted by
-  # Boruta.Openid.register_client/3), not the Boruta.Ecto.Client that Admin.update_client/2 needs,
-  # so the persisted record is re-fetched by id first.
-  defp maybe_grant_pkce(%Plug.Conn{private: %{pkce_required: true}}, client) do
-    ecto_client = Admin.get_client!(client.id)
-    Admin.update_client(ecto_client, %{pkce: true})
+  # deps/boruta/lib/boruta/adapters/ecto/schemas/client.ex). The grants are therefore decided here,
+  # right after creation, through Admin.update_client/2 (the trusted path) and never from
+  # caller-supplied params. Every client gets the authorization code and refresh token grants only:
+  # Boruta's default also includes client_credentials, which would issue tokens without a user.
+  # `client` is a Boruta.Oauth.Client, so the Boruta.Ecto.Client is re-fetched by id first.
+  defp grant(conn, client) do
+    attrs = Map.merge(%{supported_grant_types: ["authorization_code", "refresh_token"]}, public_client_attrs(conn))
+
+    case Repo.get(Client, client.id) do
+      nil ->
+        client
+
+      stored ->
+        {:ok, updated} = stored |> Repo.preload(:authorized_scopes) |> Admin.update_client(attrs)
+        updated
+    end
   end
 
-  defp maybe_grant_pkce(_conn, _client), do: :ok
+  # "none"-auth clients (claude.ai for instance) have no secret: they need PKCE to get a token, and
+  # the right to refresh it without authenticating, or their users sign in again every day.
+  defp public_client_attrs(%Plug.Conn{private: %{pkce_required: true}}), do: %{pkce: true, public_refresh_token: true}
+  defp public_client_attrs(_conn), do: %{}
 
   @doc """
   Responds with the validation errors of a failed registration.
   """
   @spec registration_failure(Plug.Conn.t(), Ecto.Changeset.t()) :: Plug.Conn.t()
   def registration_failure(conn, changeset) do
+    McpMetrics.registration(:rejected)
     Logger.warning("OAuth dynamic client registration failed: #{inspect(changeset.errors)}")
 
     conn

@@ -64,6 +64,12 @@ If you donate through Buy Me a Coffee, we receive and keep the transaction infor
 
 If you upload an archive of your Twitch data on the history page, it is kept on our server to show you its content. Write to us to have it deleted.
 
+### 2.7 Connected applications
+
+You can authorize an application, such as an artificial intelligence assistant, to access your account. It can then see your username, email address, preferences, the streamers you follow and your wantlist, add to and remove from that list and, if you are a streamer, see your listening sessions and their scores. We keep the name of the application and the tokens that give it this access.
+
+You can take this access back at any time from your account page.
+
 ## 3. Legal basis
 
 We process your data on the following legal bases:
@@ -92,6 +98,7 @@ Your data is only shared in the following cases:
 
 * **Technical providers**: we rely on providers for hosting, backups and technical monitoring of the service (logs and errors). They may process personal data on our behalf, solely to provide this service.
 * **Twitch and Spotify**: we send them the actions you take from Premiere Ecoute, such as logging in, sending a chat message, starting a poll, controlling playback or editing a playlist.
+* **Applications you authorize**: the data described in 2.7 is sent to them at your request. Their publisher processes it under its own privacy policy.
 * **Embedded content**: some covers, videos and audio previews are loaded by your browser directly from Spotify, YouTube or Deezer, which then receive your IP address.
 * **Legal obligation**: if the law or a competent judicial authority requires it, we may have to pass on certain information.
 * **Protection of our rights**: in case of abuse or unlawful behaviour, we may use the data needed to protect the security of the service or assert our rights.
