@@ -46,7 +46,10 @@ defmodule PremiereEcoute.Discography.Single do
     field :release_date, :date
     field :artist, :any, virtual: true
 
-    many_to_many :artists, Artist, join_through: SingleArtist, on_replace: :delete
+    many_to_many :artists, Artist,
+      join_through: SingleArtist,
+      on_replace: :delete,
+      preload_order: {SingleArtist, :preload_order, []}
 
     timestamps(type: :utc_datetime)
   end
@@ -134,6 +137,10 @@ defmodule PremiereEcoute.Discography.Single do
     |> unique_constraint(:provider_ids, name: :singles_deezer_id_unique)
     |> unique_constraint(:slug)
   end
+
+  @doc "Returns all the singles, with their artist."
+  @spec list() :: [t()]
+  def list, do: Enum.map(all(), &put_artist/1)
 
   @doc "Returns the last N singles ordered by insertion date."
   @spec last(non_neg_integer()) :: [t()]

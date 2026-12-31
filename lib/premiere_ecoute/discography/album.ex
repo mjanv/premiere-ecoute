@@ -54,8 +54,12 @@ defmodule PremiereEcoute.Discography.Album do
     field :artist, :string, virtual: true
     field :explicit, :boolean, virtual: true, default: false
 
-    has_many :tracks, Track, foreign_key: :album_id, on_delete: :delete_all
-    many_to_many :artists, Artist, join_through: AlbumArtist, on_replace: :delete
+    has_many :tracks, Track, foreign_key: :album_id, on_delete: :delete_all, preload_order: [asc: :track_number]
+
+    many_to_many :artists, Artist,
+      join_through: AlbumArtist,
+      on_replace: :delete,
+      preload_order: {AlbumArtist, :preload_order, []}
 
     timestamps(type: :utc_datetime)
   end
@@ -214,6 +218,10 @@ defmodule PremiereEcoute.Discography.Album do
       add_error(changeset, :external_links, "contains invalid URL: #{url}")
     end
   end
+
+  @doc "Returns all the albums, with their artist."
+  @spec list() :: [t()]
+  def list, do: Enum.map(all(), &put_artist/1)
 
   @doc "Returns the last N albums ordered by insertion date."
   @spec last(non_neg_integer()) :: [t()]

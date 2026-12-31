@@ -104,6 +104,34 @@ defmodule PremiereEcoute.Discography.Artist do
     url
   end
 
+  @doc """
+  Returns the cover of the latest record of each artist, to stand for the artists without an image.
+  """
+  @spec covers([integer()]) :: %{integer() => String.t()}
+  def covers(ids) do
+    albums =
+      from(a in "albums",
+        join: aa in "album_artists",
+        on: aa.album_id == a.id,
+        where: aa.artist_id in ^ids and not is_nil(a.cover_url),
+        distinct: aa.artist_id,
+        order_by: [aa.artist_id, desc_nulls_last: a.release_date],
+        select: {aa.artist_id, a.cover_url}
+      )
+
+    singles =
+      from(s in "singles",
+        join: sa in "single_artists",
+        on: sa.single_id == s.id,
+        where: sa.artist_id in ^ids and not is_nil(s.cover_url),
+        distinct: sa.artist_id,
+        order_by: [sa.artist_id, desc: s.inserted_at],
+        select: {sa.artist_id, s.cover_url}
+      )
+
+    Map.merge(Map.new(Repo.all(singles)), Map.new(Repo.all(albums)))
+  end
+
   @doc "Returns the last N artists ordered by insertion date."
   @spec last(non_neg_integer()) :: [t()]
   def last(n \\ 5), do: all(order_by: [desc: :inserted_at], limit: n)

@@ -28,7 +28,7 @@ defmodule PremiereEcoute.Discography do
   defdelegate create_album(album), to: Album, as: :create
   defdelegate get_album(id), to: Album, as: :get
   defdelegate get_album_by_slug(id), to: Album, as: :get_album_by_slug
-  defdelegate list_albums(), to: Album, as: :all
+  defdelegate list_albums(), to: Album, as: :list
   defdelegate last_albums(n \\ 5), to: Album, as: :last
   defdelegate list_albums_for_artist(artist_id), to: Album, as: :list_for_artist
   defdelegate count_albums_added(year), to: Album, as: :count_added
@@ -37,6 +37,7 @@ defmodule PremiereEcoute.Discography do
   # Artist
   defdelegate get_artist_by_slug(slug), to: Artist, as: :get_by_slug
   defdelegate list_artists(), to: Artist, as: :all
+  defdelegate artist_covers(artist_ids), to: Artist, as: :covers
   defdelegate last_artists(n \\ 5), to: Artist, as: :last
   defdelegate count_artists_added(year), to: Artist, as: :count_added
   defdelegate search_artists(term), to: Artist, as: :search
@@ -44,7 +45,7 @@ defmodule PremiereEcoute.Discography do
   # Single
   defdelegate get_single(id), to: Single, as: :get
   defdelegate get_single_by_slug(slug), to: Single, as: :get_by_slug
-  defdelegate list_singles(), to: Single, as: :all
+  defdelegate list_singles(), to: Single, as: :list
   defdelegate last_singles(n \\ 5), to: Single, as: :last
   defdelegate list_singles_for_artist(artist_id), to: Single, as: :list_for_artist
   defdelegate list_singles_by_ids(ids), to: Single, as: :list_by_ids
