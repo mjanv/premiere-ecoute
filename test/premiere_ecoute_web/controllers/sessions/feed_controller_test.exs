@@ -13,7 +13,7 @@ defmodule PremiereEcouteWeb.Sessions.FeedControllerTest do
     )
   end
 
-  test "lists public ended sessions, most recent first, with a link that opens anonymously", %{conn: conn, user: user} do
+  test "lists ended sessions, most recent first, with a link that opens anonymously", %{conn: conn, user: user} do
     old = ended(user, %{source: :free, name: "Rock & <Roll>", album_id: nil})
     {:ok, album} = Album.create(album_fixture())
     new = ended(user, %{album_id: album.id, ended_at: ~U[2026-12-02 20:00:00Z]})
@@ -31,8 +31,7 @@ defmodule PremiereEcouteWeb.Sessions.FeedControllerTest do
     assert html =~ ~s(rel="alternate")
   end
 
-  test "leaves out everything an anonymous reader may not see", %{conn: conn, user: user} do
-    ended(user, %{visibility: :protected})
+  test "leaves out private, unfinished and other users' sessions", %{conn: conn, user: user} do
     ended(user, %{visibility: :private})
     ended(user, %{status: :active, ended_at: nil})
     ended(user_fixture(), %{})
@@ -53,17 +52,18 @@ defmodule PremiereEcouteWeb.Sessions.FeedControllerTest do
     refute conn |> get(~p"/users/#{viewer.username}") |> html_response(200) =~ "/sessions/#{viewer.username}/feed.xml"
   end
 
-  test "the platform feed lists the public sessions of every streamer and is linked in the footer", %{conn: conn, user: user} do
+  test "the platform feed lists the non-private sessions of every streamer and is linked in the footer", %{conn: conn, user: user} do
     other = user_fixture(%{username: "other_streamer", role: :streamer})
     free = %{source: :free, album_id: nil}
     old = ended(user, Map.merge(free, %{name: "First"}))
     new = ended(other, Map.merge(free, %{name: "Second", ended_at: ~U[2026-12-02 20:00:00Z]}))
-    ended(user, Map.merge(free, %{name: "Hidden", visibility: :protected}))
+    ended(user, Map.merge(free, %{name: "Members", visibility: :protected}))
     ended(other, Map.merge(free, %{name: "Hidden", visibility: :private}))
 
     body = conn |> get(~p"/sessions/feed.xml") |> response(200)
     assert body =~ "<title>rss_streamer: First</title>"
     assert body =~ "<title>other_streamer: Second</title>"
+    assert body =~ "<title>rss_streamer: Members</title>"
     assert body =~ "/sessions/rss_streamer/#{old.share_token}/retrospective"
     assert body =~ "/sessions/other_streamer/#{new.share_token}/retrospective"
     assert :binary.match(body, "Second") < :binary.match(body, "First")

@@ -1,6 +1,6 @@
 defmodule PremiereEcouteWeb.Sessions.FeedController do
   @moduledoc """
-  Serves the RSS feeds of public listening sessions: those of every streamer, or of a single one.
+  Serves the RSS feeds of public and protected listening sessions: those of every streamer, or of a single one.
 
   Unauthenticated and without content negotiation, as feed readers send arbitrary Accept headers.
   Sent as `application/xml`: browsers display it, while they download `application/rss+xml`.
@@ -12,7 +12,7 @@ defmodule PremiereEcouteWeb.Sessions.FeedController do
   alias PremiereEcoute.Sessions
 
   @doc """
-  Serves the RSS feed of the latest public sessions of the platform.
+  Serves the RSS feed of the latest non-private sessions of the platform.
   """
   @spec index(Plug.Conn.t(), map()) :: Plug.Conn.t()
   def index(conn, _params) do
@@ -20,7 +20,7 @@ defmodule PremiereEcouteWeb.Sessions.FeedController do
   end
 
   @doc """
-  Serves the RSS feed of a user, empty when they have no public session.
+  Serves the RSS feed of a user, empty when all their sessions are private.
   """
   @spec show(Plug.Conn.t(), map()) :: Plug.Conn.t()
   def show(conn, %{"username" => username}) do

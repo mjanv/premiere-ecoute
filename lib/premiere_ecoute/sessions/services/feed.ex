@@ -1,8 +1,8 @@
 defmodule PremiereEcoute.Sessions.Services.Feed do
   @moduledoc """
-  Renders the public listening sessions of a streamer, or of the whole platform, as an RSS 2.0 feed.
+  Renders the listening sessions of a streamer, or of the whole platform, as an RSS 2.0 feed.
 
-  The feed is read by anonymous clients: only pass sessions anyone can see. URLs are injected to keep the builder decoupled from the web router. The `urls` map provides:
+  The feed is read by anonymous clients: never pass private sessions. Protected ones are listed, though opening them needs a logged-in user. URLs are injected to keep the builder decoupled from the web router. The `urls` map provides:
 
     * `:self` - the public URL of this feed (`<atom:link rel="self">`)
     * `:link` - the web page of the channel, readable without an account

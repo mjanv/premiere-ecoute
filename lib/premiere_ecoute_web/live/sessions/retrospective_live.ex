@@ -23,7 +23,7 @@ defmodule PremiereEcouteWeb.Sessions.RetrospectiveLive do
          :ok <- validate_authorization(listening_session, current_scope) do
       socket
       |> assign(:listening_session, listening_session)
-      |> assign(:feed_url, if(listening_session.visibility == :public, do: ~p"/sessions/#{user.username}/feed.xml"))
+      |> assign(:feed_url, if(listening_session.visibility != :private, do: ~p"/sessions/#{user.username}/feed.xml"))
       |> assign(:color_primary, Accounts.profile(user, [:widget_settings, :color_primary]))
       |> assign(:color_secondary, Accounts.profile(user, [:widget_settings, :color_secondary]))
       |> assign(:reviews, Reviews.list_for_session(listening_session.id))

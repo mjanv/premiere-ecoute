@@ -625,24 +625,24 @@ defmodule PremiereEcoute.Sessions.ListeningSession do
   end
 
   @doc """
-  Returns the last ended sessions of a user that anyone can see, whatever they listened to, most recent first.
+  Returns the last ended sessions of a user that are not private, whatever they listened to, most recent first.
 
-  Protected sessions are left out: they need a logged-in user.
+  Protected sessions are included: they are listed to anyone, but opening one needs a logged-in user.
   """
-  @spec public_sessions(User.t(), integer()) :: [t()]
-  def public_sessions(%User{id: user_id}, limit \\ 20) do
-    limit |> public_sessions_query() |> where([s], s.user_id == ^user_id) |> Repo.all() |> Enum.map(&put_album_artist/1)
+  @spec shared_sessions(User.t(), integer()) :: [t()]
+  def shared_sessions(%User{id: user_id}, limit \\ 20) do
+    limit |> shared_sessions_query() |> where([s], s.user_id == ^user_id) |> Repo.all() |> Enum.map(&put_album_artist/1)
   end
 
-  @doc "Returns the last ended sessions of the whole platform that anyone can see, with their streamer, most recent first."
-  @spec latest_public_sessions(integer()) :: [t()]
-  def latest_public_sessions(limit \\ 20) do
-    limit |> public_sessions_query() |> preload([:user]) |> Repo.all() |> Enum.map(&put_album_artist/1)
+  @doc "Returns the last ended sessions of the whole platform that are not private, with their streamer, most recent first."
+  @spec latest_shared_sessions(integer()) :: [t()]
+  def latest_shared_sessions(limit \\ 20) do
+    limit |> shared_sessions_query() |> preload([:user]) |> Repo.all() |> Enum.map(&put_album_artist/1)
   end
 
-  defp public_sessions_query(limit) do
+  defp shared_sessions_query(limit) do
     from(s in __MODULE__,
-      where: s.status == :stopped and s.visibility == :public and not is_nil(s.ended_at),
+      where: s.status == :stopped and s.visibility != :private and not is_nil(s.ended_at),
       order_by: [desc: s.ended_at],
       limit: ^limit,
       preload: [:playlist, album: :artists, single: :artists]

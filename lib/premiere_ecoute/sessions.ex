@@ -31,8 +31,8 @@ defmodule PremiereEcoute.Sessions do
   defdelegate active_sessions(user), to: ListeningSession
   defdelegate upcoming_sessions(user), to: ListeningSession
   defdelegate stopped_sessions(user, limit \\ 10), to: ListeningSession
-  defdelegate public_sessions(user, limit \\ 20), to: ListeningSession
-  defdelegate latest_public_sessions(limit \\ 20), to: ListeningSession
+  defdelegate shared_sessions(user, limit \\ 20), to: ListeningSession
+  defdelegate latest_shared_sessions(limit \\ 20), to: ListeningSession
   defdelegate viewer_averages(viewer_id, session_ids), to: Vote
   defdelegate recent_sessions(user, limit \\ 4), to: ListeningSession
   defdelegate count_stopped_sessions(user, year), to: ListeningSession
@@ -47,13 +47,13 @@ defmodule PremiereEcoute.Sessions do
   defdelegate schedule_upload_checks(session_id), to: ReplayVideo
   defdelegate backfill_replay(session_id), to: ReplayVideo
 
-  @doc "Renders the RSS feed XML of the public sessions of a user."
+  @doc "Renders the RSS feed XML of the non-private sessions of a user."
   @spec render_feed(User.t(), map()) :: String.t()
-  def render_feed(%User{} = user, urls), do: Feed.render(user, public_sessions(user), urls)
+  def render_feed(%User{} = user, urls), do: Feed.render(user, shared_sessions(user), urls)
 
-  @doc "Renders the RSS feed XML of the latest public sessions of every streamer."
+  @doc "Renders the RSS feed XML of the latest non-private sessions of every streamer."
   @spec render_feed(map()) :: String.t()
-  def render_feed(urls), do: Feed.render(nil, latest_public_sessions(), urls)
+  def render_feed(urls), do: Feed.render(nil, latest_shared_sessions(), urls)
 
   @doc "Cleans the sessions of `user_id` after the replay `replay_id` was deleted from their settings."
   @spec forget_replay(integer(), String.t()) :: {:ok, Oban.Job.t()} | {:error, term()}
