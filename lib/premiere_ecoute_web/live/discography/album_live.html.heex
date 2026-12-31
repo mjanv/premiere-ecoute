@@ -52,8 +52,7 @@
                   rel="noopener"
                   class="board flex items-center gap-2 px-3 py-2 text-slate-300 hover:text-white text-sm board-hover"
                 >
-                  <img src="https://en.wikipedia.org/static/favicon/wikipedia.ico" class="w-4 h-4 shrink-0" alt="Wikipedia" />
-                  Wikipedia
+                  <.provider_icon provider={:wikipedia} class="w-4 h-4 shrink-0 text-white" /> Wikipedia
                 </a>
               </div>
             </div>
@@ -85,7 +84,7 @@
                     rel="noopener"
                     class="board flex items-center gap-2 px-3 py-2 text-slate-300 hover:text-white text-sm board-hover"
                   >
-                    <img src="https://www.deezer.com/favicon.ico" class="w-4 h-4 shrink-0" alt="Deezer" /> Deezer
+                    <.provider_icon provider={:deezer} class="w-4 h-4 shrink-0 text-[#A238FF]" /> Deezer
                   </a>
                 <% end %>
                 <%= if id = @album.provider_ids[:tidal] do %>
@@ -95,7 +94,7 @@
                     rel="noopener"
                     class="board flex items-center gap-2 px-3 py-2 text-slate-300 hover:text-white text-sm board-hover"
                   >
-                    <img src="https://tidal.com/favicon.ico" class="w-4 h-4 shrink-0" alt="Tidal" /> Tidal
+                    <.provider_icon provider={:tidal} class="w-4 h-4 shrink-0 text-white" /> Tidal
                   </a>
                 <% end %>
               </div>
@@ -157,9 +156,10 @@
                           rel="noopener"
                           class="board flex items-center justify-center px-1.5 py-0.5 board-hover"
                           title="View lyrics on Genius"
+                          aria-label="Genius"
                           onclick="event.stopPropagation();"
                         >
-                          <img src="https://genius.com/favicon.ico" alt="Genius" class="w-3.5 h-3.5" />
+                          <.provider_icon provider={:genius} class="w-3.5 h-3.5 text-[#FFFF64]" />
                         </a>
                       <% end %>
                       <%= if track.duration_ms do %>

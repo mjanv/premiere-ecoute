@@ -29,6 +29,7 @@ defmodule PremiereEcouteWeb do
       Components.PageHeader,
       Components.PixelCard,
       Components.PixelIcon,
+      Components.ProviderIcon,
       Components.Search,
       Components.MediaCard,
       Components.StatsCard,
@@ -154,6 +155,7 @@ defmodule PremiereEcouteWeb do
       import PremiereEcouteWeb.Components.MediaCard
       import PremiereEcouteWeb.Components.PixelCard
       import PremiereEcouteWeb.Components.PixelIcon
+      import PremiereEcouteWeb.Components.ProviderIcon
       import PremiereEcouteWeb.Components.StatsCard
 
       alias Phoenix.LiveView.AsyncResult

@@ -94,6 +94,7 @@ Every LiveView and component module gets these imports for free via `html_helper
 | `Components.MediaCard` | `media_card` |
 | `Components.PixelCard` | `pixel_card`, `pixel_caption`, `pixel_tube`, `pixel_picture`, `pixel_text`, `pixel_title`, `pixel_hero`, `lamp_ball` |
 | `Components.PixelIcon` | `pixel_icon` |
+| `Components.ProviderIcon` | `provider_icon` (the content security policy blocks the images of other sites) |
 | `Components.StatsCard` | `stats_card` |
 
 Components **not** auto-imported (import per-module when needed): `Search`, `Drawer`, `WikipediaDrawer`, `Navigation.Back`, `Navigation.DayNav`, `AlbumTrackDisplay` (direct).

@@ -55,8 +55,7 @@
                     rel="noopener"
                     class="board flex items-center gap-2 px-3 py-2 text-slate-300 hover:text-white text-sm board-hover"
                   >
-                    <img src="https://en.wikipedia.org/static/favicon/wikipedia.ico" class="w-4 h-4 shrink-0" alt="Wikipedia" />
-                    Wikipedia
+                    <.provider_icon provider={:wikipedia} class="w-4 h-4 shrink-0 text-white" /> Wikipedia
                   </a>
                 <% end %>
                 <%= if url = get_in(@artist.external_links, ["genius"]) do %>
@@ -66,7 +65,7 @@
                     rel="noopener"
                     class="board flex items-center gap-2 px-3 py-2 text-slate-300 hover:text-[#FFFF64] text-sm board-hover"
                   >
-                    <img src="https://genius.com/favicon.ico" class="w-4 h-4 shrink-0" alt="Genius" /> Genius
+                    <.provider_icon provider={:genius} class="w-4 h-4 shrink-0 text-[#FFFF64]" /> Genius
                   </a>
                 <% end %>
               </div>
@@ -99,7 +98,7 @@
                     rel="noopener"
                     class="board flex items-center gap-2 px-3 py-2 text-slate-300 hover:text-white text-sm board-hover"
                   >
-                    <img src="https://www.deezer.com/favicon.ico" class="w-4 h-4 shrink-0" alt="Deezer" /> Deezer
+                    <.provider_icon provider={:deezer} class="w-4 h-4 shrink-0 text-[#A238FF]" /> Deezer
                   </a>
                 <% end %>
                 <%= if id = @artist.provider_ids[:tidal] do %>
@@ -109,7 +108,7 @@
                     rel="noopener"
                     class="board flex items-center gap-2 px-3 py-2 text-slate-300 hover:text-white text-sm board-hover"
                   >
-                    <img src="https://tidal.com/favicon.ico" class="w-4 h-4 shrink-0" alt="Tidal" /> Tidal
+                    <.provider_icon provider={:tidal} class="w-4 h-4 shrink-0 text-white" /> Tidal
                   </a>
                 <% end %>
                 <%= if id = @artist.provider_ids[:youtube_music] do %>
@@ -119,7 +118,7 @@
                     rel="noopener"
                     class="board flex items-center gap-2 px-3 py-2 text-slate-300 hover:text-[#FF0000] text-sm board-hover"
                   >
-                    <img src="https://music.youtube.com/favicon.ico" class="w-4 h-4 shrink-0" alt="YouTube Music" /> YouTube Music
+                    <.provider_icon provider={:youtube_music} class="w-4 h-4 shrink-0 text-[#FF0000]" /> YouTube Music
                   </a>
                 <% end %>
               </div>

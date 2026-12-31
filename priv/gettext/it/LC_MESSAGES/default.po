@@ -228,7 +228,7 @@ msgstr "Voti Totali"
 
 #: lib/premiere_ecoute_web/live/admin/admin_albums_live.html.heex:38
 #: lib/premiere_ecoute_web/live/admin/admin_albums_live.html.heex:165
-#: lib/premiere_ecoute_web/live/discography/album_live.html.heex:136
+#: lib/premiere_ecoute_web/live/discography/album_live.html.heex:135
 #: lib/premiere_ecoute_web/live/playlists/workflows_live.html.heex:172
 #: lib/premiere_ecoute_web/live/sessions/components/session_components.ex:75
 #: lib/premiere_ecoute_web/live/sessions/components/session_components.ex:81
@@ -382,7 +382,7 @@ msgstr "Album eliminato con successo"
 #: lib/premiere_ecoute_web/live/admin/admin_albums_live.html.heex:24
 #: lib/premiere_ecoute_web/live/admin/admin_live.html.heex:45
 #: lib/premiere_ecoute_web/live/discography/albums_live.html.heex:10
-#: lib/premiere_ecoute_web/live/discography/artist_live.html.heex:140
+#: lib/premiere_ecoute_web/live/discography/artist_live.html.heex:139
 #: lib/premiere_ecoute_web/live/discography/discography_live.html.heex:56
 #: lib/premiere_ecoute_web/live/sessions/album_pick_admin_live.html.heex:84
 #: lib/premiere_ecoute_web/live/sessions/retrospective/streamer_live.html.heex:20
@@ -3901,7 +3901,7 @@ msgid "Votes are open for %{name}!"
 msgstr "Le votazioni sono aperte!"
 
 #: lib/premiere_ecoute_web/live/admin/admin_albums_live.html.heex:58
-#: lib/premiere_ecoute_web/live/discography/album_live.html.heex:127
+#: lib/premiere_ecoute_web/live/discography/album_live.html.heex:126
 #: lib/premiere_ecoute_web/live/sessions/session_live.html.heex:230
 #: lib/premiere_ecoute_web/live/sessions/session_live.html.heex:236
 #, elixir-autogen, elixir-format
@@ -3934,8 +3934,8 @@ msgstr "Ascoltato il %{date} da %{name}"
 msgid "Session not found"
 msgstr "Informazioni Sessione"
 
-#: lib/premiere_ecoute_web/live/discography/album_live.html.heex:65
-#: lib/premiere_ecoute_web/live/discography/artist_live.html.heex:79
+#: lib/premiere_ecoute_web/live/discography/album_live.html.heex:64
+#: lib/premiere_ecoute_web/live/discography/artist_live.html.heex:78
 #: lib/premiere_ecoute_web/live/discography/single_live.html.heex:45
 #: lib/premiere_ecoute_web/live/sessions/session_live.html.heex:126
 #, elixir-autogen, elixir-format
@@ -4330,7 +4330,7 @@ msgid "Kept tracks have been synced to %{playlist}."
 msgstr "I brani tenuti sono stati sincronizzati con %{playlist}."
 
 #: lib/premiere_ecoute_web/live/discography/album_live.html.heex:185
-#: lib/premiere_ecoute_web/live/discography/artist_live.html.heex:179
+#: lib/premiere_ecoute_web/live/discography/artist_live.html.heex:178
 #: lib/premiere_ecoute_web/live/discography/single_live.html.heex:94
 #, elixir-autogen, elixir-format
 msgid "Listening sessions"
@@ -4489,7 +4489,7 @@ msgid "Shuffle"
 msgstr "Mischia"
 
 #: lib/premiere_ecoute_web/components/navigation/menu.ex:78
-#: lib/premiere_ecoute_web/live/discography/artist_live.html.heex:160
+#: lib/premiere_ecoute_web/live/discography/artist_live.html.heex:159
 #: lib/premiere_ecoute_web/live/discography/discography_live.html.heex:87
 #: lib/premiere_ecoute_web/live/discography/singles_live.html.heex:10
 #: lib/premiere_ecoute_web/live/sessions/retrospective/tops_live.html.heex:26
@@ -4549,7 +4549,7 @@ msgid "Vote open"
 msgstr "Opzioni di Voto"
 
 #: lib/premiere_ecoute_web/live/discography/album_live.html.heex:208
-#: lib/premiere_ecoute_web/live/discography/artist_live.html.heex:210
+#: lib/premiere_ecoute_web/live/discography/artist_live.html.heex:209
 #: lib/premiere_ecoute_web/live/discography/single_live.html.heex:117
 #, elixir-autogen, elixir-format
 msgid "by %{name}"
