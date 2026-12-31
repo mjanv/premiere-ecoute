@@ -31,7 +31,7 @@ defmodule PremiereEcoute.Donations.Services.Donations do
       iex> create_donation(%{amount: -10})
       {:error, %Ecto.Changeset{}}
   """
-  @spec create_donation(map()) :: {:ok, Donation.t()} | {:error, Ecto.Changeset.t()}
+  @spec create_donation(map()) :: {:ok, Donation.t()} | {:error, Ecto.Changeset.t() | term()}
   def create_donation(attrs) do
     # Ensure defaults are set
     attrs =

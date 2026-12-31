@@ -9,6 +9,8 @@ defmodule PremiereEcouteWeb.SessionChannelTest do
 
   setup do
     start_supervised(PremiereEcoute.Sessions.Scores.MessagePipeline)
+    start_supervised(PremiereEcoute.Collections.CollectionSession.MessagePipeline)
+    start_supervised(PremiereEcoute.Sessions.Chat.HashtagPipeline)
 
     user = user_fixture(%{role: :streamer, twitch: %{user_id: unique_user_id()}, spotify: %{user_id: unique_user_id()}})
     {:ok, album} = Album.create(album_fixture())

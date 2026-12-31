@@ -42,9 +42,7 @@ defmodule PremiereEcouteCore.Zipfile do
   def csv(file, path, opts \\ []) do
     with {:ok, [{_, binary}]} <-
            :zip.extract(to_charlist(file), [:memory, {:file_list, [to_charlist(path)]}]),
-         tmp_path = Path.join(System.tmp_dir!(), "df.csv"),
-         :ok <- File.write(tmp_path, binary),
-         {:ok, df} <- DataFrame.from_csv(tmp_path, opts) do
+         {:ok, df} <- DataFrame.load_csv(binary, opts) do
       df
     else
       {:ok, _} ->

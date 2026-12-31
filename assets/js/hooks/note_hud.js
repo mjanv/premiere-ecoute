@@ -19,7 +19,7 @@ export const NoteHud = {
       if (e.key === "r" && !e.shiftKey && !e.ctrlKey && !e.altKey && !e.metaKey) {
         const input = document.getElementById("note-hud-input");
         if (input) return;
-        if (document.activeElement && document.activeElement !== document.body) return;
+        if (document.activeElement?.closest("input, textarea, select, [contenteditable]")) return;
         this.pushEvent("toggle_reminder_modal", {});
       }
 
