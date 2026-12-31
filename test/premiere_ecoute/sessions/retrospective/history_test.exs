@@ -5,6 +5,7 @@ defmodule PremiereEcoute.Sessions.Retrospective.HistoryTest do
 
   alias PremiereEcoute.Discography.Album
   alias PremiereEcoute.Discography.Album.Track
+  alias PremiereEcoute.Discography.Artist
   alias PremiereEcoute.Discography.Single
   alias PremiereEcoute.Sessions.ListeningSession
   alias PremiereEcoute.Sessions.Retrospective.History
@@ -136,6 +137,106 @@ defmodule PremiereEcoute.Sessions.Retrospective.HistoryTest do
                score: "7",
                voted_at: %DateTime{}
              } = second
+    end
+
+    test "loads the artist of the albums", %{viewer: viewer} do
+      results = History.get_top_tracks_by_period(viewer, :all)
+
+      assert ["Billie Eilish", "Billie Eilish"] = Enum.map(results, & &1.track.album.artist.name)
+    end
+  end
+
+  describe "get_top_singles_by_period/3" do
+    test "returns a single with several artists once", %{user: user, viewer: viewer} do
+      {:ok, first} = Artist.create_if_not_exists(%{name: "First Artist"})
+      {:ok, second} = Artist.create_if_not_exists(%{name: "Second Artist"})
+
+      {:ok, single} =
+        Single.create(single_fixture(%{provider_ids: %{spotify: "spotify_duet"}, name: "Duet", artists: [first, second]}))
+
+      {:ok, session} = ListeningSession.create(%{user_id: user.id, source: :track, single_id: single.id})
+
+      {:ok, _} =
+        Vote.create(%Vote{
+          viewer_id: viewer.twitch.user_id,
+          session_id: session.id,
+          track_id: single.id,
+          value: "8",
+          is_streamer: false
+        })
+
+      assert [%{single: %Single{name: "Duet", artist: artist}, score: "8"}] = History.get_top_singles_by_period(viewer, :all)
+      assert artist.name in ["First Artist", "Second Artist"]
+    end
+  end
+
+  describe "get_single_votes_by_period/3" do
+    test "returns a single with several artists once", %{user: user, viewer: viewer} do
+      {:ok, first} = Artist.create_if_not_exists(%{name: "First Artist"})
+      {:ok, second} = Artist.create_if_not_exists(%{name: "Second Artist"})
+
+      {:ok, single} =
+        Single.create(single_fixture(%{provider_ids: %{spotify: "spotify_duet"}, name: "Duet", artists: [first, second]}))
+
+      {:ok, session} = ListeningSession.create(%{user_id: user.id, source: :track, single_id: single.id})
+
+      {:ok, _} =
+        Vote.create(%Vote{
+          viewer_id: viewer.twitch.user_id,
+          session_id: session.id,
+          track_id: single.id,
+          value: "8",
+          is_streamer: false
+        })
+
+      assert [%{single: %Single{name: "Duet", artist: artist}, score: score}] = History.get_single_votes_by_period(viewer, :year)
+      assert artist.name in ["First Artist", "Second Artist"]
+      assert Decimal.equal?(score, 8)
+    end
+
+    test "leaves out the clips, which have their own list", %{user: user, viewer: viewer} do
+      for source <- [:track, :free, :clip] do
+        {:ok, single} = Single.create(single_fixture(%{provider_ids: %{spotify: "spotify_#{source}"}, name: "#{source}"}))
+        {:ok, session} = ListeningSession.create(%{user_id: user.id, source: source, single_id: single.id})
+
+        {:ok, _} =
+          Vote.create(%Vote{
+            viewer_id: viewer.twitch.user_id,
+            session_id: session.id,
+            track_id: single.id,
+            value: "8",
+            is_streamer: false
+          })
+      end
+
+      votes = History.get_single_votes_by_period(viewer, :year)
+
+      assert ["free", "track"] = votes |> Enum.map(& &1.single.name) |> Enum.sort()
+    end
+  end
+
+  describe "get_clip_votes_by_period/3" do
+    test "returns a single with several artists once", %{user: user, viewer: viewer} do
+      {:ok, first} = Artist.create_if_not_exists(%{name: "First Artist"})
+      {:ok, second} = Artist.create_if_not_exists(%{name: "Second Artist"})
+
+      {:ok, single} =
+        Single.create(single_fixture(%{provider_ids: %{spotify: "spotify_duet"}, name: "Duet", artists: [first, second]}))
+
+      {:ok, session} = ListeningSession.create(%{user_id: user.id, source: :clip, single_id: single.id})
+
+      {:ok, _} =
+        Vote.create(%Vote{
+          viewer_id: viewer.twitch.user_id,
+          session_id: session.id,
+          track_id: single.id,
+          value: "8",
+          is_streamer: false
+        })
+
+      assert [%{single: %Single{name: "Duet", artist: artist}, score: score}] = History.get_clip_votes_by_period(viewer, :year)
+      assert artist.name in ["First Artist", "Second Artist"]
+      assert Decimal.equal?(score, 8)
     end
   end
 

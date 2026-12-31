@@ -8,17 +8,22 @@ defmodule PremiereEcoute.Sessions.Retrospective.History do
 
   alias PremiereEcoute.Accounts.User
   alias PremiereEcoute.Discography.Album
-  alias PremiereEcoute.Discography.Artist
   alias PremiereEcoute.Discography.Playlist
   alias PremiereEcoute.Discography.Playlist.Track, as: PlaylistTrack
   alias PremiereEcoute.Discography.Single
-  alias PremiereEcoute.Discography.SingleArtist
   alias PremiereEcoute.Repo
   alias PremiereEcoute.Sessions.ListeningSession
   alias PremiereEcoute.Sessions.Retrospective.Report
   alias PremiereEcoute.Sessions.Scores.Vote
 
   @type time_period :: :all | :month | :year
+
+  # Whether a session is voted on a scale that fits on /10: a "67" would be over everything else
+  defmacrop fits_on_ten(session) do
+    quote do
+      fragment("NOT EXISTS (SELECT 1 FROM unnest(?) o WHERE o ~ '^[0-9]+$' AND o::integer > 10)", unquote(session).vote_options)
+    end
+  end
 
   @doc """
   Get all albums listened by a specific streamer during a time period.
@@ -52,6 +57,7 @@ defmodule PremiereEcoute.Sessions.Retrospective.History do
     end
     |> Repo.all()
     |> Enum.map(fn item -> %{item | session: %{item.session | user: user}} end)
+    |> put_album_artists()
   end
 
   @doc """
@@ -202,7 +208,7 @@ defmodule PremiereEcoute.Sessions.Retrospective.History do
             name: a.name,
             cover_url: a.cover_url
           },
-          score: fragment("ROUND(AVG(CAST(? AS DECIMAL)), 1)", v.value)
+          score: fragment("CASE WHEN ? THEN ROUND(AVG(CAST(? AS DECIMAL)), 1) END", fits_on_ten(s), v.value)
         },
         order_by: [desc: count(v.id)]
 
@@ -217,10 +223,11 @@ defmodule PremiereEcoute.Sessions.Retrospective.History do
           where: fragment("EXTRACT(year FROM ?) = ?", s.inserted_at, ^year)
     end
     |> Repo.all()
+    |> put_album_artists()
   end
 
   @doc """
-  Get all votes casted on singles by a specific viewer during a time period.
+  Get all votes casted on singles by a specific viewer during a time period. The clips are in `get_clip_votes_by_period/3`.
   """
   @spec get_single_votes_by_period(User.t(), time_period(), map()) :: [map()]
   def get_single_votes_by_period(%User{twitch: %{user_id: user_id}}, period, opts \\ %{}) do
@@ -234,15 +241,12 @@ defmodule PremiereEcoute.Sessions.Retrospective.History do
         on: v.session_id == s.id,
         join: sg in Single,
         on: s.single_id == sg.id,
-        left_join: sa in SingleArtist,
-        on: sa.single_id == sg.id,
-        left_join: ar in Artist,
-        on: ar.id == sa.artist_id,
+        where: s.source != :clip,
         join: u in User,
         on: u.id == s.user_id,
         where: v.viewer_id == ^user_id,
         where: v.value not in ["smash", "pass"],
-        group_by: [s.id, s.share_token, u.username, sg.id, sg.name, sg.cover_url, ar.name],
+        group_by: [s.id, s.share_token, u.username, sg.id, sg.name, sg.cover_url],
         select: %{
           session_id: s.id,
           share_token: s.share_token,
@@ -250,10 +254,9 @@ defmodule PremiereEcoute.Sessions.Retrospective.History do
           single: %Single{
             id: sg.id,
             name: sg.name,
-            cover_url: sg.cover_url,
-            artist: ar.name
+            cover_url: sg.cover_url
           },
-          score: fragment("ROUND(AVG(CAST(? AS DECIMAL)), 1)", v.value)
+          score: fragment("CASE WHEN ? THEN ROUND(AVG(CAST(? AS DECIMAL)), 1) END", fits_on_ten(s), v.value)
         },
         order_by: [desc: count(v.id)]
 
@@ -268,6 +271,7 @@ defmodule PremiereEcoute.Sessions.Retrospective.History do
           where: fragment("EXTRACT(year FROM ?) = ?", s.inserted_at, ^year)
     end
     |> Repo.all()
+    |> put_single_artists()
   end
 
   @doc """
@@ -286,15 +290,11 @@ defmodule PremiereEcoute.Sessions.Retrospective.History do
         join: sg in Single,
         on: s.single_id == sg.id,
         where: s.source == :clip,
-        left_join: sa in SingleArtist,
-        on: sa.single_id == sg.id,
-        left_join: ar in Artist,
-        on: ar.id == sa.artist_id,
         join: u in User,
         on: u.id == s.user_id,
         where: v.viewer_id == ^user_id,
         where: v.value not in ["smash", "pass"],
-        group_by: [s.id, s.share_token, u.username, sg.id, sg.name, sg.cover_url, ar.name],
+        group_by: [s.id, s.share_token, u.username, sg.id, sg.name, sg.cover_url],
         select: %{
           session_id: s.id,
           share_token: s.share_token,
@@ -302,10 +302,9 @@ defmodule PremiereEcoute.Sessions.Retrospective.History do
           single: %Single{
             id: sg.id,
             name: sg.name,
-            cover_url: sg.cover_url,
-            artist: ar.name
+            cover_url: sg.cover_url
           },
-          score: fragment("ROUND(AVG(CAST(? AS DECIMAL)), 1)", v.value)
+          score: fragment("CASE WHEN ? THEN ROUND(AVG(CAST(? AS DECIMAL)), 1) END", fits_on_ten(s), v.value)
         },
         order_by: [desc: count(v.id)]
 
@@ -320,6 +319,7 @@ defmodule PremiereEcoute.Sessions.Retrospective.History do
           where: fragment("EXTRACT(year FROM ?) = ?", s.inserted_at, ^year)
     end
     |> Repo.all()
+    |> put_single_artists()
   end
 
   @doc """
@@ -352,7 +352,7 @@ defmodule PremiereEcoute.Sessions.Retrospective.History do
             owner_name: p.owner_name,
             cover_url: p.cover_url
           },
-          score: fragment("ROUND(AVG(CAST(? AS DECIMAL)), 1)", v.value)
+          score: fragment("CASE WHEN ? THEN ROUND(AVG(CAST(? AS DECIMAL)), 1) END", fits_on_ten(s), v.value)
         },
         order_by: [desc: count(v.id)]
 
@@ -384,17 +384,13 @@ defmodule PremiereEcoute.Sessions.Retrospective.History do
         on: v.session_id == s.id,
         join: sg in Single,
         on: s.single_id == sg.id,
-        left_join: sa in SingleArtist,
-        on: sa.single_id == sg.id,
-        left_join: ar in Artist,
-        on: ar.id == sa.artist_id,
         where: v.viewer_id == ^user_id,
         where: fragment("? ~ '^[0-9]+$'", v.value),
+        where: fits_on_ten(s),
         select: %{
           single: %Single{
             id: sg.id,
             name: sg.name,
-            artist: ar.name,
             cover_url: sg.cover_url,
             duration_ms: sg.duration_ms
           },
@@ -421,6 +417,19 @@ defmodule PremiereEcoute.Sessions.Retrospective.History do
           where: fragment("EXTRACT(year FROM ?) = ?", v.inserted_at, ^year)
     end
     |> Repo.all()
+    |> put_single_artists()
+  end
+
+  # Loads the artists of all the singles at once: a join would repeat a vote for each artist of its single
+  defp put_single_artists(entries) do
+    singles =
+      entries
+      |> Enum.map(& &1.single)
+      |> Enum.uniq_by(& &1.id)
+      |> Repo.preload(:artists)
+      |> Map.new(&{&1.id, Single.put_artist(&1)})
+
+    Enum.map(entries, fn entry -> %{entry | single: singles[entry.single.id]} end)
   end
 
   @doc """
@@ -442,6 +451,7 @@ defmodule PremiereEcoute.Sessions.Retrospective.History do
         on: pt.playlist_id == p.id and pt.id == v.track_id,
         where: v.viewer_id == ^user_id,
         where: fragment("? ~ '^[0-9]+$'", v.value),
+        where: fits_on_ten(s),
         select: %{
           track: %PlaylistTrack{
             id: pt.id,
@@ -596,6 +606,7 @@ defmodule PremiereEcoute.Sessions.Retrospective.History do
         on: t.album_id == a.id and t.id == v.track_id,
         where: v.viewer_id == ^user_id,
         where: fragment("? ~ '^[0-9]+$'", v.value),
+        where: fits_on_ten(s),
         select: %{
           track: %Album.Track{
             id: t.id,
@@ -632,7 +643,40 @@ defmodule PremiereEcoute.Sessions.Retrospective.History do
           where: fragment("EXTRACT(year FROM ?) = ?", v.inserted_at, ^year)
     end
     |> Repo.all()
+    |> put_album_artists()
   end
+
+  # Loads the artists of all the albums at once: a join would repeat an entry for each artist of its album
+  defp put_album_artists(entries) do
+    albums =
+      entries
+      |> Enum.map(&entry_album/1)
+      |> Enum.uniq_by(& &1.id)
+      |> Repo.preload(:artists)
+      |> Map.new(&{&1.id, Album.put_artist(&1)})
+
+    Enum.map(entries, fn
+      %{album: album} = entry -> %{entry | album: albums[album.id]}
+      entry -> put_in(entry.track.album, albums[entry.track.album_id])
+    end)
+  end
+
+  defp entry_album(%{album: album}), do: album
+  defp entry_album(%{track: %{album: album}}), do: album
+
+  @doc "When a streamer started their last listening session, nil if never."
+  @spec last_session_at(User.t()) :: DateTime.t() | nil
+  def last_session_at(%User{id: user_id}) do
+    Repo.one(from s in ListeningSession, where: s.user_id == ^user_id and s.status == :stopped, select: max(s.started_at))
+  end
+
+  @doc "When a viewer last voted, nil if never."
+  @spec last_vote_at(User.t()) :: DateTime.t() | nil
+  def last_vote_at(%User{twitch: %{user_id: viewer_id}}) do
+    Repo.one(from v in Vote, where: v.viewer_id == ^viewer_id, select: max(v.inserted_at))
+  end
+
+  def last_vote_at(%User{}), do: nil
 
   @doc """
   Get all albums listened by a specific viewer during a time period.
