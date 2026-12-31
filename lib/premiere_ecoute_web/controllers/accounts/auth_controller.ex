@@ -38,7 +38,8 @@ defmodule PremiereEcouteWeb.Accounts.AuthController do
     end
   end
 
-  # Linking Twitch from a page of the app: viewers are asked for the permissions of a viewer, the other roles for those of a streamer
+  # Linking Twitch from a page of the app: viewers are asked for the permissions of a viewer,
+  # the other roles for those of a streamer
   def request(conn, %{"provider" => "twitch"} = params) do
     role =
       case conn.assigns[:current_scope] do
