@@ -1,6 +1,8 @@
 defmodule PremiereEcouteWeb.Sessions.FeedControllerTest do
   use PremiereEcouteWeb.ConnCase, async: true
 
+  alias PremiereEcoute.Discography.Album
+
   setup do
     %{user: user_fixture(%{username: "rss_streamer", role: :streamer})}
   end
@@ -13,7 +15,7 @@ defmodule PremiereEcouteWeb.Sessions.FeedControllerTest do
 
   test "lists public ended sessions, most recent first, with a link that opens anonymously", %{conn: conn, user: user} do
     old = ended(user, %{source: :free, name: "Rock & <Roll>", album_id: nil})
-    {:ok, album} = PremiereEcoute.Discography.Album.create(album_fixture())
+    {:ok, album} = Album.create(album_fixture())
     new = ended(user, %{album_id: album.id, ended_at: ~U[2026-12-02 20:00:00Z]})
 
     resp = conn |> put_req_header("accept", "application/rss+xml") |> get(~p"/sessions/rss_streamer/feed.xml")
