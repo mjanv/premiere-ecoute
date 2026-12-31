@@ -155,10 +155,11 @@ defmodule PremiereEcouteWeb.Components.PixelCard do
   attr :id, :string, default: "page-hero"
   attr :src, :string, default: nil
   attr :palette, :string, default: "plum", values: @palettes, doc: "of the waves, when there is no cover"
+  attr :short, :boolean, default: false, doc: "when the content of the page starts higher"
 
   def pixel_hero(assigns) do
     ~H"""
-    <div class={["pixel-hero", "pixel-#{@palette}"]} aria-hidden="true">
+    <div class={["pixel-hero", @short && "pixel-hero-short", "pixel-#{@palette}"]} aria-hidden="true">
       <.pixel_canvas id={@id} draw="colors" src={proxy_url(@src)} dot={5} />
     </div>
     """

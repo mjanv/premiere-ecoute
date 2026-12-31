@@ -386,9 +386,16 @@
   z-index: 0;
   position: absolute;
   inset: 0 0 auto;
-  height: 22rem;
+  height: 28rem;
   overflow: hidden;
   background: var(--ground);
+  /* It is still there behind the title of the record */
+  mask-image: linear-gradient(to bottom, #000 45%, transparent 90%);
+}
+
+/* On a page whose content starts higher */
+.pixel-page .pixel-hero.pixel-hero-short {
+  height: 22rem;
   mask-image: linear-gradient(to bottom, #000 40%, transparent 88%);
 }
 

@@ -9097,7 +9097,6 @@ msgid "sessions"
 msgstr ""
 
 #: lib/premiere_ecoute_web/live/sessions/retrospective/streamer_live.html.heex:61
-#: lib/premiere_ecoute_web/live/sessions/retrospective/votes_live.html.heex:58
 #, elixir-autogen, elixir-format, fuzzy
 msgid "%{count} session"
 msgid_plural "%{count} sessions"

@@ -710,6 +710,11 @@ input[type="file"]::file-selector-button:hover {
   min-width: 0;
 }
 
+/* The title and what follows it are over the foot of the cover */
+.record-main :is(h1, h1 ~ *) {
+  text-shadow: 0 1px 2px rgb(13 6 12 / 0.9), 0 0 12px rgb(13 6 12 / 0.7);
+}
+
 @media (min-width: 48rem) {
   .record-side {
     display: flex;

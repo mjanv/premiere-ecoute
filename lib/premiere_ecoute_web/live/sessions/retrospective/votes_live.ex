@@ -59,7 +59,7 @@ defmodule PremiereEcouteWeb.Sessions.Retrospective.VotesLive do
     |> assign_async(:votes_data, fn ->
       votes =
         case source do
-          :album -> user |> Sessions.get_votes_by_period(period, %{year: year, month: month}) |> once_per_album()
+          :album -> Sessions.get_votes_by_period(user, period, %{year: year, month: month})
           :track -> Sessions.get_single_votes_by_period(user, period, %{year: year, month: month})
           :playlist -> Sessions.get_playlist_votes_by_period(user, period, %{year: year, month: month})
           :clip -> Sessions.get_clip_votes_by_period(user, period, %{year: year, month: month})

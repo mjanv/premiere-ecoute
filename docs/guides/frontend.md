@@ -174,7 +174,7 @@ Components **not** auto-imported (import per-module when needed): `Search`, `Dra
 
 Without a `src` nor an inner block, waves are drawn.
 
-**Attrs:** `src`, `alt` (required), `title` (required), `subtitle`, `navigate`, `href`, `shape` (`square`|`circle`), `placeholder_class`, `class`
+**Attrs:** `src`, `alt` (required), `title` (required), `subtitle`, `navigate`, `href`, `wall` (a grid without gaps, the text on hover), `shape` (`square`|`circle`), `placeholder_class`, `class`
 **Slots:** `:badge` (bottom-left overlay), `:caption` (third line), `:overlay` (full hover overlay), inner block (placeholder content when no `src`)
 
 ---

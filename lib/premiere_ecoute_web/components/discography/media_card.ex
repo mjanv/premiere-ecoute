@@ -46,6 +46,10 @@ defmodule PremiereEcouteWeb.Components.MediaCard do
     default: nil,
     doc: "Classes around the inner block, shown in place of the waves when there is no src"
 
+  attr :wall, :boolean,
+    default: false,
+    doc: "for a grid without gaps: only the image and its badge, the text comes over it on hover"
+
   attr :class, :string, default: nil
   attr :rest, :global
 
@@ -64,7 +68,8 @@ defmodule PremiereEcouteWeb.Components.MediaCard do
       {@rest}
     >
       <div class={[
-        "relative aspect-square overflow-hidden mb-2.5",
+        "relative aspect-square overflow-hidden",
+        !@wall && "mb-2.5",
         if(@shape == "circle", do: "rounded-full", else: "rounded-lg")
       ]}>
         <%= if @src do %>
@@ -87,7 +92,10 @@ defmodule PremiereEcouteWeb.Components.MediaCard do
         <% end %>
 
         <%= if @badge != [] do %>
-          <div class="absolute bottom-0 left-0 px-2.5 py-1 bg-[var(--pixel-night)] text-white text-sm font-bold flex items-center gap-1.5">
+          <div class={[
+            "absolute px-2.5 py-1 bg-[var(--pixel-night)] text-white text-sm font-bold flex items-center gap-1.5",
+            if(@wall, do: "top-0 right-0", else: "bottom-0 left-0")
+          ]}>
             {render_slot(@badge)}
           </div>
         <% end %>
@@ -97,16 +105,25 @@ defmodule PremiereEcouteWeb.Components.MediaCard do
             {render_slot(@overlay)}
           </div>
         <% end %>
+
+        <div
+          :if={@wall}
+          class="absolute inset-x-0 bottom-0 px-3 py-2 bg-[var(--pixel-night)] opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 transition-opacity duration-200"
+        >
+          <.text title={@title} subtitle={@subtitle} caption={@caption} />
+        </div>
       </div>
 
-      <p class="text-base font-extrabold truncate group-hover:text-primary transition-colors">
-        {@title}
-      </p>
-      <p :if={@subtitle} class="text-sm board-soft truncate">
-        {@subtitle}
-      </p>
-      <p :if={@caption != []} class="text-sm board-soft truncate">{render_slot(@caption)}</p>
+      <.text :if={!@wall} title={@title} subtitle={@subtitle} caption={@caption} />
     </.link>
+    """
+  end
+
+  defp text(assigns) do
+    ~H"""
+    <p class="text-base font-extrabold truncate group-hover:text-primary transition-colors">{@title}</p>
+    <p :if={@subtitle} class="text-sm board-soft truncate">{@subtitle}</p>
+    <p :if={@caption != []} class="text-sm board-soft truncate">{render_slot(@caption)}</p>
     """
   end
 end

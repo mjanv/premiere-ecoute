@@ -8,7 +8,7 @@
 >
   <div id="note-hud-listener" phx-hook="NoteHud" class="hidden"></div>
   <div class="synthwave-bg relative min-h-screen text-white" phx-hook="FileDownload" id="dashboard-page">
-    <.pixel_hero src={ListeningSession.cover_url(@listening_session)} palette="plum" />
+    <.pixel_hero src={ListeningSession.cover_url(@listening_session)} palette="plum" short />
     <.dashboard_header listening_session={@listening_session} />
 
     <div class="relative z-10 max-w-7xl mx-auto px-6 lg:flex lg:h-screen">

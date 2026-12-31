@@ -33,7 +33,7 @@
 
         <.async_result :let={data} assign={@votes_data}>
           <:loading>
-            <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-x-5 gap-y-6">
+            <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
               <div :for={_ <- 1..10} class="board aspect-square w-full animate-pulse"></div>
             </div>
           </:loading>
@@ -47,16 +47,14 @@
             description={gettext("No votes cast during this period")}
           />
 
-          <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-x-5 gap-y-6">
+          <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
             <.media_card
               :for={item <- data.items}
               href={session_href(item.username, item.share_token, @current_path)}
+              wall
               {cover(data.source, item)}
             >
-              <:badge :if={item.score}><span class="text-xl leading-snug">{item.score}</span></:badge>
-              <:caption :if={sessions_count(item) > 1}>
-                {ngettext("%{count} session", "%{count} sessions", sessions_count(item))}
-              </:caption>
+              <:badge :if={item.score}><span class="text-2xl leading-snug">{item.score}</span></:badge>
             </.media_card>
           </div>
         </.async_result>
