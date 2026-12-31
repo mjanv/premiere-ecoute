@@ -3,6 +3,10 @@ defmodule PremiereEcouteWeb.Retrospective.PeriodHelpers do
   Shared period navigation helpers for retrospective LiveViews.
   """
 
+  use Gettext, backend: PremiereEcoute.Gettext
+
+  alias PremiereEcouteWeb.Dates
+
   @doc """
   Parses a year string into an integer. Returns nil if invalid or out of range.
   """
@@ -53,4 +57,40 @@ defmodule PremiereEcouteWeb.Retrospective.PeriodHelpers do
     current_year = DateTime.utc_now().year
     2020..current_year |> Enum.to_list() |> Enum.reverse()
   end
+
+  @doc """
+  Returns the name of a period, as the pager of the page shows it.
+  """
+  @spec period_label(:all | :month | :year, integer(), integer()) :: String.t()
+  def period_label(:all, _year, _month), do: gettext("All time")
+  def period_label(:year, year, _month), do: to_string(year)
+  def period_label(:month, year, month), do: year |> Date.new!(month, 1) |> Dates.strftime("%B %Y") |> capitalize()
+
+  defp capitalize(<<first::utf8, rest::binary>>), do: String.upcase(<<first::utf8>>) <> rest
+
+  @doc """
+  Keeps the first session of each album of a cover wall, with the number of its sessions in `:sessions_count`.
+  """
+  @spec once_per_album([map()]) :: [map()]
+  def once_per_album(items) do
+    counts = Enum.frequencies_by(items, & &1.album.id)
+
+    items
+    |> Enum.uniq_by(& &1.album.id)
+    |> Enum.map(&Map.put(&1, :sessions_count, counts[&1.album.id]))
+  end
+
+  @doc "Returns how many sessions an entry of a cover wall stands for."
+  @spec sessions_count(map()) :: pos_integer()
+  def sessions_count(item), do: Map.get(item, :sessions_count, 1)
+
+  @doc """
+  Returns the attributes of the tile of an entry of the cover walls, given what the wall shows.
+  """
+  @spec cover(:album | :track | :playlist | :clip, map()) :: map()
+  def cover(:album, %{album: album}), do: tile(album.cover_url, album.name, album.artist)
+  def cover(:playlist, %{playlist: playlist}), do: tile(playlist.cover_url, playlist.title, playlist.owner_name)
+  def cover(_source, %{single: single}), do: tile(single.cover_url, single.name, single.artist)
+
+  defp tile(src, title, subtitle), do: %{src: src, alt: title, title: title, subtitle: subtitle && to_string(subtitle)}
 end

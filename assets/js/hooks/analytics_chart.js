@@ -14,10 +14,11 @@ const SERIES_COLORS = [
 ]
 
 function formatLabel(dateStr, unit) {
+  const lang = document.documentElement.lang || "en"
   const d = new Date(dateStr)
-  if (unit === "month") return d.toLocaleDateString("en", { month: "short", year: "2-digit" })
-  if (unit === "week") return d.toLocaleDateString("en", { month: "short", day: "numeric" })
-  if (unit === "day") return d.toLocaleDateString("en", { month: "short", day: "numeric" })
+  if (unit === "month") return d.toLocaleDateString(lang, { month: "short", year: "2-digit" })
+  if (unit === "week") return d.toLocaleDateString(lang, { month: "short", day: "numeric" })
+  if (unit === "day") return d.toLocaleDateString(lang, { month: "short", day: "numeric" })
   if (unit === "year") return String(d.getFullYear())
   return dateStr
 }
@@ -56,7 +57,8 @@ function buildBarChart(wrapper, data, unit) {
   wrapper.innerHTML = ""
 
   if (!data || data.length === 0) {
-    wrapper.innerHTML = `<div style="display:flex;align-items:center;justify-content:center;height:100%;color:#6b7280;font-size:14px;">No data for this period</div>`
+    wrapper.innerHTML = `<div style="display:flex;align-items:center;justify-content:center;height:100%;color:#6b7280;font-size:14px;"></div>`
+    wrapper.firstChild.textContent = wrapper.dataset.empty || "No data for this period"
     return
   }
 
@@ -117,7 +119,7 @@ function buildBarChart(wrapper, data, unit) {
   svg.style.display = "block"
 
   // Grid lines + Y labels
-  const gridCount = 3
+  const gridCount = Math.min(3, maxVal)
   for (let i = 0; i <= gridCount; i++) {
     const y = padTop + innerH - (i / gridCount) * innerH
     const line = document.createElementNS(svgNS, "line")
@@ -170,7 +172,7 @@ function buildBarChart(wrapper, data, unit) {
     })
 
     // X axis label — thin out when many periods
-    const skip = periods.length > 18 ? Math.ceil(periods.length / 12) : 1
+    const skip = Math.ceil(48 / barGroupW)
     if (i % skip === 0) {
       const t = document.createElementNS(svgNS, "text")
       t.setAttribute("x", padLeft + i * barGroupW + barGroupW / 2)

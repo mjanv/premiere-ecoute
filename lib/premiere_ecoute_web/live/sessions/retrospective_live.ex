@@ -387,60 +387,21 @@ defmodule PremiereEcouteWeb.Sessions.RetrospectiveLive do
     end
   end
 
-  defp vote_option_color(rating, session) do
-    vote_options = session.vote_options
-    total_options = length(vote_options)
+  # The colours a bar goes through from its foot to its top: each one starts where the previous option ends. In plain
+  # values, since the pages have their own purples and pinks
+  @numbers_ramp ~w(#fb2c36 #f6339a #ff2056 #ad46ff #8e51ff #615fff #2b7fff #00b8db #00bba7 #00d3f2 #fb64b6 #c27aff)
+  @short_ramp ~w(#fb2c36 #f6339a #ad46ff #615fff #00b8db #f6339a)
 
-    # Find the index of this vote option
+  defp vote_option_color("smash", _session), do: "linear-gradient(to top, #f6339a, #ad46ff)"
+  defp vote_option_color("pass", _session), do: "linear-gradient(to top, #fb2c36, #f6339a)"
+
+  defp vote_option_color(rating, %{vote_options: vote_options} = session) do
     index = Enum.find_index(vote_options, &(to_string(&1) == to_string(rating))) || 0
+    long? = vote_options_are_numeric?(session) and length(vote_options) in 6..11
+    ramp = if long?, do: @numbers_ramp, else: @short_ramp
+    [from, to] = Enum.slice(ramp, rem(index, length(ramp) - 1), 2)
 
-    cond do
-      # Special handling for common non-numeric options
-      rating in ["smash", "pass"] ->
-        if rating == "smash",
-          do: "bg-gradient-to-t from-pink-500 to-purple-500",
-          else: "bg-gradient-to-t from-red-500 to-pink-500"
-
-      # For numeric options, use synthwave gradient based on position
-      vote_options_are_numeric?(session) and total_options <= 5 ->
-        case index do
-          0 -> "bg-gradient-to-t from-red-500 to-pink-500"
-          1 -> "bg-gradient-to-t from-pink-500 to-purple-500"
-          2 -> "bg-gradient-to-t from-purple-500 to-indigo-500"
-          3 -> "bg-gradient-to-t from-indigo-500 to-cyan-500"
-          4 -> "bg-gradient-to-t from-cyan-500 to-pink-500"
-          _ -> "bg-gradient-to-t from-purple-500 to-pink-500"
-        end
-
-      vote_options_are_numeric?(session) and total_options <= 11 ->
-        synthwave_colors = [
-          "bg-gradient-to-t from-red-500 to-pink-500",
-          "bg-gradient-to-t from-pink-500 to-rose-500",
-          "bg-gradient-to-t from-rose-500 to-purple-500",
-          "bg-gradient-to-t from-purple-500 to-violet-500",
-          "bg-gradient-to-t from-violet-500 to-indigo-500",
-          "bg-gradient-to-t from-indigo-500 to-blue-500",
-          "bg-gradient-to-t from-blue-500 to-cyan-500",
-          "bg-gradient-to-t from-cyan-500 to-teal-500",
-          "bg-gradient-to-t from-teal-500 to-cyan-400",
-          "bg-gradient-to-t from-cyan-400 to-pink-400",
-          "bg-gradient-to-t from-pink-400 to-purple-400"
-        ]
-
-        Enum.at(synthwave_colors, index, "bg-gradient-to-t from-purple-500 to-pink-500")
-
-      true ->
-        synthwave_colors = [
-          "bg-gradient-to-t from-pink-500 to-purple-500",
-          "bg-gradient-to-t from-purple-500 to-indigo-500",
-          "bg-gradient-to-t from-indigo-500 to-cyan-500",
-          "bg-gradient-to-t from-cyan-500 to-pink-500",
-          "bg-gradient-to-t from-red-500 to-pink-500",
-          "bg-gradient-to-t from-violet-500 to-purple-500"
-        ]
-
-        Enum.at(synthwave_colors, rem(index, length(synthwave_colors)), "bg-gradient-to-t from-purple-500 to-pink-500")
-    end
+    "linear-gradient(to top, #{from}, #{to})"
   end
 
   defp build_track_data_attributes(listening_session, report) do

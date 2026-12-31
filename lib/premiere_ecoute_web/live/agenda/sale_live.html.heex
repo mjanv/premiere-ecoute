@@ -6,14 +6,38 @@
 >
   <div class="synthwave-bg relative min-h-screen text-white">
     <div class="max-w-6xl mx-auto px-4 sm:px-6 py-10">
-      <.button variant="ghost" size="sm" navigate={~p"/agenda"}>
-        <.icon name="hero-arrow-left" class="w-4 h-4" /> {gettext("Agenda")}
-      </.button>
+      <.page_header
+        title={hd(@sale.artists).name}
+        subtitle={
+          if tl(@sale.artists) != [],
+            do: gettext("with %{artists}", artists: @sale.artists |> tl() |> Enum.map_join(", ", & &1.name))
+        }
+        palette="coral"
+        lamps={false}
+      >
+        <:action><.button navigate={~p"/agenda"}>{gettext("Agenda")}</.button></:action>
+        <:action>
+          <%= cond do %>
+            <% @bookmarked -> %>
+              <.button id="bookmark" variant="pixel" phx-click="bookmark">
+                <.icon name="hero-bookmark-solid" class="w-5 h-5" /> {gettext("Bookmarked")}
+              </.button>
+            <% assigns[:current_scope] && @current_scope.user -> %>
+              <.button id="bookmark" phx-click="bookmark">
+                <.icon name="hero-bookmark" class="w-5 h-5" /> {gettext("Bookmark")}
+              </.button>
+            <% true -> %>
+              <.button id="bookmark" href={~p"/agenda/#{@sale.id}/sign-in"}>
+                <.icon name="hero-bookmark" class="w-5 h-5" /> {gettext("Bookmark")}
+              </.button>
+          <% end %>
+        </:action>
+      </.page_header>
 
       <div
         :if={@sale.deleted_at}
         id="deleted-banner"
-        class="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-error/40 bg-error/10 px-4 py-3"
+        class="mb-6 flex flex-wrap items-center justify-between gap-3 board board-panel"
       >
         <p class="text-sm">{gettext("You deleted this sale. Nobody else sees it.")}</p>
         <.button id="restore" variant="outline" size="sm" phx-click="revert">
@@ -21,34 +45,10 @@
         </.button>
       </div>
 
-      <header class="mt-6 mb-10 flex flex-wrap items-end justify-between gap-6">
-        <div class="min-w-0">
-          <h1 class="agenda-month break-words">{hd(@sale.artists).name}</h1>
-          <p :if={tl(@sale.artists) != []} class="mt-2 text-lg text-slate-300">
-            {gettext("with %{artists}", artists: @sale.artists |> tl() |> Enum.map_join(", ", & &1.name))}
-          </p>
-        </div>
-
-        <%= cond do %>
-          <% @bookmarked -> %>
-            <.button id="bookmark" variant="primary" phx-click="bookmark">
-              <.icon name="hero-bookmark-solid" class="w-5 h-5" /> {gettext("Bookmarked")}
-            </.button>
-          <% assigns[:current_scope] && @current_scope.user -> %>
-            <.button id="bookmark" variant="outline" phx-click="bookmark">
-              <.icon name="hero-bookmark" class="w-5 h-5" /> {gettext("Bookmark")}
-            </.button>
-          <% true -> %>
-            <.button id="bookmark" variant="outline" href={~p"/agenda/#{@sale.id}/sign-in"}>
-              <.icon name="hero-bookmark" class="w-5 h-5" /> {gettext("Bookmark")}
-            </.button>
-        <% end %>
-      </header>
-
       <div class="grid gap-8 lg:grid-cols-3">
         <section class="lg:col-span-2">
           <div class="mb-4 flex items-center justify-between gap-3">
-            <h2 class="agenda-kicker">{gettext("Sale phases")}</h2>
+            <h2 class="board-title mb-0">{gettext("Sale phases")}</h2>
             <% {badge, badge_text} = state_badge(@state) %>
             <.status_badge id="sale-state" status={badge} size="sm">{badge_text}</.status_badge>
           </div>
@@ -65,7 +65,7 @@
               <div class="agenda-ticket__date">
                 <%= if phase.opens_at do %>
                   <% local = DateTime.shift_zone!(phase.opens_at, @zone || @sale.timezone, Tzdata.TimeZoneDatabase) %>
-                  <span class="agenda-ticket__month">{Calendar.strftime(local, "%b %Y")}</span>
+                  <span class="agenda-ticket__month">{Dates.strftime(local, "%b %Y")}</span>
                   <span class="agenda-ticket__day">{local.day}</span>
                   <span class="agenda-ticket__time">{Calendar.strftime(local, "%H:%M")}</span>
                 <% else %>
@@ -79,7 +79,7 @@
                   <p class="text-sm text-slate-300">
                     <.phase_status sale={@sale} phase={phase} now={@now} zone={@zone} />
                   </p>
-                  <p :if={phase.notes} class="mt-1 text-sm text-slate-400 italic">{phase.notes}</p>
+                  <p :if={phase.notes} class="mt-1 text-sm board-soft italic">{phase.notes}</p>
                 </div>
                 <.button
                   :if={phase.status != :cancelled}
@@ -99,29 +99,29 @@
 
         <aside class="space-y-8">
           <section id="shows">
-            <h2 class="agenda-kicker mb-4">
+            <h2 class="board-title mb-4">
               {ngettext("1 show", "%{count} shows", length(@shows), count: length(@shows))}
             </h2>
             <ul :if={@shows != []} class="agenda-shows">
               <li :for={show <- @shows}>
                 <span class="agenda-shows__date">
-                  <span class="text-xs uppercase tracking-wider whitespace-nowrap text-slate-400">
-                    {Calendar.strftime(show.date, "%a %d %b %Y")}
+                  <span class="text-sm whitespace-nowrap board-soft">
+                    {Dates.strftime(show.date, "%a %d %b %Y")}
                   </span>
-                  <span :if={show.time} class="text-xs text-slate-400">{Calendar.strftime(show.time, "%H:%M")}</span>
+                  <span :if={show.time} class="text-sm board-soft">{Calendar.strftime(show.time, "%H:%M")}</span>
                 </span>
                 <span class="min-w-0">
                   <span class="block font-semibold truncate">{show.venue || gettext("Venue to be announced")}</span>
-                  <span class="block text-sm text-slate-400">
+                  <span class="block text-sm board-soft">
                     {Enum.reject([city_name(show.city), show.country], &is_nil/1) |> Enum.join(", ")}
                   </span>
                 </span>
               </li>
             </ul>
-            <p :if={@shows == []} class="text-sm text-slate-400">{gettext("Dates to be announced.")}</p>
+            <p :if={@shows == []} class="text-sm board-soft">{gettext("Dates to be announced.")}</p>
           </section>
 
-          <p class="text-sm text-slate-400">
+          <p class="text-sm board-soft">
             {gettext("Added by")}
             <span class="font-semibold text-slate-200">{@sale.user && @sale.user.username}</span>
           </p>
@@ -153,7 +153,7 @@
 
           <section :if={@creator?} id="history">
             <div class="mb-4 flex items-center justify-between">
-              <h2 class="agenda-kicker">{gettext("History")}</h2>
+              <h2 class="board-title mb-0">{gettext("History")}</h2>
               <.button
                 :if={length(@history) > 1 && !@sale.deleted_at}
                 id="revert"
@@ -167,7 +167,7 @@
             <ol class="agenda-history">
               <li :for={event <- @history}>
                 <span class="font-semibold">{event_label(event.data)}</span>
-                <span :if={event_detail(event.data)} class="text-slate-400">· {event_detail(event.data)}</span>
+                <span :if={event_detail(event.data)} class="board-soft">· {event_detail(event.data)}</span>
                 <span class="block text-xs text-slate-500">
                   {format_time(DateTime.truncate(event.created_at, :second), @zone || @sale.timezone, nil)}
                 </span>

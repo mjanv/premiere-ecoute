@@ -7,6 +7,10 @@ defmodule PremiereEcouteWeb.Components.MediaCard do
 
   use Phoenix.Component
 
+  alias PremiereEcouteWeb.Components.Images
+
+  import PremiereEcouteWeb.Components.PixelCard, only: [pixel_picture: 1]
+
   @doc """
   Renders a square image card for grid listings.
 
@@ -37,11 +41,17 @@ defmodule PremiereEcouteWeb.Components.MediaCard do
   attr :navigate, :string, default: nil, doc: "Route for .link navigate"
   attr :href, :string, default: nil, doc: "External href for .link"
   attr :shape, :string, default: "square", values: ~w(square circle)
-  attr :placeholder_class, :string, default: nil, doc: "Classes for the placeholder div when no src"
+
+  attr :placeholder_class, :string,
+    default: nil,
+    doc: "Classes around the inner block, shown in place of the waves when there is no src"
+
   attr :class, :string, default: nil
   attr :rest, :global
 
   slot :badge, doc: "Small overlay badge shown bottom-right on the image"
+  slot :inner_block, doc: "in place of the waves, with a `placeholder_class`"
+  slot :caption, doc: "a third line"
   slot :overlay, doc: "Full overlay content shown on hover (replaces default zoom)"
 
   @spec media_card(map()) :: Phoenix.LiveView.Rendered.t()
@@ -54,27 +64,30 @@ defmodule PremiereEcouteWeb.Components.MediaCard do
       {@rest}
     >
       <div class={[
-        "relative aspect-square overflow-hidden shadow-lg mb-3",
+        "relative aspect-square overflow-hidden mb-2.5",
         if(@shape == "circle", do: "rounded-full", else: "rounded-lg")
       ]}>
         <%= if @src do %>
           <img
-            src={@src}
+            src={Images.proxy_url(@src)}
             alt={@alt}
             class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
             loading="lazy"
           />
         <% else %>
-          <div class={[
-            "w-full h-full flex items-center justify-center",
-            @placeholder_class || "bg-neutral/50"
-          ]}>
-            <slot />
+          <div
+            :if={@placeholder_class}
+            class={["w-full h-full flex items-center justify-center", @placeholder_class]}
+          >
+            {render_slot(@inner_block)}
+          </div>
+          <div :if={!@placeholder_class} class="board-waves pixel-amber h-full">
+            <.pixel_picture id={"waves-#{:erlang.phash2({@navigate, @href, @title})}"} dot={4} />
           </div>
         <% end %>
 
         <%= if @badge != [] do %>
-          <div class="absolute bottom-2 right-2 px-2 py-0.5 rounded-full bg-black/70 text-white text-xs font-medium flex items-center gap-1">
+          <div class="absolute bottom-0 left-0 px-2.5 py-1 bg-[var(--pixel-night)] text-white text-sm font-bold flex items-center gap-1.5">
             {render_slot(@badge)}
           </div>
         <% end %>
@@ -86,12 +99,13 @@ defmodule PremiereEcouteWeb.Components.MediaCard do
         <% end %>
       </div>
 
-      <p class="text-sm font-semibold truncate group-hover:text-primary transition-colors">
+      <p class="text-base font-extrabold truncate group-hover:text-primary transition-colors">
         {@title}
       </p>
-      <p :if={@subtitle} class="text-xs text-base-content/50 truncate mt-0.5">
+      <p :if={@subtitle} class="text-sm board-soft truncate">
         {@subtitle}
       </p>
+      <p :if={@caption != []} class="text-sm board-soft truncate">{render_slot(@caption)}</p>
     </.link>
     """
   end

@@ -21,15 +21,15 @@ defmodule PremiereEcouteWeb.Sessions.Components.ReplaySlots do
     assigns = assign(assigns, :slots, ReplayVideo.slots(assigns.session))
 
     ~H"""
-    <div :if={@slots != []} id={"replays-#{@session.id}"} class="border-t border-white/10 px-6 py-3 space-y-2">
+    <div :if={@slots != []} id={"replays-#{@session.id}"} class="board-details space-y-1.5">
       <div :for={slot <- @slots} id={"replay-#{@session.id}-#{slot["replay_id"]}"} class="space-y-2">
         <% status = ReplayVideo.status(slot) %>
         <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
-          <.status_badge variant={badge(status).variant} icon={badge(status).icon} size="xs">
+          <.status_badge variant={badge(status).variant} size="sm">
             {badge(status).text}
           </.status_badge>
-          <span class="font-medium text-white text-sm">{slot["label"]}</span>
-          <span :if={badge(status).detail} class="text-xs text-white/60">{badge(status).detail}</span>
+          <span class="font-semibold">{slot["label"]}</span>
+          <span :if={badge(status).detail} class="board-soft text-sm">{badge(status).detail}</span>
           <a
             :if={slot["url"]}
             href={slot["url"]}
@@ -39,7 +39,7 @@ defmodule PremiereEcouteWeb.Sessions.Components.ReplaySlots do
           >
             {title(slot)}
           </a>
-          <span :if={slot["title"] && source(slot)} class="text-xs text-white/60">{source(slot)}</span>
+          <span :if={slot["title"] && source(slot)} class="board-soft text-sm">{source(slot)}</span>
           <div class="ml-auto flex items-center gap-1">
             <.button
               :for={{action, label} <- actions(status)}
@@ -65,7 +65,7 @@ defmodule PremiereEcouteWeb.Sessions.Components.ReplaySlots do
             name="url"
             required
             placeholder="https://www.youtube.com/watch?v=..."
-            class="flex-1 min-w-0 bg-black/40 border border-white/20 rounded-lg px-3 py-1.5 text-white text-sm placeholder-slate-600 focus:outline-none focus:border-purple-400"
+            class="input input-sm flex-1 min-w-0"
           />
           <.button type="submit" variant="primary" size="xs">{gettext("Link")}</.button>
           <.button
@@ -86,22 +86,21 @@ defmodule PremiereEcouteWeb.Sessions.Components.ReplaySlots do
     """
   end
 
-  defp badge("found"), do: %{variant: "success", icon: "hero-check-circle", text: gettext("Found"), detail: nil}
+  defp badge("found"), do: %{variant: "success", text: gettext("Found"), detail: nil}
 
-  defp badge("pending"), do: %{variant: "info", icon: "hero-clock", text: gettext("Missing"), detail: nil}
+  defp badge("pending"), do: %{variant: "info", text: gettext("Missing"), detail: nil}
 
   defp badge("exhausted"),
     do: %{
       variant: "warning",
-      icon: "hero-exclamation-triangle",
       text: gettext("Missing"),
       detail: gettext("not found after all checks")
     }
 
   defp badge("rejected"),
-    do: %{variant: "warning", icon: "hero-x-circle", text: gettext("Missing"), detail: gettext("match rejected")}
+    do: %{variant: "warning", text: gettext("Missing"), detail: gettext("match rejected")}
 
-  defp badge("skipped"), do: %{variant: "secondary", icon: "hero-minus-circle", text: gettext("Skipped"), detail: nil}
+  defp badge("skipped"), do: %{variant: "secondary", text: gettext("Skipped"), detail: nil}
 
   defp actions("found"), do: [{"unmark", gettext("Unmark")}]
   defp actions("pending"), do: [{"check", gettext("Check now")}, {"paste", gettext("Link")}, {"skip", gettext("Skip")}]

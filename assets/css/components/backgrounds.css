@@ -25,8 +25,7 @@
 
 /* Step circle active state - triggered by JS when Ariane's thread reaches the circle */
 .step-circle-active {
-  background: var(--gradient-primary) !important;
-  box-shadow: 0 0 0 4px rgb(168 85 247 / 0.3), var(--tw-shadow, 0 0 #0000) !important;
+  background: var(--pixel-pink) !important;
 }
 
 /* Background utilities — surface scale mapped to daisyUI base tokens */

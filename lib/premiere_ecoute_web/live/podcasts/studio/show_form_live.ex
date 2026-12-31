@@ -109,17 +109,15 @@ defmodule PremiereEcouteWeb.Podcasts.Studio.ShowFormLive do
     ~H"""
     <Layouts.app flash={@flash} current_scope={@current_scope} current_page="podcasts">
       <div class="synthwave-bg min-h-screen text-white">
-        <div class="max-w-2xl mx-auto px-6 py-12">
-          <h1 class="text-2xl font-bold text-white mb-6">
-            {if @action == :new, do: gettext("New show"), else: gettext("Edit show")}
-          </h1>
+        <div class="max-w-3xl mx-auto px-6 py-12">
+          <.page_header title={if @action == :new, do: gettext("New show"), else: gettext("Edit show")} palette="leaf" />
 
           <.form
             for={@form}
             id="show-form"
             phx-change="validate"
             phx-submit="save"
-            class="space-y-4 rounded-xl bg-gray-800/50 border border-gray-700 p-6"
+            class="board space-y-4 p-6"
           >
             <.input field={@form[:title]} type="text" label={gettext("Title")} class={@field_class} required />
             <.input field={@form[:description]} type="textarea" label={gettext("Description")} class={@field_class} />
@@ -157,12 +155,12 @@ defmodule PremiereEcouteWeb.Podcasts.Studio.ShowFormLive do
               />
             </div>
 
-            <button
+            <.button
               type="submit"
-              class="px-4 py-2 bg-purple-600 hover:bg-purple-700 text-white rounded-lg text-sm font-medium transition-colors"
+              variant="primary"
             >
               {gettext("Save show")}
-            </button>
+            </.button>
           </.form>
         </div>
       </div>

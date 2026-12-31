@@ -1,0 +1,417 @@
+/*
+  The pages of the application (Layouts.app), in the night, wine and pink of the pixel cards. The colours and radiuses of
+  Tailwind and daisyUI are set again for what is inside the layout, so that the overlays and the Wrapped keep theirs.
+*/
+
+.pixel-page {
+  color-scheme: dark;
+  /* Holds the glow (z-index -1) above its own background */
+  isolation: isolate;
+  background: #2d2648;
+  color: var(--pixel-paper);
+
+  /* The neutrals, from the paper to the night. Those from 300 to 500 are readable on the glow */
+  --color-slate-50: #fff0fb;
+  --color-slate-100: #f8e9f4;
+  --color-slate-200: #efdfeb;
+  --color-slate-300: #e8dce5;
+  --color-slate-400: #d9cbd6;
+  --color-slate-500: #cfc0cc;
+  --color-slate-600: #a995a5;
+  --color-slate-700: #45293d;
+  --color-slate-800: #2b1625;
+  --color-slate-900: #1c0d18;
+  --color-slate-950: #0d060c;
+  --color-gray-50: #fff0fb;
+  --color-gray-100: #f8e9f4;
+  --color-gray-200: #efdfeb;
+  --color-gray-300: #e8dce5;
+  --color-gray-400: #d9cbd6;
+  --color-gray-500: #cfc0cc;
+  --color-gray-600: #6f5868;
+  --color-gray-700: #45293d;
+  --color-gray-800: #2b1625;
+  --color-gray-900: #1c0d18;
+  --color-gray-950: #0d060c;
+  --color-dark-950: #0d060c;
+  --color-dark-900: #0d060c;
+  --color-dark-850: #150a12;
+  --color-dark-800: #1c0d18;
+  --color-dark-700: #2b1625;
+  --color-dark-600: #45293d;
+  --color-dark-400: #d9cbd6;
+  --color-dark-300: #e8dce5;
+
+  /* One accent: the purples, violets, indigos and fuchsias of the templates are all the pink of the cards */
+  --color-purple-50: #fff0fb;
+  --color-purple-100: #ffe3f1;
+  --color-purple-200: #ffcbe3;
+  --color-purple-300: #ffb8d9;
+  --color-purple-400: #ff9cc9;
+  --color-purple-500: #e83e8c;
+  --color-purple-600: #d62f7c;
+  --color-purple-700: #b3225f;
+  --color-purple-800: #7a1a4c;
+  --color-purple-900: #4a0f2e;
+  --color-purple-950: #2e0a1c;
+  --color-violet-200: var(--color-purple-200);
+  --color-violet-300: var(--color-purple-300);
+  --color-violet-400: var(--color-purple-400);
+  --color-violet-500: var(--color-purple-500);
+  --color-violet-600: var(--color-purple-600);
+  --color-violet-700: var(--color-purple-700);
+  --color-violet-800: var(--color-purple-800);
+  --color-violet-900: var(--color-purple-900);
+  --color-violet-950: var(--color-purple-950);
+  --color-indigo-200: var(--color-purple-200);
+  --color-indigo-300: var(--color-purple-300);
+  --color-indigo-400: var(--color-purple-400);
+  --color-indigo-500: var(--color-purple-500);
+  --color-indigo-600: var(--color-purple-600);
+  --color-indigo-700: var(--color-purple-700);
+  --color-indigo-800: var(--color-purple-800);
+  --color-indigo-900: var(--color-purple-900);
+  --color-indigo-950: var(--color-purple-950);
+  --color-fuchsia-300: var(--color-purple-300);
+  --color-fuchsia-400: var(--color-purple-400);
+  --color-fuchsia-500: var(--color-purple-500);
+  --color-fuchsia-600: var(--color-purple-600);
+  --color-pink-300: var(--color-purple-300);
+  --color-pink-400: var(--color-purple-400);
+  --color-pink-500: var(--color-purple-500);
+  --color-pink-600: var(--color-purple-600);
+  --color-pink-700: var(--color-purple-700);
+  --color-primary-300: var(--color-purple-300);
+  --color-primary-400: var(--color-purple-400);
+  --color-primary-500: var(--color-purple-500);
+  --color-primary-600: var(--color-purple-500);
+  --color-primary-700: var(--color-purple-600);
+  --gradient-primary: var(--pixel-pink);
+  --gradient-primary-vertical: var(--pixel-pink);
+  --gradient-primary-diagonal: var(--pixel-pink);
+
+  /* daisyUI, the same whatever the theme: the pages are dark in both */
+  --color-base-100: #2b1625;
+  --color-base-200: #1c0d18;
+  --color-base-300: #150a12;
+  --color-base-content: var(--pixel-paper);
+  --color-primary: var(--pixel-pink);
+  --color-primary-content: var(--pixel-cream);
+  --color-secondary: #2b1625;
+  --color-secondary-content: var(--pixel-paper);
+  --color-accent: var(--pixel-lilac);
+  --color-accent-content: var(--pixel-night);
+  --color-neutral: #45293d;
+  --color-neutral-content: var(--pixel-paper);
+
+  /* One width for the pages, whichever of the wide containers they use */
+  --container-5xl: 80rem;
+  --container-6xl: 80rem;
+  --container-7xl: 80rem;
+
+  /* The small texts, a little larger: they are read on the dots of the background */
+  --text-xs: 0.8125rem;
+  --text-sm: 0.9375rem;
+
+  /* Square, as the pixels */
+  --radius-xs: 0;
+  --radius-sm: 0;
+  --radius-md: 0;
+  --radius-lg: 0;
+  --radius-xl: 0;
+  --radius-2xl: 0;
+  --radius-3xl: 0;
+  --radius-selector: 0;
+  --radius-field: 0;
+  --radius-box: 0;
+}
+
+.pixel-page :is(.rounded, .rounded-full:not(.animate-spin)) {
+  border-radius: 0;
+}
+
+/*
+  The violet and pink of the synthwave, in pastel, in the dots of the cards: a pink glow in the top right corner, a violet one in the
+  bottom left. One dot is one pixel of the images. It is a fixed layer, not a fixed background, which iOS does not support.
+*/
+.pixel-page::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  --dot: 4px;
+  background:
+    url("/images/pixel/glow-pink.png") right top / calc(296 * var(--dot)) auto no-repeat,
+    url("/images/pixel/glow-violet.png") left bottom / calc(304 * var(--dot)) auto no-repeat,
+    url("/images/pixel/night.png") left top / calc(8 * var(--dot)) auto;
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+
+@media (max-width: 48rem) {
+  .pixel-page::before {
+    --dot: 2px;
+  }
+}
+
+/*
+  The menu, the header and the footer are black, with the same dots in greys: they take the colour out of the background behind them, so
+  that the pattern goes on across the edge. On a pseudo-element, as a filter on the bar would hold its `fixed` children.
+*/
+.pixel-page :is(.menu-rail, .app-header, .section-tabs, .app-footer) {
+  background: none;
+}
+
+.pixel-page :is(.app-header, .section-tabs, .app-footer) {
+  position: relative;
+}
+
+.pixel-page :is(.menu-rail, .app-header, .section-tabs, .app-footer)::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  backdrop-filter: grayscale(1) brightness(0.45);
+  pointer-events: none;
+}
+
+/* The rows of the lists let a little of it through */
+.pixel-page .bg-white\/5:not(:hover) {
+  background: rgb(20 9 26 / 0.6);
+}
+
+/* The muted text of the components, at half opacity elsewhere */
+.pixel-page :is(.text-surface-muted, .text-base-content\/50) {
+  color: color-mix(in oklab, var(--color-base-content) 80%, transparent);
+}
+
+/* The darkest greys are for the borders and grounds: a text in them would be lost on the background */
+.pixel-page :is(.text-slate-700, .text-gray-600, .text-gray-700) {
+  color: var(--color-slate-600);
+}
+
+.pixel-page .synthwave-bg {
+  background: none;
+}
+
+.pixel-page .synthwave-bg::before,
+.pixel-page .synthwave-bg::after {
+  content: none;
+}
+
+.pixel-page .btn {
+  --depth: 0;
+  font-weight: 700;
+}
+
+.pixel-page :is(.btn-primary, .btn-secondary):hover {
+  translate: none;
+  transform: none;
+  box-shadow: none;
+}
+
+.pixel-page :is(input, select, textarea):focus-visible {
+  outline: 2px solid var(--pixel-pink);
+  outline-offset: 0;
+}
+
+/* The panels of the dashboard: a board */
+.pixel-page .bg-gradient-to-br.from-purple-900\/80 {
+  background: rgb(13 6 12 / 0.8);
+}
+
+/* Buttons, tiles and avatars that still name a purple to pink gradient: one flat pink */
+.pixel-page :is(.from-purple-600, .from-pink-600):is(.to-pink-600, .to-purple-600, .to-purple-700, .to-indigo-700) {
+  background-image: none;
+  background-color: var(--color-purple-600);
+}
+
+/* The neon buttons and loaders of synthwave.css, flat. The id-free `:not(#\_)` wins over its `[phx-click]` rules */
+.pixel-page:not(#\_) .synthwave-bg button:not(.btn):is([phx-click="clear_results"], [type="submit"]),
+.pixel-page:not(#\_) .synthwave-progress-fill {
+  background: var(--pixel-pink);
+  text-shadow: none;
+  box-shadow: none;
+}
+
+.pixel-page:not(#\_) .synthwave-bg button:not(.btn):is([phx-click="clear_results"], [type="submit"])::before {
+  display: none;
+}
+
+.pixel-page:not(#\_) .synthwave-loading {
+  background: var(--pixel-shade);
+  border: 0;
+  box-shadow: none;
+}
+
+/* The buttons on the boards: cream for the main one, a line around the others, underlined when it is only a way out */
+.pixel-page .btn:where(:not(.btn-pixel)) {
+  border: 2px solid transparent;
+  font-weight: 800;
+  box-shadow: none;
+}
+
+.pixel-page .btn:where(:not(.btn-pixel, .btn-xs, .btn-sm)) {
+  font-size: 1rem;
+}
+
+.pixel-page .btn-primary:where(:not(.btn-soft)) {
+  background: var(--pixel-cream);
+  color: var(--pixel-night);
+}
+
+.pixel-page .btn-primary:where(:not(.btn-soft)):hover {
+  background: #fff;
+}
+
+/* The exports, in the colours of where they go */
+.pixel-page .btn-primary.btn-youtube {
+  background: #d92525;
+  color: #fff;
+}
+
+.pixel-page .btn-primary.btn-youtube:hover {
+  background: #f03a3a;
+}
+
+.pixel-page .btn-primary.btn-premiere {
+  background: #9999ff;
+  color: #00005b;
+}
+
+.pixel-page .btn-primary.btn-premiere:hover {
+  background: #b3b3ff;
+}
+
+.pixel-page :is(.btn-soft, .btn-outline, .btn-secondary, .btn-error) {
+  border-color: rgb(255 240 251 / 0.3);
+  background: none;
+  color: var(--pixel-paper);
+}
+
+.pixel-page :is(.btn-soft, .btn-outline, .btn-secondary):hover {
+  border-color: var(--pixel-paper);
+  background: none;
+}
+
+.pixel-page .btn-error {
+  border-color: #ff7a6b;
+  color: #ffb3a8;
+}
+
+.pixel-page .btn-error:hover {
+  background: #ff7a6b;
+  color: var(--pixel-night);
+}
+
+.pixel-page .btn-ghost {
+  background: none;
+  color: var(--pixel-paper);
+}
+
+.pixel-page .btn-ghost:not(.btn-square) {
+  text-decoration: underline 2px rgb(255 240 251 / 0.35);
+  text-underline-offset: 5px;
+}
+
+.pixel-page .btn-ghost:hover {
+  color: var(--color-purple-400);
+}
+
+.pixel-page .btn-ghost.btn-square {
+  opacity: 0.7;
+}
+
+.pixel-page .btn-ghost.btn-square:hover {
+  opacity: 1;
+}
+
+.pixel-page .btn:focus-visible {
+  outline: 3px solid var(--pixel-pink);
+  outline-offset: 2px;
+}
+
+/* A box to tick: a cream square in it once done */
+.pixel-page input[type="checkbox"]:not(.sr-only, .hidden) {
+  appearance: none;
+  flex: none;
+  width: 1.375rem;
+  height: 1.375rem;
+  padding: 0;
+  border: 2px solid rgb(255 240 251 / 0.35);
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  color: inherit;
+  cursor: pointer;
+}
+
+.pixel-page input[type="checkbox"]:not(.sr-only, .hidden)::before {
+  content: none;
+}
+
+.pixel-page input[type="checkbox"]:not(.sr-only, .hidden):checked {
+  border-color: var(--pixel-pink);
+  background: var(--pixel-cream);
+  box-shadow: inset 0 0 0 4px var(--pixel-pink);
+}
+
+/* The fields: a lighter ground, without a line around */
+.pixel-page
+  :is(
+    input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"], [type="hidden"]),
+    select,
+    textarea
+  ) {
+  border-color: transparent;
+  background-color: rgb(255 240 251 / 0.09);
+  color: var(--pixel-paper);
+  box-shadow: none;
+}
+
+.pixel-page :is(.input, .select, .textarea):not(.input-sm, .select-sm) {
+  font-size: 1rem;
+}
+
+.pixel-page :is(input, textarea)::placeholder {
+  color: var(--pixel-mute);
+  opacity: 1;
+}
+
+.pixel-page select option {
+  background: #2b1625;
+  color: var(--pixel-paper);
+}
+
+.pixel-page .board-select {
+  flex: none;
+  min-height: 2.75rem;
+  padding: 0 1.1rem;
+  border: 0;
+  background-color: transparent;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.pixel-page .board-search input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+.pixel-page .board-search input:focus-visible {
+  outline: none;
+}
+
+.pixel-page .board-search:focus-within {
+  box-shadow: inset 0 -4px 0 var(--pixel-pink);
+}
+
+.pixel-page fieldset .label {
+  color: var(--pixel-paper);
+  font-size: 1rem;
+  font-weight: 800;
+}

@@ -30,7 +30,7 @@ defmodule PremiereEcouteWeb.Podcasts.EpisodeLive do
     <Layouts.app flash={@flash} current_scope={@current_scope} current_page="podcasts">
       <div class="synthwave-bg min-h-screen text-white">
         <div class="max-w-3xl mx-auto px-6 py-12">
-          <h1 class="text-xl font-semibold text-white">{gettext("Episode not found")}</h1>
+          <.empty_state palette="leaf" title={gettext("Episode not found")} />
         </div>
       </div>
     </Layouts.app>
@@ -42,37 +42,37 @@ defmodule PremiereEcouteWeb.Podcasts.EpisodeLive do
     <Layouts.app flash={@flash} current_scope={@current_scope} current_page="podcasts">
       <div class="synthwave-bg min-h-screen text-white">
         <div class="max-w-3xl mx-auto px-6 py-12">
-          <.link
-            navigate={~p"/podcasts/#{@username}/#{@show.slug}"}
-            class="text-sm text-purple-300 hover:text-purple-200 transition-colors"
-          >
-            ← {@show.title}
-          </.link>
+          <.page_header title={@episode.title} subtitle={number(@episode)} palette="leaf" lamps={false}>
+            <:action>
+              <.button navigate={~p"/podcasts/#{@username}/#{@show.slug}"}>{@show.title}</.button>
+            </:action>
+          </.page_header>
 
-          <h1 class="text-2xl font-bold text-white mt-2">{@episode.title}</h1>
-          <div :if={@episode.season || @episode.episode_number} class="text-xs text-gray-400 mb-2">
-            <span :if={@episode.season}>S{@episode.season}</span>
-            <span :if={@episode.episode_number}>E{@episode.episode_number}</span>
-          </div>
-          <p class="text-gray-300 mt-2 mb-4 whitespace-pre-line">{@episode.description}</p>
-
-          <div class="mb-4">
+          <.board_panel>
+            <p class="mb-5 whitespace-pre-line">{@episode.description}</p>
             <.audio_player
               id={"player-#{@episode.guid}"}
+              duration={@episode.duration_seconds}
               src={~p"/podcasts/#{@username}/#{@show.slug}/episodes/#{@episode.guid}/audio?#{[source: "web"]}"}
             />
-          </div>
-
-          <button
-            type="button"
-            onclick={"navigator.clipboard.writeText('#{url(~p"/podcasts/#{@username}/#{@show.slug}/episodes/#{@episode.guid}")}')"}
-            class="px-3 py-1.5 rounded-lg bg-white/5 border border-white/10 hover:bg-white/10 text-white text-xs transition-colors"
-          >
-            {gettext("Copy link")}
-          </button>
+            <div class="mt-5">
+              <.button
+                type="button"
+                onclick={"navigator.clipboard.writeText('#{url(~p"/podcasts/#{@username}/#{@show.slug}/episodes/#{@episode.guid}")}')"}
+              >
+                {gettext("Copy link")}
+              </.button>
+            </div>
+          </.board_panel>
         </div>
       </div>
     </Layouts.app>
     """
+  end
+
+  defp number(episode) do
+    [{"S", episode.season}, {"E", episode.episode_number}]
+    |> Enum.filter(fn {_letter, number} -> number end)
+    |> Enum.map_join(" ", fn {letter, number} -> "#{letter}#{number}" end)
   end
 end

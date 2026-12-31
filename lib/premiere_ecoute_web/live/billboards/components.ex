@@ -2,37 +2,20 @@ defmodule PremiereEcouteWeb.Billboards.Components do
   @moduledoc """
   Billboard UI components.
 
-  Provides synthwave-themed Phoenix components including ASCII art billboard header, tab navigation with active state styling, and podium display for top 3 ranked entries with clickable interactions.
+  Provides Phoenix components including the billboard header, tab navigation with active state styling, and podium display for top 3 ranked entries with clickable interactions.
   """
 
   use Phoenix.Component
 
   @doc """
-  Renders ASCII art billboard header with optional title.
-
-  Displays a colorful ASCII art "BILLBOARD" text in synthwave gradient colors with optional subtitle text below.
+  Renders the billboard header, in lamps, with the title of the billboard below.
   """
   @spec billboard(map()) :: Phoenix.LiveView.Rendered.t()
   attr :title, :string, required: false, default: nil
 
   def billboard(assigns) do
     ~H"""
-    <pre class="ascii-art text-sm sm:text-lg md:text-xl lg:text-2xl mb-2 inline-block font-mono synthwave-title">
-      <span class="text-red-500">██████╗ ██╗██╗     ██╗     ██████╗  ██████╗  █████╗ ██████╗ ██████╗</span>
-      <span class="text-orange-500">██╔══██╗██║██║     ██║     ██╔══██╗██╔═══██╗██╔══██╗██╔══██╗██╔══██╗</span>
-      <span class="text-yellow-500">██████╔╝██║██║     ██║     ██████╔╝██║   ██║███████║██████╔╝██║  ██║</span>
-      <span class="text-green-500">██╔══██╗██║██║     ██║     ██╔══██╗██║   ██║██╔══██║██╔══██╗██║  ██║</span>
-      <span class="text-blue-500">██████╔╝██║███████╗███████╗██████╔╝╚██████╔╝██║  ██║██║  ██║██████╔╝</span>
-      <span class="text-purple-500">╚═════╝ ╚═╝╚══════╝╚══════╝╚═════╝  ╚═════╝ ╚═╝  ╚═╝╚═╝  ╚═╝╚═════╝</span>
-    </pre>
-
-    <%= if @title do %>
-      <div class="mt-6 mb-4">
-        <h2 class="text-2xl md:text-3xl font-mono font-bold text-transparent bg-clip-text bg-gradient-to-r from-pink-500 via-purple-500 to-cyan-500 synthwave-title">
-          {@title}
-        </h2>
-      </div>
-    <% end %>
+    <PremiereEcouteWeb.Components.PageHeader.page_header title="Billboard" subtitle={@title} palette="coral" />
     """
   end
 
@@ -51,7 +34,7 @@ defmodule PremiereEcouteWeb.Billboards.Components do
     <button
       phx-click="switch_mode"
       phx-value-mode={@mode}
-      class={"px-6 py-3 font-mono font-bold transition-colors duration-200 #{if @active == String.to_atom(@mode), do: "bg-purple-600 text-white border-b-2 border-purple-300", else: "text-purple-400 hover:text-purple-300"}"}
+      class={"px-6 py-3 font-bold transition-colors duration-200 #{if @active == String.to_atom(@mode), do: "bg-purple-600 text-white border-b-2 border-purple-300", else: "text-purple-400 hover:text-purple-300"}"}
     >
       {render_slot(@inner_block)}
     </button>

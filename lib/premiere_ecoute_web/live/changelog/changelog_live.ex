@@ -28,7 +28,7 @@ defmodule PremiereEcouteWeb.Changelog.ChangelogLive do
   @impl true
   def render(%{live_action: :index} = assigns) do
     ~H"""
-    <.changelog_page title={gettext("What's new")} back="/" back_label={gettext("Home")}>
+    <.changelog_page flash={@flash} current_scope={@current_scope} title={gettext("What's new")}>
       <.month :for={entry <- @entries} entry={entry} />
     </.changelog_page>
     """
@@ -36,41 +36,39 @@ defmodule PremiereEcouteWeb.Changelog.ChangelogLive do
 
   def render(%{live_action: :show} = assigns) do
     ~H"""
-    <.changelog_page :for={entry <- @entries} title={entry.title} back={~p"/changelog"} back_label={gettext("All updates")}>
+    <.changelog_page
+      :for={entry <- @entries}
+      flash={@flash}
+      current_scope={@current_scope}
+      title={entry.title}
+      back={~p"/changelog"}
+      back_label={gettext("All updates")}
+    >
       <.month entry={entry} heading={false} />
     </.changelog_page>
     """
   end
 
   # Page shell: header, audience and kind filters, the month timeline in its inner block.
+  attr :flash, :map, required: true
+  attr :current_scope, :map, default: nil
   attr :title, :string, required: true
-  attr :back, :string, required: true
-  attr :back_label, :string, required: true
+  attr :back, :string, default: nil
+  attr :back_label, :string, default: nil
   slot :inner_block, required: true
 
   defp changelog_page(assigns) do
     ~H"""
-    <div class="changelog-page">
+    <Layouts.app flash={@flash} current_scope={@current_scope}>
       <div class="changelog-container">
-        <.link href={@back} class="changelog-back">
-          <.icon name="hero-arrow-left" class="w-4 h-4" />
-          {@back_label}
-        </.link>
-
-        <header class="changelog-header">
-          <h1 class="changelog-heading">{@title}</h1>
-          <a
-            href="https://github.com/mjanv/premiere-ecoute/blob/main/CHANGELOG.md"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="changelog-source"
-          >
-            <svg viewBox="0 0 16 16" class="w-4 h-4" fill="currentColor" aria-hidden="true">
-              <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z" />
-            </svg>
-            GitHub
-          </a>
-        </header>
+        <.page_header title={@title} palette="sky">
+          <:action :if={@back}><.button navigate={@back}>{@back_label}</.button></:action>
+          <:action>
+            <.button href="https://github.com/mjanv/premiere-ecoute/blob/main/CHANGELOG.md" target="_blank" rel="noopener noreferrer">
+              GitHub
+            </.button>
+          </:action>
+        </.page_header>
 
         <input type="radio" name="changelog-audience" id="changelog-filter-all" class="changelog-filter-input" checked />
         <input type="radio" name="changelog-audience" id="changelog-filter-streamer" class="changelog-filter-input" />
@@ -111,7 +109,7 @@ defmodule PremiereEcouteWeb.Changelog.ChangelogLive do
 
         <p class="changelog-empty">{gettext("Nothing here yet for this selection.")}</p>
       </div>
-    </div>
+    </Layouts.app>
     """
   end
 
@@ -134,9 +132,7 @@ defmodule PremiereEcouteWeb.Changelog.ChangelogLive do
           data-kind={item.kind}
         >
           <div class="changelog-badges">
-            <span :for={audience <- item.audiences} class={"changelog-badge changelog-badge-#{audience}"}>
-              {audience_label(audience)}
-            </span>
+            <.board_tag :for={audience <- item.audiences} palette={audience_palette(audience)}>{audience_label(audience)}</.board_tag>
             <span class={"changelog-kind changelog-kind-#{item.kind}"}>{kind_label(item.kind)}</span>
           </div>
           <h3 class="changelog-item-title">{item.title}</h3>
@@ -156,9 +152,7 @@ defmodule PremiereEcouteWeb.Changelog.ChangelogLive do
       <.modal :for={item <- @entry.items} :if={item.details} id={"change-#{item.id}"} size="lg" class="changelog-modal">
         <:header>{item.title}</:header>
         <div class="changelog-badges">
-          <span :for={audience <- item.audiences} class={"changelog-badge changelog-badge-#{audience}"}>
-            {audience_label(audience)}
-          </span>
+          <.board_tag :for={audience <- item.audiences} palette={audience_palette(audience)}>{audience_label(audience)}</.board_tag>
           <span class={"changelog-kind changelog-kind-#{item.kind}"}>{kind_label(item.kind)}</span>
         </div>
         <p class="changelog-modal-lead">{item.text}</p>
@@ -167,6 +161,9 @@ defmodule PremiereEcouteWeb.Changelog.ChangelogLive do
     </section>
     """
   end
+
+  defp audience_palette(:streamer), do: "lilac"
+  defp audience_palette(:viewer), do: "rose"
 
   defp audience_label(:streamer), do: gettext("Streamer")
   defp audience_label(:viewer), do: gettext("Viewer")

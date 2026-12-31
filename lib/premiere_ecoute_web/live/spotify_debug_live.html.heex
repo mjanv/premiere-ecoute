@@ -18,7 +18,7 @@
   <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
     <div class="space-y-6">
       <.card class="p-4 space-y-3 bg-surface-elevated border-surface">
-        <h2 class="text-sm font-medium text-surface uppercase tracking-wide">Load a track</h2>
+        <h2 class="board-title mb-0">Load a track</h2>
         <form phx-change="search_tracks" phx-submit="search_tracks">
           <input
             type="text"
@@ -26,7 +26,7 @@
             value={@track_query}
             placeholder="Search a track or artist…"
             autocomplete="off"
-            class="w-full rounded-lg bg-black/30 border border-surface px-3 py-2 text-sm text-white placeholder:text-surface-muted focus:outline-none focus:ring-1 focus:ring-primary"
+            class="w-full px-3 py-2 text-sm"
           />
         </form>
 
@@ -51,7 +51,7 @@
 
       <.card class="p-4 space-y-3 bg-surface-elevated border-surface">
         <div class="flex items-center justify-between">
-          <h2 class="text-sm font-medium text-surface uppercase tracking-wide">Actions</h2>
+          <h2 class="board-title mb-0">Actions</h2>
         </div>
         <div class="flex flex-wrap gap-2">
           <.button size="sm" phx-click="action" phx-value-action="play">Play</.button>
@@ -88,14 +88,14 @@
       </.card>
 
       <.card class="p-4 space-y-3 bg-surface-elevated border-surface">
-        <h2 class="text-sm font-medium text-surface uppercase tracking-wide">Devices (/me/player/devices)</h2>
+        <h2 class="board-title mb-0">Devices (/me/player/devices)</h2>
         <pre class="bg-black/40 text-xs text-gray-200 rounded-lg p-3 overflow-x-auto whitespace-pre-wrap max-h-96">{pretty(@devices)}</pre>
       </.card>
     </div>
 
     <.card class="p-4 space-y-3 bg-surface-elevated border-surface">
       <div class="flex items-center gap-2">
-        <h2 class="text-sm font-medium text-surface uppercase tracking-wide">Raw playback state (/me/player)</h2>
+        <h2 class="board-title mb-0">Raw playback state (/me/player)</h2>
         <%= case @raw_state do %>
           <% {:ok, status, _body} -> %>
             <.status_badge variant={status_variant(status)} size="sm">HTTP {status}</.status_badge>

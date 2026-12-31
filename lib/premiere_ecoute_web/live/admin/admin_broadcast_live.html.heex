@@ -1,28 +1,14 @@
-<PremiereEcouteWeb.Components.Header.app_header current_user={@current_scope.user} current_scope={@current_scope} />
-
-<div class="bg-gray-900 min-h-screen">
+<div class="pixel-page min-h-screen">
+  <PremiereEcouteWeb.Components.Header.app_header current_user={@current_scope.user} current_scope={@current_scope} />
   <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
-    <%!-- Header --%>
-    <div class="mb-10">
-      <div class="flex items-center gap-2 mb-3">
-        <.link
-          navigate="/admin"
-          class="text-xs text-gray-600 hover:text-gray-400 transition-colors font-mono tracking-widest uppercase"
-        >
-          ← {gettext("Dashboard")}
-        </.link>
-      </div>
-      <div>
-        <h1 class="text-3xl font-bold text-white tracking-tight">{gettext("Broadcast")}</h1>
-      </div>
-    </div>
+    <PremiereEcouteWeb.Admin.AdminComponents.admin_page_header title={gettext("Broadcast")} />
 
     <form id="broadcast-form" phx-submit="send" phx-change="change">
       <div class="grid grid-cols-1 lg:grid-cols-5 gap-4">
         <%!-- Left column: mode + target --%>
         <div class="lg:col-span-2 flex flex-col gap-4">
           <%!-- Message type panel --%>
-          <div class="bg-gray-800/60 border border-gray-700/80 rounded-xl overflow-hidden">
+          <div class="board overflow-hidden">
             <div class="px-4 py-3 border-b border-gray-700/80 flex items-center gap-2">
               <svg class="w-3.5 h-3.5 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path
@@ -118,7 +104,7 @@
           </div>
 
           <%!-- Target panel --%>
-          <div class="bg-gray-800/60 border border-gray-700/80 rounded-xl overflow-hidden">
+          <div class="board overflow-hidden">
             <div class="px-4 py-3 border-b border-gray-700/80 flex items-center gap-2">
               <svg class="w-3.5 h-3.5 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path
@@ -207,7 +193,7 @@
 
         <%!-- Right column: message composer --%>
         <div class="lg:col-span-3 flex flex-col gap-4">
-          <div class="bg-gray-800/60 border border-gray-700/80 rounded-xl overflow-hidden flex flex-col flex-1">
+          <div class="board overflow-hidden flex flex-col flex-1">
             <div class="px-4 py-3 border-b border-gray-700/80 flex items-center gap-2">
               <svg class="w-3.5 h-3.5 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path
@@ -225,16 +211,18 @@
                 rows="7"
                 maxlength="500"
                 placeholder={gettext("Type your message…")}
-                class="w-full flex-1 bg-gray-900/70 border border-gray-700 rounded-lg text-sm text-white placeholder-gray-600 px-4 py-3 focus:outline-none focus:ring-1 focus:ring-violet-500 focus:border-violet-500 resize-none font-mono leading-relaxed transition-colors"
+                class="w-full flex-1 text-sm px-4 py-3 resize-none font-mono leading-relaxed"
               >{@message}</textarea>
               <div class="flex items-center justify-between mt-3">
                 <p class="text-xs font-mono text-gray-600">
                   <span class={if String.length(@message) > 450, do: "text-orange-400", else: ""}>{String.length(@message)}</span>
                   <span class="text-gray-700">/500</span>
                 </p>
-                <button
+                <.button
                   type="submit"
-                  class="group inline-flex items-center gap-2 px-5 py-2 bg-violet-600 hover:bg-violet-500 active:bg-violet-700 text-white text-sm font-semibold rounded-lg transition-all duration-150 shadow-lg shadow-violet-900/30"
+                  variant="primary"
+                  size="sm"
+                  class="group"
                 >
                   <svg
                     class="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
@@ -244,7 +232,7 @@
                     <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z" />
                   </svg>
                   {gettext("Transmit")}
-                </button>
+                </.button>
               </div>
             </div>
           </div>
@@ -254,7 +242,7 @@
 
     <%!-- Results --%>
     <%= if @results != [] do %>
-      <div class="mt-6 bg-gray-800/60 border border-gray-700/80 rounded-xl overflow-hidden">
+      <div class="board mt-6 overflow-hidden">
         <div class="px-4 py-3 border-b border-gray-700/80 flex items-center gap-2">
           <svg class="w-3.5 h-3.5 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path

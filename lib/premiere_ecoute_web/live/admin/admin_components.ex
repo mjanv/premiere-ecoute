@@ -9,37 +9,30 @@ defmodule PremiereEcouteWeb.Admin.AdminComponents do
   use Phoenix.Component
   use Gettext, backend: PremiereEcoute.Gettext
 
+  alias PremiereEcouteWeb.Components.PageHeader
+  alias PremiereEcouteWeb.CoreComponents
+
   # ---------------------------------------------------------------------------
   # Page header
   # ---------------------------------------------------------------------------
 
   attr :title, :string, required: true
   attr :subtitle, :string, default: nil
+  attr :back, :string, default: "/admin"
+  attr :back_label, :string, default: nil, doc: "the dashboard by default"
+  attr :lamps, :boolean, default: true
+
+  slot :action, doc: "the other buttons of the header"
 
   @spec admin_page_header(map()) :: Phoenix.LiveView.Rendered.t()
   def admin_page_header(assigns) do
     ~H"""
-    <div class="mb-8">
-      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <div class="flex items-center gap-2 mb-1">
-            <.link
-              navigate="/admin"
-              class="inline-flex items-center text-sm text-gray-500 hover:text-white transition-colors"
-            >
-              <svg class="w-3.5 h-3.5 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
-              </svg>
-              {gettext("Dashboard")}
-            </.link>
-          </div>
-          <h1 class="text-3xl font-bold text-white">{@title}</h1>
-          <%= if @subtitle do %>
-            <p class="mt-2 text-gray-400">{@subtitle}</p>
-          <% end %>
-        </div>
-      </div>
-    </div>
+    <PageHeader.page_header title={@title} subtitle={@subtitle} palette="moss" lamps={@lamps}>
+      <:action>
+        <CoreComponents.button navigate={@back}>{@back_label || gettext("Dashboard")}</CoreComponents.button>
+      </:action>
+      <:action :for={action <- @action}>{render_slot(action)}</:action>
+    </PageHeader.page_header>
     """
   end
 
@@ -49,23 +42,29 @@ defmodule PremiereEcouteWeb.Admin.AdminComponents do
 
   attr :value, :any, required: true
   attr :label, :string, required: true
-  attr :color, :string, default: "gray"
-  slot :icon, required: true
+  attr :navigate, :string, default: nil
 
   @spec stat_card(map()) :: Phoenix.LiveView.Rendered.t()
+  def stat_card(%{navigate: nil} = assigns) do
+    ~H"""
+    <div class="board board-panel">
+      <.stat value={@value} label={@label} />
+    </div>
+    """
+  end
+
   def stat_card(assigns) do
     ~H"""
-    <div class="bg-gray-800 rounded-lg p-6 border border-gray-700">
-      <div class="flex items-center">
-        <div class={["p-3 rounded-full", bg_color(@color)]}>
-          {render_slot(@icon)}
-        </div>
-        <div class="ml-4">
-          <p class="text-2xl font-semibold text-white">{@value}</p>
-          <p class="text-sm text-gray-400">{@label}</p>
-        </div>
-      </div>
-    </div>
+    <.link navigate={@navigate} class="board board-panel board-hover block">
+      <.stat value={@value} label={@label} />
+    </.link>
+    """
+  end
+
+  defp stat(assigns) do
+    ~H"""
+    <p class="text-3xl font-extrabold">{@value}</p>
+    <p class="board-soft">{@label}</p>
     """
   end
 
@@ -98,7 +97,7 @@ defmodule PremiereEcouteWeb.Admin.AdminComponents do
           name={@name}
           value={@value}
           placeholder={@placeholder}
-          class="w-full pl-9 pr-4 py-2 bg-gray-800 border border-gray-600 rounded-md text-sm text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-violet-500 focus:border-transparent"
+          class="w-full pl-9 pr-4 py-2 text-sm"
           phx-debounce="300"
         />
       </div>
@@ -107,16 +106,10 @@ defmodule PremiereEcouteWeb.Admin.AdminComponents do
     """
   end
 
-  # ---------------------------------------------------------------------------
-  # Helpers
-  # ---------------------------------------------------------------------------
-
-  defp bg_color("purple"), do: "bg-purple-900"
-  defp bg_color("blue"), do: "bg-blue-900"
-  defp bg_color("green"), do: "bg-green-900"
-  defp bg_color("yellow"), do: "bg-yellow-900"
-  defp bg_color("red"), do: "bg-red-900"
-  defp bg_color("teal"), do: "bg-teal-900"
-  defp bg_color("pink"), do: "bg-pink-900"
-  defp bg_color(_), do: "bg-gray-700"
+  @doc "Palette of the tag of a role."
+  @spec role_palette(atom()) :: String.t()
+  def role_palette(:admin), do: "rose"
+  def role_palette(:streamer), do: "lilac"
+  def role_palette(:viewer), do: "sky"
+  def role_palette(:bot), do: "coral"
 end

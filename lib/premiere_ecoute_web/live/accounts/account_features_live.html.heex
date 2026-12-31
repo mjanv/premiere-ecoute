@@ -1,47 +1,38 @@
 <Layouts.app flash={@flash} banners={assigns[:banners] || []} current_scope={@current_scope}>
-  <div class="min-h-screen text-white" style="background-color: var(--color-dark-950);">
+  <div class="min-h-screen text-white">
     <div class="max-w-6xl mx-auto px-6 py-8">
-      <div class="mb-8">
-        <.link navigate={~p"/users/account"} class="text-gray-400 hover:text-white transition-colors text-sm">
-          &larr; {gettext("Account Settings")}
-        </.link>
-        <h1 class="text-3xl font-bold text-white mt-3 mb-1">{gettext("Features")}</h1>
-        <p class="text-gray-400">{gettext("Manage features and integrations")}</p>
+      <div>
+        <.page_header
+          title={gettext("Features")}
+          subtitle={gettext("Manage features and integrations")}
+          palette="sand"
+        >
+          <:action>
+            <.button navigate={~p"/users/account"}>{gettext("Account Settings")}</.button>
+          </:action>
+        </.page_header>
       </div>
 
       <%= if @streamer_features? do %>
         <%!-- Overlay --%>
         <div class="mb-8">
-          <div class="flex items-center gap-3 mb-4">
-            <div class="w-8 h-8 bg-gradient-to-br from-purple-600 to-indigo-700 rounded-lg flex items-center justify-center">
-              <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  stroke-width="2"
-                  d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"
-                />
-              </svg>
-            </div>
-            <h2 class="text-lg font-semibold text-white">{gettext("Overlay")}</h2>
+          <div class="flex items-center mb-4">
+            <h2 class="board-title mb-0">{gettext("Overlay")}</h2>
           </div>
 
-          <div
-            class="rounded-xl border border-gray-700/30 divide-y divide-gray-700/30"
-            style="background-color: var(--color-dark-850);"
-          >
+          <div class="board board-lines">
             <%!-- OBS URL row --%>
-            <div class="flex items-center justify-between px-5 py-3 gap-4">
-              <div class="shrink-0">
-                <p class="text-white text-sm font-medium">{gettext("Browser source URL")}</p>
-                <p class="text-gray-400 text-xs mt-0.5">{gettext("Paste this in OBS as a browser source")}</p>
+            <div class="flex flex-wrap items-center justify-between px-5 py-3 gap-x-4 gap-y-2">
+              <div class="min-w-0">
+                <p class="text-white text-base font-bold">{gettext("Browser source URL")}</p>
+                <p class="board-soft">{gettext("Paste this in OBS as a browser source")}</p>
               </div>
-              <div class="flex items-center gap-2 min-w-0 flex-1 justify-end">
+              <div class="flex flex-wrap items-center gap-2 min-w-0 lg:flex-1 lg:flex-nowrap lg:justify-end">
                 <form id="overlay-score-type-form" phx-change="change_overlay_score_type" class="shrink-0">
                   <select
                     name="score_type"
                     id="overlay_score_type"
-                    class="text-xs text-purple-200 font-medium bg-gray-900/60 border border-gray-700/50 rounded-lg px-2 py-1 focus:outline-none cursor-pointer"
+                    class="text-xs text-purple-200 font-medium px-2 py-1 cursor-pointer"
                   >
                     <option value="streamer" selected={@overlay_score_type == "streamer"} class="bg-gray-800 text-white">
                       {gettext("Streamer")}
@@ -116,19 +107,19 @@
 
             <%!-- Widget colors row --%>
             <.form id="widget-colors-form" for={@profile_form} phx-change="validate_profile" phx-submit="save_profile">
-              <div class="flex items-center justify-between px-5 py-3 gap-4">
-                <div class="shrink-0">
-                  <p class="text-white text-sm font-medium">{gettext("Widget colors")}</p>
-                  <p class="text-gray-400 text-xs mt-0.5">{gettext("Primary and secondary colors used in overlays")}</p>
+              <div class="flex flex-wrap items-center justify-between px-5 py-3 gap-x-4 gap-y-2">
+                <div class="min-w-0">
+                  <p class="text-white text-base font-bold">{gettext("Widget colors")}</p>
+                  <p class="board-soft">{gettext("Primary and secondary colors used in overlays")}</p>
                 </div>
-                <div class="flex items-center gap-4">
+                <div class="flex flex-wrap items-center gap-4">
                   <.inputs_for :let={ws} field={@profile_form[:widget_settings]}>
                     <div class="flex items-center gap-2">
                       <label class="text-gray-400 text-xs">{gettext("Primary")}</label>
                       <.input
                         field={ws[:color_primary]}
                         type="color"
-                        class="h-7 w-10 rounded border border-gray-600 bg-gray-900/60 cursor-pointer p-0.5"
+                        class="h-7 w-10 cursor-pointer p-0.5"
                       />
                       <span class="text-gray-400 text-xs font-mono">{Phoenix.HTML.Form.input_value(ws, :color_primary)}</span>
                     </div>
@@ -137,7 +128,7 @@
                       <.input
                         field={ws[:color_secondary]}
                         type="color"
-                        class="h-7 w-10 rounded border border-gray-600 bg-gray-900/60 cursor-pointer p-0.5"
+                        class="h-7 w-10 cursor-pointer p-0.5"
                       />
                       <span class="text-gray-400 text-xs font-mono">{Phoenix.HTML.Form.input_value(ws, :color_secondary)}</span>
                     </div>
@@ -159,56 +150,47 @@
         <%= if @streamer_features? do %>
           <%!-- Radio --%>
           <div>
-            <div class="flex items-center gap-3 mb-4">
-              <div class="w-8 h-8 bg-gradient-to-br from-pink-600 to-purple-700 rounded-lg flex items-center justify-center">
-                <svg class="w-4 h-4 text-white" fill="currentColor" viewBox="0 0 20 20">
-                  <path d="M18 3a1 1 0 00-1.196-.98l-10 2A1 1 0 006 5v9.114A4.369 4.369 0 005 14c-1.657 0-3 .895-3 2s1.343 2 3 2 3-.895 3-2V7.82l8-1.6v5.894A4.37 4.37 0 0015 12c-1.657 0-3 .895-3 2s1.343 2 3 2 3-.895 3-2V3z" />
-                </svg>
-              </div>
-              <h2 class="text-lg font-semibold text-white">{gettext("Radio")}</h2>
+            <div class="flex items-center mb-4">
+              <h2 class="board-title mb-0">{gettext("Radio")}</h2>
             </div>
 
-            <div
-              class="rounded-xl border border-gray-700/30 divide-y divide-gray-700/30"
-              style="background-color: var(--color-dark-850);"
-            >
+            <div class="board board-lines">
               <.form id="radio-settings-form" for={@profile_form} phx-change="validate_profile" phx-submit="save_profile">
                 <.inputs_for :let={rs} field={@profile_form[:radio_settings]}>
-                  <div class="flex items-center justify-between px-5 py-3">
+                  <div class="flex items-center justify-between gap-4 px-5 py-3">
                     <div>
-                      <p class="text-white text-sm font-medium">{gettext("Enable")}</p>
-                      <p class="text-gray-400 text-xs mt-0.5">{gettext("Record tracks played during streams")}</p>
+                      <p class="text-white text-base font-bold">{gettext("Enable")}</p>
+                      <p class="board-soft">{gettext("Record tracks played during streams")}</p>
                     </div>
                     <input type="hidden" name={rs[:enabled].name} value="false" />
-                    <input
-                      type="checkbox"
-                      id={rs[:enabled].id}
+                    <.board_switch
                       name={rs[:enabled].name}
                       value="true"
-                      checked={rs[:enabled].value}
-                      class="w-4 h-4 accent-purple-500"
+                      checked={rs[:enabled].value in [true, "true"]}
+                      label={gettext("Enable")}
+                      id={rs[:enabled].id}
                     />
                   </div>
 
-                  <div class="flex items-center justify-between px-5 py-3">
+                  <div class="flex items-center justify-between gap-4 px-5 py-3">
                     <div>
-                      <p class="text-white text-sm font-medium">{gettext("Visibility")}</p>
-                      <p class="text-gray-400 text-xs mt-0.5">{gettext("Who can see your daily track list")}</p>
+                      <p class="text-white text-base font-bold">{gettext("Visibility")}</p>
+                      <p class="board-soft">{gettext("Who can see your daily track list")}</p>
                     </div>
                     <select
                       id={rs[:visibility].id}
                       name={rs[:visibility].name}
-                      class="px-3 py-1.5 text-sm rounded-lg bg-gray-900/60 border border-gray-600 text-white focus:border-purple-500 focus:outline-none"
+                      class="px-3 py-1.5 text-sm"
                     >
                       <option value="public" selected={rs[:visibility].value == :public}>{gettext("Public")}</option>
                       <option value="private" selected={rs[:visibility].value == :private}>{gettext("Private")}</option>
                     </select>
                   </div>
 
-                  <div class="flex items-center justify-between px-5 py-3">
+                  <div class="flex items-center justify-between gap-4 px-5 py-3">
                     <div>
-                      <p class="text-white text-sm font-medium">{gettext("Retention")}</p>
-                      <p class="text-gray-400 text-xs mt-0.5">{gettext("Days before tracks are deleted")}</p>
+                      <p class="text-white text-base font-bold">{gettext("Retention")}</p>
+                      <p class="board-soft">{gettext("Days before tracks are deleted")}</p>
                     </div>
                     <input
                       type="number"
@@ -216,7 +198,7 @@
                       name={rs[:retention_days].name}
                       value={rs[:retention_days].value}
                       min="1"
-                      class="w-20 px-3 py-1.5 text-sm rounded-lg bg-gray-900/60 border border-gray-600 text-white text-center focus:border-purple-500 focus:outline-none"
+                      class="w-20 px-3 py-1.5 text-sm text-center"
                     />
                   </div>
                 </.inputs_for>
@@ -224,7 +206,7 @@
                 <div class="flex justify-end px-5 py-3">
                   <.button
                     type="submit"
-                    class="px-4 py-1.5 bg-purple-600 hover:bg-purple-700 text-white text-sm rounded-lg font-medium transition-colors"
+                    variant="primary"
                   >
                     {gettext("Save")}
                   </.button>
@@ -235,63 +217,48 @@
 
           <%!-- Chat commands --%>
           <div>
-            <div class="flex items-center gap-3 mb-4">
-              <div class="w-8 h-8 bg-gradient-to-br from-blue-600 to-cyan-700 rounded-lg flex items-center justify-center">
-                <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    stroke-width="2"
-                    d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"
-                  />
-                </svg>
-              </div>
-              <h2 class="text-lg font-semibold text-white">{gettext("Chat Commands")}</h2>
+            <div class="flex items-center mb-4">
+              <h2 class="board-title mb-0">{gettext("Chat Commands")}</h2>
             </div>
 
-            <div
-              class="rounded-xl border border-gray-700/30 divide-y divide-gray-700/30"
-              style="background-color: var(--color-dark-850);"
-            >
+            <div class="board board-lines">
               <.form id="chat-commands-form" for={@profile_form} phx-change="validate_profile" phx-submit="save_profile">
                 <.inputs_for :let={cc} field={@profile_form[:chat_settings]}>
-                  <div class="flex items-center justify-between px-5 py-3">
+                  <div class="flex items-center justify-between gap-4 px-5 py-3">
                     <div>
-                      <p class="text-white text-sm font-medium">
+                      <p class="text-white text-base font-bold">
                         <code class="text-xs bg-gray-900/60 px-1.5 py-0.5 rounded text-purple-300">!vote</code>
                         {gettext("Vote average")}
                       </p>
-                      <p class="text-gray-400 text-xs mt-0.5">{gettext("Viewers can check their current session rating")}</p>
+                      <p class="board-soft">{gettext("Viewers can check their current session rating")}</p>
                     </div>
                     <input type="hidden" name={cc[:vote_enabled].name} value="false" />
-                    <input
-                      type="checkbox"
-                      id={cc[:vote_enabled].id}
+                    <.board_switch
                       name={cc[:vote_enabled].name}
                       value="true"
-                      checked={cc[:vote_enabled].value}
-                      class="w-4 h-4 accent-purple-500"
+                      checked={cc[:vote_enabled].value in [true, "true"]}
+                      label={gettext("Vote average")}
+                      id={cc[:vote_enabled].id}
                     />
                   </div>
 
-                  <div class="flex items-center justify-between px-5 py-3">
+                  <div class="flex items-center justify-between gap-4 px-5 py-3">
                     <div>
-                      <p class="text-white text-sm font-medium">
+                      <p class="text-white text-base font-bold">
                         <code class="text-xs bg-gray-900/60 px-1.5 py-0.5 rounded text-purple-300">!save</code>
                         {gettext("Save current track to wantlist")}
                       </p>
-                      <p class="text-gray-400 text-xs mt-0.5">
+                      <p class="board-soft">
                         {gettext("Viewers can save the currently playing track to their wantlist")}
                       </p>
                     </div>
                     <input type="hidden" name={cc[:save_wantlist].name} value="false" />
-                    <input
-                      type="checkbox"
-                      id={cc[:save_wantlist].id}
+                    <.board_switch
                       name={cc[:save_wantlist].name}
                       value="true"
-                      checked={cc[:save_wantlist].value}
-                      class="w-4 h-4 accent-purple-500"
+                      checked={cc[:save_wantlist].value in [true, "true"]}
+                      label={gettext("Save current track to wantlist")}
+                      id={cc[:save_wantlist].id}
                     />
                   </div>
                 </.inputs_for>
@@ -299,7 +266,7 @@
                 <div class="flex justify-end px-5 py-3">
                   <.button
                     type="submit"
-                    class="px-4 py-1.5 bg-purple-600 hover:bg-purple-700 text-white text-sm rounded-lg font-medium transition-colors"
+                    variant="primary"
                   >
                     {gettext("Save")}
                   </.button>
@@ -309,25 +276,17 @@
           </div>
           <%!-- YouTube --%>
           <div>
-            <div class="flex items-center gap-3 mb-4">
-              <div class="w-8 h-8 bg-gradient-to-br from-red-600 to-rose-700 rounded-lg flex items-center justify-center">
-                <svg class="w-4 h-4 text-white" fill="currentColor" viewBox="0 0 24 24">
-                  <path d="M23.498 6.186a3.016 3.016 0 00-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 00.502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 002.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 002.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z" />
-                </svg>
-              </div>
-              <h2 class="text-lg font-semibold text-white">{gettext("YouTube")}</h2>
+            <div class="flex items-center mb-4">
+              <h2 class="board-title mb-0">{gettext("YouTube")}</h2>
             </div>
 
-            <div
-              class="rounded-xl border border-gray-700/30 divide-y divide-gray-700/30"
-              style="background-color: var(--color-dark-850);"
-            >
+            <div class="board board-lines">
               <.form id="youtube-settings-form" for={@profile_form} phx-change="validate_profile" phx-submit="save_profile">
                 <.inputs_for :let={vs} field={@profile_form[:video_settings]}>
-                  <div class="flex items-center justify-between px-5 py-3">
+                  <div class="flex items-center justify-between gap-4 px-5 py-3">
                     <div>
-                      <p class="text-white text-sm font-medium">{gettext("Show name")}</p>
-                      <p class="text-gray-400 text-xs mt-0.5">
+                      <p class="text-white text-base font-bold">{gettext("Show name")}</p>
+                      <p class="board-soft">
                         {gettext("The name of your show, used as {show_name} in the title template")}
                       </p>
                     </div>
@@ -336,22 +295,19 @@
                       id={vs[:show_name].id}
                       name={vs[:show_name].name}
                       value={vs[:show_name].value}
-                      class="w-56 px-3 py-1.5 text-sm rounded-lg bg-gray-900/60 border border-gray-600 text-white focus:border-purple-500 focus:outline-none font-mono"
+                      class="w-56 px-3 py-1.5 text-sm font-mono"
                     />
                   </div>
 
                   <div class="px-5 py-3">
-                    <div class="flex items-start justify-between gap-4">
-                      <div class="shrink-0">
-                        <p class="text-white text-sm font-medium">{gettext("Title template")}</p>
-                        <p class="text-gray-400 text-xs mt-0.5">{gettext("Default YouTube title format")}</p>
+                    <div class="flex flex-wrap items-start justify-between gap-4">
+                      <div class="min-w-0">
+                        <p class="text-white text-base font-bold">{gettext("Title template")}</p>
+                        <p class="board-soft">{gettext("Default YouTube title format")}</p>
                         <div class="flex flex-wrap gap-1 mt-2">
-                          <span
-                            :for={var <- ~w(show_name title artist streamer_score viewer_score)}
-                            class="text-xs font-mono text-purple-300 bg-purple-900/30 px-1.5 py-0.5 rounded"
-                          >
+                          <.board_tag :for={var <- ~w(show_name title artist streamer_score viewer_score)} palette="lilac">
                             {"{#{var}}"}
-                          </span>
+                          </.board_tag>
                         </div>
                       </div>
                       <input
@@ -359,7 +315,7 @@
                         id={vs[:title_template].id}
                         name={vs[:title_template].name}
                         value={vs[:title_template].value}
-                        class="flex-1 min-w-0 px-3 py-1.5 text-sm rounded-lg bg-gray-900/60 border border-gray-600 text-white focus:border-purple-500 focus:outline-none font-mono"
+                        class="flex-1 min-w-0 px-3 py-1.5 text-sm font-mono"
                       />
                     </div>
                   </div>
@@ -368,21 +324,20 @@
                     <div class="rounded-lg border border-gray-500 divide-y divide-gray-500">
                       <div class="flex items-center justify-between px-4 py-3">
                         <div>
-                          <p class="text-white text-sm font-medium">{gettext("Upload reminders")}</p>
-                          <p class="text-gray-400 text-xs mt-0.5">
+                          <p class="text-white text-base font-bold">{gettext("Upload reminders")}</p>
+                          <p class="board-soft">
                             {gettext(
                               "Get reminded when a replay is missing on YouTube. Configure the channels and replays to track below."
                             )}
                           </p>
                         </div>
                         <input type="hidden" name={vs[:reminders_enabled].name} value="false" />
-                        <input
-                          type="checkbox"
-                          id={vs[:reminders_enabled].id}
+                        <.board_switch
                           name={vs[:reminders_enabled].name}
                           value="true"
-                          checked={vs[:reminders_enabled].value}
-                          class="w-4 h-4 accent-purple-500"
+                          checked={vs[:reminders_enabled].value in [true, "true"]}
+                          label={gettext("Upload reminders")}
+                          id={vs[:reminders_enabled].id}
                         />
                       </div>
 
@@ -394,8 +349,8 @@
                         ]}
                       >
                         <div>
-                          <p class="text-white text-sm font-medium">{gettext("Channels")}</p>
-                          <p class="text-gray-400 text-xs mt-0.5">
+                          <p class="text-white text-base font-bold">{gettext("Channels")}</p>
+                          <p class="board-soft">
                             {gettext(
                               "YouTube channels you upload your replays to. Save a channel before assigning it to a replay."
                             )}
@@ -410,7 +365,7 @@
                                 name={cf[:label].name}
                                 value={cf[:label].value}
                                 placeholder={gettext("Label")}
-                                class="w-full px-3 py-1.5 text-sm rounded-lg bg-gray-900/60 border border-gray-600 text-white focus:border-purple-500 focus:outline-none"
+                                class="w-full px-3 py-1.5 text-sm"
                               />
                               <.field_errors field={cf[:label]} />
                             </div>
@@ -420,7 +375,7 @@
                                 name={cf[:youtube_channel_id].name}
                                 value={cf[:youtube_channel_id].value}
                                 placeholder="UCxxxxxxxxxxxxxxxxxxxxxx"
-                                class="w-full px-3 py-1.5 text-sm rounded-lg bg-gray-900/60 border border-gray-600 text-white focus:border-purple-500 focus:outline-none font-mono"
+                                class="w-full px-3 py-1.5 text-sm font-mono"
                               />
                               <.field_errors field={cf[:youtube_channel_id]} />
                             </div>
@@ -449,8 +404,8 @@
                         ]}
                       >
                         <div>
-                          <p class="text-white text-sm font-medium">{gettext("Replays")}</p>
-                          <p class="text-gray-400 text-xs mt-0.5">
+                          <p class="text-white text-base font-bold">{gettext("Replays")}</p>
+                          <p class="board-soft">
                             {gettext(
                               "Replays of a session you upload (raw, edited, ...), and how many hours after the session they are due."
                             )}
@@ -465,14 +420,14 @@
                                 name={rep[:name].name}
                                 value={rep[:name].value}
                                 placeholder={gettext("Name")}
-                                class="w-full px-3 py-1.5 text-sm rounded-lg bg-gray-900/60 border border-gray-600 text-white focus:border-purple-500 focus:outline-none"
+                                class="w-full px-3 py-1.5 text-sm"
                               />
                               <.field_errors field={rep[:name]} />
                             </div>
                             <div class="flex-1 min-w-0">
                               <select
                                 name={rep[:channel_id].name}
-                                class="w-full px-3 py-1.5 text-sm rounded-lg bg-gray-900/60 border border-gray-600 text-white focus:border-purple-500 focus:outline-none"
+                                class="w-full px-3 py-1.5 text-sm"
                               >
                                 <option value="" selected={rep[:channel_id].value in [nil, ""]}>
                                   {gettext("Select a channel")}
@@ -496,7 +451,7 @@
                                   name={rep[:delay_hours].name}
                                   value={rep[:delay_hours].value}
                                   aria-label={gettext("Due after (hours)")}
-                                  class="w-full px-3 py-1.5 text-sm rounded-lg bg-gray-900/60 border border-gray-600 text-white focus:border-purple-500 focus:outline-none"
+                                  class="w-full px-3 py-1.5 text-sm"
                                 />
                                 <span class="text-xs text-gray-400">h</span>
                               </div>
@@ -525,7 +480,7 @@
                 <div class="flex justify-end px-5 py-3">
                   <.button
                     type="submit"
-                    class="px-4 py-1.5 bg-purple-600 hover:bg-purple-700 text-white text-sm rounded-lg font-medium transition-colors"
+                    variant="primary"
                   >
                     {gettext("Save")}
                   </.button>
@@ -535,24 +490,11 @@
           </div>
           <%!-- Session reminder --%>
           <div>
-            <div class="flex items-center gap-3 mb-4">
-              <div class="w-8 h-8 bg-gradient-to-br from-amber-600 to-orange-700 rounded-lg flex items-center justify-center">
-                <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    stroke-width="2"
-                    d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"
-                  />
-                </svg>
-              </div>
-              <h2 class="text-lg font-semibold text-white">{gettext("Session Reminder")}</h2>
+            <div class="flex items-center mb-4">
+              <h2 class="board-title mb-0">{gettext("Session Reminder")}</h2>
             </div>
 
-            <div
-              class="rounded-xl border border-gray-700/30"
-              style="background-color: var(--color-dark-850);"
-            >
+            <div class="board board-lines">
               <.form id="session-reminder-form" for={@profile_form} phx-change="validate_profile" phx-submit="save_profile">
                 <div class="px-5 py-3">
                   <p class="text-gray-400 text-xs mb-3">
@@ -565,13 +507,13 @@
                     name={@profile_form[:session_reminder].name}
                     rows="6"
                     placeholder={gettext("Talking points, checklist…")}
-                    class="w-full px-3 py-2 text-sm rounded-lg bg-gray-900/60 border border-gray-600 text-white focus:border-purple-500 focus:outline-none resize-y font-mono"
+                    class="w-full px-3 py-2 text-sm resize-y font-mono"
                   >{@profile_form[:session_reminder].value}</textarea>
                 </div>
                 <div class="flex justify-end px-5 py-3 border-t border-gray-700/30">
                   <.button
                     type="submit"
-                    class="px-4 py-1.5 bg-purple-600 hover:bg-purple-700 text-white text-sm rounded-lg font-medium transition-colors"
+                    variant="primary"
                   >
                     {gettext("Save")}
                   </.button>
@@ -582,27 +524,15 @@
         <% end %>
         <%!-- Stream Deck --%>
         <div>
-          <div class="flex items-center gap-3 mb-4">
-            <div class="w-8 h-8 bg-gradient-to-br from-gray-600 to-gray-800 rounded-lg flex items-center justify-center">
-              <svg class="w-4 h-4 text-white" fill="currentColor" viewBox="0 0 20 20">
-                <path
-                  fill-rule="evenodd"
-                  d="M3 5a2 2 0 012-2h10a2 2 0 012 2v10a2 2 0 01-2 2H5a2 2 0 01-2-2V5zm2 1h10v8H5V6zm2 2a1 1 0 000 2h6a1 1 0 100-2H7z"
-                  clip-rule="evenodd"
-                />
-              </svg>
-            </div>
-            <h2 class="text-lg font-semibold text-white">Stream Deck</h2>
+          <div class="flex items-center mb-4">
+            <h2 class="board-title mb-0">Stream Deck</h2>
           </div>
 
-          <div
-            class="rounded-xl border border-gray-700/30 divide-y divide-gray-700/30"
-            style="background-color: var(--color-dark-850);"
-          >
-            <div class="flex items-center justify-between px-5 py-3">
+          <div class="board board-lines">
+            <div class="flex items-center justify-between gap-4 px-5 py-3">
               <div>
-                <p class="text-white text-sm font-medium">Server URL</p>
-                <p class="text-gray-400 text-xs mt-0.5">Paste this in the Stream Deck property inspector</p>
+                <p class="text-white text-base font-bold">Server URL</p>
+                <p class="board-soft">Paste this in the Stream Deck property inspector</p>
               </div>
               <div class="flex items-center gap-2">
                 <code class="text-purple-400 text-xs bg-gray-900/60 px-2 py-1 rounded">
@@ -626,17 +556,14 @@
               </div>
             </div>
 
-            <div class="flex items-center justify-between px-5 py-3">
+            <div class="flex items-center justify-between gap-4 px-5 py-3">
               <div>
-                <p class="text-white text-sm font-medium">{gettext("API Tokens")}</p>
-                <p class="text-gray-400 text-xs mt-0.5">{gettext("Manage tokens in Account Settings")}</p>
+                <p class="text-white text-base font-bold">{gettext("API Tokens")}</p>
+                <p class="board-soft">{gettext("Manage tokens in Account Settings")}</p>
               </div>
-              <.link
-                navigate={~p"/users/account"}
-                class="px-3 py-1.5 bg-gray-700 hover:bg-gray-600 text-white text-xs rounded-lg font-medium transition-colors"
-              >
+              <.button navigate={~p"/users/account"}>
                 {gettext("Go to Account")}
-              </.link>
+              </.button>
             </div>
           </div>
         </div>

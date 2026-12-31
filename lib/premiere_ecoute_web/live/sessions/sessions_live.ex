@@ -52,11 +52,6 @@ defmodule PremiereEcouteWeb.Sessions.SessionsLive do
   end
 
   @impl true
-  def handle_event("navigate", %{"session_id" => share_token}, socket) do
-    {:noreply, push_navigate(socket, to: ~p"/sessions/#{share_token}/dashboard")}
-  end
-
-  @impl true
   def handle_event("replay_action", %{"action" => action, "session_id" => session_id, "replay_id" => replay_id}, socket) do
     case owned_session(socket, session_id) do
       nil -> {:noreply, put_flash(socket, :error, gettext("Session not found"))}
@@ -299,13 +294,31 @@ defmodule PremiereEcouteWeb.Sessions.SessionsLive do
 
   defp refresh_previous(socket, _previous, _session_id), do: socket
 
-  @doc """
-  Returns the heroicon name for a session status badge.
-  """
-  @spec session_status_icon(atom()) :: String.t()
-  def session_status_icon(:preparing), do: "hero-clock"
-  def session_status_icon(:active), do: "hero-musical-note"
-  def session_status_icon(:stopped), do: "hero-stop"
+  defp session_title(%{source: :album, album: album}), do: album.name
+  defp session_title(%{source: :playlist, playlist: playlist}), do: playlist.title
+  defp session_title(%{source: :free} = session), do: session.name || gettext("Free session")
+  defp session_title(%{single: single}), do: single.name
+
+  defp session_artist(%{source: :album, album: album}), do: to_string(album.artist)
+  defp session_artist(%{source: :playlist, playlist: playlist}), do: playlist.owner_name
+  defp session_artist(%{source: :free}), do: nil
+  defp session_artist(%{single: single}), do: to_string(single.artist)
+
+  defp session_cover(%{source: :album, album: album}), do: album.cover_url
+  defp session_cover(%{source: :playlist, playlist: playlist}), do: playlist.cover_url
+  defp session_cover(%{single: nil}), do: nil
+  defp session_cover(%{single: single}), do: single.cover_url
+
+  defp source_palette(:album), do: "lilac"
+  defp source_palette(:playlist), do: "leaf"
+  defp source_palette(:track), do: "mint"
+  defp source_palette(:clip), do: "rose"
+  defp source_palette(:free), do: "sky"
+
+  defp source_label(source) do
+    {_value, label} = List.keyfind(source_options(), to_string(source), 0)
+    label
+  end
 
   @doc """
   Returns Tailwind CSS classes for session visibility badge.

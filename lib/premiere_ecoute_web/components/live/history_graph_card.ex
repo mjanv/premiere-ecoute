@@ -13,7 +13,7 @@ defmodule PremiereEcouteWeb.Components.Live.HistoryGraphCard do
     <div class={"rounded-xl border border-#{@color}-500/30 bg-gradient-to-br from-slate-800/50 to-slate-900/50 backdrop-blur overflow-hidden"}>
       <div class="px-6 py-3 border-b border-slate-700/50 flex items-center justify-between">
         <div class="flex gap-3 items-center">
-          <h3 class="text-base font-semibold text-white">{@title}</h3>
+          <h3 class="board-title mb-0">{@title}</h3>
           <.link
             navigate={@details_path}
             class={"flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-#{@color}-600/10 text-#{@color}-300 hover:bg-#{@color}-600/20 transition-all duration-200 border border-#{@color}-500/30 hover:border-#{@color}-500/50 group"}

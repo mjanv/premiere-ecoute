@@ -2,7 +2,7 @@ defmodule Storybook.Components.EmptyState do
   @moduledoc """
   Storybook for empty state component.
 
-  Displays variations of empty state components with different sizes, contexts, action buttons, error states, and icons.
+  Displays variations of empty state components with different sizes, contexts, action buttons and error states.
   """
 
   use PhoenixStorybook.Story, :component
@@ -18,7 +18,6 @@ defmodule Storybook.Components.EmptyState do
           %Variation{
             id: :sm,
             attributes: %{
-              icon: "hero-musical-note",
               title: "No Albums Yet",
               description: "You haven't added any albums to your library.",
               size: "sm"
@@ -27,7 +26,6 @@ defmodule Storybook.Components.EmptyState do
           %Variation{
             id: :md,
             attributes: %{
-              icon: "hero-musical-note",
               title: "No Albums Yet",
               description: "You haven't added any albums to your library.",
               size: "md"
@@ -36,7 +34,6 @@ defmodule Storybook.Components.EmptyState do
           %Variation{
             id: :lg,
             attributes: %{
-              icon: "hero-musical-note",
               title: "No Albums Yet",
               description: "You haven't added any albums to your library.",
               size: "lg"
@@ -50,7 +47,6 @@ defmodule Storybook.Components.EmptyState do
           %Variation{
             id: :no_playlists,
             attributes: %{
-              icon: "hero-queue-list",
               title: "No Playlists",
               description: "Your playlist library is empty. Start building your music collection."
             }
@@ -58,7 +54,6 @@ defmodule Storybook.Components.EmptyState do
           %Variation{
             id: :no_sessions,
             attributes: %{
-              icon: "hero-users",
               title: "No Listening Sessions",
               description: "No listening sessions have been created yet. Create your first session to start sharing music."
             }
@@ -66,7 +61,6 @@ defmodule Storybook.Components.EmptyState do
           %Variation{
             id: :no_billboards,
             attributes: %{
-              icon: "hero-megaphone",
               title: "No Billboards",
               description: "You haven't created any music billboards yet. Get started by creating your first billboard."
             }
@@ -74,7 +68,6 @@ defmodule Storybook.Components.EmptyState do
           %Variation{
             id: :no_votes,
             attributes: %{
-              icon: "hero-hand-thumb-up",
               title: "No Votes Yet",
               description: "No one has voted on this track yet. Be the first to share your opinion!"
             }
@@ -87,7 +80,6 @@ defmodule Storybook.Components.EmptyState do
           %Variation{
             id: :create_playlist_action,
             attributes: %{
-              icon: "hero-plus-circle",
               title: "Create Your First Playlist",
               description: "Start building your music collection by adding playlists from Spotify."
             },
@@ -107,7 +99,6 @@ defmodule Storybook.Components.EmptyState do
           %Variation{
             id: :start_session_action,
             attributes: %{
-              icon: "hero-play",
               title: "Start Your First Session",
               description: "Share music with your community by creating a listening session."
             },
@@ -132,7 +123,6 @@ defmodule Storybook.Components.EmptyState do
           %Variation{
             id: :connection_error,
             attributes: %{
-              icon: "hero-wifi",
               title: "Connection Lost",
               description: "We're having trouble connecting to your music service. Please check your internet connection."
             },
@@ -152,7 +142,6 @@ defmodule Storybook.Components.EmptyState do
           %Variation{
             id: :permission_denied,
             attributes: %{
-              icon: "hero-lock-closed",
               title: "Access Denied",
               description: "You don't have permission to view this content. Please contact an administrator for access."
             }
@@ -160,12 +149,11 @@ defmodule Storybook.Components.EmptyState do
         ]
       },
       %VariationGroup{
-        id: :different_icons,
+        id: :other_pages,
         variations: [
           %Variation{
             id: :folder,
             attributes: %{
-              icon: "hero-folder",
               title: "No Files",
               description: "This folder is empty."
             }
@@ -173,7 +161,6 @@ defmodule Storybook.Components.EmptyState do
           %Variation{
             id: :heart,
             attributes: %{
-              icon: "hero-heart",
               title: "No Favorites",
               description: "You haven't favorited any tracks yet."
             }
@@ -181,7 +168,6 @@ defmodule Storybook.Components.EmptyState do
           %Variation{
             id: :clock,
             attributes: %{
-              icon: "hero-clock",
               title: "No History",
               description: "Your listening history is empty."
             }
@@ -189,7 +175,6 @@ defmodule Storybook.Components.EmptyState do
           %Variation{
             id: :star,
             attributes: %{
-              icon: "hero-star",
               title: "No Reviews",
               description: "No one has reviewed this album yet."
             }

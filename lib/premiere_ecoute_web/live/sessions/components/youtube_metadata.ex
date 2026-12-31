@@ -110,7 +110,7 @@ defmodule PremiereEcouteWeb.Sessions.Components.YoutubeMetadata do
       <.modal id="youtube-chapters-modal-dialog" show on_cancel={JS.push("close_modal", target: @myself)} size="lg">
         <:header>
           <div>
-            <h3 class="text-lg font-bold">{gettext("Youtube")}</h3>
+            <h3 class="board-title mb-0">{gettext("Youtube")}</h3>
             <p class="text-sm text-base-content/60 font-normal">
               {gettext("Copy and paste this title and description into your YouTube video")}
             </p>
@@ -124,10 +124,11 @@ defmodule PremiereEcouteWeb.Sessions.Components.YoutubeMetadata do
               <label class="text-sm font-medium text-purple-300">
                 {gettext("Title")}
               </label>
-              <button
+              <.button
                 type="button"
                 onclick="navigator.clipboard.writeText(document.getElementById('youtube-title-text').value)"
-                class="text-xs bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1 rounded-lg transition-colors flex items-center space-x-1"
+                variant="primary"
+                size="sm"
               >
                 <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path
@@ -138,13 +139,13 @@ defmodule PremiereEcouteWeb.Sessions.Components.YoutubeMetadata do
                   />
                 </svg>
                 <span>{gettext("Copy")}</span>
-              </button>
+              </.button>
             </div>
             <textarea
               id="youtube-title-text"
               readonly
               rows="1"
-              class="w-full bg-black/50 border border-gray-700 rounded-lg p-4 text-white font-mono text-sm focus:outline-none focus:ring-2 focus:ring-purple-500 resize-none"
+              class="w-full p-4 font-mono text-sm resize-none"
             >{@youtube_title}</textarea>
           </div>
 
@@ -203,10 +204,11 @@ defmodule PremiereEcouteWeb.Sessions.Components.YoutubeMetadata do
                 >
                   {gettext("Chapters")}
                 </button>
-                <button
+                <.button
                   type="button"
                   onclick="navigator.clipboard.writeText(document.getElementById('youtube-chapters-text').value)"
-                  class="text-xs bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1 rounded-lg transition-colors flex items-center space-x-1"
+                  variant="primary"
+                  size="sm"
                 >
                   <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path
@@ -217,14 +219,14 @@ defmodule PremiereEcouteWeb.Sessions.Components.YoutubeMetadata do
                     />
                   </svg>
                   <span>{gettext("Copy")}</span>
-                </button>
+                </.button>
               </div>
             </div>
             <textarea
               id="youtube-chapters-text"
               readonly
               rows="12"
-              class="w-full bg-black/50 border border-gray-700 rounded-lg p-4 text-white font-mono text-sm focus:outline-none focus:ring-2 focus:ring-purple-500 resize-none"
+              class="w-full p-4 font-mono text-sm resize-none"
             ><%= if @options.intro do %><%= if @listening_session.source == :playlist do %>{gettext("This week I listened and reacted live to the playlist \"%{title}\" by %{artist} !", title: ListeningSession.title(@listening_session), artist: @youtube_artist)}<% else %>{gettext("This week I listened and reacted live to the new album \"%{title}\" by %{artist} !", title: ListeningSession.title(@listening_session), artist: @youtube_artist)}<% end %>&#013;&#010;&#013;&#010;<% end %><%= if @options.notes do %>{gettext("Streamer score")}: {inspect(@report.session_summary["streamer_score"])}
     {gettext("Viewer score")}: {inspect(@report.session_summary["viewer_score"])}&#013; &#010;<% end %><%= if @options.chapters do %>{@youtube_chapters}<% end %>
           </textarea>
@@ -236,7 +238,7 @@ defmodule PremiereEcouteWeb.Sessions.Components.YoutubeMetadata do
               <label class="text-sm font-medium text-purple-300">
                 {gettext("Time Bias")}
               </label>
-              <span class="text-sm font-mono text-white bg-purple-600/30 px-3 py-1 rounded-lg">
+              <span class="board-label board-label-primary">
                 {format_bias_display(@time_bias)}
               </span>
             </div>
@@ -247,7 +249,7 @@ defmodule PremiereEcouteWeb.Sessions.Components.YoutubeMetadata do
                 max="600"
                 value={@time_bias}
                 name="bias"
-                class="w-full h-2 bg-gray-700 rounded-lg appearance-none cursor-pointer accent-purple-600"
+                class="w-full h-2 cursor-pointer accent-purple-600"
               />
             </form>
             <div class="flex justify-between text-xs text-gray-400 mt-1">

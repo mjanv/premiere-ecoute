@@ -1,4 +1,4 @@
-<div class="min-h-screen text-white font-mono relative overflow-hidden synthwave-bg">
+<div class="min-h-screen text-white relative overflow-hidden pixel-page">
   <div class="text-white flex flex-col min-h-screen relative z-10">
     <div class="max-w-2xl mx-auto w-full px-6 py-10">
       <!-- Header -->
@@ -21,7 +21,7 @@
 
       <%= if not LibraryPlaylist.submissions_open?(@library_playlist) do %>
         <!-- Submissions closed -->
-        <div class="bg-slate-800/40 rounded-xl border border-gray-700/50 p-8 text-center">
+        <div class="board p-8 text-center">
           <div class="w-16 h-16 bg-gray-700/50 rounded-full flex items-center justify-center mx-auto mb-4">
             <svg class="w-8 h-8 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path
@@ -32,13 +32,13 @@
               />
             </svg>
           </div>
-          <h2 class="text-lg font-semibold text-white mb-2">{gettext("Submissions are currently closed")}</h2>
+          <h2 class="board-title">{gettext("Submissions are currently closed")}</h2>
           <p class="text-gray-400 text-sm">{gettext("%{name} will open submissions when ready.", name: @streamer.username)}</p>
         </div>
       <% else %>
         <!-- Search -->
-        <div class="bg-slate-800/40 rounded-xl border border-gray-700/50 p-6 mb-6">
-          <h2 class="text-sm font-semibold text-gray-300 uppercase tracking-wide mb-4">{gettext("Search for a track")}</h2>
+        <div class="board p-6 mb-6">
+          <h2 class="board-title">{gettext("Search for a track")}</h2>
 
           <div class="relative" phx-hook="ClickOutside" id="track-search-container" data-event="clear_search_results">
             <.form for={@search_form} id="track-search-form" phx-change="search" phx-submit="search">
@@ -47,7 +47,7 @@
                 type="text"
                 placeholder={gettext("Track name, artist...")}
                 autocomplete="off"
-                class="w-full rounded-lg px-4 py-3 text-white placeholder-gray-400 focus:border-green-500 focus:ring-2 focus:ring-green-500 focus:ring-opacity-50"
+                class="w-full px-4 py-3"
                 style="background-color: var(--color-dark-800); border-color: var(--color-dark-700);"
                 error_class="border-red-400 focus:border-red-500 focus:ring focus:ring-red-300"
               />
@@ -56,7 +56,7 @@
             <%= if @search_results.loading do %>
               <div class="absolute top-full left-0 right-0 z-50 mt-2 bg-gray-800 rounded-lg shadow-lg border border-gray-700 p-4">
                 <div class="flex items-center justify-center space-x-3">
-                  <div class="animate-spin rounded-full h-5 w-5 border-2 border-green-400 border-t-transparent"></div>
+                  <.loading_spinner size="sm" />
                   <span class="text-gray-300 text-sm">{gettext("Searching tracks...")}</span>
                 </div>
               </div>
@@ -102,7 +102,7 @@
             <% else %>
               <div
                 class="absolute inset-0"
-                style="background: linear-gradient(135deg, var(--color-primary-600) 0%, var(--color-primary-800) 100%);"
+                style="background: var(--color-primary-800);"
               >
               </div>
             <% end %>
@@ -172,7 +172,7 @@
 
         <!-- Feedback messages -->
         <%= if @success do %>
-          <div class="flex items-center gap-3 px-4 py-3 bg-green-600/20 border border-green-600/40 rounded-lg mb-6 text-sm text-green-300">
+          <div class="board flex items-center gap-3 px-4 py-3 mb-6 text-sm text-green-300">
             <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
             </svg>
@@ -181,7 +181,7 @@
         <% end %>
 
         <%= if @error do %>
-          <div class="flex items-center gap-3 px-4 py-3 bg-red-600/20 border border-red-600/40 rounded-lg mb-6 text-sm text-red-300">
+          <div class="board flex items-center gap-3 px-4 py-3 mb-6 text-sm text-red-300 board-alert">
             <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path
                 stroke-linecap="round"
@@ -197,8 +197,8 @@
 
       <!-- My submissions -->
       <%= if @viewer_submissions != [] do %>
-        <div class="bg-slate-800/30 rounded-xl border border-gray-700/50 p-6 mt-6">
-          <h2 class="text-sm font-semibold text-gray-300 uppercase tracking-wide mb-4">
+        <div class="board p-6 mt-6">
+          <h2 class="board-title">
             {gettext("My submissions")}
             <span class="text-gray-500 normal-case font-normal">
               ({length(@viewer_submissions)} / {LibraryPlaylist.submission_limit(@library_playlist)})
@@ -236,8 +236,8 @@
 
       <!-- Current playlist tracks (optional) -->
       <%= if @tracks && LibraryPlaylist.show_tracks_to_viewers?(@library_playlist) do %>
-        <div class="bg-slate-800/30 rounded-xl border border-gray-700/50 p-6 mt-6">
-          <h2 class="text-sm font-semibold text-gray-300 uppercase tracking-wide mb-4">
+        <div class="board p-6 mt-6">
+          <h2 class="board-title">
             {gettext("Current playlist")}
             <span class="text-gray-500 normal-case font-normal">
               ({length(@tracks)} {ngettext("track", "tracks", length(@tracks))})

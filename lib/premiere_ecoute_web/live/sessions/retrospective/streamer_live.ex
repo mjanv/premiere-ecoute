@@ -15,7 +15,8 @@ defmodule PremiereEcouteWeb.Sessions.Retrospective.StreamerLive do
 
   @impl true
   def mount(_params, _session, socket) do
-    current_date = DateTime.utc_now()
+    # The month of the last session, not one still empty
+    current_date = Sessions.last_session_at(socket.assigns.current_scope.user) || DateTime.utc_now()
 
     socket =
       socket
@@ -71,7 +72,7 @@ defmodule PremiereEcouteWeb.Sessions.Retrospective.StreamerLive do
     |> assign_async(:albums_data, fn ->
       items =
         case source do
-          :album -> Sessions.get_albums_by_period(user, period, %{year: year, month: month})
+          :album -> user |> Sessions.get_albums_by_period(period, %{year: year, month: month}) |> once_per_album()
           :track -> Sessions.get_singles_by_period(user, period, %{year: year, month: month, sort: sort})
           :playlist -> Sessions.get_playlists_by_period(user, period, %{year: year, month: month})
           :clip -> Sessions.get_clips_by_period(user, period, %{year: year, month: month})
@@ -144,4 +145,19 @@ defmodule PremiereEcouteWeb.Sessions.Retrospective.StreamerLive do
 
     {:noreply, push_patch(socket, to: ~p"/sessions/retrospective?#{params}")}
   end
+
+  # A session without votes has a report without a score, or no report
+  defp score(%{report: %{session_summary: %{"viewer_score" => score}}}), do: score
+  defp score(_item), do: nil
+
+  defp submitter(%{session: %{source: :track} = session}), do: ListeningSession.submitter(session)
+  defp submitter(_item), do: nil
+
+  defp empty(:album), do: %{title: gettext("No Albums Found"), description: gettext("No albums listened during this period")}
+  defp empty(:track), do: %{title: gettext("No Tracks Found"), description: gettext("No tracks listened during this period")}
+
+  defp empty(:playlist),
+    do: %{title: gettext("No Playlists Found"), description: gettext("No playlists listened during this period")}
+
+  defp empty(:clip), do: %{title: gettext("No Clips Found"), description: gettext("No clips listened during this period")}
 end

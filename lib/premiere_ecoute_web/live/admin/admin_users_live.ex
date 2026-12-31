@@ -7,6 +7,8 @@ defmodule PremiereEcouteWeb.Admin.AdminUsersLive do
 
   use PremiereEcouteWeb, :live_view
 
+  import PremiereEcouteWeb.Admin.AdminComponents, only: [role_palette: 1]
+
   alias PremiereEcoute.Accounts.User
 
   @doc """

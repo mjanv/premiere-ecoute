@@ -72,7 +72,7 @@ defmodule PremiereEcouteWeb.Wantlist.WantlistLive do
   @spec wantlist_media_card(map()) :: Phoenix.LiveView.Rendered.t()
   def wantlist_media_card(%{view: :grid} = assigns) do
     ~H"""
-    <div class="group relative rounded-xl overflow-hidden border border-white/10 bg-white/5 hover:border-purple-400/40 transition-all">
+    <div class="board group relative overflow-hidden">
       <.link navigate={@navigate} class="block">
         <%= if @cover_url do %>
           <.cover src={@cover_url} alt={@name} class="w-full aspect-square object-cover" />
@@ -116,7 +116,7 @@ defmodule PremiereEcouteWeb.Wantlist.WantlistLive do
 
   def wantlist_media_card(%{view: :list} = assigns) do
     ~H"""
-    <div class="group flex items-center gap-4 px-4 py-3 rounded-xl border border-white/10 bg-white/5 hover:border-purple-400/40 transition-all">
+    <div class="board group flex items-center gap-4 px-4 py-3">
       <.link navigate={@navigate} class="flex items-center gap-4 flex-1 min-w-0">
         <%= if @cover_url do %>
           <.cover src={@cover_url} alt={@name} class="w-10 h-10 rounded object-cover shrink-0" />

@@ -479,7 +479,7 @@ defmodule PremiereEcouteWeb.Router do
   scope "/changelog", PremiereEcouteWeb.Changelog do
     pipe_through :browser
 
-    live_session :changelog do
+    live_session :changelog, on_mount: [{UserAuth, :current_scope}] do
       live "/", ChangelogLive, :index
       live "/:id", ChangelogLive, :show
     end

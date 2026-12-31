@@ -128,4 +128,19 @@ defmodule PremiereEcoute.Sessions.Scores.Vote do
     )
     |> Repo.all()
   end
+
+  @doc """
+  Returns the average vote of a viewer in each of the sessions, by session id. The votes in words (smash, pass) are left out.
+  """
+  @spec viewer_averages(String.t(), [integer()]) :: %{integer() => float()}
+  def viewer_averages(viewer_id, session_ids) do
+    from(v in __MODULE__,
+      where: v.viewer_id == ^viewer_id and v.session_id in ^session_ids,
+      where: fragment("? ~ '^[0-9]+$'", v.value),
+      group_by: v.session_id,
+      select: {v.session_id, fragment("AVG((?)::integer)::float", v.value)}
+    )
+    |> Repo.all()
+    |> Map.new()
+  end
 end

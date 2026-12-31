@@ -1,5 +1,5 @@
-<PremiereEcouteWeb.Components.Header.app_header current_user={@current_scope.user} current_scope={@current_scope} />
-<div class="bg-gray-900 min-h-screen">
+<div class="pixel-page min-h-screen">
+  <PremiereEcouteWeb.Components.Header.app_header current_user={@current_scope.user} current_scope={@current_scope} />
   <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
     <PremiereEcouteWeb.Admin.AdminComponents.admin_page_header
       title={gettext("Sessions Management")}
@@ -10,75 +10,31 @@
       <PremiereEcouteWeb.Admin.AdminComponents.stat_card
         value={Map.get(@session_stats, :preparing, 0)}
         label={gettext("Preparing")}
-        color="yellow"
-      >
-        <:icon>
-          <svg class="w-6 h-6 text-yellow-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-          </svg>
-        </:icon>
-      </PremiereEcouteWeb.Admin.AdminComponents.stat_card>
+      />
       <PremiereEcouteWeb.Admin.AdminComponents.stat_card
         value={Map.get(@session_stats, :active, 0)}
         label={gettext("Active")}
-        color="green"
-      >
-        <:icon>
-          <svg class="w-6 h-6 text-green-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              stroke-width="2"
-              d="M14.828 14.828a4 4 0 01-5.656 0M9 10h1m4 0h1m-7 4h12l-1 4H8l-1-4z"
-            />
-          </svg>
-        </:icon>
-      </PremiereEcouteWeb.Admin.AdminComponents.stat_card>
+      />
       <PremiereEcouteWeb.Admin.AdminComponents.stat_card
         value={Map.get(@session_stats, :stopped, 0)}
         label={gettext("Stopped")}
-        color="gray"
-      >
-        <:icon>
-          <svg class="w-6 h-6 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-            <path
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              stroke-width="2"
-              d="M9 10a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1h-4a1 1 0 01-1-1v-4z"
-            />
-          </svg>
-        </:icon>
-      </PremiereEcouteWeb.Admin.AdminComponents.stat_card>
+      />
       <PremiereEcouteWeb.Admin.AdminComponents.stat_card
         value={Map.get(@session_stats, :total_votes, 0)}
         label={gettext("Total Votes")}
-        color="purple"
-      >
-        <:icon>
-          <svg class="w-6 h-6 text-purple-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              stroke-width="2"
-              d="M7 11.5V14m0-2.5v-6a1.5 1.5 0 113 0m-3 6a1.5 1.5 0 00-3 0v2a7.5 7.5 0 0015 0v-5a1.5 1.5 0 00-3 0m-6-3V11m0-5.5v-1a1.5 1.5 0 013 0v1m0 0V11m0-5.5a1.5 1.5 0 013 0v3m0 0V11"
-            />
-          </svg>
-        </:icon>
-      </PremiereEcouteWeb.Admin.AdminComponents.stat_card>
+      />
     </div>
 
     <PremiereEcouteWeb.Admin.AdminComponents.search_bar value={@search} placeholder={gettext("Search by user, album or artist…")} />
 
-    <div class="bg-gray-800 rounded-lg shadow">
+    <div class="board">
       <div class="px-6 py-4 border-b border-gray-700">
-        <h2 class="text-xl font-semibold text-white">{gettext("Listening Sessions")} ({@page.total_entries})</h2>
+        <h2 class="board-title mb-0">{gettext("Listening Sessions")} ({@page.total_entries})</h2>
       </div>
 
       <div class="overflow-x-auto">
         <table class="min-w-full divide-y divide-gray-700">
-          <thead class="bg-gray-700">
+          <thead>
             <tr>
               <th class="px-6 py-3 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">
                 {gettext("Status")}
@@ -97,11 +53,11 @@
               </th>
             </tr>
           </thead>
-          <tbody class="bg-gray-800 divide-y divide-gray-700">
+          <tbody class="divide-y divide-gray-700">
             <%= for session <- @page.entries do %>
-              <tr class="hover:bg-gray-700 cursor-pointer" phx-click="show_session_modal" phx-value-session_id={session.id}>
+              <tr class="hover:bg-white/5 cursor-pointer" phx-click="show_session_modal" phx-value-session_id={session.id}>
                 <td class="px-6 py-4 whitespace-nowrap">
-                  <span class={"inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium #{status_class(session.status)}"}>
+                  <span class={"#{status_class(session.status)}"}>
                     {status_text(session.status)}
                   </span>
                 </td>
@@ -147,13 +103,13 @@
                   </div>
                 </td>
                 <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-300">
-                  {PremiereEcouteCore.Date.datetime(session.inserted_at)}
+                  {Dates.datetime(session.inserted_at)}
                 </td>
                 <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
                   <button
                     phx-click="delete_session"
                     phx-value-session_id={session.id}
-                    class="inline-flex items-center justify-center w-8 h-8 rounded-md bg-red-600 hover:bg-red-700 text-white transition-colors"
+                    class="inline-flex items-center justify-center w-8 h-8 text-gray-400 hover:text-white transition-colors"
                     title={gettext("Delete session")}
                   >
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -201,7 +157,7 @@
           <span class="px-2 py-1 text-sm text-gray-500">...</span>
         <% else %>
           <%= if page_item == @page.page_number do %>
-            <span class="px-3 py-1 text-sm font-medium text-white bg-purple-500 rounded border border-purple-500">
+            <span class="board-label board-label-primary">
               {page_item}
             </span>
           <% else %>
@@ -223,34 +179,30 @@
   <.modal id="session-modal" show on_cancel="close_modal" size="xl">
     <:header>
       <div class="flex items-center gap-3">
-        <span class={"badge #{status_class(@selected_session.status)}"}>
+        <span class={"#{status_class(@selected_session.status)}"}>
           {status_text(@selected_session.status)}
         </span>
         <div>
           <div>{gettext("Session Details")}</div>
           <div class="text-sm text-base-content/50 font-normal">
-            {gettext("Created")}: {PremiereEcouteCore.Date.datetime(@selected_session.inserted_at)}
+            {gettext("Created")}: {Dates.datetime(@selected_session.inserted_at)}
           </div>
         </div>
       </div>
     </:header>
 
     <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-      <div class="bg-base-300 rounded-lg p-4">
-        <h3 class="text-sm font-medium text-base-content/50 uppercase tracking-wider mb-3">{gettext("Session Information")}</h3>
+      <div class="board p-4">
+        <h3 class="board-title">{gettext("Session Information")}</h3>
         <div class="space-y-2 text-sm">
           <div>
             <span class="text-base-content/50">{gettext("ID")}:</span> <span class="font-mono">{@selected_session.id}</span>
           </div>
           <div>
-            <span class="text-base-content/50">{gettext("Started")}:</span> {PremiereEcouteCore.Date.datetime(
-              @selected_session.started_at
-            )}
+            <span class="text-base-content/50">{gettext("Started")}:</span> {Dates.datetime(@selected_session.started_at)}
           </div>
           <div>
-            <span class="text-base-content/50">{gettext("Ended")}:</span> {PremiereEcouteCore.Date.datetime(
-              @selected_session.ended_at
-            )}
+            <span class="text-base-content/50">{gettext("Ended")}:</span> {Dates.datetime(@selected_session.ended_at)}
           </div>
           <div>
             <span class="text-base-content/50">{gettext("Duration")}:</span> {PremiereEcouteCore.Duration.timer(
@@ -261,8 +213,8 @@
         </div>
       </div>
 
-      <div class="bg-base-300 rounded-lg p-4">
-        <h3 class="text-sm font-medium text-base-content/50 uppercase tracking-wider mb-3">{gettext("User Information")}</h3>
+      <div class="board p-4">
+        <h3 class="board-title">{gettext("User Information")}</h3>
         <%= if @selected_session.user do %>
           <div class="flex items-center gap-3">
             <div class="w-10 h-10 rounded-full bg-neutral flex items-center justify-center shrink-0">
@@ -284,8 +236,8 @@
     </div>
 
     <%= if @selected_session.album do %>
-      <div class="mt-4 bg-base-300 rounded-lg p-4">
-        <h3 class="text-sm font-medium text-base-content/50 uppercase tracking-wider mb-3">{gettext("Album Information")}</h3>
+      <div class="board mt-4 p-4">
+        <h3 class="board-title">{gettext("Album Information")}</h3>
         <div class="flex items-center gap-4">
           <%= if @selected_session.album.cover_url do %>
             <.cover
@@ -303,7 +255,7 @@
             <div class="text-sm text-base-content/50">{@selected_session.album.artist}</div>
             <%= if @selected_session.album.release_date do %>
               <div class="text-xs text-base-content/30">
-                {Calendar.strftime(@selected_session.album.release_date, "%B %d, %Y")}
+                {Dates.strftime(@selected_session.album.release_date, "%B %d, %Y")}
               </div>
             <% end %>
           </div>
@@ -312,8 +264,8 @@
     <% end %>
 
     <%= if @selected_session.current_track do %>
-      <div class="mt-4 bg-base-300 rounded-lg p-4">
-        <h3 class="text-sm font-medium text-base-content/50 uppercase tracking-wider mb-3">{gettext("Current Track")}</h3>
+      <div class="board mt-4 p-4">
+        <h3 class="board-title">{gettext("Current Track")}</h3>
         <div class="flex items-center gap-3">
           <div class="w-7 h-7 bg-neutral rounded-full flex items-center justify-center shrink-0">
             <span class="text-xs font-medium">{@selected_session.current_track.track_number}</span>

@@ -6,6 +6,11 @@ defmodule PremiereEcouteWeb.Admin.Donations.DonationsComponents do
   use Phoenix.Component
   use Gettext, backend: PremiereEcoute.Gettext
 
+  import PremiereEcouteWeb.Components.Board, only: [board_tag: 1]
+  import PremiereEcouteWeb.CoreComponents, only: [button: 1]
+
+  alias PremiereEcouteWeb.Dates
+
   @doc """
   Renders a table of donations.
 
@@ -17,17 +22,17 @@ defmodule PremiereEcouteWeb.Admin.Donations.DonationsComponents do
 
   def donations_table(assigns) do
     ~H"""
-    <div class="bg-gray-800 rounded-lg shadow">
+    <div class="board">
       <div class="px-6 py-4 border-b border-gray-700">
         <div>
-          <h2 class="text-xl font-semibold text-white">{gettext("Donations")}</h2>
+          <h2 class="board-title mb-0">{gettext("Donations")}</h2>
           <p class="text-gray-400">{gettext("Total donations: ")}<span class="font-medium">{length(@donations)}</span></p>
         </div>
       </div>
 
       <div class="overflow-x-auto">
         <table class="min-w-full divide-y divide-gray-700">
-          <thead class="bg-gray-700">
+          <thead>
             <tr>
               <th class="px-6 py-3 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">
                 {gettext("Donor")}
@@ -52,7 +57,7 @@ defmodule PremiereEcouteWeb.Admin.Donations.DonationsComponents do
               </th>
             </tr>
           </thead>
-          <tbody class="bg-gray-800 divide-y divide-gray-700">
+          <tbody class="divide-y divide-gray-700">
             <%= if Enum.empty?(@donations) do %>
               <tr>
                 <td colspan={if @show_goal, do: 7, else: 6} class="px-6 py-8 text-center text-gray-400">
@@ -61,7 +66,7 @@ defmodule PremiereEcouteWeb.Admin.Donations.DonationsComponents do
               </tr>
             <% else %>
               <%= for donation <- @donations do %>
-                <tr id={"donation-#{donation.id}"} class="hover:bg-gray-700">
+                <tr id={"donation-#{donation.id}"} class="hover:bg-white/5">
                   <td class="px-6 py-4 whitespace-nowrap">
                     <div class="text-sm font-medium text-white">
                       {donation.donor_name || gettext("Anonymous")}
@@ -71,15 +76,13 @@ defmodule PremiereEcouteWeb.Admin.Donations.DonationsComponents do
                     {Decimal.to_string(donation.amount)} {donation.currency}
                   </td>
                   <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-300">
-                    <span class="inline-flex px-2 py-1 rounded-full text-xs font-semibold bg-gray-700 text-gray-300">
-                      {provider_name(donation.provider)}
-                    </span>
+                    <.board_tag palette={provider_palette(donation.provider)}>{provider_name(donation.provider)}</.board_tag>
                   </td>
                   <td :if={@show_goal} class="px-6 py-4 whitespace-nowrap text-sm text-gray-300">
                     <.link
                       :if={donation.goal}
                       navigate={"/admin/donations/goals/#{donation.goal.id}"}
-                      class="text-blue-400 hover:text-blue-300"
+                      class="font-bold text-white hover:text-purple-400"
                     >
                       {donation.goal.title}
                     </.link>
@@ -87,24 +90,25 @@ defmodule PremiereEcouteWeb.Admin.Donations.DonationsComponents do
                   </td>
                   <td class="px-6 py-4 whitespace-nowrap">
                     <span class={[
-                      "inline-flex px-2 py-1 text-xs font-semibold rounded-full",
+                      "board-label",
                       case donation.status do
-                        :created -> "bg-blue-100 text-blue-800"
-                        :refunded -> "bg-red-100 text-red-800"
+                        :created -> "board-label-info"
+                        :refunded -> "board-label-error"
                       end
                     ]}>
                       {String.capitalize(to_string(donation.status))}
                     </span>
                   </td>
                   <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-300">
-                    {Calendar.strftime(donation.created_at, "%b %d, %Y")}
+                    {Dates.strftime(donation.created_at, "%b %d, %Y")}
                   </td>
                   <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
-                    <button
+                    <.button
                       phx-click="delete_donation"
                       phx-value-donation_id={donation.id}
                       data-confirm={gettext("Are you sure you want to revoke this donation?")}
-                      class="inline-flex items-center px-3 py-1 rounded-md text-sm font-medium bg-red-600 hover:bg-red-700 text-white transition-colors"
+                      variant="danger"
+                      size="sm"
                     >
                       <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path
@@ -115,7 +119,7 @@ defmodule PremiereEcouteWeb.Admin.Donations.DonationsComponents do
                         />
                       </svg>
                       {gettext("Revoke")}
-                    </button>
+                    </.button>
                   </td>
                 </tr>
               <% end %>
@@ -129,4 +133,7 @@ defmodule PremiereEcouteWeb.Admin.Donations.DonationsComponents do
 
   defp provider_name(:buymeacoffee), do: "Buy Me a Coffee"
   defp provider_name(:kofi), do: "Ko-fi"
+
+  defp provider_palette(:buymeacoffee), do: "amber"
+  defp provider_palette(:kofi), do: "sky"
 end

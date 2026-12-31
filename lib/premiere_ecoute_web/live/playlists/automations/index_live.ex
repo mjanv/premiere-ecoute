@@ -5,7 +5,7 @@ defmodule PremiereEcouteWeb.Playlists.Automations.IndexLive do
 
   alias PremiereEcoute.Automations
 
-  defp format_dt(%DateTime{} = dt), do: Calendar.strftime(dt, "%d %b %Y %H:%M")
+  defp format_dt(%DateTime{} = dt), do: Dates.strftime(dt, "%d %b %Y %H:%M")
 
   @impl true
   def mount(_params, _session, %{assigns: %{current_scope: %{user: user}}} = socket) do

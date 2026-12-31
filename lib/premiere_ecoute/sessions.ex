@@ -13,6 +13,7 @@ defmodule PremiereEcoute.Sessions do
   alias PremiereEcoute.Sessions.ListeningSession
   alias PremiereEcoute.Sessions.Retrospective
   alias PremiereEcoute.Sessions.Scores
+  alias PremiereEcoute.Sessions.Scores.Vote
   alias PremiereEcoute.Sessions.Services.Feed
   alias PremiereEcoute.Sessions.Services.ReplayVideo
   alias PremiereEcoute.Sessions.Workers.ForgetReplayWorker
@@ -32,8 +33,10 @@ defmodule PremiereEcoute.Sessions do
   defdelegate stopped_sessions(user, limit \\ 10), to: ListeningSession
   defdelegate public_sessions(user, limit \\ 20), to: ListeningSession
   defdelegate latest_public_sessions(limit \\ 20), to: ListeningSession
+  defdelegate viewer_averages(viewer_id, session_ids), to: Vote
+  defdelegate recent_sessions(user, limit \\ 4), to: ListeningSession
+  defdelegate count_stopped_sessions(user, year), to: ListeningSession
   defdelegate latest_albums(limit \\ 12), to: ListeningSession
-  defdelegate stopped_sessions_from_followed(user, limit \\ 10), to: ListeningSession
   defdelegate upcoming_sessions_from_followed(user), to: ListeningSession
   defdelegate viewer_voted_sessions(twitch_user_id, limit \\ 12), to: ListeningSession
   defdelegate missed_sessions_from_followed(user, twitch_user_id, limit \\ 10), to: ListeningSession
@@ -96,6 +99,8 @@ defmodule PremiereEcoute.Sessions do
   defdelegate list_voter_ids(year), to: Retrospective.History
   defdelegate list_guest_voters(year), to: Retrospective.History
   defdelegate last_vote_at(viewer_id, year), to: Retrospective.History
+  defdelegate last_vote_at(user), to: Retrospective.History
+  defdelegate last_session_at(user), to: Retrospective.History
   defdelegate count_sessions_by_year(streamer, year), to: Retrospective.History
   defdelegate count_streamer_sessions(year), to: Retrospective.History
   defdelegate list_sessions_by_year(streamer, year), to: Retrospective.History

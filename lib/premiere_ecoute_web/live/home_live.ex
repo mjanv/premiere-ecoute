@@ -5,13 +5,17 @@ defmodule PremiereEcouteWeb.HomeLive do
 
   use PremiereEcouteWeb, :live_view
 
+  import PremiereEcouteWeb.Agenda.Components, only: [browser_timezone: 1]
   import PremiereEcouteWeb.Home.Components
 
   alias PremiereEcoute.Accounts.User
+  alias PremiereEcoute.Collections
+  alias PremiereEcoute.Discography.LibraryPlaylist
   alias PremiereEcoute.Playlists
   alias PremiereEcoute.Podcasts
   alias PremiereEcoute.Radio
   alias PremiereEcoute.Sessions
+  alias PremiereEcoute.Sessions.ListeningSession
   alias PremiereEcoute.Wantlists
   alias PremiereEcoute.Wrapped
   alias PremiereEcouteCore.FeatureFlag
@@ -25,64 +29,28 @@ defmodule PremiereEcouteWeb.HomeLive do
       PremiereEcoute.PubSub.subscribe(Wrapped.topic(socket.assigns.current_scope.user))
     end
 
-    {:ok, socket}
+    {:ok, assign(socket, :zone, browser_timezone(socket))}
   end
 
   @impl true
   def handle_params(_params, _url, %{assigns: %{current_scope: %{user: %{role: :viewer} = user}}} = socket) do
     current_user = User.preload(user)
-    sessions_by_user = Sessions.stopped_sessions_from_followed(user) |> Enum.group_by(& &1.user_id)
-    upcoming_sessions = Sessions.upcoming_sessions_from_followed(user)
-
-    # Preserves follow order from current_user.channels.
-    sessions_per_streamer =
-      current_user.channels
-      |> Enum.map(fn streamer -> {streamer, Map.get(sessions_by_user, streamer.id, [])} end)
-
-    {my_sessions, missed_session_ids} =
-      case current_user.twitch do
-        %{user_id: twitch_id} ->
-          missed_ids =
-            user
-            |> Sessions.missed_sessions_from_followed(twitch_id)
-            |> MapSet.new(& &1.id)
-
-          {Sessions.viewer_voted_sessions(twitch_id), missed_ids}
-
-        _ ->
-          {[], MapSet.new()}
-      end
-
-    wantlisted_album_ids = build_wantlisted_album_ids(user.id, sessions_by_user, my_sessions)
-
-    streamer_ids = Enum.map(current_user.channels, & &1.id)
-    open_playlists = Playlists.list_open_for_subscriptions(streamer_ids)
-    playlists_by_streamer = Enum.group_by(open_playlists, & &1.user_id)
-
-    # Preserves follow order from current_user.channels, same pattern as sessions_per_streamer.
-    open_playlists_per_streamer =
-      current_user.channels
-      |> Enum.map(fn streamer -> {streamer, Map.get(playlists_by_streamer, streamer.id, [])} end)
-      |> Enum.reject(fn {_streamer, playlists} -> playlists == [] end)
-
-    subscribed_playlist_ids = Playlists.subscribed_playlist_ids(user, open_playlists)
-
-    # Published podcasts of followed streamers, grouped by streamer id — drives the
-    # per-streamer "Podcasts" section in the home page.
-    podcasts_per_streamer = Podcasts.published_shows_by_users(streamer_ids)
+    voted = if current_user.twitch, do: Sessions.viewer_voted_sessions(current_user.twitch.user_id), else: []
+    my_sessions = Enum.take(voted, 3)
+    news = news(current_user.channels)
+    upcoming = Sessions.upcoming_sessions_from_followed(user)
+    missed = missed(current_user)
 
     socket
     |> assign(:current_user, current_user)
     |> assign(:wrapped_recap, wrapped_recap(socket, user))
-    |> assign(:sessions_per_streamer, sessions_per_streamer)
-    |> assign(:upcoming_sessions, upcoming_sessions)
     |> assign(:my_sessions, my_sessions)
-    |> assign(:missed_session_ids, missed_session_ids)
-    |> assign(:wantlisted_album_ids, wantlisted_album_ids)
-    |> assign(:open_playlists_per_streamer, open_playlists_per_streamer)
-    |> assign(:subscribed_playlist_ids, subscribed_playlist_ids)
-    |> assign(:podcasts_per_streamer, podcasts_per_streamer)
+    |> assign(:scores, viewer_scores(current_user.twitch, my_sessions))
+    |> assign(:discover, discover(user, voted ++ upcoming ++ missed))
+    |> assign(:news, news)
+    |> assign(:subscribed_playlist_ids, Playlists.subscribed_playlist_ids(user, open_playlists(news)))
     |> assign(:subscription_modal, nil)
+    |> assign_viewer(current_user, upcoming, missed)
     |> then(fn socket -> {:noreply, socket} end)
   end
 
@@ -90,17 +58,136 @@ defmodule PremiereEcouteWeb.HomeLive do
     socket
     |> assign(:current_user, User.preload(user))
     |> assign(:wrapped_recap, wrapped_recap(socket, user))
-    |> assign(:wrapped_streamer_year, Wrapped.promoted_streamer_year(user))
-    |> assign(
-      current_session: Sessions.current_session(user),
-      listening_sessions: Sessions.stopped_sessions(user),
-      upcoming_sessions: Sessions.upcoming_sessions(user)
-    )
-    |> assign(
-      next_radio: Radio.next_in?(user.id),
-      last_radios: Radio.last_tracks(user.id)
-    )
+    |> assign(:wrapped_streamer_year, wrapped_streamer_year(user))
+    |> assign(:radio?, FeatureFlag.enabled?(:radio, for: user))
+    |> assign(:playlists?, FeatureFlag.enabled?(:playlists, for: user))
+    |> assign(:collections?, FeatureFlag.enabled?(:collections, for: user))
+    |> assign_streamer(user)
     |> then(fn socket -> {:noreply, socket} end)
+  end
+
+  # What changes while the page is open
+  defp assign_streamer(socket, user) do
+    current = Sessions.current_session(user)
+    {live, ready} = if current && current.status == :active, do: {current, nil}, else: {nil, current}
+    recent = Sessions.recent_sessions(user, 4)
+    # During a session the first card is taken by it, and the last one goes with the others
+    past = if live, do: Enum.take(recent, 3), else: Enum.drop(recent, 1)
+    playlists = Playlists.all_for_user(user)
+    suggestions = Playlists.latest_suggestions(user, NaiveDateTime.add(NaiveDateTime.utc_now(), -7, :day))
+    year = Date.utc_today().year
+
+    socket
+    |> assign(live_session: live, ready_session: ready, last_session: List.first(recent), past_sessions: past)
+    |> assign(:scores, session_scores(recent, "streamer_score"))
+    |> assign(:chat_score, live && session_scores([live], "viewer_score")[live.id])
+    |> assign(year: year, year_count: Sessions.count_stopped_sessions(user, year))
+    |> assign(suggestions: suggestions, playlist_count: length(playlists), playlist_cover: playlist_cover(suggestions, playlists))
+    |> assign(:collection, Collections.current_session(user))
+    |> assign_radio(user)
+  end
+
+  defp assign_radio(socket, user) do
+    assign(socket, next_radio: Radio.next_in?(user.id), last_track: user.id |> Radio.last_tracks(1) |> List.first())
+  end
+
+  defp session_scores(sessions, key) do
+    sessions
+    |> Enum.map(& &1.id)
+    |> Sessions.get_reports()
+    |> Map.new(&{&1.session_id, &1.session_summary[key]})
+  end
+
+  defp playlist_cover({%{cover_url: url}, _count}, _playlists) when is_binary(url), do: url
+  defp playlist_cover(_suggestions, playlists), do: Enum.find_value(playlists, & &1.cover_url)
+
+  defp first_title(%ListeningSession{}, _last), do: gettext("Live")
+  defp first_title(nil, %ListeningSession{}), do: gettext("Last")
+  defp first_title(nil, nil), do: gettext("Hello")
+
+  defp track_position(session) do
+    with {position, total} <- ListeningSession.progress(session),
+         do: gettext("Track %{position} of %{total}", position: position, total: total)
+  end
+
+  defp last_track(nil, _next_radio, _zone), do: nil
+  defp last_track(track, nil, zone), do: gettext("Last track on %{day}", day: day(track.started_at, zone))
+  defp last_track(track, _next_radio, _zone), do: line([track.name, track.artist])
+
+  # What changes while the page is open. Without a live session, the first card goes to the last one the viewer missed
+  defp assign_viewer(%{assigns: %{discover: discover, news: news}} = socket, user, upcoming, missed) do
+    {live, soon} = Enum.split_with(upcoming, &(&1.status == :active))
+    live = List.first(live)
+    missed = List.first(missed)
+
+    blocks =
+      [missed: live && missed, soon: List.first(soon), discover: discover, news: List.first(news)]
+      |> Enum.filter(fn {_block, content} -> content end)
+
+    wantlisted? = missed && Wantlists.in_wantlist?(user.id, :album, missed.album_id)
+
+    socket
+    |> assign(live_session: live, first_missed: if(live, do: nil, else: missed), blocks: blocks)
+    |> assign(:wantlisted_album_ids, if(wantlisted?, do: MapSet.new([missed.album_id]), else: MapSet.new()))
+  end
+
+  defp missed(%{twitch: nil}), do: []
+  defp missed(user), do: Sessions.missed_sessions_from_followed(user, user.twitch.user_id, 5)
+
+  defp viewer_scores(nil, _sessions), do: %{}
+  defp viewer_scores(twitch, sessions), do: Sessions.viewer_averages(twitch.user_id, Enum.map(sessions, & &1.id))
+
+  # An album other streamers listened to, another one each day, but not one the viewer voted on or the rest of the page may show
+  defp discover(user, sessions) do
+    known = MapSet.new(sessions, & &1.album_id)
+
+    with true <- FeatureFlag.enabled?(:discography, for: user),
+         [_ | _] = albums <- Enum.reject(Sessions.latest_albums(30), &MapSet.member?(known, &1.id)) do
+      Enum.at(albums, Integer.mod(Date.to_gregorian_days(Date.utc_today()), length(albums)))
+    else
+      _ -> nil
+    end
+  end
+
+  # The open playlists and the podcasts of the streamers a viewer follows, each with its streamer, last updated first
+  defp news(streamers) do
+    ids = Enum.map(streamers, & &1.id)
+    by_id = Map.new(streamers, &{&1.id, &1})
+    podcasts = ids |> Podcasts.published_shows_by_users() |> Map.values() |> List.flatten()
+
+    (Playlists.list_open_for_subscriptions(ids) ++ podcasts)
+    |> Enum.sort_by(&DateTime.to_unix(to_utc(&1.updated_at)), :desc)
+    |> Enum.map(&{by_id[&1.user_id], &1})
+  end
+
+  defp to_utc(%NaiveDateTime{} = at), do: DateTime.from_naive!(at, "Etc/UTC")
+  defp to_utc(at), do: at
+
+  defp open_playlists(news), do: for({_streamer, %LibraryPlaylist{} = playlist} <- news, do: playlist)
+
+  defp news_cover(%LibraryPlaylist{cover_url: url}), do: url
+  defp news_cover(%Podcasts.Show{cover_key: nil}), do: nil
+  defp news_cover(%Podcasts.Show{id: id}), do: ~p"/podcasts/shows/#{id}/cover"
+
+  defp news_line(%LibraryPlaylist{}, streamer), do: gettext("Playlist by %{name}", name: streamer.username)
+  defp news_line(%Podcasts.Show{}, streamer), do: gettext("Podcast by %{name}", name: streamer.username)
+
+  defp live_line(session) do
+    case ListeningSession.progress(session) do
+      {position, total} ->
+        gettext("%{name} is on track %{position} of %{total}", name: session.user.username, position: position, total: total)
+
+      nil ->
+        gettext("%{name} is listening to it", name: session.user.username)
+    end
+  end
+
+  defp channel_url(%{twitch: %{username: username}}), do: "https://www.twitch.tv/#{username}"
+  defp channel_url(user), do: ~p"/users/#{user.username}"
+
+  # An admin can open the years of the streamers whatever the flags, but only sees theirs here with one of them on.
+  defp wrapped_streamer_year(user) do
+    if Enum.any?([:wrapped, :streamer_wrapped], &FeatureFlag.enabled?(&1, for: user)), do: Wrapped.promoted_streamer_year(user)
   end
 
   # Ensures the Wrapped of the user is being computed, then returns it when it is ready and still promoted.
@@ -121,18 +208,18 @@ defmodule PremiereEcouteWeb.HomeLive do
     {:noreply, assign(socket, :wrapped_recap, promoted_recap(user))}
   end
 
+  def handle_info(:refresh, %{assigns: %{current_scope: %{user: %{role: :viewer}}}} = socket) do
+    user = socket.assigns.current_user
+    {:noreply, assign_viewer(socket, user, Sessions.upcoming_sessions_from_followed(user), missed(user))}
+  end
+
   def handle_info(:refresh, %{assigns: %{current_scope: %{user: user}}} = socket) do
-    {:noreply, assign(socket, next_radio: Radio.next_in?(user.id), last_radios: Radio.last_tracks(user.id))}
+    {:noreply, assign_streamer(socket, user)}
   end
 
   @impl true
   def handle_event("open_subscription_modal", %{"playlist-id" => playlist_id}, socket) do
-    playlist =
-      Enum.find_value(socket.assigns.open_playlists_per_streamer, fn {_streamer, playlists} ->
-        Enum.find(playlists, &(&1.id == String.to_integer(playlist_id)))
-      end)
-
-    case playlist do
+    case socket.assigns.news |> open_playlists() |> Enum.find(&(&1.id == playlist_id)) do
       nil ->
         {:noreply, socket}
 
@@ -239,7 +326,7 @@ defmodule PremiereEcouteWeb.HomeLive do
   @impl true
   def handle_event("start_radio", _params, %{assigns: %{current_scope: %{user: user}}} = socket) do
     case Radio.start_radio(user) do
-      {:ok, _} -> {:noreply, assign(socket, next_radio: Radio.next_in?(user.id))}
+      {:ok, _} -> {:noreply, assign_radio(socket, user)}
       _ -> {:noreply, put_flash(socket, :error, gettext("Failed to start radio"))}
     end
   end
@@ -247,7 +334,7 @@ defmodule PremiereEcouteWeb.HomeLive do
   @impl true
   def handle_event("stop_radio", _params, %{assigns: %{current_scope: %{user: user}}} = socket) do
     case Radio.stop_radio(user) do
-      {:ok, 1} -> {:noreply, assign(socket, next_radio: Radio.next_in?(user.id))}
+      {:ok, 1} -> {:noreply, assign_radio(socket, user)}
       _ -> {:noreply, put_flash(socket, :error, gettext("Failed to stop radio"))}
     end
   end
@@ -264,21 +351,6 @@ defmodule PremiereEcouteWeb.HomeLive do
       {:error, _} ->
         {:noreply, put_flash(socket, :error, gettext("Could not add to wantlist"))}
     end
-  end
-
-  defp build_wantlisted_album_ids(user_id, sessions_by_user, my_sessions) do
-    all_album_ids =
-      sessions_by_user
-      |> Map.values()
-      |> List.flatten()
-      |> Enum.concat(my_sessions)
-      |> Enum.map(& &1.album_id)
-      |> Enum.reject(&is_nil/1)
-      |> Enum.uniq()
-
-    all_album_ids
-    |> Enum.filter(&Wantlists.in_wantlist?(user_id, :album, &1))
-    |> MapSet.new()
   end
 
   @impl true

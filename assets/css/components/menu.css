@@ -1,0 +1,447 @@
+/*
+  Main navigation: the rail on the left of a large screen, the bar at the bottom of a phone, the tabs of a section and
+  the header above the page. They are dark whatever the theme, in the colours of the pixel cards.
+*/
+
+:root {
+  --pixel-night: #0d060c;
+  --pixel-paper: #fff0fb;
+  --pixel-cream: #fff6e6;
+  --pixel-pink: #e83e8c;
+  --pixel-shade: #5a0f3a;
+  --pixel-mute: #cdbccb;
+  --pixel-lilac: #b08cf0;
+  --pixel-violet: #1c0b38;
+  --menu-rail: 6.5rem;
+  --menu-bar: 4.75rem;
+  --menu-header: 4rem;
+}
+
+.menu-rail {
+  display: none;
+}
+
+.menu-link {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  min-width: 0;
+  color: var(--pixel-mute);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.menu-link span {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  /* Room for the descenders, which the line height cuts */
+  padding-block: 0.1rem;
+}
+
+.menu-link:hover {
+  color: var(--pixel-paper);
+}
+
+.menu-link:focus-visible,
+.section-tab:focus-visible,
+.header-tool:focus-visible {
+  outline: 3px solid var(--pixel-paper);
+  outline-offset: -3px;
+}
+
+.menu-link-active,
+.menu-link-active:hover {
+  background: var(--pixel-pink);
+  color: var(--pixel-cream);
+}
+
+.menu-bar {
+  position: fixed;
+  z-index: 40;
+  inset: auto 0 0;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  height: calc(var(--menu-bar) + env(safe-area-inset-bottom));
+  padding: 0 0.25rem calc(0.5rem + env(safe-area-inset-bottom));
+  background: var(--pixel-night);
+  border-top: 3px solid #2a1c28;
+}
+
+.menu-more {
+  position: absolute;
+  inset: auto 0 100%;
+  padding: 0.75rem;
+  background: var(--pixel-cream);
+  /* Dims the page behind the sheet */
+  box-shadow: 0 0 0 100vmax rgb(13 6 12 / 0.7);
+  clip-path: inset(-100vh 0 0 0);
+}
+
+.menu-more .menu-link {
+  flex-direction: row;
+  justify-content: flex-start;
+  gap: 1rem;
+  height: 3.5rem;
+  padding: 0 1rem;
+  color: var(--pixel-night);
+  font-size: 1.125rem;
+}
+
+.menu-more .menu-link-active {
+  color: var(--pixel-cream);
+}
+
+@media (min-width: 48rem) {
+  .menu-bar {
+    display: none;
+  }
+
+  .menu-rail {
+    position: fixed;
+    z-index: 40;
+    inset: 0 auto 0 0;
+    display: flex;
+    flex-direction: column;
+    width: var(--menu-rail);
+    padding: 0 0.25rem 0.5rem;
+    background: var(--pixel-night);
+    overflow-y: auto;
+    scrollbar-width: none;
+  }
+
+  .menu-mark {
+    display: grid;
+    place-items: center;
+    flex: none;
+    height: var(--menu-header);
+    color: var(--pixel-paper);
+  }
+
+  .menu-rail .menu-link {
+    flex: 0 1 4.75rem;
+    min-height: 3.5rem;
+    font-size: 0.875rem;
+  }
+
+  /* Up to the edges of the rail, so that the mouse does not leave it on its way to the menu */
+  .menu-section {
+    display: flex;
+    flex: 0 1 4.75rem;
+    flex-direction: column;
+    min-height: 3.5rem;
+    margin-inline: -0.25rem;
+    padding-inline: 0.25rem;
+  }
+
+  .menu-rail .menu-section > .menu-link {
+    flex: 1;
+    min-height: 0;
+  }
+
+  .menu-section > .menu-link[aria-expanded="true"] {
+    background: var(--pixel-pink);
+    color: var(--pixel-cream);
+  }
+
+  .menu-pages.header-menu {
+    position: fixed;
+    top: 0;
+    right: auto;
+    /* Against the section, which stops before the edge of the rail */
+    left: calc(var(--menu-rail) - 0.25rem);
+    width: 13rem;
+  }
+
+  .menu-pages [aria-current] {
+    color: var(--color-purple-400);
+  }
+
+  .menu-rule {
+    flex: none;
+    height: 3px;
+    margin: 0.75rem 1.125rem;
+    background: rgb(255 255 255 / 0.12);
+  }
+}
+
+@media (min-width: 48rem) and (max-height: 50rem) {
+  .menu-rail .menu-link {
+    gap: 0.3rem;
+    font-size: 0.8125rem;
+  }
+
+  .menu-rule {
+    margin-block: 0.375rem;
+  }
+}
+
+/* The page next to the rail, above the bar */
+.menu-page {
+  padding-bottom: calc(var(--menu-bar) + env(safe-area-inset-bottom));
+}
+
+@media (min-width: 48rem) {
+  .menu-page {
+    padding-bottom: 0;
+    padding-left: var(--menu-rail);
+  }
+}
+
+.section-tabs {
+  display: flex;
+  gap: 0.25rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding: 0 0.75rem;
+  background: var(--pixel-night);
+}
+
+.section-tab {
+  display: flex;
+  flex: none;
+  align-items: center;
+  height: 3rem;
+  padding: 0 1.25rem;
+  color: var(--pixel-mute);
+  font-weight: 700;
+}
+
+.section-tab:hover {
+  color: var(--pixel-paper);
+}
+
+.section-tab-active,
+.section-tab-active:hover {
+  background: var(--pixel-pink);
+  color: var(--pixel-cream);
+}
+
+.app-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.25rem;
+  height: var(--menu-header);
+  padding: 0 0.25rem 0 0.75rem;
+  background: var(--pixel-night);
+  color: var(--pixel-paper);
+}
+
+@media (min-width: 48rem) {
+  .app-header {
+    padding: 0 1rem 0 1rem;
+  }
+
+  /* They are in the menus of the rail */
+  .section-tabs {
+    display: none;
+  }
+}
+
+.header-tool {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  color: var(--pixel-mute);
+  cursor: pointer;
+}
+
+.header-tool:hover {
+  color: var(--pixel-paper);
+}
+
+/* With its label next to it on a large screen */
+@media (min-width: 64rem) {
+  .header-tool-labelled {
+    grid-auto-flow: column;
+    gap: 0.625rem;
+    width: auto;
+    padding: 0 0.5rem;
+    color: var(--pixel-paper);
+    font-weight: 700;
+    white-space: nowrap;
+  }
+}
+
+/* A coffee for the project: only its cup until there is room for the text */
+.header-coffee.btn-sm {
+  width: 1.75rem;
+  height: 1.75rem;
+  margin: 0 0.5rem;
+  padding: 0;
+  gap: 0.4rem;
+  background: #5a3f1e;
+  color: #fff;
+  font-size: 0.8125rem;
+  font-weight: 700;
+}
+
+.header-coffee.btn-sm:hover {
+  background: #74522a;
+}
+
+.header-coffee.btn-sm:focus-visible {
+  outline-color: var(--pixel-paper);
+}
+
+.header-coffee svg {
+  color: #ffc46b;
+}
+
+@media (min-width: 64rem) {
+  .header-coffee.btn-sm {
+    width: auto;
+    margin: 0 0.75rem;
+    padding: 0 0.5rem;
+  }
+}
+
+/* The user, up to the edges of the header, as wide as the menu that opens under it. On a phone, only the initial */
+.header-user {
+  --user-width: 13rem;
+  position: relative;
+  margin-right: -0.25rem;
+}
+
+.header-user > .header-tool {
+  width: var(--menu-header);
+  height: var(--menu-header);
+}
+
+.header-user > .header-tool[aria-expanded="true"] {
+  background: var(--pixel-pink);
+  color: var(--pixel-cream);
+}
+
+.header-name {
+  display: none;
+}
+
+@media (min-width: 48rem) {
+  .header-user {
+    margin-right: -1rem;
+  }
+
+  .header-user > .header-tool {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    width: var(--user-width);
+    padding: 0 1rem;
+    color: var(--pixel-paper);
+    font-weight: 700;
+  }
+
+  .header-name {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
+.header-face {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  background: var(--pixel-lilac);
+  color: var(--pixel-violet);
+  font-weight: 800;
+  line-height: 1;
+}
+
+/* What opens under the header: a plain list */
+.header-menu {
+  position: absolute;
+  z-index: 50;
+  top: calc(100% + 0.625rem);
+  right: 0;
+  background: var(--ground);
+  color: var(--pixel-paper);
+}
+
+.header-user .header-menu {
+  top: 100%;
+  width: var(--user-width);
+}
+
+.header-menu-wide {
+  width: min(24rem, 100vw - 1rem);
+}
+
+.header-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  height: 2.75rem;
+  padding: 0 1rem;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+/* Under a list that scrolls */
+.header-menu-wide > .header-menu-item {
+  border-top: 1px solid var(--unlit);
+}
+
+/* As wide as the initial of the user, for the labels to line up with the name */
+.header-menu-item svg {
+  margin-inline: 0.25rem;
+  color: var(--ink);
+}
+
+.header-menu :is(.header-menu-item, .header-menu-row):hover {
+  background: var(--unlit);
+}
+
+.header-menu-item:focus-visible {
+  outline: 2px solid var(--pixel-paper);
+  outline-offset: -2px;
+}
+
+.header-menu-empty {
+  padding: 0.75rem 1rem;
+  color: var(--pixel-mute);
+}
+
+/* The bell is not at the edge of the screen */
+@media (max-width: 40rem) {
+  .header-menu-wide {
+    position: fixed;
+    top: calc(var(--menu-header) + 0.25rem);
+    right: 0.5rem;
+  }
+}
+
+/* A short laptop: the eleven sections fit without a scroll */
+@media (min-width: 48rem) and (max-height: 46rem) {
+  .menu-section {
+    flex: 1 1 0;
+    min-height: 2.75rem;
+  }
+
+  .menu-rail .menu-link {
+    gap: 0.15rem;
+    flex: 1 1 0;
+    min-height: 2.75rem;
+    font-size: 0.75rem;
+  }
+
+  .menu-rail .menu-link .w-6 {
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+}

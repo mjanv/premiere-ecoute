@@ -14,38 +14,20 @@
       <% entity = PremiereEcoute.Sessions.ListeningSession.entity(@listening_session) %>
 
       <%!-- Hero backdrop: absolute so it doesn't push content down --%>
-      <div class="absolute! inset-x-0 top-0 h-[32rem]">
-        <div
-          class="max-w-6xl mx-auto px-6 h-full relative overflow-hidden"
-          style="mask-image: linear-gradient(to bottom, black 45%, transparent 88%);"
-        >
-          <.cover
-            src={entity.cover_url}
-            alt=""
-            aria-hidden="true"
-            class="w-full h-full object-cover object-top"
-            style="filter: blur(4px) brightness(0.9) saturate(1.8);"
-          />
-        </div>
-        <div
-          class="absolute inset-0"
-          style="background: linear-gradient(to bottom, transparent 0%, rgba(11,2,34,0.35) 60%, transparent 100%);"
-        >
-        </div>
-      </div>
+      <.pixel_hero src={entity.cover_url} palette="plum" />
 
       <%!-- Two-column layout --%>
       <div class="max-w-6xl mx-auto px-6 pb-20 relative z-10 pt-72">
-        <div class="flex gap-10 items-start">
+        <div class="flex flex-col md:flex-row gap-10 md:items-start">
           <%!-- Left column --%>
-          <div class="w-64 shrink-0 space-y-6">
+          <div class="record-side">
             <%!-- Back link --%>
             <% {back_path, back_kind} = @back %>
             <.link
               id="back-link"
               phx-hook="BackLink"
               href={back_path}
-              class="inline-flex items-center gap-1.5 ml-6 px-2.5 py-1.5 rounded-md bg-purple-600/50 hover:bg-purple-600/70 border border-purple-400/60 text-white text-xs font-medium"
+              class="btn btn-pixel btn-sm"
             >
               <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
@@ -57,8 +39,7 @@
             <.cover
               src={entity.cover_url}
               alt={PremiereEcoute.Discography.title(entity)}
-              class="w-full aspect-square object-cover rounded-lg shadow-2xl"
-              style="box-shadow: 0 8px 40px rgba(0,0,0,0.7);"
+              class="record-cover w-full aspect-square object-cover"
             />
 
             <%!-- Replays --%>
@@ -69,7 +50,7 @@
             <%= if replays != [] || is_owner do %>
               <div>
                 <div class="flex items-center justify-between mb-3">
-                  <h3 class="text-xs font-semibold uppercase tracking-widest text-slate-500">
+                  <h3 class="board-title mb-0">
                     {gettext("Replays")}
                   </h3>
                   <%= if is_owner do %>
@@ -114,7 +95,7 @@
                         href={replay["url"]}
                         target="_blank"
                         rel="noopener"
-                        class="block overflow-hidden rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-slate-300 hover:text-white transition-all"
+                        class="board block overflow-hidden text-slate-300 hover:text-white board-hover"
                       >
                         <img
                           :if={replay["thumbnail_url"]}
@@ -141,7 +122,7 @@
 
             <%!-- Where to listen --%>
             <div>
-              <h3 class="text-xs font-semibold uppercase tracking-widest text-slate-500 mb-3">
+              <h3 class="board-title">
                 {gettext("Where to listen")}
               </h3>
               <div class="space-y-2">
@@ -182,13 +163,13 @@
             <%!-- Links --%>
             <%= if @current_scope.user.role in [:streamer, :admin] do %>
               <div>
-                <h3 class="text-xs font-semibold uppercase tracking-widest text-slate-500 mb-3">
+                <h3 class="board-title">
                   {gettext("Links")}
                 </h3>
                 <div class="space-y-2">
                   <.link
                     navigate={~p"/sessions/#{@listening_session.share_token}/dashboard"}
-                    class="flex items-center gap-2 px-3 py-2 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-slate-300 hover:text-white text-sm transition-all"
+                    class="board flex items-center gap-2 px-3 py-2 text-slate-300 hover:text-white text-sm board-hover"
                   >
                     <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path
@@ -202,7 +183,7 @@
                   </.link>
                   <.link
                     href={~p"/sessions/#{@listening_session.user.username}/#{@listening_session}/retrospective"}
-                    class="flex items-center gap-2 px-3 py-2 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-slate-300 hover:text-white text-sm transition-all"
+                    class="board flex items-center gap-2 px-3 py-2 text-slate-300 hover:text-white text-sm board-hover"
                   >
                     <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path
@@ -220,7 +201,7 @@
           </div>
 
           <%!-- Right column --%>
-          <div class="flex-1 min-w-0">
+          <div class="record-main">
             <%!-- Title + artist --%>
             <div class="mb-6">
               <h1 class="text-4xl font-bold text-white leading-tight mb-1">
@@ -237,7 +218,7 @@
                 <p class="text-xl text-purple-300">{entity.artist}</p>
               <% end %>
 
-              <div class="flex items-center gap-3 mt-3 text-sm text-slate-500">
+              <div class="flex flex-wrap items-center gap-x-3 gap-y-2 mt-3 text-sm board-soft">
                 <%= case @listening_session.source do %>
                   <% :album -> %>
                     <%= if @listening_session.album.release_date do %>
@@ -261,17 +242,17 @@
                 <%= if @listening_session.started_at do %>
                   <span>
                     {gettext("Listened on %{date} by %{name}",
-                      date: Calendar.strftime(@listening_session.started_at, "%B %d, %Y"),
+                      date: Dates.strftime(@listening_session.started_at, "%B %d, %Y"),
                       name: @listening_session.user.username
                     )}
                   </span>
                 <% end %>
                 <span>·</span>
-                <button
+                <.button
                   id="share-btn"
                   phx-hook="ShareButton"
                   data-url={url(~p"/sessions/#{@listening_session.user.username}/#{@listening_session}")}
-                  class="flex items-center gap-1.5 px-2 py-0.5 rounded border border-slate-700 hover:border-purple-300 hover:text-purple-300 transition-colors"
+                  variant="outline"
                   title={gettext("Copy link")}
                 >
                   <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -283,7 +264,7 @@
                     />
                   </svg>
                   {gettext("Share")}
-                </button>
+                </.button>
               </div>
             </div>
 
@@ -311,8 +292,8 @@
 
                   if vals != [], do: Float.round(Enum.sum(vals) / length(vals), 1)
                 end %>
-              <div class="flex gap-4 mb-8">
-                <div class="flex-1 bg-white/5 border border-white/10 rounded-xl p-4">
+              <div class="flex flex-wrap gap-4 mb-8">
+                <div class="board flex-1 min-w-40 p-4">
                   <p class="text-xs uppercase tracking-widest text-slate-500 mb-2">{gettext("Viewers")}</p>
                   <div class="flex items-end gap-3">
                     <p class="text-3xl font-bold text-purple-300 leading-none shrink-0">
@@ -332,7 +313,7 @@
                     <% end %>
                   </div>
                 </div>
-                <div class="flex-1 bg-white/5 border border-white/10 rounded-xl p-4">
+                <div class="board flex-1 min-w-40 p-4">
                   <p class="text-xs uppercase tracking-widest text-slate-500 mb-2">{gettext("Streamer")}</p>
                   <div class="flex items-end gap-3">
                     <p class="text-3xl font-bold text-pink-300 leading-none shrink-0">
@@ -354,7 +335,7 @@
                 </div>
                 <%= if my_session_score do %>
                   <% my_dist = my_vote_distribution(my_votes, @listening_session) %>
-                  <div class="flex-1 bg-white/5 border border-cyan-400/20 rounded-xl p-4">
+                  <div class="board flex-1 min-w-40 p-4">
                     <p class="text-xs uppercase tracking-widest text-slate-500 mb-2">{gettext("Me")}</p>
                     <div class="flex items-end gap-3">
                       <p class="text-3xl font-bold text-cyan-300 leading-none shrink-0">{my_session_score}</p>
@@ -378,27 +359,28 @@
 
             <%!-- Post-session vote prompt --%>
             <%= if @post_vote_eligible do %>
-              <div class="mb-6 flex items-center justify-between px-4 py-3 rounded-xl bg-purple-900/20 border border-purple-500/30">
+              <div class="board mb-6 flex items-center justify-between px-4 py-3">
                 <div>
                   <p class="text-sm font-medium text-purple-200">{gettext("You didn't vote during this session")}</p>
                   <p class="text-xs text-slate-500 mt-0.5">{gettext("You can still rate the tracks you heard.")}</p>
                 </div>
-                <button
+                <.button
                   phx-click="open_post_vote_modal"
-                  class="px-4 py-2 rounded-lg bg-purple-600 hover:bg-purple-500 text-white text-sm font-semibold transition-all shrink-0"
+                  variant="primary"
+                  class="shrink-0"
                 >
                   {gettext("Cast your votes")}
-                </button>
+                </.button>
               </div>
             <% end %>
 
             <%!-- Track list --%>
             <%= if @listening_session.source in [:album, :playlist] && @tracks != [] do %>
               <section>
-                <h2 class="text-xs font-semibold uppercase tracking-widest text-slate-500 mb-3">
+                <h2 class="board-title">
                   {gettext("Tracks")}
                 </h2>
-                <div class="space-y-1">
+                <div class="board board-lines px-3">
                   <%= for track <- @tracks do %>
                     <% track_name =
                       case @listening_session.source do
@@ -415,37 +397,35 @@
                         :album -> track.track_album.duration_ms
                         :playlist -> track.playlist_track && track.playlist_track.duration_ms
                       end %>
-                    <div class="flex items-center justify-between px-3 py-3 rounded-lg hover:bg-white/5 transition-colors group">
+                    <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 px-2 py-3">
                       <div class="flex items-center gap-4 min-w-0">
                         <%= if track_number do %>
-                          <span class="text-slate-600 group-hover:text-slate-400 font-mono text-base w-5 text-right shrink-0 transition-colors">
+                          <span class="board-soft tabular-nums w-6 text-right shrink-0">
                             {track_number}
                           </span>
                         <% end %>
-                        <p class="text-slate-200 group-hover:text-white text-base truncate transition-colors">
+                        <p class="font-bold truncate">
                           {track_name}
                         </p>
-                        <p class="text-slate-400 group-hover:text-white text-sm truncate transition-colors">
-                          ({PremiereEcouteCore.Duration.timer(track_duration)})
+                        <p class="board-soft shrink-0">
+                          {PremiereEcouteCore.Duration.timer(track_duration)}
                         </p>
                       </div>
                       <% track_id = track.track_summary[:track_id] || track.track_summary["track_id"] %>
                       <% my_track_score = my_votes && Map.get(my_votes, track_id) %>
-                      <div class="flex items-center gap-2 shrink-0 ml-4">
+                      <div class="flex items-center gap-2 shrink-0 ml-auto">
                         <%= if my_track_score do %>
-                          <span class="text-sm text-slate-500 mr-1">{gettext("me")}</span>
-                          <span class="text-base font-semibold text-cyan-300 w-8 text-right">
+                          <span class="board-soft">{gettext("me")}</span>
+                          <span class="font-extrabold w-9">
                             {my_track_score}
                           </span>
-                          <span class="text-slate-700 mx-1">·</span>
                         <% end %>
-                        <span class="text-sm text-slate-500 mr-1">{gettext("viewers")}</span>
-                        <span class="text-base font-semibold text-purple-300 w-8 text-right">
+                        <span class="board-soft">{gettext("viewers")}</span>
+                        <span class="font-extrabold w-9">
                           {track.track_summary[:viewer_score] || track.track_summary["viewer_score"]}
                         </span>
-                        <span class="text-slate-700 mx-1">·</span>
-                        <span class="text-sm text-slate-500 mr-1">{gettext("streamer")}</span>
-                        <span class="text-base font-semibold text-pink-300 w-8 text-right">
+                        <span class="board-soft">{gettext("streamer")}</span>
+                        <span class="font-extrabold text-purple-400 w-9">
                           {track.track_summary[:streamer_score] || track.track_summary["streamer_score"]}
                         </span>
                       </div>
@@ -459,16 +439,16 @@
             <%= if assigns[:current_scope] && assigns[:current_scope].user && PremiereEcouteCore.FeatureFlag.enabled?(:listening_session_reviews, for: assigns[:current_scope].user) do %>
               <div class="mt-8">
                 <div class="flex items-center justify-between mb-4">
-                  <h2 class="text-xs font-semibold uppercase tracking-widest text-slate-500">
+                  <h2 class="board-title mb-0">
                     {gettext("Reviews")}
                   </h2>
                   <%= if !Reviews.get_for_user_and_session(@listening_session.id, assigns[:current_scope].user.id) do %>
-                    <button
+                    <.button
                       phx-click="open_review_modal"
-                      class="px-3 py-1.5 rounded-md bg-purple-600/50 hover:bg-purple-600/70 border border-purple-400/60 text-white text-xs font-medium transition-all"
+                      variant="primary"
                     >
                       {gettext("Write a review")}
-                    </button>
+                    </.button>
                   <% end %>
                 </div>
 
@@ -486,7 +466,7 @@
                             <div>
                               <p class="font-semibold text-white text-sm">{review.user.username}</p>
                               <p class="text-xs text-slate-500">
-                                {Calendar.strftime(review.inserted_at, "%B %d, %Y")} ·
+                                {Dates.strftime(review.inserted_at, "%B %d, %Y")} ·
                                 <span class={"#{if review.role == :streamer, do: "text-purple-400", else: "text-pink-400"}"}>
                                   {if review.role == :streamer, do: gettext("Streamer"), else: gettext("Viewer")}
                                 </span>
@@ -585,9 +565,9 @@
                         <%= if review.tags && review.tags != [] do %>
                           <div class="mt-3 flex flex-wrap gap-1.5">
                             <%= for tag <- review.tags do %>
-                              <span class="px-2 py-0.5 bg-purple-900/40 text-purple-300 text-xs rounded-full border border-purple-400/20">
+                              <.board_tag palette="lilac">
                                 {tag}
-                              </span>
+                              </.board_tag>
                             <% end %>
                           </div>
                         <% end %>
@@ -622,7 +602,7 @@
                           <% end %>
                           <%= if review.watched_on do %>
                             <span>•</span>
-                            <span>{gettext("Listened on")} {Calendar.strftime(review.watched_on, "%B %d, %Y")}</span>
+                            <span>{gettext("Listened on")} {Dates.strftime(review.watched_on, "%B %d, %Y")}</span>
                           <% end %>
                         </div>
                       </div>
@@ -648,12 +628,12 @@
                   name={"replays[#{index}][label]"}
                   value={entry["label"]}
                   placeholder={gettext("Label (e.g. YouTube VOD)")}
-                  class="w-32 shrink-0 bg-black/40 border border-white/20 rounded-lg px-3 py-2 text-white text-sm placeholder-slate-600 focus:outline-none focus:border-purple-400"
+                  class="w-32 shrink-0 px-3 py-2 text-sm"
                 />
                 <select
                   :if={@replay_options != []}
                   name={"replays[#{index}][replay_id]"}
-                  class="w-28 shrink-0 bg-black/40 border border-white/20 rounded-lg px-2 py-2 text-white text-sm focus:outline-none focus:border-purple-400"
+                  class="w-28 shrink-0 px-2 py-2 text-sm"
                   aria-label={gettext("Replay")}
                 >
                   <option value="">{gettext("No replay")}</option>
@@ -670,7 +650,7 @@
                   name={"replays[#{index}][url]"}
                   value={entry["url"]}
                   placeholder="https://..."
-                  class="flex-1 min-w-0 bg-black/40 border border-white/20 rounded-lg px-3 py-2 text-white text-sm placeholder-slate-600 focus:outline-none focus:border-purple-400"
+                  class="flex-1 min-w-0 px-3 py-2 text-sm"
                 />
                 <.button
                   type="button"
@@ -697,19 +677,22 @@
             </button>
 
             <div class="flex gap-3 pt-2">
-              <button
+              <.button
                 type="submit"
-                class="flex-1 bg-purple-600 hover:bg-purple-500 text-white py-2.5 rounded-lg text-sm font-semibold transition-all"
+                variant="primary"
+                class="flex-1"
               >
                 {gettext("Save")}
-              </button>
-              <button
+              </.button>
+              <.button
                 type="button"
                 phx-click="close_replays_modal"
-                class="flex-1 bg-white/10 hover:bg-white/20 text-white py-2.5 rounded-lg text-sm font-semibold transition-all"
+                variant="outline"
+                size="sm"
+                class="flex-1"
               >
                 {gettext("Cancel")}
-              </button>
+              </.button>
             </div>
           </form>
         </.modal>
@@ -730,7 +713,7 @@
                   type="date"
                   name="review[watched_on]"
                   value={to_string(@review_form[:watched_on].value || Date.utc_today())}
-                  class="bg-black/40 border border-white/20 rounded-lg px-2 py-1.5 text-white text-xs focus:outline-none focus:border-purple-400"
+                  class="px-2 py-1.5 text-xs"
                 />
               </div>
               <div class="flex items-center gap-2 pb-2">
@@ -752,7 +735,7 @@
               <textarea
                 name="review[content]"
                 rows="10"
-                class="w-full bg-black/40 border border-white/20 rounded-lg px-3 py-2 text-white text-sm placeholder-slate-600 focus:outline-none focus:border-purple-400 resize-none"
+                class="w-full px-3 py-2 text-sm resize-none"
                 placeholder={gettext("Share your thoughts about this session...")}
               >{@review_form[:content].value}</textarea>
             </div>
@@ -765,7 +748,7 @@
                   type="text"
                   name="review[tags_input]"
                   value={@review_form[:tags_input].value || Enum.join(@review_form[:tags].value || [], ", ")}
-                  class="w-full bg-black/40 border border-white/20 rounded-lg px-3 py-2 text-white text-sm placeholder-slate-600 focus:outline-none focus:border-purple-400"
+                  class="w-full px-3 py-2 text-sm"
                   placeholder={gettext("jazz, chill...")}
                 />
               </div>
@@ -850,19 +833,22 @@
             </div>
 
             <div class="flex gap-3 pt-1">
-              <button
+              <.button
                 type="submit"
-                class="flex-1 bg-purple-600 hover:bg-purple-500 text-white py-2.5 rounded-lg text-sm font-semibold transition-all"
+                variant="primary"
+                class="flex-1"
               >
                 {gettext("Save")}
-              </button>
-              <button
+              </.button>
+              <.button
                 type="button"
                 phx-click="close_review_modal"
-                class="flex-1 bg-white/10 hover:bg-white/20 text-white py-2.5 rounded-lg text-sm font-semibold transition-all"
+                variant="outline"
+                size="sm"
+                class="flex-1"
               >
                 {gettext("Cancel")}
-              </button>
+              </.button>
             </div>
           </.form>
         </.modal>
@@ -952,13 +938,15 @@
                 count: map_size(@post_vote_selections)
               )}
             </button>
-            <button
+            <.button
               type="button"
               phx-click="close_post_vote_modal"
-              class="flex-1 bg-white/10 hover:bg-white/20 text-white py-2.5 rounded-lg text-sm font-semibold transition-all"
+              variant="outline"
+              size="sm"
+              class="flex-1"
             >
               {gettext("Cancel")}
-            </button>
+            </.button>
           </div>
         </.modal>
       <% end %>
@@ -968,7 +956,7 @@
         <% is_viewer = assigns[:current_scope] && assigns[:current_scope].user && assigns[:current_scope].user.role == :viewer %>
         <.link
           href={if is_viewer, do: ~p"/sessions/retrospective/votes", else: ~p"/sessions/retrospective"}
-          class="px-4 py-2 bg-gray-800 text-white rounded-lg hover:bg-gray-700 text-sm"
+          class="board px-4 py-2 text-white text-sm board-hover"
         >
           {gettext("Back to history")}
         </.link>

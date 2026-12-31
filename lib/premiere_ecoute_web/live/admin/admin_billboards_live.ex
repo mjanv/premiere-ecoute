@@ -212,8 +212,8 @@ defmodule PremiereEcouteWeb.Admin.AdminBillboardsLive do
   Maps billboard status atoms to appropriate background and text color classes for visual status indication.
   """
   @spec status_color(atom()) :: String.t()
-  def status_color(:created), do: "bg-yellow-100 text-yellow-800"
-  def status_color(:active), do: "bg-green-100 text-green-800"
-  def status_color(:stopped), do: "bg-red-100 text-red-800"
-  def status_color(_), do: "bg-gray-100 text-gray-800"
+  def status_color(:created), do: "board-label board-label-warning"
+  def status_color(:active), do: "board-label board-label-success"
+  def status_color(:stopped), do: "board-label board-label-error"
+  def status_color(_), do: "board-label"
 end

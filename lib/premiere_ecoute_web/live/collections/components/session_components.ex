@@ -8,6 +8,8 @@ defmodule PremiereEcouteWeb.Collections.Components.SessionComponents do
   use Phoenix.Component
   use Gettext, backend: PremiereEcoute.Gettext
 
+  import PremiereEcouteWeb.CoreComponents, only: [button: 1]
+
   attr :player_state, :any, required: true
 
   @spec player_bar(map()) :: Phoenix.LiveView.Rendered.t()
@@ -15,7 +17,7 @@ defmodule PremiereEcouteWeb.Collections.Components.SessionComponents do
 
   def player_bar(assigns) do
     ~H"""
-    <div class="bg-white/5 rounded-lg border border-white/10 text-xs overflow-hidden">
+    <div class="board text-xs overflow-hidden">
       <div class="flex items-center gap-3 px-3 py-2">
         <%= if @player_state.is_playing do %>
           <span class="w-2 h-2 bg-green-400 rounded-full animate-pulse flex-shrink-0"></span>
@@ -77,7 +79,7 @@ defmodule PremiereEcouteWeb.Collections.Components.SessionComponents do
   @spec track_card(map()) :: Phoenix.LiveView.Rendered.t()
   def track_card(%{track: nil} = assigns) do
     ~H"""
-    <div class="bg-white/5 rounded-lg border border-white/10 px-4 py-3 flex items-center justify-center">
+    <div class="board px-4 py-3 flex items-center justify-center">
       <p class="text-gray-500 text-sm">{gettext("No track")}</p>
     </div>
     """
@@ -201,59 +203,67 @@ defmodule PremiereEcouteWeb.Collections.Components.SessionComponents do
         <%= if @countdown != nil do %>
           <span class="text-sm font-bold text-white">{@countdown}s</span>
         <% end %>
-        <button
+        <.button
           phx-click="close_vote"
-          class="ml-auto px-3 py-1.5 bg-orange-600 hover:bg-orange-700 text-white rounded-lg text-xs font-medium transition-colors"
+          variant="primary"
+          size="sm"
+          class="ml-auto"
         >
           {gettext("Close early")}
-        </button>
+        </.button>
       <% else %>
         <%= if @mode == :duel do %>
-          <button
+          <.button
             phx-click="decide"
             phx-value-decision="kept"
-            class="px-3 py-1.5 text-white rounded-lg text-xs font-medium transition-colors"
+            variant="outline"
+            size="sm"
             style={"background-color: #{@color_primary};"}
           >
             {gettext("Pick A")}
-          </button>
-          <button
+          </.button>
+          <.button
             phx-click="decide_both"
-            class="px-3 py-1.5 text-white rounded-lg text-xs font-medium transition-opacity hover:opacity-80"
+            variant="outline"
+            size="sm"
             style={"background: linear-gradient(to right, #{@color_primary}, #{@color_secondary});"}
           >
             {gettext("Pick both")}
-          </button>
-          <button
+          </.button>
+          <.button
             phx-click="decide"
             phx-value-decision="rejected"
-            class="px-3 py-1.5 text-white rounded-lg text-xs font-medium transition-colors"
+            variant="outline"
+            size="sm"
             style={"background-color: #{@color_secondary};"}
           >
             {gettext("Pick B")}
-          </button>
+          </.button>
         <% else %>
-          <button
+          <.button
             phx-click="decide"
             phx-value-decision="kept"
-            class="px-3 py-1.5 bg-green-600 hover:bg-green-700 text-white rounded-lg text-xs font-medium transition-colors"
+            variant="primary"
+            size="sm"
           >
             {gettext("Keep")}
-          </button>
-          <button
+          </.button>
+          <.button
             phx-click="decide"
             phx-value-decision="skipped"
-            class="px-3 py-1.5 bg-gray-600 hover:bg-gray-700 text-white rounded-lg text-xs font-medium transition-colors"
+            variant="outline"
+            size="sm"
           >
             {gettext("Skip")}
-          </button>
-          <button
+          </.button>
+          <.button
             phx-click="decide"
             phx-value-decision="rejected"
-            class="px-3 py-1.5 bg-red-600 hover:bg-red-700 text-white rounded-lg text-xs font-medium transition-colors"
+            variant="danger"
+            size="sm"
           >
             {gettext("Reject")}
-          </button>
+          </.button>
         <% end %>
       <% end %>
     </div>

@@ -5,6 +5,8 @@ defmodule PremiereEcouteWeb.Twitch.History.GamesLive do
 
   use PremiereEcouteWeb, :live_view
 
+  import PremiereEcouteWeb.Twitch.History.HistoryComponents
+
   require Explorer.DataFrame, as: DataFrame
 
   alias Explorer.Series

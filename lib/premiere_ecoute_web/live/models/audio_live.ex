@@ -55,7 +55,7 @@ defmodule PremiereEcouteWeb.Models.AudioLive do
           <span class="text-xs font-medium text-gray-500 uppercase tracking-widest">Segments</span>
           <span class="text-xs text-gray-600">{length(@segments)} detected</span>
         </div>
-        <div class="rounded-xl bg-gray-900 border border-gray-800 p-4 min-h-[80px] max-h-64 overflow-y-auto space-y-1">
+        <div class="board p-4 min-h-[80px] max-h-64 overflow-y-auto space-y-1">
           <div :if={@segments == []} class="text-gray-600 text-sm">No segments yet.</div>
           <div
             :for={{seg, i} <- Enum.with_index(Enum.reverse(@segments))}

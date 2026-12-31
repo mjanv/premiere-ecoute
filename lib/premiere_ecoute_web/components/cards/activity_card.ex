@@ -67,7 +67,7 @@ defmodule PremiereEcouteWeb.Components.ActivityCard do
     ~H"""
     <div class={["w-1/2", @class]}>
       <%= if @type == "disabled" do %>
-        <div class="p-6 bg-slate-800/30 border border-slate-700/30 rounded-xl h-full flex items-center justify-center">
+        <div class="board p-6 h-full flex items-center justify-center">
           <div class="text-center">
             <div class="w-12 h-12 bg-slate-700/50 rounded-lg flex items-center justify-center mx-auto mb-3">
               <svg class="w-6 h-6 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -98,7 +98,7 @@ defmodule PremiereEcouteWeb.Components.ActivityCard do
       card_background_class(@type)
     ]}>
       <div class="flex items-center justify-between mb-4">
-        <h2 :if={@label} class="text-base font-medium text-slate-400">{@label}</h2>
+        <h2 :if={@label} class="board-title mb-0">{@label}</h2>
         <span
           :if={@status_text}
           class={[

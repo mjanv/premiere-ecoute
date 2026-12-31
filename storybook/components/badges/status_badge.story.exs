@@ -2,7 +2,7 @@ defmodule Storybook.Components.StatusBadge do
   @moduledoc """
   Storybook for status badge component.
 
-  Displays variations of status badges with different statuses, variants, sizes, icons, and custom content.
+  Displays variations of status badges with different statuses, variants, sizes, and custom content.
   """
 
   use PhoenixStorybook.Story, :component
@@ -84,39 +84,12 @@ defmodule Storybook.Components.StatusBadge do
         ]
       },
       %VariationGroup{
-        id: :with_icons,
-        variations: [
-          %Variation{
-            id: :check_icon,
-            attributes: %{
-              status: "active",
-              icon: "hero-check-circle"
-            }
-          },
-          %Variation{
-            id: :warning_icon,
-            attributes: %{
-              status: "preparing",
-              icon: "hero-exclamation-triangle"
-            }
-          },
-          %Variation{
-            id: :error_icon,
-            attributes: %{
-              status: "stopped",
-              icon: "hero-x-circle"
-            }
-          }
-        ]
-      },
-      %VariationGroup{
         id: :custom_content,
         variations: [
           %Variation{
             id: :custom_text,
             attributes: %{
-              variant: "success",
-              icon: "hero-check-circle"
+              variant: "success"
             },
             slots: ["Custom Success Message"]
           }

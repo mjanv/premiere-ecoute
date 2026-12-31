@@ -2,7 +2,7 @@ defmodule PremiereEcouteWeb.Home.Components do
   @moduledoc """
   Components specific to the HomeLive page.
 
-  Provides album squares, radio track cards, session rows, and the scroll carousel wrapper.
+  Provides the Wrapped banner, the first card, the past sessions and the dates of the cards.
   """
 
   use Phoenix.Component
@@ -10,7 +10,8 @@ defmodule PremiereEcouteWeb.Home.Components do
 
   use PremiereEcouteWeb, :verified_routes
 
-  import PremiereEcouteWeb.Components.Images
+  import PremiereEcouteWeb.Components.PixelCard
+  import PremiereEcouteWeb.Components.PixelIcon
   import PremiereEcouteWeb.ReturnTo, only: [session_href: 3]
 
   alias PremiereEcoute.Sessions.ListeningSession
@@ -27,7 +28,7 @@ defmodule PremiereEcouteWeb.Home.Components do
     assigns = assign(assigns, :both, assigns.recap != nil and assigns.streamer_year != nil)
 
     ~H"""
-    <div :if={@recap || @streamer_year} class={["mb-8 grid gap-4", @both && "lg:grid-cols-2"]}>
+    <div :if={@recap || @streamer_year} class={["mb-3.5 grid gap-3.5", @both && "lg:grid-cols-2"]}>
       <.wrapped_link
         :if={@recap}
         id="wrapped-banner"
@@ -63,7 +64,7 @@ defmodule PremiereEcouteWeb.Home.Components do
       id={@id}
       navigate={@navigate}
       class={[
-        "group relative isolate flex min-h-36 items-center justify-between gap-4 overflow-hidden rounded-xl py-10 text-white shadow-lg shadow-purple-900/20 ring-1 ring-white/20",
+        "group relative isolate flex min-h-20 items-center justify-between gap-4 overflow-hidden py-4 text-white shadow-lg shadow-purple-900/20 ring-1 ring-white/20",
         if(@half, do: "px-5 sm:px-8", else: "px-8")
       ]}
       style="background: linear-gradient(to right, #4a22b0, #93184f);"
@@ -77,281 +78,167 @@ defmodule PremiereEcouteWeb.Home.Components do
         class="absolute inset-0 -z-10 h-full w-full"
       ></canvas>
       <div class="flex items-center gap-4 min-w-0 [text-shadow:0_1px_12px_rgb(30_8_50/0.6)]">
-        <PremiereEcouteWeb.CoreComponents.icon name={@icon} class="w-9 h-9 flex-shrink-0" />
-        <p :if={!@half} class="truncate text-2xl sm:text-4xl">
+        <PremiereEcouteWeb.CoreComponents.icon name={@icon} class="w-7 h-7 flex-shrink-0" />
+        <p :if={!@half} class="truncate text-xl sm:text-2xl">
           <span class="font-extrabold">{@title}</span>
           <span class="text-white/85">· {@subtitle}</span>
         </p>
         <p :if={@half} class="min-w-0">
-          <span class="block text-xl sm:text-3xl font-extrabold">{@title}</span>
-          <span class="block text-sm sm:text-lg text-white/85">{@subtitle}</span>
+          <span class="block text-lg sm:text-xl font-extrabold">{@title}</span>
+          <span class="block text-sm sm:text-base text-white/85">{@subtitle}</span>
         </p>
       </div>
       <PremiereEcouteWeb.CoreComponents.icon
         name="hero-arrow-right"
-        class="w-9 h-9 flex-shrink-0 transition-transform group-hover:translate-x-1"
+        class="w-7 h-7 flex-shrink-0 transition-transform group-hover:translate-x-1"
       />
     </.link>
     """
   end
 
   @doc """
-  Renders a scrollable carousel with prev/next round buttons driven by the ScrollCarousel hook.
-
-  ## Slots
-
-    * `:items` – the carousel items
-
-  ## Examples
-
-      <.scroll_carousel id="album-carousel">
-        <div class="flex-shrink-0 w-36 h-36">...</div>
-      </.scroll_carousel>
+  Renders the first card of the page: a large picture, a title in lamps and a pink caption, over a strip for what comes next.
   """
-  attr(:id, :string, required: true)
+  attr(:title, :string, required: true)
+  attr(:session, :any, default: nil, doc: "the session whose cover is shown, waves are drawn without it")
   slot(:inner_block, required: true)
+  slot(:strip, doc: "under the caption")
 
-  @spec scroll_carousel(map()) :: Phoenix.LiveView.Rendered.t()
-  def scroll_carousel(assigns) do
+  @spec first_card(map()) :: Phoenix.LiveView.Rendered.t()
+  def first_card(assigns) do
     ~H"""
-    <div class="relative" id={@id} phx-hook="ScrollCarousel">
-      <button
-        data-carousel-prev
-        class="absolute -left-4 top-1/2 -translate-y-1/2 z-10 w-8 h-8 rounded-full bg-white/40 hover:bg-white/55 border border-white/40 flex items-center justify-center transition-all opacity-0 pointer-events-none"
-      >
-        <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
-        </svg>
-      </button>
+    <.pixel_card
+      id="home-first"
+      title={@title}
+      palette="plum"
+      size="lg"
+      src={@session && ListeningSession.cover_url(@session)}
+      class="home-first"
+    >
+      <div class="home-caption">{render_slot(@inner_block)}</div>
+      {render_slot(@strip)}
+    </.pixel_card>
+    """
+  end
 
-      <div data-carousel-track class="flex gap-4 overflow-x-hidden scroll-smooth">
-        {render_slot(@inner_block)}
+  @doc """
+  Renders the heading of the first card: a title over two lines at most, a line under it and a score next to them.
+  """
+  attr(:title, :string, required: true)
+  attr(:subtitle, :string, default: nil)
+  attr(:score, :any, default: nil, doc: "nothing is shown unless it is a number")
+
+  @spec first_heading(map()) :: Phoenix.LiveView.Rendered.t()
+  def first_heading(assigns) do
+    ~H"""
+    <div class="flex items-start justify-between gap-4 mb-5">
+      <div class="min-w-0">
+        <h3 class="home-heading">{@title}</h3>
+        <p :if={@subtitle not in [nil, ""]}>{@subtitle}</p>
       </div>
-
-      <button
-        data-carousel-next
-        class="absolute -right-4 top-1/2 -translate-y-1/2 z-10 w-8 h-8 rounded-full bg-white/40 hover:bg-white/55 border border-white/40 flex items-center justify-center transition-all"
-      >
-        <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
-        </svg>
-      </button>
+      <.pixel_text :if={is_number(@score)} id="home-first-score" text={decimal(@score)} cell={6} class="pt-1" />
     </div>
     """
   end
 
   @doc """
-  Renders a square album card with a cover image and a hover overlay showing name and artist.
-
-  Optionally accepts `href` to make the card a clickable link.
+  Renders the past sessions as tubes, next to each other.
   """
-  attr(:album, :map, required: true)
-  attr(:href, :string, default: nil)
+  attr(:sessions, :list, required: true)
+  attr(:scores, :map, required: true, doc: "score of each session, by id")
+  attr(:return_to, :string, required: true)
 
-  @spec album_square(map()) :: Phoenix.LiveView.Rendered.t()
-  def album_square(assigns) do
+  @spec past_sessions(map()) :: Phoenix.LiveView.Rendered.t()
+  def past_sessions(assigns) do
+    assigns = assign(assigns, :tubes, Enum.zip(assigns.sessions, ~w(sky leaf sand)))
+
     ~H"""
-    <.link href={@href} class="relative group flex-shrink-0 w-36 h-36 rounded-lg overflow-hidden shadow-lg block">
-      <%= if @album.cover_url do %>
-        <.cover src={@album.cover_url} alt={@album.name} class="w-full h-full object-cover" />
-      <% else %>
-        <div class="w-full h-full bg-gradient-to-br from-indigo-900 to-purple-900 flex items-center justify-center">
-          <svg class="w-10 h-10 text-white/40" fill="currentColor" viewBox="0 0 20 20">
-            <path d="M18 3a1 1 0 00-1.196-.98L3 6.687a1 1 0 000 1.838l4.49 1.497L9.5 14.75a1 1 0 001.838 0L15.014 10H18a1 1 0 001-1V4a1 1 0 00-1-1z" />
-          </svg>
-        </div>
-      <% end %>
-      <div class="absolute inset-0 bg-black/70 opacity-0 group-hover:opacity-100 transition-opacity duration-200 flex flex-col justify-end p-2">
-        <p class="text-white text-xs font-semibold leading-tight truncate">{@album.name}</p>
-        <p class="text-slate-300 text-xs truncate">{@album.artist}</p>
-      </div>
-    </.link>
-    """
-  end
-
-  @doc """
-  Renders a square album card with a hover overlay that includes an "Add to Wantlist" button.
-
-  Accepts `session_id` to link to the session page. The wantlist button fires a
-  `add_album_to_wantlist` event with the album_id. When `missed` is true, a small
-  indicator is shown to flag a session the viewer didn't vote in.
-  """
-  attr(:session, :map, required: true)
-  attr(:return_to, :string, default: nil)
-  attr(:in_wantlist, :boolean, default: false)
-  attr(:missed, :boolean, default: false)
-
-  @spec album_square_wantlist(map()) :: Phoenix.LiveView.Rendered.t()
-  def album_square_wantlist(assigns) do
-    ~H"""
-    <div class="relative group flex-shrink-0 w-36 h-36 rounded-lg overflow-hidden shadow-lg">
-      <.link href={session_href(@session.user.username, @session.share_token, @return_to)} class="block w-full h-full">
-        <%= if @session.album && @session.album.cover_url do %>
-          <.cover src={@session.album.cover_url} alt={@session.album.name} class="w-full h-full object-cover" />
-        <% else %>
-          <div class="w-full h-full bg-gradient-to-br from-indigo-900 to-purple-900 flex items-center justify-center">
-            <svg class="w-10 h-10 text-white/40" fill="currentColor" viewBox="0 0 20 20">
-              <path d="M18 3a1 1 0 00-1.196-.98L3 6.687a1 1 0 000 1.838l4.49 1.497L9.5 14.75a1 1 0 001.838 0L15.014 10H18a1 1 0 001-1V4a1 1 0 00-1-1z" />
-            </svg>
-          </div>
-        <% end %>
-        <div class="absolute inset-0 bg-black/70 opacity-0 group-hover:opacity-100 transition-opacity duration-200 flex flex-col justify-end p-2">
-          <p class="text-white text-xs font-semibold leading-tight truncate">{@session.album && @session.album.name}</p>
-          <p class="text-slate-300 text-xs truncate">{@session.album && @session.album.artist}</p>
-        </div>
-      </.link>
-      <%= if @missed do %>
-        <span
-          class="absolute top-2 left-2 w-2.5 h-2.5 rounded-full bg-pink-500 ring-2 ring-black/40"
-          title={gettext("You didn't vote in this session")}
-        ></span>
-      <% end %>
-      <%= if @session.album do %>
-        <button
-          phx-click="add_album_to_wantlist"
-          phx-value-album-id={@session.album.id}
-          data-cuelume-toggle="bloom"
-          class={[
-            "absolute top-2 right-2 w-7 h-7 rounded-full flex items-center justify-center transition-all",
-            "opacity-0 group-hover:opacity-100",
-            if(@in_wantlist,
-              do: "bg-purple-600/90 text-white",
-              else: "bg-black/60 hover:bg-purple-600/80 text-white"
-            )
-          ]}
-          title={if @in_wantlist, do: "Already in wantlist", else: "Add to wantlist"}
-        >
-          <svg class="w-3.5 h-3.5" fill={if @in_wantlist, do: "currentColor", else: "none"} stroke="currentColor" viewBox="0 0 24 24">
-            <path
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              stroke-width="2"
-              d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"
-            />
-          </svg>
-        </button>
-      <% end %>
+    <div :if={@tubes != []} class="home-tubes">
+      <.pixel_tube
+        :for={{{session, palette}, index} <- Enum.with_index(@tubes)}
+        id={"home-tube-#{index}"}
+        title={ListeningSession.title(session)}
+        palette={palette}
+        src={ListeningSession.cover_url(session)}
+        score={rounded(@scores[session.id])}
+        href={session_href(session.user.username, session.share_token, @return_to)}
+      />
     </div>
     """
   end
 
   @doc """
-  Renders a compact rectangular card for a radio track, showing name, artist, and time.
+  Renders the button of a card that keeps an album in the wantlist, already full when the album is in it.
   """
-  attr(:track, :map, required: true)
+  attr(:album_id, :integer, required: true)
+  attr(:in_wantlist, :boolean, required: true)
 
-  @spec radio_track_card(map()) :: Phoenix.LiveView.Rendered.t()
-  def radio_track_card(assigns) do
+  @spec wantlist_action(map()) :: Phoenix.LiveView.Rendered.t()
+  def wantlist_action(assigns) do
+    assigns = assign(assigns, :label, if(assigns.in_wantlist, do: gettext("In your wantlist"), else: gettext("Add to wantlist")))
+
     ~H"""
-    <div class="relative flex-shrink-0 w-36 h-10 rounded-lg overflow-hidden border border-white/10 shadow-lg bg-white/5 flex flex-col justify-center px-2">
-      <p class="text-white text-xs font-semibold leading-tight truncate">{@track.name}</p>
-      <p class="text-slate-400 text-xs truncate">{@track.artist} · {Calendar.strftime(@track.started_at, "%H:%M")}</p>
-    </div>
+    <button
+      phx-click="add_album_to_wantlist"
+      phx-value-album-id={@album_id}
+      disabled={@in_wantlist}
+      class="pixel-action"
+      title={@label}
+      aria-label={@label}
+    >
+      <.pixel_icon name="heart" />
+    </button>
     """
   end
 
   @doc """
-  Renders a non-clickable upcoming session card as a square album cover with a status badge overlay.
+  Joins what is known of a line: "TOMORA, 30 October".
   """
-  attr(:session, :map, required: true)
+  @spec line([String.t() | nil]) :: String.t()
+  def line(parts), do: parts |> Enum.reject(&(&1 in [nil, ""])) |> Enum.join(", ")
 
-  @spec upcoming_session_card(map()) :: Phoenix.LiveView.Rendered.t()
-  def upcoming_session_card(assigns) do
-    ~H"""
-    <div class="relative group flex-shrink-0 w-36 h-36 rounded-lg overflow-hidden shadow-lg">
-      <%= if @session.album && @session.album.cover_url do %>
-        <.cover src={@session.album.cover_url} alt={ListeningSession.title(@session)} class="w-full h-full object-cover" />
-      <% else %>
-        <div class="w-full h-full bg-gradient-to-br from-indigo-900 to-purple-900 flex items-center justify-center">
-          <svg class="w-10 h-10 text-white/40" fill="currentColor" viewBox="0 0 20 20">
-            <path d="M18 3a1 1 0 00-1.196-.98L3 6.687a1 1 0 000 1.838l4.49 1.497L9.5 14.75a1 1 0 001.838 0L15.014 10H18a1 1 0 001-1V4a1 1 0 00-1-1z" />
-          </svg>
-        </div>
-      <% end %>
-      <div class="absolute inset-0 bg-black/70 opacity-0 group-hover:opacity-100 transition-opacity duration-200 flex flex-col justify-end p-2">
-        <p class="text-white text-xs font-semibold leading-tight truncate">{ListeningSession.title(@session)}</p>
-        <p class="text-slate-300 text-xs truncate">{ListeningSession.artist(@session)}</p>
-      </div>
-      <span class={[
-        "absolute top-2 right-2 text-xs px-1.5 py-0.5 rounded font-medium",
-        case @session.status do
-          :active -> "bg-green-600/80 text-white"
-          :preparing -> "bg-indigo-600/80 text-white"
-        end
-      ]}>
-        {case @session.status do
-          :active -> "Live"
-          :preparing -> "Ready"
-        end}
-      </span>
-    </div>
-    """
+  @doc """
+  Formats the day of a date in the time zone of the user: "30 October".
+  """
+  @spec day(DateTime.t() | nil, String.t() | nil) :: String.t() | nil
+  def day(nil, _zone), do: nil
+
+  def day(at, zone) do
+    local = local(at, zone)
+    gettext("%{day} %{month}", day: local.day, month: month_in_sentence(local.month))
   end
 
   @doc """
-  Renders a single row in the upcoming sessions panel.
-  Active sessions are highlighted with a green left border.
+  Formats the time of a date in the time zone of the user: "21:42".
   """
-  attr(:session, :map, required: true)
+  @spec clock(DateTime.t(), String.t() | nil) :: String.t()
+  def clock(at, zone), do: at |> local(zone) |> Calendar.strftime("%H:%M")
 
-  @spec session_row(map()) :: Phoenix.LiveView.Rendered.t()
-  def session_row(assigns) do
-    ~H"""
-    <.link href={~p"/sessions/#{@session.share_token}/dashboard"} class="group block">
-      <div class={[
-        "flex items-center gap-4 px-4 py-3 hover:bg-white/5 transition-all border-l-2",
-        if(@session.status == :active, do: "border-l-green-500", else: "border-l-transparent")
-      ]}>
-        <div class="flex-shrink-0 w-12 h-12 rounded-lg overflow-hidden">
-          <%= if @session.album && @session.album.cover_url do %>
-            <img
-              src={@session.album.cover_url}
-              alt={ListeningSession.title(@session)}
-              class="w-full h-full object-cover"
-              loading="lazy"
-            />
-          <% else %>
-            <div class="w-full h-full bg-gradient-to-br from-indigo-900 to-purple-900 flex items-center justify-center">
-              <svg class="w-5 h-5 text-white/40" fill="currentColor" viewBox="0 0 20 20">
-                <path d="M18 3a1 1 0 00-1.196-.98L3 6.687a1 1 0 000 1.838l4.49 1.497L9.5 14.75a1 1 0 001.838 0L15.014 10H18a1 1 0 001-1V4a1 1 0 00-1-1z" />
-              </svg>
-            </div>
-          <% end %>
-        </div>
+  # The zone is only known once the socket is connected
+  defp local(at, nil), do: at
+  defp local(at, zone), do: DateTime.shift_zone!(at, zone, Tzdata.TimeZoneDatabase)
 
-        <div class="flex-1 min-w-0">
-          <p class={[
-            "text-sm font-semibold truncate",
-            if(@session.status == :active, do: "text-white", else: "text-slate-300")
-          ]}>
-            {ListeningSession.title(@session)}
-          </p>
-          <p class="text-slate-400 text-xs truncate">{ListeningSession.artist(@session)}</p>
-        </div>
-
-        <span class={[
-          "flex-shrink-0 text-xs px-2 py-1 rounded",
-          case @session.status do
-            :active -> "bg-green-600/20 text-green-400"
-            :preparing -> "bg-indigo-600/20 text-indigo-400"
-          end
-        ]}>
-          {case @session.status do
-            :active -> "Live"
-            :preparing -> "Ready"
-          end}
-        </span>
-
-        <svg
-          class="w-4 h-4 text-slate-600 group-hover:text-slate-400 transition-colors flex-shrink-0"
-          fill="none"
-          stroke="currentColor"
-          viewBox="0 0 24 24"
-        >
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
-        </svg>
-      </div>
-    </.link>
-    """
+  # Only English writes its months with a capital
+  defp month_in_sentence(month) do
+    if Gettext.get_locale(PremiereEcoute.Gettext) == "en", do: month(month), else: month |> month() |> String.downcase()
   end
+
+  defp month(1), do: gettext("January")
+  defp month(2), do: gettext("February")
+  defp month(3), do: gettext("March")
+  defp month(4), do: gettext("April")
+  defp month(5), do: gettext("May")
+  defp month(6), do: gettext("June")
+  defp month(7), do: gettext("July")
+  defp month(8), do: gettext("August")
+  defp month(9), do: gettext("September")
+  defp month(10), do: gettext("October")
+  defp month(11), do: gettext("November")
+  defp month(12), do: gettext("December")
+
+  defp decimal(score), do: :erlang.float_to_binary(score / 1, decimals: 1)
+
+  # A tube is narrow: a whole score goes without its decimal. The scores in words (smash, pass) do not fit
+  defp rounded(score) when is_number(score), do: score |> decimal() |> String.replace_suffix(".0", "")
+  defp rounded(_score), do: nil
 end

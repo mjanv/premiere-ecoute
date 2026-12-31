@@ -1,70 +1,34 @@
 <Layouts.app flash={@flash} banners={assigns[:banners] || []} current_scope={assigns[:current_scope] || %{}}>
-  <div class="min-h-screen text-white" style="background-color: var(--color-dark-950);" phx-hook="FileDownload" id="account-page">
+  <div class="min-h-screen text-white" phx-hook="FileDownload" id="account-page">
     <!-- Main Content -->
     <div class="max-w-6xl mx-auto px-6 py-8">
-      <!-- Enhanced Header with Profile Section -->
-      <div class="mb-10">
-        <div class="flex items-start justify-between mb-6">
-          <div>
-            <h1 class="text-4xl font-bold text-white mb-3 tracking-tight">{gettext("Account Settings")}</h1>
-            <p class="text-gray-400 text-lg">
-              {gettext("Manage your profile, connections, and privacy settings")}
-            </p>
-          </div>
-          <!-- Profile Avatar Section -->
-          <div class="flex items-center space-x-4">
-            <div class="relative">
-              <div class="w-16 h-16 bg-gradient-primary-diagonal rounded-full flex items-center justify-center text-white text-xl font-bold shadow-lg">
-                {@current_user.username |> String.first() |> String.upcase()}
-              </div>
-              <div class="absolute -bottom-1 -right-1 w-5 h-5 bg-green-500 rounded-full border-2 border-gray-900 flex items-center justify-center">
-                <div class="w-2 h-2 bg-white rounded-full"></div>
-              </div>
-            </div>
-            <div class="text-right">
-              <p class="text-white font-semibold text-lg">
-                {@current_user.username}
-              </p>
-              <p class="text-gray-400 text-sm">
-                {gettext("Members")} {Calendar.strftime(@current_user.inserted_at, "%B %Y")}
-              </p>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div class="mb-6">
-        <.link
-          navigate={~p"/users/account/features"}
-          class="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-purple-700/50 bg-purple-600/10 text-purple-300 hover:bg-purple-600/20 hover:text-purple-200 transition-colors text-sm font-medium"
-        >
-          <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
-            <path d="M18 3a1 1 0 00-1.196-.98l-10 2A1 1 0 006 5v9.114A4.369 4.369 0 005 14c-1.657 0-3 .895-3 2s1.343 2 3 2 3-.895 3-2V7.82l8-1.6v5.894A4.37 4.37 0 0015 12c-1.657 0-3 .895-3 2s1.343 2 3 2 3-.895 3-2V3z" />
-          </svg>
-          {gettext("Features")}
-        </.link>
-      </div>
+      <.page_header
+        title={gettext("Account")}
+        subtitle={
+          "#{@current_user.username} · #{gettext("Members")} #{Dates.strftime(@current_user.inserted_at, "%B %Y")}"
+        }
+        palette="sand"
+      >
+        <:action>
+          <.button navigate={~p"/users/account/features"} variant="pixel">{gettext("Features")}</.button>
+        </:action>
+      </.page_header>
 
       <!-- Profile Section -->
       <div class="mt-12">
-        <div class="flex items-center space-x-3 mb-8">
-          <div class="w-12 h-12 bg-gradient-to-br from-indigo-600 to-indigo-700 rounded-2xl flex items-center justify-center shadow-lg">
-            <svg class="w-6 h-6 text-white" fill="currentColor" viewBox="0 0 20 20">
-              <path fill-rule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clip-rule="evenodd" />
-            </svg>
-          </div>
+        <div class="flex items-center mb-4">
           <div>
-            <h2 class="text-3xl font-bold text-white">{gettext("Profile")}</h2>
+            <h2 class="board-title mb-0">{gettext("Profile")}</h2>
             <p class="text-gray-400">{gettext("Your account information and preferences")}</p>
           </div>
         </div>
 
-        <div class="bg-gray-800/50 rounded-xl p-6 border border-gray-700/30">
+        <div class="board p-6">
           <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
             <!-- Email -->
             <div>
               <label class="block text-sm font-medium text-gray-300 mb-2">{gettext("Email")}</label>
-              <div class="px-4 py-3 rounded-lg bg-gray-900/50 border border-gray-700">
+              <div class="board px-4 py-3">
                 <p class="text-white">{@current_user.email || gettext("Not set")}</p>
               </div>
             </div>
@@ -72,15 +36,15 @@
             <!-- Member Since -->
             <div>
               <label class="block text-sm font-medium text-gray-300 mb-2">{gettext("Member Since")}</label>
-              <div class="px-4 py-3 rounded-lg bg-gray-900/50 border border-gray-700">
-                <p class="text-white">{Calendar.strftime(@current_user.inserted_at, "%B %d, %Y")}</p>
+              <div class="board px-4 py-3">
+                <p class="text-white">{Dates.strftime(@current_user.inserted_at, "%B %d, %Y")}</p>
               </div>
             </div>
 
             <!-- Twitch Username -->
             <div>
               <label class="block text-sm font-medium text-gray-300 mb-2">{gettext("Twitch Username")}</label>
-              <div class="px-4 py-3 rounded-lg bg-gray-900/50 border border-gray-700">
+              <div class="board px-4 py-3">
                 <p class="text-white">
                   {@current_user.username}
                 </p>
@@ -90,10 +54,10 @@
             <!-- Last Activity -->
             <div>
               <label class="block text-sm font-medium text-gray-300 mb-2">{gettext("Last Activity")}</label>
-              <div class="px-4 py-3 rounded-lg bg-gray-900/50 border border-gray-700">
+              <div class="board px-4 py-3">
                 <p class="text-white">
                   <%= if @current_user && @current_user.updated_at do %>
-                    {Calendar.strftime(@current_user.updated_at, "%B %d, %Y at %I:%M %p")}
+                    {Dates.strftime(@current_user.updated_at, "%B %d, %Y at %I:%M %p")}
                   <% else %>
                     <span class="text-gray-400">{gettext("Unknown")}</span>
                   <% end %>
@@ -106,23 +70,14 @@
 
       <!-- Profile Preferences section with editable form -->
       <div class="mt-12">
-        <div class="flex items-center space-x-3 mb-8">
-          <div class="w-12 h-12 bg-gradient-to-br from-purple-600 to-purple-700 rounded-2xl flex items-center justify-center shadow-lg">
-            <svg class="w-6 h-6 text-white" fill="currentColor" viewBox="0 0 20 20">
-              <path
-                fill-rule="evenodd"
-                d="M11.49 3.17c-.38-1.56-2.6-1.56-2.98 0a1.532 1.532 0 01-2.286.948c-1.372-.836-2.942.734-2.106 2.106.54.886.061 2.042-.947 2.287-1.561.379-1.561 2.6 0 2.978a1.532 1.532 0 01.947 2.287c-.836 1.372.734 2.942 2.106 2.106a1.532 1.532 0 012.287.947c.379 1.561 2.6 1.561 2.978 0a1.533 1.533 0 012.287-.947c1.372.836 2.942-.734 2.106-2.106a1.533 1.533 0 01.947-2.287c1.561-.379 1.561-2.6 0-2.978a1.532 1.532 0 01-.947-2.287c.836-1.372-.734-2.942-2.106-2.106a1.532 1.532 0 01-2.287-.947zM10 13a3 3 0 100-6 3 3 0 000 6z"
-                clip-rule="evenodd"
-              />
-            </svg>
-          </div>
+        <div class="flex items-center mb-4">
           <div>
-            <h2 class="text-3xl font-bold text-white">{gettext("Preferences")}</h2>
+            <h2 class="board-title mb-0">{gettext("Preferences")}</h2>
             <p class="text-gray-400">{gettext("Customize your language and appearance settings")}</p>
           </div>
         </div>
 
-        <div class="bg-gray-800/50 rounded-xl p-8 border border-gray-700/30">
+        <div class="board p-8">
           <%= if @profile_form do %>
             <.form id="preferences-form" for={@profile_form} phx-change="validate_profile" phx-submit="save_profile">
               <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
@@ -138,7 +93,7 @@
                       {"🇮🇹 " <> gettext("Italiano"), "it"},
                       {"🇵🇹 " <> gettext("Português"), "pt"}
                     ]}
-                    class="w-full px-4 py-4 text-base rounded-xl bg-gray-900/60 border border-gray-600 text-white focus:border-purple-500 focus:ring-2 focus:ring-purple-500/30 transition-all duration-200 shadow-lg hover:bg-gray-900/80"
+                    class="w-full px-4 py-4 text-base"
                   />
                 </div>
 
@@ -153,7 +108,7 @@
                       {"☀️ " <> gettext("Light"), "light"},
                       {"🌙 " <> gettext("Dark"), "dark"}
                     ]}
-                    class="w-full px-4 py-4 text-base rounded-xl bg-gray-900/60 border border-gray-600 text-white focus:border-purple-500 focus:ring-2 focus:ring-purple-500/30 transition-all duration-200 shadow-lg hover:bg-gray-900/80"
+                    class="w-full px-4 py-4 text-base"
                   />
                 </div>
               </div>
@@ -165,12 +120,12 @@
                   field={@profile_form[:timezone]}
                   type="select"
                   options={@timezones}
-                  class="w-full px-4 py-4 text-base rounded-xl bg-gray-900/60 border border-gray-600 text-white focus:border-purple-500 focus:ring-2 focus:ring-purple-500/30 transition-all duration-200 shadow-lg hover:bg-gray-900/80"
+                  class="w-full px-4 py-4 text-base"
                 />
               </div>
 
               <!-- Sound Effects Toggle -->
-              <div class="md:col-span-2 mt-8 flex items-center justify-between px-4 py-3 bg-gray-900/50 rounded-lg border border-gray-700">
+              <div class="board md:col-span-2 mt-8 flex items-center justify-between px-4 py-3">
                 <div>
                   <label class="text-sm font-medium text-gray-200">{gettext("Interface sound effects")}</label>
                   <p class="text-xs text-gray-400 mt-0.5">
@@ -233,18 +188,8 @@
       <div class="mt-12">
         <div class="flex items-center justify-between mb-8">
           <div class="flex items-center space-x-3">
-            <div class="w-12 h-12 bg-gradient-to-br from-amber-600 to-amber-700 rounded-2xl flex items-center justify-center shadow-lg">
-              <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  stroke-width="2"
-                  d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z"
-                />
-              </svg>
-            </div>
             <div>
-              <h2 class="text-3xl font-bold text-white">{gettext("API Tokens")}</h2>
+              <h2 class="board-title mb-0">{gettext("API Tokens")}</h2>
               <p class="text-gray-400">{gettext("Manage tokens for programmatic access")}</p>
             </div>
           </div>
@@ -256,7 +201,7 @@
           </.button>
         </div>
 
-        <div class="bg-gray-800/50 rounded-xl border border-gray-700/30 divide-y divide-gray-700/30">
+        <div class="board divide-y divide-gray-700/30">
           <%!-- Endpoints header --%>
           <div class="px-6 py-2">
             <p class="text-gray-500 text-xs font-medium uppercase tracking-wide">{gettext("Endpoints")}</p>
@@ -294,14 +239,14 @@
               <.link
                 href={~p"/api/openapi"}
                 target="_blank"
-                class="px-2 py-1 bg-gray-700 hover:bg-gray-600 text-white text-xs rounded font-medium transition-colors"
+                class="board px-2 py-1 text-white text-xs font-medium board-hover"
               >
                 OpenAPI
               </.link>
               <.link
                 href={~p"/api/swaggerui"}
                 target="_blank"
-                class="px-2 py-1 bg-gray-700 hover:bg-gray-600 text-white text-xs rounded font-medium transition-colors"
+                class="board px-2 py-1 text-white text-xs font-medium board-hover"
               >
                 Swagger UI
               </.link>
@@ -336,7 +281,7 @@
                 </p>
                 <span class="text-gray-600 shrink-0">·</span>
                 <p class="text-gray-500 text-xs shrink-0">
-                  {Calendar.strftime(token.inserted_at, "%B %d, %Y")}
+                  {Dates.strftime(token.inserted_at, "%B %d, %Y")}
                 </p>
               </div>
               <.button
@@ -388,7 +333,7 @@
           <p class="text-sm text-base-content/70 mb-3">
             {gettext("Copy this token now — it won't be shown again")}
           </p>
-          <div class="flex items-center gap-2 p-3 rounded-lg bg-base-300 border border-base-content/10">
+          <div class="board flex items-center gap-2 p-3">
             <code class="text-base-content text-xs break-all flex-1 font-mono">{@new_api_token}</code>
             <button
               type="button"
@@ -407,25 +352,16 @@
 
       <!-- APIs Section -->
       <div class="mt-12">
-        <div class="flex items-center space-x-3 mb-8">
-          <div class="w-12 h-12 bg-gradient-to-br from-emerald-600 to-emerald-700 rounded-2xl flex items-center justify-center shadow-lg">
-            <svg class="w-6 h-6 text-white" fill="currentColor" viewBox="0 0 20 20">
-              <path
-                fill-rule="evenodd"
-                d="M3 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm0 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm0 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm0 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1z"
-                clip-rule="evenodd"
-              />
-            </svg>
-          </div>
+        <div class="flex items-center mb-4">
           <div>
-            <h2 class="text-3xl font-bold text-white">{gettext("Associated accounts")}</h2>
+            <h2 class="board-title mb-0">{gettext("Associated accounts")}</h2>
             <p class="text-gray-400">{gettext("Connect your streaming and music service accounts")}</p>
           </div>
         </div>
 
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
           <!-- Twitch API Status -->
-          <div class="bg-gray-800/50 rounded-xl p-6 border border-gray-700/30">
+          <div class="board p-6">
             <div class="flex items-center justify-between">
               <div class="flex items-center space-x-4">
                 <div class="w-12 h-12 bg-purple-600 rounded-lg flex items-center justify-center">
@@ -434,16 +370,13 @@
                   </svg>
                 </div>
                 <div>
-                  <h3 class="text-xl font-semibold text-white">{gettext("Twitch")}</h3>
+                  <h3 class="board-title mb-0">{gettext("Twitch")}</h3>
                   <div class="space-y-1 text-sm">
                     <%= if @current_user && @current_user.twitch && @current_user.twitch.access_token do %>
                       <div class="space-y-0.5">
-                        <div class="flex items-center space-x-2">
-                          <div class="w-2 h-2 bg-green-400 rounded-full"></div>
-                          <span class="text-green-400">{gettext("Token Active")}</span>
-                        </div>
-                        <p class="text-gray-300 ml-4 text-xs">
-                          {gettext("Expires")}: {Calendar.strftime(@current_user.twitch.expires_at, "%B %d, %Y at %I:%M:%S %p")}
+                        <.status_badge variant="success">{gettext("Token Active")}</.status_badge>
+                        <p class="text-gray-300 text-xs">
+                          {gettext("Expires")}: {Dates.strftime(@current_user.twitch.expires_at, "%B %d, %Y at %I:%M:%S %p")}
                         </p>
                       </div>
                       <p class="text-gray-300">
@@ -453,35 +386,34 @@
                         {gettext("User ID")}: <span class="text-white font-mono text-xs">{@current_user.twitch.user_id}</span>
                       </p>
                     <% else %>
-                      <div class="flex items-center space-x-2">
-                        <div class="w-2 h-2 bg-gray-500 rounded-full"></div>
-                        <span class="text-gray-400">{gettext("Not connected")}</span>
-                      </div>
+                      <.status_badge>{gettext("Not connected")}</.status_badge>
                     <% end %>
                   </div>
                 </div>
               </div>
 
               <%= if @current_user && @current_user.twitch do %>
-                <button
+                <.button
                   phx-click="disconnect_twitch"
-                  class="px-3 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg text-xs font-medium transition-colors border border-red-500/20 hover:border-red-400/30"
+                  variant="danger"
+                  size="sm"
                 >
                   {gettext("Disconnect")}
-                </button>
+                </.button>
               <% else %>
-                <button
+                <.button
                   phx-click="connect_twitch"
-                  class="px-3 py-2 bg-purple-600 hover:bg-purple-700 text-white rounded-lg text-xs font-medium transition-colors"
+                  variant="primary"
+                  size="sm"
                 >
                   {gettext("Connect")}
-                </button>
+                </.button>
               <% end %>
             </div>
           </div>
 
           <!-- Spotify API Status -->
-          <div class="bg-gray-800/50 rounded-xl p-6 border border-gray-700/30">
+          <div class="board p-6">
             <div class="flex items-center justify-between">
               <div class="flex items-center space-x-4">
                 <div class="w-12 h-12 bg-green-600 rounded-lg flex items-center justify-center">
@@ -490,17 +422,14 @@
                   </svg>
                 </div>
                 <div>
-                  <h3 class="text-xl font-semibold text-white">{gettext("Spotify")}</h3>
+                  <h3 class="board-title mb-0">{gettext("Spotify")}</h3>
                   <div class="space-y-1 text-sm">
                     <%= if @current_user && @current_user.spotify do %>
                       <div class="space-y-0.5">
-                        <div class="flex items-center space-x-2">
-                          <div class="w-2 h-2 bg-green-400 rounded-full"></div>
-                          <span class="text-green-400">{gettext("Token Active")}</span>
-                        </div>
+                        <.status_badge variant="success">{gettext("Token Active")}</.status_badge>
                         <%= if @current_user.spotify.expires_at do %>
-                          <p class="text-gray-300 ml-4 text-xs">
-                            {gettext("Expires")}: {Calendar.strftime(@current_user.spotify.expires_at, "%B %d, %Y at %I:%M:%S %p")}
+                          <p class="text-gray-300 text-xs">
+                            {gettext("Expires")}: {Dates.strftime(@current_user.spotify.expires_at, "%B %d, %Y at %I:%M:%S %p")}
                           </p>
                         <% end %>
                       </div>
@@ -511,10 +440,7 @@
                         {gettext("User ID")}: <span class="text-white font-mono text-xs">{@current_user.spotify.user_id}</span>
                       </p>
                     <% else %>
-                      <div class="flex items-center space-x-2">
-                        <div class="w-2 h-2 bg-gray-500 rounded-full"></div>
-                        <span class="text-gray-400">{gettext("Not connected")}</span>
-                      </div>
+                      <.status_badge>{gettext("Not connected")}</.status_badge>
                     <% end %>
                   </div>
                 </div>
@@ -522,19 +448,21 @@
 
               <%= if @current_user.role in [:streamer, :admin] do %>
                 <%= if @current_user.spotify && @current_user.spotify.access_token do %>
-                  <button
+                  <.button
                     phx-click="disconnect_spotify"
-                    class="px-3 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg text-xs font-medium transition-colors border border-red-500/20 hover:border-red-400/30"
+                    variant="danger"
+                    size="sm"
                   >
                     {gettext("Disconnect")}
-                  </button>
+                  </.button>
                 <% else %>
-                  <button
+                  <.button
                     phx-click="connect_spotify"
-                    class="px-3 py-2 bg-green-600 hover:bg-green-700 text-white rounded-lg text-xs font-medium transition-colors"
+                    variant="primary"
+                    size="sm"
                   >
                     {gettext("Connect")}
-                  </button>
+                  </.button>
                 <% end %>
               <% end %>
             </div>
@@ -544,38 +472,20 @@
 
       <!-- Privacy & Data Management Section -->
       <div class="mt-12">
-        <div class="flex items-center space-x-3 mb-8">
-          <div class="w-12 h-12 bg-gradient-to-br from-gray-600 to-gray-700 rounded-2xl flex items-center justify-center shadow-lg">
-            <svg class="w-6 h-6 text-white" fill="currentColor" viewBox="0 0 20 20">
-              <path
-                fill-rule="evenodd"
-                d="M2.166 4.999A11.954 11.954 0 0010 1.944 11.954 11.954 0 0017.834 5c.11.65.166 1.32.166 2.001 0 5.225-3.34 9.67-8 11.317C5.34 16.67 2 12.225 2 7c0-.682.057-1.35.166-2.001zm11.541 3.708a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
-                clip-rule="evenodd"
-              />
-            </svg>
-          </div>
+        <div class="flex items-center mb-4">
           <div>
-            <h2 class="text-3xl font-bold text-white">{gettext("Privacy & Data")}</h2>
+            <h2 class="board-title mb-0">{gettext("Privacy & Data")}</h2>
             <p class="text-gray-400">{gettext("Manage your personal information and account")}</p>
           </div>
         </div>
 
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
           <!-- Data Download Card -->
-          <div class="rounded-2xl p-8 bg-gradient-to-br from-blue-900/20 to-blue-800/10 backdrop-blur-sm border border-blue-600/20 hover:border-blue-500/30 transition-all duration-300">
+          <div class="board p-8">
             <div class="flex items-center space-x-4 mb-6">
-              <div class="w-12 h-12 bg-gradient-to-br from-blue-500 to-blue-600 rounded-xl flex items-center justify-center shadow-lg">
-                <svg class="w-6 h-6 text-white" fill="currentColor" viewBox="0 0 20 20">
-                  <path
-                    fill-rule="evenodd"
-                    d="M3 17a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm3.293-7.707a1 1 0 011.414 0L9 10.586V3a1 1 0 112 0v7.586l1.293-1.293a1 1 0 111.414 1.414l-3 3a1 1 0 01-1.414 0l-3-3a1 1 0 010-1.414z"
-                    clip-rule="evenodd"
-                  />
-                </svg>
-              </div>
               <div>
-                <h3 class="text-xl font-bold text-white mb-1">{gettext("Export Your Data")}</h3>
-                <p class="text-blue-200 text-sm">{gettext("GDPR Compliance")}</p>
+                <h3 class="board-title">{gettext("Export Your Data")}</h3>
+                <p class="text-gray-300 text-sm">{gettext("GDPR Compliance")}</p>
               </div>
             </div>
 
@@ -585,47 +495,39 @@
               )}
             </p>
 
-            <div class="bg-blue-800/20 rounded-lg p-4 mb-6">
-              <p class="text-blue-300 text-xs font-medium mb-2">{gettext("Export includes:")}</p>
-              <div class="space-y-1 text-xs text-blue-200">
+            <div class="mb-6">
+              <p class="text-gray-300 text-xs font-medium mb-2">{gettext("Export includes:")}</p>
+              <div class="space-y-1 text-xs text-gray-300">
                 <div class="flex items-center space-x-2">
-                  <div class="w-1 h-1 bg-blue-400 rounded-full"></div>
+                  <div class="w-1 h-1 bg-purple-400 rounded-full"></div>
                   <span>{gettext("Account details and preferences")}</span>
                 </div>
                 <div class="flex items-center space-x-2">
-                  <div class="w-1 h-1 bg-blue-400 rounded-full"></div>
+                  <div class="w-1 h-1 bg-purple-400 rounded-full"></div>
                   <span>{gettext("Listening session history")}</span>
                 </div>
                 <div class="flex items-center space-x-2">
-                  <div class="w-1 h-1 bg-blue-400 rounded-full"></div>
+                  <div class="w-1 h-1 bg-purple-400 rounded-full"></div>
                   <span>{gettext("Voting patterns and follows")}</span>
                 </div>
               </div>
             </div>
 
-            <button
+            <.button
               phx-click="show_download_modal"
-              class="w-full bg-blue-600 hover:bg-blue-700 text-white py-3 px-4 rounded-xl font-medium transition-all duration-200 shadow-lg hover:shadow-blue-500/25"
+              variant="primary"
+              class="w-full"
             >
               {gettext("Download My Data")}
-            </button>
+            </.button>
           </div>
 
           <!-- Account Deletion Card -->
-          <div class="rounded-2xl p-8 bg-gradient-to-br from-red-900/20 to-red-800/10 backdrop-blur-sm border border-red-600/20 hover:border-red-500/30 transition-all duration-300">
+          <div class="board p-8">
             <div class="flex items-center space-x-4 mb-6">
-              <div class="w-12 h-12 bg-gradient-to-br from-red-500 to-red-600 rounded-xl flex items-center justify-center shadow-lg">
-                <svg class="w-6 h-6 text-white" fill="currentColor" viewBox="0 0 20 20">
-                  <path
-                    fill-rule="evenodd"
-                    d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z"
-                    clip-rule="evenodd"
-                  />
-                </svg>
-              </div>
               <div>
-                <h3 class="text-xl font-bold text-white mb-1">{gettext("Delete Account")}</h3>
-                <p class="text-red-200 text-sm">{gettext("Permanent & Irreversible")}</p>
+                <h3 class="board-title">{gettext("Delete Account")}</h3>
+                <p class="text-gray-300 text-sm">{gettext("Permanent & Irreversible")}</p>
               </div>
             </div>
 
@@ -633,7 +535,7 @@
               {gettext("Permanently remove your account and all associated data from our servers. This action cannot be undone.")}
             </p>
 
-            <div class="bg-red-800/20 rounded-lg p-4 mb-6 border border-red-700/30">
+            <div class="mb-6">
               <div class="flex items-start space-x-3">
                 <svg class="w-4 h-4 text-red-400 mt-0.5 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
                   <path
@@ -643,8 +545,8 @@
                   />
                 </svg>
                 <div>
-                  <p class="text-red-300 text-xs font-medium mb-1">{gettext("This will permanently delete:")}</p>
-                  <div class="space-y-1 text-xs text-red-200">
+                  <p class="text-gray-300 text-xs font-medium mb-1">{gettext("This will permanently delete:")}</p>
+                  <div class="space-y-1 text-xs text-gray-300">
                     <div>• {gettext("Your profile and authentication")}</div>
                     <div>• {gettext("All listening sessions you created")}</div>
                     <div>• {gettext("Your votes, follows, and activity")}</div>
@@ -654,12 +556,13 @@
               </div>
             </div>
 
-            <button
+            <.button
               phx-click="show_delete_modal"
-              class="w-full bg-red-600 hover:bg-red-700 text-white py-3 px-4 rounded-xl font-medium transition-all duration-200 shadow-lg hover:shadow-red-500/25 border border-red-500/20 hover:border-red-400/30"
+              variant="danger"
+              class="w-full"
             >
               {gettext("Delete My Account")}
-            </button>
+            </.button>
           </div>
         </div>
       </div>

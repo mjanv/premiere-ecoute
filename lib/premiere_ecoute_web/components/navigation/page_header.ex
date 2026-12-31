@@ -5,8 +5,12 @@ defmodule PremiereEcouteWeb.Components.PageHeader do
 
   use Phoenix.Component
 
+  import PremiereEcouteWeb.Components.PixelCard, only: [pixel_title: 1]
+
   @doc """
   Renders a page header with title, subtitle and optional action buttons.
+
+  The title is in lamps, which only know the letters without accents: set `lamps` to false for a name typed by a user.
 
   ## Examples
 
@@ -20,7 +24,7 @@ defmodule PremiereEcouteWeb.Components.PageHeader do
         subtitle="Manage your music billboard campaigns and collect playlist submissions"
       >
         <:action>
-          <.link navigate={~p"/billboards/new"} class="...">New Billboard</.link>
+          <.button navigate={~p"/billboards/new"} variant="pixel">New Billboard</.button>
         </:action>
       </.page_header>
   """
@@ -29,24 +33,26 @@ defmodule PremiereEcouteWeb.Components.PageHeader do
   attr :subtitle, :string, default: nil, doc: "Optional subtitle description"
   attr :class, :string, default: "mb-8", doc: "Additional CSS classes"
 
-  slot :action, doc: "Optional action buttons or links"
+  attr :lamps, :boolean, default: true, doc: "whether the title is in lamps"
+  attr :palette, :string, default: "plum", doc: "palette of the pixel cards"
+
+  attr :actions, :string,
+    default: "strip",
+    values: ~w(strip side),
+    doc: "where the buttons are: next to the subtitle, or as tall keys at the side, for one or two short labels"
+
+  slot :action, doc: "the buttons: `variant=\"pixel\"` for the main one. With `aria-pressed`, they are switches"
 
   def page_header(assigns) do
     ~H"""
-    <div class={@class}>
-      <div class="flex items-center justify-between">
-        <div>
-          <h1 class="text-4xl font-bold text-white mb-2">{@title}</h1>
-          <p :if={@subtitle} class="text-slate-300/90 text-lg">
-            {@subtitle}
-          </p>
-        </div>
-
-        <div :if={@action != []} class="flex items-center space-x-3">
-          {render_slot(@action)}
-        </div>
+    <header class={["page-header", @actions == "side" && "page-header-side", "pixel-#{@palette}", @class]}>
+      <h1 :if={@lamps} class="page-header-lamps"><.pixel_title id="page-title" title={@title} cell={8} board="plate" /></h1>
+      <h1 :if={!@lamps} class="page-header-title">{@title}</h1>
+      <p :if={@subtitle}>{@subtitle}</p>
+      <div :if={@action != []} class="page-header-actions">
+        {render_slot(@action)}
       </div>
-    </div>
+    </header>
     """
   end
 end

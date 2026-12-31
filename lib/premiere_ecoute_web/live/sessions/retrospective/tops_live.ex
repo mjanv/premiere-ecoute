@@ -122,4 +122,13 @@ defmodule PremiereEcouteWeb.Sessions.Retrospective.TopsLive do
 
     {:noreply, push_patch(socket, to: ~p"/sessions/retrospective/tops?#{params}")}
   end
+
+  defp track(:album, %{track: %{album: album} = track}),
+    do: %{title: track.name, subtitle: "#{album.artist} — #{album.name}", cover: album.cover_url}
+
+  defp track(:track, %{single: single}),
+    do: %{title: single.name, subtitle: to_string(single.artist), cover: single.cover_url}
+
+  defp track(:playlist, %{track: %{playlist: playlist} = track}),
+    do: %{title: track.name, subtitle: "#{track.artist} — #{playlist.title}", cover: playlist.cover_url}
 end

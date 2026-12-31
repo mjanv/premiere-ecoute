@@ -8,248 +8,102 @@ defmodule PremiereEcouteWeb.Sessions.Components.SessionComponents do
   use Phoenix.Component
   use Gettext, backend: PremiereEcoute.Gettext
 
+  import PremiereEcouteWeb.Components.Board, only: [board_setting: 1, board_switch: 1]
+  import PremiereEcouteWeb.Components.Images, only: [cover: 1]
+
   alias PremiereEcoute.Discography.Album
   alias PremiereEcoute.Sessions.ListeningSession
+  alias PremiereEcouteWeb.Dates
 
   @doc """
-  Renders source details for a listening session.
-
-  Displays album or playlist metadata including cover image, artist/owner, release date, track count, and duration.
+  Renders the header of the dashboard over the cover: what is listened to, by whom and when.
   """
-  @spec source_details(map()) :: Phoenix.LiveView.Rendered.t()
-  def source_details(%{listening_session: %{source: :album, album: album}} = assigns) do
-    assigns = assign(assigns, :album, album)
+  @spec dashboard_header(map()) :: Phoenix.LiveView.Rendered.t()
+  attr :listening_session, :map, required: true
+
+  def dashboard_header(%{listening_session: session} = assigns) do
+    assigns = assign(assigns, cover: ListeningSession.cover_url(session), artist: artist(session), facts: facts(session))
 
     ~H"""
-    <div class="flex items-center justify-end space-x-4">
-      <!-- Album Info -->
-      <div class="text-right">
-        <div class="grid grid-cols-2 gap-4 text-sm">
-          <div>
-            <span class="text-purple-200 block">{gettext("Artist")}</span>
-            <button
-              class="font-medium text-white hover:text-purple-300 transition-colors text-left"
-              phx-click="open_wikipedia"
-              phx-value-artist={@album.artist}
-            >
-              {@album.artist}
-            </button>
-          </div>
-          <div>
-            <span class="text-purple-200 block">{gettext("Released")}</span>
-            <span class="font-medium text-white">{PremiereEcouteCore.Date.date(@album.release_date)}</span>
-          </div>
-          <div>
-            <span class="text-purple-200 block">{gettext("Tracks")}</span>
-            <span class="font-medium text-white">{@album.total_tracks}</span>
-          </div>
-          <div>
-            <span class="text-purple-200 block">{gettext("Duration")}</span>
-            <span class="font-medium text-white">{PremiereEcouteCore.Duration.duration(Album.total_duration(@album))}</span>
-          </div>
+    <header class="dashboard-header relative z-10 max-w-7xl mx-auto px-6 pt-8 pb-6 flex flex-col md:flex-row md:items-end gap-6">
+      <div :if={@cover} class="w-32 md:w-44 shrink-0"><.cover src={@cover} class="w-full aspect-square object-cover" /></div>
+      <div class="min-w-0 flex-1">
+        <h1 class="text-4xl font-bold leading-tight">
+          <button
+            :if={@listening_session.source == :album}
+            type="button"
+            class="text-left cursor-pointer hover:text-purple-300"
+            phx-click="open_wikipedia"
+            phx-value-artist={@artist}
+            phx-value-album={@listening_session.album.name}
+          >
+            {ListeningSession.title(@listening_session)}
+          </button>
+          <span :if={@listening_session.source != :album}>{ListeningSession.title(@listening_session)}</span>
+        </h1>
+        <button
+          :if={@artist}
+          type="button"
+          class="text-xl text-purple-300 cursor-pointer hover:text-purple-100"
+          phx-click="open_wikipedia"
+          phx-value-artist={@artist}
+        >
+          {@artist}
+        </button>
+      </div>
+      <dl class="grid grid-cols-2 gap-x-8 gap-y-3 shrink-0 md:max-w-80">
+        <div :for={{label, value} <- @facts} class="min-w-0">
+          <dt class="text-white/90">{label}</dt>
+          <dd class="text-lg font-bold">{value}</dd>
         </div>
-      </div>
-
-      <!-- Album Cover -->
-      <div class="flex-shrink-0">
-        <%= if @album.cover_url do %>
-          <img
-            src={@album.cover_url}
-            alt={"#{@album.name} cover"}
-            class="w-32 h-32 rounded-lg shadow-lg"
-          />
-        <% else %>
-          <div class="w-32 h-32 bg-white/20 rounded-lg flex items-center justify-center">
-            <svg class="w-10 h-10 text-white" fill="currentColor" viewBox="0 0 24 24">
-              <path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z" />
-            </svg>
-          </div>
-        <% end %>
-      </div>
-    </div>
+      </dl>
+    </header>
     """
   end
 
-  def source_details(%{listening_session: %{source: :track, single: single}} = assigns) do
-    assigns = assign(assigns, :single, single)
+  defp artist(%{source: :album, album: album}), do: to_string(album.artist)
+  defp artist(%{source: source, single: single}) when source in [:track, :clip], do: to_string(single.artist)
+  defp artist(_session), do: nil
 
-    ~H"""
-    <div class="flex items-center justify-end space-x-4">
-      <!-- Single Info -->
-      <div class="text-right">
-        <div class="grid grid-cols-2 gap-4 text-sm">
-          <div>
-            <span class="text-purple-200 block">{gettext("Artist")}</span>
-            <button
-              class="font-medium text-white hover:text-purple-300 transition-colors text-left"
-              phx-click="open_wikipedia"
-              phx-value-artist={@single.artist}
-            >
-              {@single.artist}
-            </button>
-          </div>
-          <div>
-            <span class="text-purple-200 block">{gettext("Provider")}</span>
-            <span class="font-medium text-white">Spotify</span>
-          </div>
-          <div>
-            <span class="text-purple-200 block">{gettext("Duration")}</span>
-            <span class="font-medium text-white">{PremiereEcouteCore.Duration.timer(@single.duration_ms)}</span>
-          </div>
-        </div>
-      </div>
+  defp facts(session) do
+    listened = [{gettext("Streamer"), session.user.username}, {gettext("Listened on"), Dates.date(session.inserted_at)}]
 
-      <!-- Track Cover -->
-      <div class="flex-shrink-0">
-        <%= if @single.cover_url do %>
-          <img
-            src={@single.cover_url}
-            alt={"#{@single.name} cover"}
-            class="w-32 h-32 rounded-lg shadow-lg"
-          />
-        <% else %>
-          <div class="w-32 h-32 bg-white/20 rounded-lg flex items-center justify-center">
-            <svg class="w-10 h-10 text-white" fill="currentColor" viewBox="0 0 24 24">
-              <path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z" />
-            </svg>
-          </div>
-        <% end %>
-      </div>
-    </div>
-    """
+    case session do
+      %{source: :album, album: album} ->
+        [
+          {gettext("Released"), Dates.date(album.release_date)},
+          {gettext("Tracks"), album.total_tracks},
+          {gettext("Duration"), PremiereEcouteCore.Duration.duration(Album.total_duration(album))},
+          List.last(listened)
+        ]
+
+      %{source: :playlist, playlist: playlist} ->
+        [{gettext("Owner"), playlist.owner_name}, {gettext("Tracks"), length(playlist.tracks || [])} | listened]
+
+      %{source: source, single: single} when source in [:track, :clip] ->
+        [{gettext("Duration"), PremiereEcouteCore.Duration.timer(single.duration_ms)} | listened]
+
+      _ ->
+        listened
+    end
   end
 
-  def source_details(%{listening_session: %{source: :clip, single: single}} = assigns) do
-    assigns = assign(assigns, :single, single)
+  @doc """
+  Whether there is a curve of the notes to draw. A session that is live gets it from the start.
+  """
+  @spec trends?(map(), ListeningSession.t()) :: boolean()
+  def trends?(%{ok?: true, result: trends}, %{status: :stopped}), do: Enum.count(trends) > 1
+  def trends?(_trends, %{status: status}), do: status != :stopped
 
-    ~H"""
-    <div class="flex items-center justify-end space-x-4">
-      <!-- Single Info -->
-      <div class="text-right">
-        <div class="grid grid-cols-2 gap-4 text-sm">
-          <div>
-            <span class="text-purple-200 block">{gettext("Artist")}</span>
-            <button
-              class="font-medium text-white hover:text-purple-300 transition-colors text-left"
-              phx-click="open_wikipedia"
-              phx-value-artist={@single.artist}
-            >
-              {@single.artist}
-            </button>
-          </div>
-          <div>
-            <span class="text-purple-200 block">{gettext("Provider")}</span>
-            <span class="font-medium text-white">YouTube</span>
-          </div>
-          <div>
-            <span class="text-purple-200 block">{gettext("Duration")}</span>
-            <span class="font-medium text-white">{PremiereEcouteCore.Duration.timer(@single.duration_ms)}</span>
-          </div>
-        </div>
-      </div>
-
-      <!-- Track Cover -->
-      <div class="flex-shrink-0">
-        <%= if @single.cover_url do %>
-          <img
-            src={@single.cover_url}
-            alt={"#{@single.name} cover"}
-            class="w-32 h-32 rounded-lg shadow-lg"
-          />
-        <% else %>
-          <div class="w-32 h-32 bg-white/20 rounded-lg flex items-center justify-center">
-            <svg class="w-10 h-10 text-white" fill="currentColor" viewBox="0 0 24 24">
-              <path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z" />
-            </svg>
-          </div>
-        <% end %>
-      </div>
-    </div>
-    """
+  @doc """
+  Whether a track received votes. Not while the report is loading.
+  """
+  @spec voted?(map(), map(), ListeningSession.t()) :: boolean()
+  def voted?(%{ok?: true, result: report}, track, session) do
+    track.id |> track_vote_distribution(report, session) |> Enum.any?(fn {_option, votes} -> votes > 0 end)
   end
 
-  def source_details(%{listening_session: %{source: :playlist, playlist: playlist}} = assigns) do
-    assigns = assign(assigns, :playlist, playlist)
-
-    ~H"""
-    <div class="flex items-center justify-end space-x-4">
-      <!-- Playlist Info -->
-      <div class="text-right">
-        <div class="grid grid-cols-2 gap-4 text-sm">
-          <div>
-            <span class="text-purple-200 block">{gettext("Owner")}</span>
-            <span class="font-medium text-white">{@playlist.owner_name}</span>
-          </div>
-          <div>
-            <span class="text-purple-200 block">{gettext("Provider")}</span>
-            <span class="font-medium text-white">
-              {String.capitalize(to_string(@playlist.provider))}
-            </span>
-          </div>
-          <div>
-            <span class="text-purple-200 block">{gettext("Tracks")}</span>
-            <span class="font-medium text-white">{length(@playlist.tracks || [])}</span>
-          </div>
-          <div>
-            <span class="text-purple-200 block">{gettext("Public")}</span>
-            <span class="font-medium text-white">
-              {if @playlist.public, do: gettext("Yes"), else: gettext("No")}
-            </span>
-          </div>
-        </div>
-      </div>
-
-      <!-- Playlist Cover -->
-      <div class="flex-shrink-0">
-        <%= if @playlist.cover_url do %>
-          <img
-            src={@playlist.cover_url}
-            alt={"#{@playlist.title} cover"}
-            class="w-32 h-32 rounded-lg shadow-lg"
-          />
-        <% else %>
-          <div class="w-32 h-32 bg-white/20 rounded-lg flex items-center justify-center">
-            <svg class="w-10 h-10 text-white" fill="currentColor" viewBox="0 0 24 24">
-              <path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-            </svg>
-          </div>
-        <% end %>
-      </div>
-    </div>
-    """
-  end
-
-  def source_details(%{listening_session: %{source: :free, name: name}} = assigns) do
-    assigns = assign(assigns, :session_name, name || "Free session")
-
-    ~H"""
-    <div class="flex items-center justify-end space-x-4">
-      <div class="text-right">
-        <div class="grid grid-cols-2 gap-4 text-sm">
-          <div>
-            <span class="text-purple-200 block">{gettext("Mode")}</span>
-            <span class="font-medium text-white">{gettext("Free")}</span>
-          </div>
-          <div>
-            <span class="text-purple-200 block">{gettext("Session")}</span>
-            <span class="font-medium text-white">{@session_name}</span>
-          </div>
-        </div>
-      </div>
-      <div class="flex-shrink-0">
-        <div class="w-32 h-32 bg-amber-500/10 border border-amber-500/30 rounded-lg flex items-center justify-center">
-          <svg class="w-12 h-12 text-amber-400" fill="currentColor" viewBox="0 0 20 20">
-            <path
-              fill-rule="evenodd"
-              d="M11.3 1.046A1 1 0 0112 2v5h4a1 1 0 01.82 1.573l-7 10A1 1 0 018 18v-5H4a1 1 0 01-.82-1.573l7-10a1 1 0 011.12-.38z"
-              clip-rule="evenodd"
-            />
-          </svg>
-        </div>
-      </div>
-    </div>
-    """
-  end
+  def voted?(_report, _track, _session), do: false
 
   attr :report, :any, required: true
   attr :key, :string, required: true
@@ -261,8 +115,8 @@ defmodule PremiereEcouteWeb.Sessions.Components.SessionComponents do
   def session_stat(assigns) do
     ~H"""
     <%= if @show do %>
-      <div class="text-center bg-white/20 rounded-lg p-3">
-        <div class="text-2xl font-bold text-white">
+      <div class="board-stat">
+        <div class="text-3xl font-extrabold">
           <.async_result :let={report} assign={@report}>
             <:loading>--</:loading>
             <:failed>--</:failed>
@@ -271,14 +125,14 @@ defmodule PremiereEcouteWeb.Sessions.Components.SessionComponents do
                 {score}
 
                 <%= if @base do %>
-                  <span class="text-lg text-purple-200">/{@base}</span>
+                  <span class="text-lg board-soft">/{@base}</span>
                 <% end %>
               <% score when is_binary(score) -> %>
                 {score}
             <% end %>
           </.async_result>
         </div>
-        <div class="text-xs text-purple-200 font-medium">{@legend}</div>
+        <div class="board-soft">{@legend}</div>
       </div>
     <% end %>
     """
@@ -304,25 +158,15 @@ defmodule PremiereEcouteWeb.Sessions.Components.SessionComponents do
   attr :rest, :global
 
   @spec session_toggle(map()) :: Phoenix.LiveView.Rendered.t()
+  def session_toggle(%{legend: ""} = assigns) do
+    ~H"""
+    <.board_switch checked={!!@checked} label={gettext("Transcribe")} {@rest} />
+    """
+  end
+
   def session_toggle(assigns) do
     ~H"""
-    <div class="flex items-center">
-      <label class="flex items-center cursor-pointer">
-        <input type="checkbox" {@rest} checked={@checked} class="sr-only" />
-        <div class={[
-          "relative inline-flex h-5 w-9 rounded-full transition-colors duration-200 ease-in-out mr-2",
-          if(@checked, do: "bg-purple-500", else: "bg-white/20")
-        ]}>
-          <span class={[
-            "inline-block h-4 w-4 transform rounded-full bg-white shadow-md transition duration-200 ease-in-out translate-y-0.5",
-            if(@checked, do: "translate-x-4", else: "translate-x-0.5")
-          ]}></span>
-        </div>
-        <span class="text-purple-200 text-sm font-medium">
-          {@legend}
-        </span>
-      </label>
-    </div>
+    <.board_setting title={@legend}><.board_switch checked={!!@checked} label={@legend} {@rest} /></.board_setting>
     """
   end
 
@@ -370,8 +214,8 @@ defmodule PremiereEcouteWeb.Sessions.Components.SessionComponents do
               cursor: pointer;
               background: linear-gradient(
                 to right,
-                #a855f7 0%,
-                #a855f7 <%= @fill %>%,
+                #e83e8c 0%,
+                #e83e8c <%= @fill %>%,
                 rgba(255,255,255,0.12) <%= @fill %>%,
                 rgba(255,255,255,0.12) 100%
               );
@@ -383,7 +227,7 @@ defmodule PremiereEcouteWeb.Sessions.Components.SessionComponents do
               height: 16px;
               border-radius: 50%;
               background: #fff;
-              border: 2px solid #a855f7;
+              border: 2px solid #e83e8c;
               cursor: pointer;
               transition: transform 0.15s ease;
             }
@@ -395,7 +239,7 @@ defmodule PremiereEcouteWeb.Sessions.Components.SessionComponents do
               height: 16px;
               border-radius: 50%;
               background: #fff;
-              border: 2px solid #a855f7;
+              border: 2px solid #e83e8c;
               cursor: pointer;
             }
             #next-track-slider::-moz-range-track {
@@ -406,7 +250,7 @@ defmodule PremiereEcouteWeb.Sessions.Components.SessionComponents do
             #next-track-slider::-moz-range-progress {
               height: 8px;
               border-radius: 4px;
-              background: #a855f7;
+              background: #e83e8c;
             }
           </style>
           <input
@@ -434,7 +278,7 @@ defmodule PremiereEcouteWeb.Sessions.Components.SessionComponents do
   def vote_bar(assigns) do
     ~H"""
     <%= if @listening_session.status == :active do %>
-      <div class="rounded-xl p-3 mb-6 bg-purple-900/20">
+      <div class="board p-3 mb-6">
         <div class="flex items-center justify-center space-x-3">
           <span class="text-s text-white-300 whitespace-nowrap">
             {gettext("Your rating")}
@@ -466,40 +310,99 @@ defmodule PremiereEcouteWeb.Sessions.Components.SessionComponents do
     """
   end
 
+  @doc """
+  Renders the average note over the session in lamps, on a scale around the notes it went through.
+  """
+  @spec note_graph(map()) :: Phoenix.LiveView.Rendered.t()
   attr :listening_session, :any, required: true
   attr :trends, :any, required: true
-  attr :class, :string, default: ""
 
-  @spec note_graph(map()) :: Phoenix.LiveView.Rendered.t()
   def note_graph(assigns) do
     ~H"""
     <.async_result :let={trends} assign={@trends}>
       <:loading>
-        <div class="flex items-center justify-center h-[150px] text-sm text-gray-400">
-          Loading trends…
-        </div>
+        <div class="note-graph"></div>
       </:loading>
-
       <:failed>
-        <div class="flex items-center justify-center h-[150px] text-sm text-red-400">
-          Could not load vote trends.
-        </div>
+        <div class="note-graph board-soft">{gettext("Could not load vote trends.")}</div>
       </:failed>
 
-      <div
-        id="note-graph"
-        phx-hook="NoteGraph"
-        data-vote-data={Jason.encode!(Enum.map(trends, fn {timestamp, avg} -> [timestamp, avg] end))}
-        data-vote-options={Jason.encode!(@listening_session.vote_options)}
-        data-session-start={Jason.encode!(@listening_session.started_at)}
-        class={["rounded-lg pt-4 pr-4 pl-4", @class]}
-      >
-        <div style="position: relative; height: 150px; width: 100%;">
-          <canvas id="note-graph-canvas"></canvas>
+      <% curve = note_curve(trends, @listening_session) %>
+      <div id="note-graph" class="note-graph">
+        <div class="note-graph-scale"><span>{curve.max}</span><span>{curve.min}</span></div>
+        <div class="note-graph-lamps" aria-hidden="true">
+          <i :for={lit <- curve.lamps} style={"--lit: #{lit}"}></i>
+        </div>
+        <div :if={curve.from} class="note-graph-time">
+          <span>{curve.from}m</span><span :if={curve.to > curve.from}>{curve.to}m</span>
         </div>
       </div>
     </.async_result>
     """
+  end
+
+  @note_columns 90
+  @note_rows 6
+  # A small move must not look like a big one
+  @note_range 3
+
+  defp note_curve(trends, session) do
+    bounds = note_bounds(session.vote_options)
+
+    case Enum.to_list(trends) do
+      [] ->
+        {min, max} = bounds
+        %{min: min, max: max, lamps: List.duplicate(0, @note_columns), from: nil}
+
+      [{first, _} | _] = trends ->
+        start = if session.started_at && elapsed(first, session.started_at) >= 0, do: session.started_at, else: first
+        points = Enum.map(trends, fn {at, note} -> {elapsed(at, start), note} end)
+        {from, _} = List.first(points)
+        {to, _} = List.last(points)
+        {lowest, highest} = trends |> Enum.map(&elem(&1, 1)) |> Enum.min_max()
+        {min, max} = widen({floor(lowest), ceil(highest)}, bounds)
+
+        lamps =
+          for column <- 0..(@note_columns - 1) do
+            note = note_at(points, from + column * (to - from) / (@note_columns - 1))
+            1 + round((note - min) * (@note_rows - 1) / max(max - min, 1))
+          end
+
+        %{
+          min: min,
+          max: max,
+          lamps: lamps,
+          from: round(from / 60),
+          to: round(to / 60)
+        }
+    end
+  end
+
+  defp widen({min, max}, {lowest, highest}) when max - min < @note_range and (max < highest or min > lowest) do
+    max = min(max + 1, highest)
+    min = if max - min < @note_range, do: max(min - 1, lowest), else: min
+    widen({min, max}, {lowest, highest})
+  end
+
+  defp widen(bounds, _limits), do: bounds
+
+  defp note_at([{_, note}], _at), do: note
+
+  defp note_at([{from, note}, {to, next} | _], at) when at <= to,
+    do: note + (next - note) * (at - from) / max(to - from, 1)
+
+  defp note_at([_ | points], at), do: note_at(points, at)
+
+  # Postgres gives the minutes without a time zone, in UTC
+  defp elapsed(%NaiveDateTime{} = at, start), do: at |> DateTime.from_naive!("Etc/UTC") |> elapsed(start)
+  defp elapsed(at, %NaiveDateTime{} = start), do: elapsed(at, DateTime.from_naive!(start, "Etc/UTC"))
+  defp elapsed(at, start), do: DateTime.diff(at, start)
+
+  defp note_bounds(options) do
+    case for(option <- options, {note, ""} <- [Integer.parse(option)], do: note) do
+      [] -> {1, 5}
+      notes -> Enum.min_max(notes)
+    end
   end
 
   @doc """
@@ -644,7 +547,7 @@ defmodule PremiereEcouteWeb.Sessions.Components.SessionComponents do
           <:loading>-</:loading>
           <:failed>-</:failed>
           <%= case track_score(@track.id, report, @key) do %>
-            <% "N/A" -> %>
+            <% none when none in [nil, "", "N/A"] -> %>
               -
             <% score -> %>
               {score}
@@ -685,10 +588,10 @@ defmodule PremiereEcouteWeb.Sessions.Components.SessionComponents do
         type="button"
         id="visibility-dropdown-button"
         class={[
-          "bg-white/10 text-white text-sm focus:outline-none focus:ring-2 focus:ring-purple-500 flex items-center",
+          "text-sm flex items-center cursor-pointer",
           if(@compact,
-            do: "h-full px-3 justify-center hover:bg-white/20 transition-colors",
-            else: "w-full border border-white/20 rounded-lg px-3 py-2 justify-between"
+            do: "h-full px-3 justify-center hover:bg-black/10",
+            else: "w-full bg-white/10 text-white border border-white/20 px-3 py-2 justify-between"
           )
         ]}
       >
@@ -711,7 +614,7 @@ defmodule PremiereEcouteWeb.Sessions.Components.SessionComponents do
       <div
         id="visibility-dropdown-menu"
         class={[
-          "hidden absolute z-10 mt-2 bg-gray-800 border border-white/20 rounded-lg shadow-lg overflow-hidden",
+          "hidden absolute z-10 mt-2 bg-gray-800 text-white border border-white/20 overflow-hidden",
           if(@compact, do: "right-0 w-56", else: "w-full")
         ]}
       >

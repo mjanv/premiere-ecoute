@@ -1,0 +1,814 @@
+/*
+  The content of a page, under its header: dark boards with dotted lines, where the colour is only in the small things. A palette of the
+  pixel cards, on the board or around it, gives the inks of its covers and lamps.
+*/
+.pixel-page,
+.board,
+.board-title,
+.board-label {
+  --board: rgb(13 6 12 / 0.8);
+  --board-line: 4px dotted rgb(255 240 251 / 0.17);
+  --board-field: rgb(255 240 251 / 0.09);
+  --board-on: #66e0d0;
+  --board-wait: #ffc46b;
+  --board-alert: #ff7a6b;
+  --board-off: #a995a5;
+}
+
+.board {
+  background: var(--board);
+  color: var(--pixel-paper);
+}
+
+/* A panel: what is in it is spaced from its edges */
+.board-panel {
+  padding: 1.25rem 1.5rem;
+}
+
+/* A board on another one is lighter */
+.board .board {
+  background: rgb(255 240 251 / 0.07);
+}
+
+.board-alert {
+  border-left: 4px solid var(--board-alert);
+}
+
+.board-warn {
+  border-left: 4px solid var(--board-wait);
+}
+
+.board-hover:hover {
+  background: color-mix(in oklab, var(--pixel-paper) 10%, var(--board));
+}
+
+/* A line of dots between two parts of a board */
+.board-lines > * + * {
+  border-top: var(--board-line);
+}
+
+.board-line {
+  border-top: var(--board-line);
+}
+
+.board-title {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--pixel-paper);
+  font-size: 1.25rem;
+  font-weight: 800;
+  line-height: 1.35;
+  margin-bottom: 0.75rem;
+}
+
+.board-title-small {
+  font-size: 1rem;
+}
+
+.board-title-count {
+  opacity: 0.65;
+}
+
+.board-title-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-left: auto;
+  font-size: 1rem;
+}
+
+/* A row: cover, two lines of text, then what is known of it and its buttons. The link of its title covers the whole row */
+.board-rows {
+  padding: 0 1.25rem;
+}
+
+.board-rows > .board-row + .board-row {
+  border-top: var(--board-line);
+}
+
+.board-row {
+  position: relative;
+}
+
+.board-row-main {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  min-height: 5.25rem;
+}
+
+.board-cover {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 3.75rem;
+  height: 3.75rem;
+  overflow: hidden;
+  background: var(--ground, var(--pixel-night));
+}
+
+.board-cover svg {
+  color: var(--ink, var(--pixel-paper));
+}
+
+.board-cover img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.board-cover canvas {
+  position: absolute;
+  inset: 0 auto auto 0;
+  image-rendering: pixelated;
+}
+
+.board-text {
+  flex: 1;
+  min-width: 0;
+  line-height: 1.35;
+}
+
+.board-text > * {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.board-text b {
+  font-size: 1.125rem;
+  font-weight: 800;
+}
+
+.board-soft {
+  opacity: 0.8;
+}
+
+.board-link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+.board-link:focus-visible {
+  outline: none;
+}
+
+.board-row:has(.board-link:focus-visible) {
+  outline: 3px solid var(--pixel-pink);
+  outline-offset: 2px;
+}
+
+.board-row:has(.board-link:hover) .board-link {
+  color: var(--color-purple-400);
+}
+
+.board-facts,
+.board-tools {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  white-space: nowrap;
+}
+
+/* Over the link of the row */
+.board-tools {
+  position: relative;
+  z-index: 1;
+  gap: 0.5rem;
+}
+
+.board-tools .btn {
+  min-width: 7.5rem;
+}
+
+.board-tools .btn-square {
+  min-width: 0;
+}
+
+.board-details {
+  position: relative;
+  z-index: 1;
+  padding: 0 0 1rem 5rem;
+}
+
+/* The rows of a table, closer to each other than those of a list */
+.board-table-row {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  min-height: 4rem;
+}
+
+.board-table > .board-table-row + .board-table-row {
+  border-top: var(--board-line);
+}
+
+label.board-table-row:hover b {
+  color: var(--color-purple-400);
+}
+
+/* What something is at: a square and a word */
+.board-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  color: inherit;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.board-label::before {
+  content: "";
+  flex: none;
+  width: 0.625rem;
+  height: 0.625rem;
+  background: var(--board-mark, var(--board-off));
+}
+
+.board-label-success { --board-mark: var(--board-on); }
+.board-label-warning { --board-mark: var(--board-wait); }
+.board-label-error { --board-mark: var(--board-alert); }
+.board-label-info { --board-mark: var(--pixel-lilac); }
+.board-label-primary { --board-mark: var(--pixel-pink); }
+
+/* What something is, which does not change, such as "Album": a word in a box, unlike a state. In the ink of its palette, or of its list */
+.board-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.2rem 0.6rem;
+  background: color-mix(in oklab, var(--ink, var(--pixel-paper)) 20%, transparent);
+  color: var(--ink, var(--pixel-paper));
+  font-size: 0.875rem;
+  font-weight: 700;
+  line-height: 1.35;
+  white-space: nowrap;
+}
+
+/* The text is on the cover, which can be pale */
+.dashboard-header {
+  text-shadow: 0 0 3px rgb(13 6 12 / 0.9), 0 0 10px rgb(13 6 12 / 0.9), 0 0 22px rgb(13 6 12 / 0.8);
+}
+
+/* The browsers take the shadow off the buttons */
+.dashboard-header button {
+  text-shadow: inherit;
+}
+
+/* The average note over a session, in lamps */
+.note-graph {
+  --lamp: 0.5rem;
+
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.25rem 0.75rem;
+  min-height: 5.25rem;
+  padding: 0.75rem 1rem 0.5rem;
+  color: rgb(255 240 251 / 0.7);
+  font-size: 0.8rem;
+  line-height: 1;
+}
+
+.note-graph-scale {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  text-align: right;
+}
+
+.note-graph-lamps {
+  display: flex;
+  height: calc(6 * var(--lamp));
+}
+
+/* A column: its lamps off, those that are lit, and the last of them brighter */
+.note-graph-lamps i,
+.note-graph-lamps i::before,
+.note-graph-lamps i::after {
+  background: radial-gradient(circle, var(--ink) 2.4px, transparent 3px) bottom / 100% var(--lamp);
+}
+
+.note-graph-lamps i {
+  --ink: rgb(255 240 251 / 0.12);
+
+  position: relative;
+  flex: 1;
+}
+
+.note-graph-lamps i::before,
+.note-graph-lamps i::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+}
+
+.note-graph-lamps i::before {
+  --ink: var(--pixel-pink);
+
+  height: calc(var(--lit) * var(--lamp));
+}
+
+.note-graph-lamps i::after {
+  --ink: #ffd9ec;
+
+  bottom: calc((var(--lit) - 1) * var(--lamp));
+  height: var(--lamp);
+}
+
+.note-graph-lamps i[style="--lit: 0"]::after {
+  content: none;
+}
+
+.note-graph-time {
+  grid-column: 2;
+  display: flex;
+  justify-content: space-between;
+}
+
+/* One column out of three on a phone */
+@media (width < 40rem) {
+  .note-graph-lamps i:not(:nth-child(3n + 1)) {
+    display: none;
+  }
+}
+
+/* A number in a panel */
+.board-stat {
+  padding: 0.75rem 1rem;
+  background: var(--board-field);
+}
+
+/* A key of the keyboard */
+.board-key {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.75rem;
+  padding: 0.1rem 0.45rem;
+  background: linear-gradient(#fff6e0, #ddd0b4);
+  box-shadow: inset 0 1px 0 #fff, 0 3px 0 #8f7d5c;
+  color: var(--pixel-night);
+  font-family: ui-monospace, monospace;
+  font-size: 0.8rem;
+  font-weight: 700;
+  line-height: 1.4;
+  translate: 0 -1px;
+}
+
+/* Up to twenty lamps, lit up to where it is */
+.board-lamps {
+  display: flex;
+  flex: none;
+  gap: 4px;
+}
+
+.board-lamps i {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: rgb(255 240 251 / 0.15);
+}
+
+.board-lamps i.lit {
+  background: var(--ink, var(--pixel-pink));
+}
+
+/* A score at the end of a row, in square pixels */
+.board-score {
+  min-width: 3.5rem;
+}
+
+.board-score canvas {
+  margin-left: auto;
+}
+
+/* A strip with a search and choices */
+.board-bar {
+  display: flex;
+  align-items: stretch;
+  min-height: 3.25rem;
+  margin-bottom: 2rem;
+  background: var(--board);
+}
+
+.board-search {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 0.75rem;
+  min-width: 0;
+  padding-left: 1.25rem;
+}
+
+.board-choices {
+  display: flex;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.board-choice {
+  flex: none;
+  min-height: 2.75rem;
+  padding: 0 1.1rem;
+  color: var(--pixel-paper);
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.board-choice:hover {
+  color: var(--color-purple-400);
+}
+
+.board-choice[aria-pressed="true"],
+.board-choice[aria-current="page"] {
+  color: var(--color-purple-400);
+  box-shadow: inset 0 -4px 0 var(--pixel-pink);
+}
+
+.board-choice:focus-visible {
+  outline: 3px solid var(--pixel-pink);
+  outline-offset: -3px;
+}
+
+/* What is chosen with the arrows stays next to them, what else is chosen is apart */
+.board-pager + .board-choices {
+  margin-right: auto;
+}
+
+.board-choices + .board-choices {
+  border-left: 2px dotted rgb(255 240 251 / 0.25);
+}
+
+/* The arrows around the period that is shown */
+.board-pager {
+  display: flex;
+  flex: none;
+  align-items: center;
+  font-size: 1.125rem;
+  font-weight: 800;
+}
+
+.board-pager > span {
+  min-width: 10.5rem;
+  text-align: center;
+}
+
+.board-pager > span:only-child {
+  padding-left: 1.25rem;
+  text-align: left;
+}
+
+.board-pager > button {
+  display: grid;
+  place-items: center;
+  align-self: stretch;
+  min-width: 3.25rem;
+  min-height: 2.75rem;
+  cursor: pointer;
+}
+
+.board-pager > button:hover {
+  color: var(--color-purple-400);
+}
+
+.board-pager > button:focus-visible {
+  outline: 3px solid var(--pixel-pink);
+  outline-offset: -3px;
+}
+
+/* A choice among a few, large */
+.board-option {
+  display: flex;
+  flex-direction: column;
+  padding: 0.9rem 1.1rem;
+  background: var(--board);
+  color: var(--pixel-paper);
+  text-align: left;
+  line-height: 1.35;
+  cursor: pointer;
+}
+
+.board-option b {
+  font-size: 1.125rem;
+}
+
+.board-option:not(:disabled):hover {
+  color: var(--color-purple-400);
+}
+
+.board-option[aria-pressed="true"] {
+  color: var(--color-purple-400);
+  box-shadow: inset 0 -4px 0 var(--pixel-pink);
+}
+
+.board-option:focus-visible {
+  outline: 3px solid var(--pixel-pink);
+  outline-offset: 2px;
+}
+
+.board-option:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* What a search finds, over the page */
+.board-drop {
+  position: absolute;
+  inset: 100% 0 auto;
+  z-index: 50;
+  max-height: 22rem;
+  overflow-y: auto;
+  background: var(--pixel-night);
+  color: var(--pixel-paper);
+  box-shadow: 0 0 0 2px rgb(255 240 251 / 0.17);
+}
+
+.board-drop-item {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  width: 100%;
+  padding: 0.6rem 1rem;
+  text-align: left;
+  line-height: 1.35;
+  cursor: pointer;
+}
+
+.board-drop-item + .board-drop-item {
+  border-top: var(--board-line);
+}
+
+.board-drop-item:is(:hover, :focus-visible) {
+  outline: none;
+  background: var(--board-field);
+}
+
+/* The list of a button, on its right */
+.board-drop-menu {
+  left: auto;
+  width: 16rem;
+}
+
+/* The number of a step */
+.board-step {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  background: #2b1625;
+  color: var(--pixel-paper);
+  font-size: 1.125rem;
+  font-weight: 800;
+}
+
+/* A setting: what it does on the left, its control on the right */
+.board-setting {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.9rem 0;
+}
+
+.board-setting + .board-setting {
+  border-top: var(--board-line);
+}
+
+.board-switch {
+  position: relative;
+  display: flex;
+  flex: none;
+  width: 3.25rem;
+  height: 1.75rem;
+  padding: 4px;
+  background: rgb(255 240 251 / 0.15);
+  cursor: pointer;
+}
+
+.board-switch::before {
+  content: "";
+  width: 1.25rem;
+  background: var(--board-off);
+}
+
+.board-switch:is([aria-checked="true"], :has(input:checked)) {
+  justify-content: flex-end;
+  background: var(--pixel-pink);
+}
+
+.board-switch:is([aria-checked="true"], :has(input:checked))::before {
+  background: var(--pixel-cream);
+}
+
+.board-switch:is(:focus-visible, :has(input:focus-visible)) {
+  outline: 3px solid var(--pixel-paper);
+  outline-offset: 2px;
+}
+
+.board-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.75rem;
+  padding-top: 1rem;
+  border-top: var(--board-line);
+}
+
+/* Nothing to show: waves, a sentence and what to do about it */
+.board-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35rem;
+  padding-bottom: 2.25rem;
+  text-align: center;
+}
+
+.board-empty > :not(.board-waves) {
+  padding-inline: 1.5rem;
+}
+
+.board-empty b {
+  font-size: 1.25rem;
+  font-weight: 800;
+}
+
+.board-empty-action {
+  margin-top: 1rem;
+}
+
+.board-waves {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+}
+
+.board-empty .board-waves {
+  height: var(--waves, 11rem);
+  margin-bottom: 1.25rem;
+}
+
+.board-waves canvas {
+  --ground: var(--pixel-night);
+  display: block;
+  image-rendering: pixelated;
+}
+
+/* The field of a file, its button as an outlined one */
+input[type="file"] {
+  max-width: 100%;
+  color: var(--pixel-paper);
+}
+
+input[type="file"]::file-selector-button {
+  min-height: 2.5rem;
+  margin-right: 1rem;
+  padding: 0 1rem;
+  border: 2px solid rgb(255 240 251 / 0.35);
+  background: transparent;
+  color: var(--pixel-paper);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+input[type="file"]::file-selector-button:hover {
+  border-color: var(--pixel-paper);
+}
+
+/* The page of a record: its side column, then its title and its content */
+.record-side {
+  display: contents;
+}
+
+.record-side > * {
+  order: 2;
+}
+
+.record-side > #back-link {
+  order: 0;
+  align-self: flex-start;
+}
+
+.record-side > .record-cover {
+  display: none;
+}
+
+.record-main {
+  flex: 1;
+  order: 1;
+  min-width: 0;
+}
+
+@media (min-width: 48rem) {
+  .record-side {
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+    gap: 1.5rem;
+    width: 16rem;
+  }
+
+  .record-side > * {
+    order: 0;
+  }
+
+  .record-side > .record-cover {
+    display: flex;
+  }
+}
+
+@media (max-width: 64rem) {
+  .board-rows {
+    padding: 0 1rem;
+  }
+
+  .board-row-main {
+    flex-wrap: wrap;
+    gap: 0.5rem 1rem;
+    padding: 0.9rem 0;
+  }
+
+  /* The text keeps the first line, with the cover when there is one, for itself */
+  .board-row-main > .board-text {
+    flex-basis: 100%;
+  }
+
+  .board-row-main > .board-cover + .board-text {
+    flex-basis: calc(100% - 4.75rem);
+  }
+
+  .board-facts {
+    flex: 1 1 0;
+    flex-wrap: wrap;
+    gap: 0.5rem 1rem;
+    min-width: 0;
+  }
+
+  /* Alone on its line, it goes from one edge to the other */
+  .board-facts:last-child {
+    flex-basis: auto;
+    justify-content: space-between;
+  }
+
+  .board-facts .board-lamps {
+    flex: 1 0 100%;
+  }
+
+  .board-tools {
+    margin-left: auto;
+  }
+
+  .board-tools .btn {
+    min-width: 6rem;
+  }
+
+  .board-details {
+    padding-left: 0;
+  }
+}
+
+@media (max-width: 48rem) {
+  .board-setting-wide {
+    flex-wrap: wrap;
+  }
+
+  .board-panel {
+    padding: 1rem;
+  }
+
+  /* The search has the first line, the choices share the next ones */
+  .board-bar {
+    flex-wrap: wrap;
+  }
+
+  .board-bar > * {
+    flex: 1 1 auto;
+    min-height: 3rem;
+  }
+
+  .board-bar > .board-select {
+    flex: 1 1 40%;
+    min-width: 0;
+    padding-left: 1rem;
+  }
+
+  .board-bar > .board-search {
+    flex: 1 0 100%;
+  }
+
+  .board-pager {
+    justify-content: space-between;
+    min-height: 3rem;
+  }
+}

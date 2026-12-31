@@ -41,7 +41,7 @@ defmodule PremiereEcouteWeb.Components.Search do
               name="query"
               phx-debounce="300"
               placeholder={@placeholder}
-              class="w-full pl-10 pr-4 py-2 bg-slate-800/50 border border-slate-600/50 rounded-lg text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+              class="w-full pl-10 pr-4 py-2"
             />
           </div>
         </form>

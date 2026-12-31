@@ -103,7 +103,8 @@ defmodule PremiereEcoute.Sessions.ListeningSession do
   def preload({:ok, entity}), do: {:ok, preload(entity)}
   def preload({:error, reason}), do: {:error, reason}
   def preload(nil), do: nil
-  def preload(entities) when is_list(entities), do: Enum.map(entities, &preload/1)
+  # One query per association for the whole list, not for each session
+  def preload(entities) when is_list(entities), do: entities |> super() |> Enum.map(&put_album_artist/1)
 
   def preload(%__MODULE__{} = session) do
     session
@@ -528,22 +529,6 @@ defmodule PremiereEcoute.Sessions.ListeningSession do
   end
 
   @doc """
-  Returns the last stopped album sessions from streamers the given user follows, ordered by most recent first.
-  """
-  @spec stopped_sessions_from_followed(User.t(), integer()) :: [t()]
-  def stopped_sessions_from_followed(user, limit \\ 10) do
-    from(s in __MODULE__,
-      join: f in Follow,
-      on: f.followed_id == s.user_id,
-      where: f.follower_id == ^user.id and s.status == :stopped and s.source == :album,
-      order_by: [desc: s.started_at],
-      limit: ^limit
-    )
-    |> Repo.all()
-    |> preload()
-  end
-
-  @doc """
   Returns stopped album sessions from streamers the given user follows where the
   user (identified by their Twitch viewer id) cast no vote, ordered by most recent first.
   """
@@ -633,6 +618,12 @@ defmodule PremiereEcoute.Sessions.ListeningSession do
     all(where: [user_id: user.id, status: :stopped, source: :album], order_by: [desc: :started_at], limit: limit)
   end
 
+  @doc "Returns the last stopped sessions of a user, whatever they listened to, most recent first."
+  @spec recent_sessions(User.t(), integer()) :: [t()]
+  def recent_sessions(user, limit \\ 4) do
+    all(where: [user_id: user.id, status: :stopped], order_by: [desc: :started_at], limit: limit)
+  end
+
   @doc """
   Returns the last ended sessions of a user that anyone can see, whatever they listened to, most recent first.
 
@@ -688,6 +679,17 @@ defmodule PremiereEcoute.Sessions.ListeningSession do
     count(all_query(where: [user_id: user.id, status: :stopped]), :id)
   end
 
+  @doc "Returns the number of stopped sessions a user started during a year, whatever they listened to."
+  @spec count_stopped_sessions(User.t(), integer()) :: integer()
+  def count_stopped_sessions(user, year) do
+    from(s in __MODULE__,
+      where: s.user_id == ^user.id and s.status == :stopped,
+      where: s.started_at >= ^DateTime.new!(Date.new!(year, 1, 1), ~T[00:00:00]),
+      where: s.started_at < ^DateTime.new!(Date.new!(year + 1, 1, 1), ~T[00:00:00])
+    )
+    |> Repo.aggregate(:count)
+  end
+
   @doc "Returns distinct stopped sessions a viewer has voted in, most recent first, up to limit."
   @spec viewer_voted_sessions(String.t(), integer()) :: [t()]
   def viewer_voted_sessions(twitch_user_id, limit \\ 12) do
@@ -703,8 +705,8 @@ defmodule PremiereEcoute.Sessions.ListeningSession do
     |> where([s], s.id in ^session_ids and s.status == :stopped)
     |> order_by([s], desc: s.started_at)
     |> limit(^limit)
-    |> preload([:user, album: [:tracks, :artists]])
     |> Repo.all()
+    |> preload()
   end
 
   @doc """
@@ -761,6 +763,31 @@ defmodule PremiereEcoute.Sessions.ListeningSession do
   def title(%__MODULE__{album: %{name: name}}), do: name
   def title(%__MODULE__{playlist: %{title: title}}), do: title
   def title(%__MODULE__{single: %{name: name}}), do: name
+
+  @doc """
+  Returns the URL of the cover of what the session listens to, if any.
+  """
+  @spec cover_url(t()) :: String.t() | nil
+  def cover_url(%__MODULE__{album: %Album{cover_url: url}}), do: url
+  def cover_url(%__MODULE__{playlist: %Playlist{cover_url: url}}), do: url
+  def cover_url(%__MODULE__{single: %Single{cover_url: url}}), do: url
+  def cover_url(_session), do: nil
+
+  @doc """
+  Returns the position of the current track and the number of tracks, or `nil` outside of an album or a playlist, or before the first track.
+  """
+  @spec progress(t()) :: {pos_integer(), pos_integer()} | nil
+  def progress(%__MODULE__{source: :album, album: %Album{tracks: tracks}, current_track: %{id: id}}),
+    do: tracks |> Enum.sort_by(& &1.track_number) |> position(id)
+
+  def progress(%__MODULE__{source: :playlist, playlist: %Playlist{tracks: tracks}, current_playlist_track: %{id: id}}),
+    do: position(tracks, id)
+
+  def progress(_session), do: nil
+
+  defp position(tracks, id) do
+    with index when is_integer(index) <- Enum.find_index(tracks, &(&1.id == id)), do: {index + 1, length(tracks)}
+  end
 
   @doc """
   Returns the submitter name stored for the session, if any.

@@ -3,7 +3,7 @@
 //
 // Expected markup (ids are relative lookups within the hook root):
 //   <div id="player-<guid>" phx-hook="AudioPlayer" data-src="...">
-//     <audio data-role="audio" preload="metadata" src="..."></audio>
+//     <audio data-role="audio" preload="none" src="..."></audio>
 //     <button data-role="toggle">…play/pause icons…</button>
 //     <div data-role="bar"><div data-role="progress"></div></div>
 //     <span data-role="current">0:00</span> / <span data-role="duration">0:00</span>

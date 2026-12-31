@@ -13,11 +13,14 @@ defmodule PremiereEcouteWeb.Discography.DiscographyLive do
 
   @impl true
   def mount(_params, _session, socket) do
+    artists = Discography.last_artists(10)
+
     {:ok,
      socket
      |> assign(:last_albums, Discography.last_albums())
      |> assign(:last_singles, Discography.last_singles())
-     |> assign(:last_artists, Discography.last_artists(10))
+     |> assign(:last_artists, artists)
+     |> assign(:artist_covers, Discography.artist_covers(Enum.map(artists, & &1.id)))
      |> assign(:album_count, Album.count(Album, :id))
      |> assign(:single_count, Single.count(Single, :id))
      |> assign(:artist_count, Artist.count(Artist, :id))}

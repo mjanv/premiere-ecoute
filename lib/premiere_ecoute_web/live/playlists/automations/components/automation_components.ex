@@ -4,6 +4,10 @@ defmodule PremiereEcouteWeb.Playlists.Automations.Components.AutomationComponent
   use Phoenix.Component
   use Gettext, backend: PremiereEcoute.Gettext
 
+  import PremiereEcouteWeb.CoreComponents, only: [button: 1]
+
+  alias PremiereEcouteWeb.Dates
+
   # ---------------------------------------------------------------------------
   # Schedule summary
   # ---------------------------------------------------------------------------
@@ -49,7 +53,7 @@ defmodule PremiereEcouteWeb.Playlists.Automations.Components.AutomationComponent
         <p class="text-sm text-gray-500 italic">{gettext("No steps configured.")}</p>
       <% else %>
         <%= for step <- Enum.sort_by(@steps, & &1["position"]) do %>
-          <div class="flex items-center gap-3 p-3 bg-gray-800/60 rounded-lg border border-gray-700">
+          <div class="board flex items-center gap-3 p-3">
             <span class="flex-shrink-0 w-6 h-6 rounded-full bg-purple-700 text-white text-xs font-bold flex items-center justify-center">
               {step["position"]}
             </span>
@@ -159,7 +163,7 @@ defmodule PremiereEcouteWeb.Playlists.Automations.Components.AutomationComponent
     ~H"""
     <div class="space-y-3" id="step-builder">
       <%= for {step, idx} <- Enum.with_index(@steps) do %>
-        <div class="p-4 bg-gray-800/60 rounded-lg border border-gray-700" id={"step-#{idx}"}>
+        <div class="board p-4" id={"step-#{idx}"}>
           <div class="flex items-center gap-3 mb-3">
             <span class="flex-shrink-0 w-6 h-6 rounded-full bg-purple-700 text-white text-xs font-bold flex items-center justify-center">
               {step["position"]}
@@ -218,16 +222,18 @@ defmodule PremiereEcouteWeb.Playlists.Automations.Components.AutomationComponent
           <% end %>
         </div>
       <% else %>
-        <button
+        <.button
           type="button"
           phx-click="show_add_step"
-          class="w-full py-3 border-2 border-dashed border-gray-600 hover:border-purple-500 text-gray-400 hover:text-purple-400 rounded-lg transition-colors text-sm font-medium flex items-center justify-center gap-2"
+          variant="outline"
+          size="sm"
+          class="w-full"
         >
           <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
           </svg>
           {gettext("Add step")}
-        </button>
+        </.button>
       <% end %>
     </div>
     """
@@ -247,7 +253,7 @@ defmodule PremiereEcouteWeb.Playlists.Automations.Components.AutomationComponent
           type="text"
           name={"steps[#{@index}][config][name]"}
           value={get_in(@step, ["config", "name"]) || ""}
-          class="w-full px-3 py-2 bg-gray-700 border border-gray-600 rounded-lg text-white text-sm focus:border-purple-500 focus:outline-none"
+          class="w-full px-3 py-2 text-sm"
           placeholder="e.g. Discoveries %{month} %{year}"
         />
         <p class="text-xs text-gray-500 mt-1">{"Available: %{month}, %{next_month}, %{previous_month}, %{year}, %{week}"}</p>
@@ -322,7 +328,7 @@ defmodule PremiereEcouteWeb.Playlists.Automations.Components.AutomationComponent
         <textarea
           name={"steps[#{@index}][config][sources]"}
           rows="3"
-          class="w-full px-3 py-2 bg-gray-700 border border-gray-600 rounded-lg text-white text-sm focus:border-purple-500 focus:outline-none font-mono"
+          class="w-full px-3 py-2 text-sm font-mono"
           placeholder="4hnx...&#10;7kzp..."
         >{get_in(@step, ["config", "sources"]) |> List.wrap() |> Enum.join("\n")}</textarea>
       </div>
@@ -364,7 +370,7 @@ defmodule PremiereEcouteWeb.Playlists.Automations.Components.AutomationComponent
           type="text"
           name={"steps[#{@index}][config][name]"}
           value={get_in(@step, ["config", "name"]) || ""}
-          class="w-full px-3 py-2 bg-gray-700 border border-gray-600 rounded-lg text-white text-sm focus:border-purple-500 focus:outline-none"
+          class="w-full px-3 py-2 text-sm"
           placeholder="e.g. Archive %{month} %{year}"
         />
         <p class="text-xs text-gray-500 mt-1">{"Available: %{month}, %{next_month}, %{previous_month}, %{year}, %{week}"}</p>
@@ -404,7 +410,7 @@ defmodule PremiereEcouteWeb.Playlists.Automations.Components.AutomationComponent
       <label class="block text-xs text-gray-400 mb-1">{@label}</label>
       <select
         name={@name}
-        class="w-full px-3 py-2 bg-gray-700 border border-gray-600 rounded-lg text-white text-sm focus:border-purple-500 focus:ring-1 focus:ring-purple-500 focus:outline-none"
+        class="w-full px-3 py-2 text-sm"
       >
         <option value="">{gettext("Select a playlist…")}</option>
         <%= for pl <- @playlists do %>
@@ -449,7 +455,7 @@ defmodule PremiereEcouteWeb.Playlists.Automations.Components.AutomationComponent
   defp cron_label(expr), do: gettext("Recurring (%{expr})", expr: expr)
 
   defp format_datetime(nil), do: "—"
-  defp format_datetime(%DateTime{} = dt), do: Calendar.strftime(dt, "%d %b %Y %H:%M")
+  defp format_datetime(%DateTime{} = dt), do: Dates.strftime(dt, "%d %b %Y %H:%M")
   defp format_datetime(_), do: "—"
 
   defp trigger_label(:manual), do: gettext("Manual")

@@ -7,115 +7,53 @@
   <div class="synthwave-bg min-h-screen text-white">
     <div class="flex-1 py-10">
       <div class="max-w-7xl mx-auto px-6">
-        <%!-- Header --%>
-        <div class="flex items-center gap-4 mb-8">
-          <.link navigate={~p"/collections"} class="text-gray-400 hover:text-white transition-colors">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                stroke-width="2"
-                d="M15 19l-7-7 7-7"
-              />
-            </svg>
-          </.link>
-          <div class="flex items-center gap-3">
-            <h1 class="text-2xl font-bold text-white">
-              {if @session.origin_playlist, do: @session.origin_playlist.title}
-            </h1>
-            <span class="text-gray-400">→</span>
-            <span class="text-gray-300">
-              {if @session.destination_playlist, do: @session.destination_playlist.title}
-            </span>
-            <span class={[
-              "inline-flex items-center px-2 py-0.5 rounded text-xs font-medium border",
-              case @session.status do
-                :pending -> "bg-yellow-600/20 text-yellow-400 border-yellow-500/30"
-                :active -> "bg-green-600/20 text-green-400 border-green-500/30"
-                :completed -> "bg-gray-600/20 text-gray-400 border-gray-500/30"
-              end
-            ]}>
-              {String.capitalize(to_string(@session.status))}
-            </span>
-          </div>
-          <%= if @session.status == :active do %>
-            <button
-              phx-click="show_end_modal"
-              class="ml-auto flex items-center gap-1.5 px-3 py-1.5 bg-green-700 hover:bg-green-600 text-white rounded-lg text-xs font-medium transition-colors"
-            >
-              {gettext("End session")}
-            </button>
-          <% end %>
-        </div>
+        <.page_header
+          title={if @session.origin_playlist, do: @session.origin_playlist.title, else: gettext("Collections")}
+          subtitle={@session.destination_playlist && "→ #{@session.destination_playlist.title}"}
+          palette="rose"
+          lamps={false}
+        >
+          <:action>
+            <.button navigate={~p"/collections"}>{gettext("Back to collections")}</.button>
+          </:action>
+          <:action :if={@session.status == :active}>
+            <.button phx-click="show_end_modal" variant="pixel">{gettext("End session")}</.button>
+          </:action>
+        </.page_header>
 
         <%!-- Completed --%>
         <%= if @session.status == :completed do %>
-          <div class="text-center py-24">
-            <div class="w-20 h-20 bg-green-600/20 rounded-full flex items-center justify-center mx-auto mb-6">
-              <svg
-                class="w-10 h-10 text-green-400"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-              >
-                <path
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  stroke-width="2"
-                  d="M5 13l4 4L19 7"
-                />
-              </svg>
-            </div>
-            <h2 class="text-3xl font-bold text-white mb-3">{gettext("Collection complete!")}</h2>
-            <p class="text-gray-400 mb-2">
-              {gettext(
-                "%{kept} tracks kept · %{total} tracks reviewed",
-                kept: length(@session.kept),
-                total: @session.current_index
-              )}
-            </p>
-            <p class="text-sm text-gray-500 mb-8">
-              {gettext("Kept tracks have been synced to %{playlist}.",
+          <.empty_state
+            palette="rose"
+            title={gettext("Collection complete!")}
+            description={
+              gettext("Kept tracks have been synced to %{playlist}.",
                 playlist: @session.destination_playlist && @session.destination_playlist.title
-              )}
-            </p>
-            <.link
-              navigate={~p"/collections"}
-              class="inline-flex items-center px-6 py-3 bg-purple-600 hover:bg-purple-700 text-white rounded-lg font-medium transition-colors"
-            >
-              {gettext("Back to collections")}
-            </.link>
-          </div>
+              )
+            }
+          >
+            <:action>
+              <.status_badge variant="success">
+                {gettext(
+                  "%{kept} tracks kept · %{total} tracks reviewed",
+                  kept: length(@session.kept),
+                  total: @session.current_index
+                )}
+              </.status_badge>
+            </:action>
+          </.empty_state>
         <% else %>
           <%!-- Pending --%>
           <%= if @session.status == :pending do %>
-            <div class="text-center py-24">
-              <div class="w-20 h-20 bg-purple-600/20 rounded-full flex items-center justify-center mx-auto mb-6">
-                <svg
-                  class="w-10 h-10 text-purple-400"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                >
-                  <path
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    stroke-width="2"
-                    d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 10l12-3"
-                  />
-                </svg>
-              </div>
-              <h2 class="text-2xl font-bold text-white mb-3">{gettext("Ready to start?")}</h2>
-              <p class="text-gray-400 mb-8">
-                {gettext("Tracks will be loaded from your origin playlist.")}
-              </p>
-              <button
-                phx-click="start"
-                class="px-10 py-4 bg-purple-600 hover:bg-purple-700 text-white rounded-xl text-lg font-semibold transition-colors shadow-xl"
-              >
-                {gettext("Start collection")}
-              </button>
-            </div>
+            <.empty_state
+              palette="rose"
+              title={gettext("Ready to start?")}
+              description={gettext("Tracks will be loaded from your origin playlist.")}
+            >
+              <:action>
+                <.button phx-click="start" variant="primary" size="lg">{gettext("Start collection")}</.button>
+              </:action>
+            </.empty_state>
           <% else %>
             <%!-- Active --%>
             <div>
@@ -123,7 +61,7 @@
               <div>
                 <%!-- All tracks done --%>
                 <%= if Enum.at(@tracks, @session.current_index) == nil do %>
-                  <div class="text-center py-20 bg-white/5 rounded-xl border border-white/10">
+                  <div class="board text-center py-20">
                     <p class="text-xl text-gray-300 mb-2">{gettext("All tracks reviewed!")}</p>
                     <p class="text-gray-500 mb-8">
                       {gettext(
@@ -133,12 +71,12 @@
                         skipped: length(@session.skipped)
                       )}
                     </p>
-                    <button
+                    <.button
                       phx-click="show_end_modal"
-                      class="px-8 py-3 bg-green-600 hover:bg-green-700 text-white rounded-lg font-semibold transition-colors"
+                      variant="primary"
                     >
                       {gettext("Sync to Spotify & complete")}
-                    </button>
+                    </.button>
                   </div>
                 <% else %>
                   <%!-- Toolbar: round settings left, player right --%>
@@ -208,7 +146,7 @@
                     </div>
 
                     <%= if @votes_a > 0 || @votes_b > 0 do %>
-                      <div class="mb-3 bg-white/5 rounded-xl p-4 border border-white/10">
+                      <div class="board mb-3 p-4">
                         <div class="flex justify-between text-sm mb-2">
                           <span style={"color: #{@color_primary};"}>A — {@votes_a}</span>
                           <span style={"color: #{@color_secondary};"}>B — {@votes_b}</span>
@@ -249,16 +187,16 @@
                             min="10"
                             max="600"
                             phx-debounce="300"
-                            class="w-16 px-2 py-1.5 bg-white/10 border border-white/20 rounded-lg text-xs text-white text-center focus:outline-none focus:border-blue-500"
+                            class="w-16 px-2 py-1.5 text-xs text-center"
                           />
                           <span class="text-xs text-gray-500">s</span>
                         </form>
-                        <button
+                        <.button
                           phx-click="open_vote"
-                          class="px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs font-medium transition-colors"
+                          variant="primary"
                         >
                           {gettext("Open vote")}
-                        </button>
+                        </.button>
                       <% end %>
                     </div>
                   <% else %>
@@ -273,7 +211,7 @@
                       />
 
                       <%= if @votes_a > 0 || @votes_b > 0 do %>
-                        <div class="mt-6 bg-white/5 rounded-xl p-4 border border-white/10">
+                        <div class="board mt-6 p-4">
                           <div class="flex justify-between text-sm text-gray-400 mb-2">
                             <span>✅ {gettext("Keep")} — {@votes_a}</span>
                             <span>❌ {gettext("Reject")} — {@votes_b}</span>
@@ -312,16 +250,16 @@
                               min="10"
                               max="600"
                               phx-debounce="300"
-                              class="w-16 px-2 py-1.5 bg-white/10 border border-white/20 rounded-lg text-xs text-white text-center focus:outline-none focus:border-blue-500"
+                              class="w-16 px-2 py-1.5 text-xs text-center"
                             />
                             <span class="text-xs text-gray-500">s</span>
                           </form>
-                          <button
+                          <.button
                             phx-click="open_vote"
-                            class="px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs font-medium transition-colors"
+                            variant="primary"
                           >
                             {gettext("Open vote")}
-                          </button>
+                          </.button>
                         <% end %>
                       </div>
                     <% else %>
@@ -334,27 +272,29 @@
                         playing_track_id={@playing_track_id}
                       />
                       <div class="flex gap-2 mt-3">
-                        <button
+                        <.button
                           phx-click="decide"
                           phx-value-decision="kept"
-                          class="px-3 py-1.5 bg-green-600 hover:bg-green-700 text-white rounded-lg text-xs font-medium transition-colors"
+                          variant="primary"
                         >
                           {gettext("Keep")}
-                        </button>
-                        <button
+                        </.button>
+                        <.button
                           phx-click="decide"
                           phx-value-decision="skipped"
-                          class="px-3 py-1.5 bg-gray-600 hover:bg-gray-700 text-white rounded-lg text-xs font-medium transition-colors"
+                          variant="outline"
+                          size="sm"
                         >
                           {gettext("Skip")}
-                        </button>
-                        <button
+                        </.button>
+                        <.button
                           phx-click="decide"
                           phx-value-decision="rejected"
-                          class="px-3 py-1.5 bg-red-600 hover:bg-red-700 text-white rounded-lg text-xs font-medium transition-colors"
+                          variant="danger"
+                          size="sm"
                         >
                           {gettext("Reject")}
-                        </button>
+                        </.button>
                       </div>
                     <% end %>
                   <% end %>
@@ -373,7 +313,7 @@
               end
             ]}>
               <%!-- Origin playlist --%>
-              <div class="bg-white/5 rounded-xl border border-white/10 p-5">
+              <div class="board p-5">
                 <div class="flex items-center justify-between gap-2 mb-1">
                   <h3 class="font-semibold text-white truncate">
                     {if @session.origin_playlist, do: @session.origin_playlist.title}
@@ -386,18 +326,20 @@
                   </span>
                 </div>
                 <div class="flex items-center justify-center gap-2 mb-1">
-                  <button
+                  <.button
                     phx-click="restore"
-                    class="px-2 py-1 bg-blue-600/30 hover:bg-blue-600/50 text-blue-300 rounded text-xs font-medium transition-colors"
+                    variant="outline"
+                    size="sm"
                   >
                     {gettext("Restore")}
-                  </button>
-                  <button
+                  </.button>
+                  <.button
                     phx-click="shuffle"
-                    class="px-2 py-1 bg-violet-600/30 hover:bg-violet-600/50 text-violet-300 rounded text-xs font-medium transition-colors"
+                    variant="outline"
+                    size="sm"
                   >
                     {gettext("Shuffle")}
-                  </button>
+                  </.button>
                   <button
                     phx-click="toggle_hide_decided"
                     class={[
@@ -492,7 +434,7 @@
               </div>
 
               <%!-- Destination playlist --%>
-              <div class="bg-white/5 rounded-xl border border-white/10 p-5">
+              <div class="board p-5">
                 <div class="flex items-center justify-between gap-2 mb-1">
                   <h3 class="font-semibold text-white truncate">
                     {if @session.destination_playlist, do: @session.destination_playlist.title}
@@ -520,20 +462,21 @@
                     </div>
                   <% end %>
                 </div>
-                <button
+                <.button
                   :if={@session.current_index >= length(@tracks) && length(@tracks) > 0}
                   phx-click="show_end_modal"
-                  class="mt-4 w-full py-2.5 bg-green-600 hover:bg-green-700 text-white rounded-lg font-medium transition-colors text-sm"
+                  variant="primary"
+                  class="mt-4 w-full"
                 >
                   {gettext("Sync to Spotify & complete")}
-                </button>
+                </.button>
               </div>
 
               <%!-- Redemptions (third col, only when rewards active) --%>
               <%= if has_rewards do %>
-                <div class="bg-white/5 rounded-xl border border-white/10 p-5">
+                <div class="board p-5">
                   <div class="flex items-center justify-between mb-4">
-                    <h3 class="font-semibold text-white">{gettext("Redemptions")}</h3>
+                    <h3 class="board-title mb-0">{gettext("Redemptions")}</h3>
                     <span class="text-xs text-gray-500">
                       {ngettext("%{count} reward", "%{count} rewards", length(@rewards), count: length(@rewards))}
                       <%= if not Enum.empty?(@redemptions) do %>
@@ -568,22 +511,23 @@
                         </div>
                         <%= if redemption.status == :unfulfilled do %>
                           <div class="flex gap-1 flex-shrink-0 self-center">
-                            <button
+                            <.button
                               phx-click="fulfill_redemption"
                               phx-value-redemption-id={redemption.id}
                               phx-value-reward-id={redemption.reward_id}
-                              class="px-2 py-1 bg-green-600 hover:bg-green-500 text-white rounded text-xs font-medium transition-colors"
+                              variant="primary"
                             >
                               ✓
-                            </button>
-                            <button
+                            </.button>
+                            <.button
                               phx-click="cancel_redemption"
                               phx-value-redemption-id={redemption.id}
                               phx-value-reward-id={redemption.reward_id}
-                              class="px-2 py-1 bg-red-700 hover:bg-red-600 text-white rounded text-xs font-medium transition-colors"
+                              variant="danger"
+                              size="sm"
                             >
                               ✕
-                            </button>
+                            </.button>
                           </div>
                         <% else %>
                           <span class={[

@@ -61,7 +61,7 @@ defmodule PremiereEcouteWeb.Sessions.Components.YoutubeControlPanel do
     ~H"""
     <div class="space-y-3">
       <div class="flex items-center justify-between">
-        <h4 class="text-sm font-medium text-gray-300 uppercase tracking-wide">
+        <h4 class="board-title board-title-small mb-0">
           YouTube
         </h4>
         <span class="text-xs text-gray-400">{gettext("Controls the OBS overlay player")}</span>

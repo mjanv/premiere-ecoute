@@ -165,6 +165,14 @@ defmodule PremiereEcouteWeb.Admin.AdminAnalyticsLive do
   defp gap_opts(nil, nil, _opts), do: []
   defp gap_opts(_from, _to, opts), do: Keyword.put(opts, :fill_gaps, true)
 
+  defp range_label("all"), do: gettext("All")
+  defp range_label("14d"), do: gettext("14 days")
+  defp range_label("30d"), do: gettext("30 days")
+  defp range_label("90d"), do: gettext("90 days")
+  defp range_label("3m"), do: gettext("3 months")
+  defp range_label("6m"), do: gettext("6 months")
+  defp range_label("12m"), do: gettext("12 months")
+
   # Serializes analytics rows to JSON for the AnalyticsChart hook.
   # Grouped rows have a :series key derived from the grouped field value.
   defp period_to_iso(dt) when is_struct(dt, DateTime), do: DateTime.to_iso8601(dt)
@@ -191,19 +199,6 @@ defmodule PremiereEcouteWeb.Admin.AdminAnalyticsLive do
   # Components
   # ---------------------------------------------------------------------------
 
-  attr :label, :string, required: true
-  attr :value, :any, required: true
-  attr :color, :string, default: "gray"
-
-  defp kpi_card(assigns) do
-    ~H"""
-    <div class={["bg-gray-800 rounded-lg border p-6", kpi_border(@color)]}>
-      <p class={["text-3xl font-bold", kpi_text(@color)]}>{@value}</p>
-      <p class="text-sm text-gray-400 mt-1">{@label}</p>
-    </div>
-    """
-  end
-
   attr :title, :string, required: true
   attr :chart_id, :string, required: true
   attr :data, :string, required: true
@@ -211,8 +206,8 @@ defmodule PremiereEcouteWeb.Admin.AdminAnalyticsLive do
 
   defp chart_card(assigns) do
     ~H"""
-    <div class="bg-gray-800 rounded-lg border border-gray-700 p-6">
-      <h3 class="text-base font-semibold text-white mb-4">{@title}</h3>
+    <div class="board board-panel">
+      <h3 class="board-title">{@title}</h3>
       <div
         id={"chart-#{@chart_id}"}
         phx-hook="AnalyticsChart"
@@ -220,26 +215,11 @@ defmodule PremiereEcouteWeb.Admin.AdminAnalyticsLive do
         data-chart-id={@chart_id}
         data-unit={@unit}
         data-inline-data={@data}
+        data-empty={gettext("No data for this period")}
         class="h-44 w-full"
       >
       </div>
     </div>
     """
   end
-
-  defp kpi_border("violet"), do: "border-violet-800"
-  defp kpi_border("red"), do: "border-red-800"
-  defp kpi_border("emerald"), do: "border-emerald-800"
-  defp kpi_border("yellow"), do: "border-yellow-800"
-  defp kpi_border("orange"), do: "border-orange-800"
-  defp kpi_border("sky"), do: "border-sky-800"
-  defp kpi_border(_), do: "border-gray-700"
-
-  defp kpi_text("violet"), do: "text-violet-400"
-  defp kpi_text("red"), do: "text-red-400"
-  defp kpi_text("emerald"), do: "text-emerald-400"
-  defp kpi_text("yellow"), do: "text-yellow-400"
-  defp kpi_text("orange"), do: "text-orange-400"
-  defp kpi_text("sky"), do: "text-sky-400"
-  defp kpi_text(_), do: "text-white"
 end

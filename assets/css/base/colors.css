@@ -2,7 +2,7 @@
   /*
     Two-layer token system:
     1. Fixed dark palette vars — theme-independent values used by always-dark UI
-       (sidebar, header, drawers, inline style= attributes in templates).
+       (header, drawers, inline style= attributes in templates).
     2. Semantic surface classes (in backgrounds.css / effects.css) that reference
        daisyUI tokens and adapt to light/dark theme switching.
 
@@ -10,7 +10,7 @@
     reliable inside component stylesheets that Tailwind processes after theming.
   */
 
-  /* Fixed dark palette — sidebar, header, drawers, panels (violet-tinted, matches slate override below) */
+  /* Fixed dark palette — header, drawers, panels (violet-tinted, matches slate override below) */
   --color-dark-950: oklch(14% 0.045 292);
   --color-dark-900: oklch(20.8% 0.05 292);
   --color-dark-850: oklch(24.5% 0.052 292);

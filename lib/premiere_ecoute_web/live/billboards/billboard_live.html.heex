@@ -1,16 +1,6 @@
-<div class="min-h-screen text-white p-8 font-mono relative overflow-hidden synthwave-bg">
+<div class="min-h-screen text-white p-4 sm:p-8 relative overflow-hidden pixel-page">
   <div class="max-w-6xl mx-auto">
-    <!-- ASCII Art Header -->
-    <div class="text-center mb-8">
-      <pre class="ascii-art text-sm sm:text-lg md:text-xl lg:text-2xl mb-2 inline-block font-mono synthwave-title">
-<span class="text-red-500">██████╗ ██╗██╗     ██╗     ██████╗  ██████╗  █████╗ ██████╗ ██████╗</span>
-<span class="text-orange-500">██╔══██╗██║██║     ██║     ██╔══██╗██╔═══██╗██╔══██╗██╔══██╗██╔══██╗</span>
-<span class="text-yellow-500">██████╔╝██║██║     ██║     ██████╔╝██║   ██║███████║██████╔╝██║  ██║</span>
-<span class="text-green-500">██╔══██╗██║██║     ██║     ██╔══██╗██║   ██║██╔══██║██╔══██╗██║  ██║</span>
-<span class="text-blue-500">██████╔╝██║███████╗███████╗██████╔╝╚██████╔╝██║  ██║██║  ██║██████╔╝</span>
-<span class="text-purple-500">╚═════╝ ╚═╝╚══════╝╚══════╝╚═════╝  ╚═════╝ ╚═╝  ╚═╝╚═╝  ╚═╝╚═════╝</span>
-      </pre>
-    </div>
+    <.page_header title={gettext("Billboard")} palette="coral" />
 
     <!-- Input Form -->
     <%= if @tracks == [] and not @loading do %>

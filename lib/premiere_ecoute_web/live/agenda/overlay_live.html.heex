@@ -10,9 +10,9 @@
         <% local = DateTime.shift_zone!(at, @zone, Tzdata.TimeZoneDatabase)
         open = Agenda.phase_state(sale, phase, @now) == :open %>
         <div class="agenda-overlay__date">
-          <span class="agenda-overlay__weekday">{Calendar.strftime(local, "%a")}</span>
+          <span class="agenda-overlay__weekday">{Dates.strftime(local, "%a")}</span>
           <span class="agenda-overlay__day">{local.day}</span>
-          <span class="agenda-overlay__month">{Calendar.strftime(local, "%b")}</span>
+          <span class="agenda-overlay__month">{Dates.strftime(local, "%b")}</span>
         </div>
         <div class="agenda-overlay__body">
           <p class="agenda-overlay__phase">

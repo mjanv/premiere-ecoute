@@ -7,6 +7,8 @@ defmodule PremiereEcouteWeb.Twitch.HistoryViewLive do
 
   use PremiereEcouteWeb, :live_view
 
+  import PremiereEcouteWeb.Twitch.History.HistoryComponents
+
   require Explorer.DataFrame, as: DataFrame
 
   alias Explorer.Series
@@ -62,6 +64,32 @@ defmodule PremiereEcouteWeb.Twitch.HistoryViewLive do
   def handle_event("change_period", %{"graph" => graph, "period" => period}, %{assigns: %{periods: periods}} = socket) do
     {:noreply, assign(socket, :periods, Map.put(periods, String.to_existing_atom(graph), period))}
   end
+
+  attr :assign, :any, required: true
+  attr :graph, :atom, required: true
+  attr :title, :string, required: true
+  attr :y, :string, required: true
+  attr :page, :string, required: true
+  attr :periods, :list, required: true
+  attr :selected, :map, required: true
+
+  # A graph of the export, with a link to its page
+  defp overview(assigns) do
+    ~H"""
+    <.async_result :let={data} assign={@assign}>
+      <.history_panel title={@title}>
+        <:tool :if={data}>
+          <.period_choices selected={@selected[@graph]} periods={@periods} event="change_period" graph={to_string(@graph)} />
+          <.button navigate={@page} variant="outline">{gettext("Details")}</.button>
+        </:tool>
+        <.history_graph :if={data} id={"#{@graph}-graph"} data={graph_data(data, @selected, @graph)} y={@y} />
+        <p :if={!data} class="board-soft">{gettext("Nothing in this export.")}</p>
+      </.history_panel>
+    </.async_result>
+    """
+  end
+
+  defp period(%{start_time: from, end_time: to}), do: "#{Dates.date(from)} – #{Dates.date(to)}"
 
   defp graph_data(follows, %{follows: period}, :follows) do
     {groups, label} = params(period)

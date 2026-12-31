@@ -1,5 +1,5 @@
-<PremiereEcouteWeb.Components.Header.app_header current_user={@current_scope.user} current_scope={@current_scope} />
-<div class="bg-gray-900 min-h-screen">
+<div class="pixel-page min-h-screen">
+  <PremiereEcouteWeb.Components.Header.app_header current_user={@current_scope.user} current_scope={@current_scope} />
   <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
     <PremiereEcouteWeb.Admin.AdminComponents.admin_page_header
       title={gettext("Albums Management")}
@@ -10,47 +10,23 @@
       <PremiereEcouteWeb.Admin.AdminComponents.stat_card
         value={@album_stats.total_albums}
         label={gettext("Total Albums")}
-        color="blue"
-      >
-        <:icon>
-          <svg class="w-6 h-6 text-blue-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              stroke-width="2"
-              d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 10l12-3"
-            />
-          </svg>
-        </:icon>
-      </PremiereEcouteWeb.Admin.AdminComponents.stat_card>
+      />
       <PremiereEcouteWeb.Admin.AdminComponents.stat_card
         value={@album_stats.total_tracks}
         label={gettext("Total Tracks")}
-        color="green"
-      >
-        <:icon>
-          <svg class="w-6 h-6 text-green-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              stroke-width="2"
-              d="M9 9l10.5-3m0 6.553v3.75a2.25 2.25 0 01-1.632 2.163l-1.32.377a1.803 1.803 0 11-.99-3.467l2.31-.66a2.25 2.25 0 001.632-2.163zm0 0V2.25L9 5.25v10.303m0 0v3.75a2.25 2.25 0 01-1.632 2.163l-1.32.377a1.803 1.803 0 01-.99-3.467l2.31-.66A2.25 2.25 0 009 15.553z"
-            />
-          </svg>
-        </:icon>
-      </PremiereEcouteWeb.Admin.AdminComponents.stat_card>
+      />
     </div>
 
     <PremiereEcouteWeb.Admin.AdminComponents.search_bar value={@search} placeholder={gettext("Search by album or artist name…")} />
 
-    <div class="bg-gray-800 rounded-lg shadow">
+    <div class="board">
       <div class="px-6 py-4 border-b border-gray-700">
-        <h2 class="text-xl font-semibold text-white">{gettext("Albums")} ({@page.total_entries})</h2>
+        <h2 class="board-title mb-0">{gettext("Albums")} ({@page.total_entries})</h2>
       </div>
 
       <div class="overflow-x-auto">
         <table class="min-w-full divide-y divide-gray-700">
-          <thead class="bg-gray-700">
+          <thead>
             <tr>
               <th class="px-6 py-3 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">
                 {gettext("Album")}
@@ -69,9 +45,9 @@
               </th>
             </tr>
           </thead>
-          <tbody class="bg-gray-800 divide-y divide-gray-700">
+          <tbody class="divide-y divide-gray-700">
             <%= for album <- @page.entries do %>
-              <tr class="hover:bg-gray-700 cursor-pointer" phx-click="show_album_modal" phx-value-album_id={album.id}>
+              <tr class="hover:bg-white/5 cursor-pointer" phx-click="show_album_modal" phx-value-album_id={album.id}>
                 <td class="px-6 py-4 whitespace-nowrap">
                   <.album_display album={album} size="sm" />
                 </td>
@@ -79,11 +55,11 @@
                   {album.artist}
                 </td>
                 <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-300">
-                  {length(album.tracks)} tracks
+                  {ngettext("1 track", "%{count} tracks", length(album.tracks))}
                 </td>
                 <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-300">
                   <%= if album.release_date do %>
-                    {Calendar.strftime(album.release_date, "%b %d, %Y")}
+                    {Dates.strftime(album.release_date, "%b %d, %Y")}
                   <% else %>
                     --
                   <% end %>
@@ -92,7 +68,7 @@
                   <button
                     phx-click="delete_album"
                     phx-value-album_id={album.id}
-                    class="inline-flex items-center justify-center w-8 h-8 rounded-md bg-red-600 hover:bg-red-700 text-white transition-colors"
+                    class="inline-flex items-center justify-center w-8 h-8 text-gray-400 hover:text-white transition-colors"
                     title={gettext("Delete album")}
                   >
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -140,7 +116,7 @@
           <span class="px-2 py-1 text-sm text-gray-500">...</span>
         <% else %>
           <%= if page_item == @page.page_number do %>
-            <span class="px-3 py-1 text-sm font-medium text-white bg-purple-500 rounded border border-purple-500">
+            <span class="board-label board-label-primary">
               {page_item}
             </span>
           <% else %>
@@ -178,21 +154,21 @@
           <div class="text-sm text-base-content/50">
             {@selected_album.artist}
             <%= if @selected_album.release_date do %>
-              · {Calendar.strftime(@selected_album.release_date, "%B %d, %Y")}
+              · {Dates.strftime(@selected_album.release_date, "%B %d, %Y")}
             <% end %>
           </div>
         </div>
       </div>
     </:header>
 
-    <h3 class="text-sm font-medium text-base-content/50 uppercase tracking-wider mb-3">
+    <h3 class="board-title">
       {gettext("Tracks")} ({length(@selected_album.tracks)})
     </h3>
 
     <%= if @selected_album.tracks != [] do %>
       <div class="space-y-2">
         <%= for track <- Enum.sort_by(@selected_album.tracks, & &1.track_number) do %>
-          <div class="flex items-center justify-between p-3 bg-base-300 rounded-lg">
+          <div class="board flex items-center justify-between p-3">
             <div class="flex items-center gap-3">
               <div class="w-7 h-7 bg-neutral rounded-full flex items-center justify-center shrink-0">
                 <span class="text-xs font-medium">{track.track_number}</span>
@@ -206,7 +182,7 @@
         <% end %>
       </div>
     <% else %>
-      <.empty_state icon="hero-musical-note" title={gettext("No tracks")} description={gettext("No tracks found for this album")} />
+      <.empty_state title={gettext("No tracks")} description={gettext("No tracks found for this album")} />
     <% end %>
   </.modal>
 <% end %>

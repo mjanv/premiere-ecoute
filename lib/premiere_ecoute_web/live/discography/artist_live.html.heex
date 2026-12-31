@@ -5,15 +5,16 @@
   current_page="artists"
 >
   <div class="synthwave-bg relative min-h-screen text-white">
-    <div class="max-w-6xl mx-auto px-6 pb-20 relative z-10 pt-16">
-      <div class="flex gap-10 items-start">
+    <.pixel_hero src={Artist.image_url(@artist, 640)} palette="lilac" />
+    <div class="max-w-6xl mx-auto px-6 pb-20 relative z-10 pt-72">
+      <div class="flex flex-col md:flex-row gap-10 md:items-start">
         <%!-- Left column --%>
-        <div class="w-64 shrink-0 space-y-6">
+        <div class="record-side">
           <.link
             id="back-link"
             phx-hook="BackLink"
             navigate={~p"/discography/artists"}
-            class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md bg-purple-600/50 hover:bg-purple-600/70 border border-purple-400/60 text-white text-xs font-medium"
+            class="btn btn-pixel btn-sm"
           >
             <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
@@ -21,7 +22,7 @@
             {gettext("Back to artists")}
           </.link>
 
-          <div class="w-full aspect-square rounded-full overflow-hidden bg-purple-900/30 border border-purple-500/20 flex items-center justify-center shadow-2xl">
+          <div class="record-cover w-full aspect-square overflow-hidden bg-purple-900/30 border border-purple-500/20 flex items-center justify-center shadow-2xl">
             <%= if url = Artist.image_url(@artist, 640) do %>
               <.cover src={url} alt={@artist.name} class="w-full h-full object-cover" />
             <% else %>
@@ -43,7 +44,7 @@
           <%!-- Bio --%>
           <%= if get_in(@artist.external_links, ["wikipedia"]) || get_in(@artist.external_links, ["genius"]) do %>
             <div>
-              <h3 class="text-xs font-semibold uppercase tracking-widest text-slate-500 mb-3">
+              <h3 class="board-title">
                 {gettext("Bio")}
               </h3>
               <div class="space-y-2">
@@ -52,7 +53,7 @@
                     href={url}
                     target="_blank"
                     rel="noopener"
-                    class="flex items-center gap-2 px-3 py-2 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 hover:border-white/20 text-slate-300 hover:text-white text-sm transition-all"
+                    class="board flex items-center gap-2 px-3 py-2 text-slate-300 hover:text-white text-sm board-hover"
                   >
                     <img src="https://en.wikipedia.org/static/favicon/wikipedia.ico" class="w-4 h-4 shrink-0" alt="Wikipedia" />
                     Wikipedia
@@ -63,7 +64,7 @@
                     href={url}
                     target="_blank"
                     rel="noopener"
-                    class="flex items-center gap-2 px-3 py-2 rounded-lg bg-white/5 hover:bg-[#FFFF64]/10 border border-white/10 hover:border-[#FFFF64]/40 text-slate-300 hover:text-[#FFFF64] text-sm transition-all"
+                    class="board flex items-center gap-2 px-3 py-2 text-slate-300 hover:text-[#FFFF64] text-sm board-hover"
                   >
                     <img src="https://genius.com/favicon.ico" class="w-4 h-4 shrink-0" alt="Genius" /> Genius
                   </a>
@@ -74,7 +75,7 @@
           <%!-- Where to listen --%>
           <%= if @artist.provider_ids[:spotify] || @artist.provider_ids[:deezer] || @artist.provider_ids[:tidal] || @artist.provider_ids[:youtube_music] do %>
             <div>
-              <h3 class="text-xs font-semibold uppercase tracking-widest text-slate-500 mb-3">
+              <h3 class="board-title">
                 {gettext("Where to listen")}
               </h3>
               <div class="space-y-2">
@@ -83,7 +84,7 @@
                     href={"https://open.spotify.com/artist/#{id}"}
                     target="_blank"
                     rel="noopener"
-                    class="flex items-center gap-2 px-3 py-2 rounded-lg bg-white/5 hover:bg-[#1DB954]/10 border border-white/10 hover:border-[#1DB954]/40 text-slate-300 hover:text-[#1DB954] text-sm transition-all"
+                    class="board flex items-center gap-2 px-3 py-2 text-slate-300 hover:text-[#1DB954] text-sm board-hover"
                   >
                     <svg class="w-4 h-4 shrink-0 text-[#1DB954]" viewBox="0 0 24 24" fill="currentColor">
                       <path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32.42.18.479.659.301 1.02zm1.44-3.3c-.301.42-.841.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.021.6-1.141C9.6 9.9 15 10.561 18.72 12.84c.361.181.54.78.241 1.2zm.12-3.36C15.24 8.4 8.82 8.16 5.16 9.301c-.6.179-1.2-.181-1.38-.721-.18-.601.18-1.2.72-1.381 4.26-1.26 11.28-1.02 15.721 1.621.539.3.719 1.02.419 1.56-.299.421-1.02.599-1.559.3z" />
@@ -96,7 +97,7 @@
                     href={"https://www.deezer.com/artist/#{id}"}
                     target="_blank"
                     rel="noopener"
-                    class="flex items-center gap-2 px-3 py-2 rounded-lg bg-white/5 hover:bg-purple-600/10 border border-white/10 hover:border-purple-500/40 text-slate-300 hover:text-white text-sm transition-all"
+                    class="board flex items-center gap-2 px-3 py-2 text-slate-300 hover:text-white text-sm board-hover"
                   >
                     <img src="https://www.deezer.com/favicon.ico" class="w-4 h-4 shrink-0" alt="Deezer" /> Deezer
                   </a>
@@ -106,7 +107,7 @@
                     href={"https://tidal.com/browse/artist/#{id}"}
                     target="_blank"
                     rel="noopener"
-                    class="flex items-center gap-2 px-3 py-2 rounded-lg bg-white/5 hover:bg-[#000000]/30 border border-white/10 hover:border-white/40 text-slate-300 hover:text-white text-sm transition-all"
+                    class="board flex items-center gap-2 px-3 py-2 text-slate-300 hover:text-white text-sm board-hover"
                   >
                     <img src="https://tidal.com/favicon.ico" class="w-4 h-4 shrink-0" alt="Tidal" /> Tidal
                   </a>
@@ -116,7 +117,7 @@
                     href={"https://music.youtube.com/channel/#{id}"}
                     target="_blank"
                     rel="noopener"
-                    class="flex items-center gap-2 px-3 py-2 rounded-lg bg-white/5 hover:bg-[#FF0000]/10 border border-white/10 hover:border-[#FF0000]/40 text-slate-300 hover:text-[#FF0000] text-sm transition-all"
+                    class="board flex items-center gap-2 px-3 py-2 text-slate-300 hover:text-[#FF0000] text-sm board-hover"
                   >
                     <img src="https://music.youtube.com/favicon.ico" class="w-4 h-4 shrink-0" alt="YouTube Music" /> YouTube Music
                   </a>
@@ -127,7 +128,7 @@
         </div>
 
         <%!-- Right column --%>
-        <div class="flex-1 min-w-0">
+        <div class="record-main">
           <div class="mb-10">
             <h1 class="text-4xl font-bold text-white leading-tight">{@artist.name}</h1>
           </div>
@@ -135,7 +136,7 @@
           <%!-- Albums --%>
           <%= if @albums != [] do %>
             <section class="mb-10">
-              <h2 class="text-xs font-semibold uppercase tracking-widest text-slate-500 mb-4">
+              <h2 class="board-title">
                 {gettext("Albums")}
               </h2>
               <div class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 gap-4">
@@ -155,7 +156,7 @@
           <%!-- Singles --%>
           <%= if @singles != [] do %>
             <section class="mb-10">
-              <h2 class="text-xs font-semibold uppercase tracking-widest text-slate-500 mb-4">
+              <h2 class="board-title">
                 {gettext("Singles")}
               </h2>
               <div class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 gap-4">
@@ -174,14 +175,14 @@
           <%!-- Sessions --%>
           <%= if @sessions != [] do %>
             <section class="mb-10">
-              <h2 class="text-xs font-semibold uppercase tracking-widest text-slate-500 mb-3">
+              <h2 class="board-title">
                 {gettext("Listening sessions")}
               </h2>
               <div class="space-y-2">
                 <%= for session <- @sessions do %>
                   <.link
                     href={session_href(session.user.username, session.share_token, @current_path)}
-                    class="flex items-center justify-between px-4 py-3 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 transition-colors group"
+                    class="board flex items-center justify-between px-4 py-3 group board-hover"
                   >
                     <div class="flex items-center gap-3 min-w-0">
                       <svg
@@ -205,14 +206,14 @@
                             {session.single && session.single.name}
                           <% end %>
                         </span>
-                        <span class="text-slate-600 text-xs block">
+                        <span class="text-slate-300 text-sm block">
                           {gettext("by %{name}", name: session.user.username)}
                         </span>
                       </div>
                     </div>
                     <%= if session.started_at do %>
-                      <span class="text-slate-600 text-xs shrink-0 ml-4">
-                        {Calendar.strftime(session.started_at, "%b %d, %Y")}
+                      <span class="text-slate-300 text-sm shrink-0 ml-4">
+                        {Dates.strftime(session.started_at, "%b %d, %Y")}
                       </span>
                     <% end %>
                   </.link>

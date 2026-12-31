@@ -5,6 +5,8 @@ defmodule PremiereEcouteWeb.Twitch.History.MessagesLive do
 
   use PremiereEcouteWeb, :live_view
 
+  import PremiereEcouteWeb.Twitch.History.HistoryComponents
+
   require Explorer.DataFrame, as: DataFrame
 
   alias Explorer.Series
@@ -175,15 +177,6 @@ defmodule PremiereEcouteWeb.Twitch.History.MessagesLive do
     end
   end
 
-  defp weekday_name(day) do
-    case day do
-      1 -> "Mon"
-      2 -> "Tue"
-      3 -> "Wed"
-      4 -> "Thu"
-      5 -> "Fri"
-      6 -> "Sat"
-      7 -> "Sun"
-    end
-  end
+  # 2024-01-01 is a Monday
+  defp weekday_name(day), do: Dates.strftime(Date.new!(2024, 1, day), "%a")
 end

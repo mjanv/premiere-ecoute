@@ -81,7 +81,7 @@ defmodule PremiereEcouteWeb.Agenda.AgendaLive do
         class={["agenda-monthlist__day", Date.compare(day, @today) == :lt && "agenda-day--past"]}
       >
         <p class="agenda-monthlist__date">
-          <span class="font-semibold text-white">{Calendar.strftime(day, "%a")} {day.day}</span>
+          <span class="font-semibold text-white">{Dates.strftime(day, "%a")} {day.day}</span>
           <span :if={day == @today} class="text-xs text-primary">{gettext("Today")}</span>
         </p>
         <div class="flex flex-col gap-1.5">

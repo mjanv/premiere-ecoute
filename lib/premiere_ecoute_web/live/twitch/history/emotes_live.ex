@@ -11,6 +11,8 @@ defmodule PremiereEcouteWeb.Twitch.History.EmotesLive do
 
   use PremiereEcouteWeb, :live_view
 
+  import PremiereEcouteWeb.Twitch.History.HistoryComponents
+
   require Explorer.DataFrame, as: DataFrame
   alias Explorer.Series
   alias PremiereEcoute.Twitch.History
@@ -146,10 +148,4 @@ defmodule PremiereEcouteWeb.Twitch.History.EmotesLive do
   defp apply_period_sort(df, "week"), do: DataFrame.sort_by(df, asc: year, asc: week)
   defp apply_period_sort(df, "month"), do: DataFrame.sort_by(df, asc: year, asc: month)
   defp apply_period_sort(df, "year"), do: DataFrame.sort_by(df, asc: year)
-
-  defp format_datetime(datetime) when is_struct(datetime, NaiveDateTime) do
-    Calendar.strftime(datetime, "%Y-%m-%d %H:%M:%S")
-  end
-
-  defp format_datetime(_), do: ""
 end

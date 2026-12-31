@@ -67,21 +67,21 @@ defmodule PremiereEcouteWeb.Components.Modal do
       <div
         id={"#{@id}-content"}
         class={[
-          "bg-base-200 rounded-xl shadow-2xl mx-4 flex flex-col relative border border-neutral",
+          "bg-[#150a12] text-[var(--pixel-paper)] mx-4 w-full flex flex-col relative",
           modal_size_classes(@size),
           @class
         ]}
         phx-click-away={cancel_event(@on_cancel)}
       >
         <%!-- Header — always rendered so the close button is always present --%>
-        <div class="flex items-center justify-between px-6 py-4 border-b border-neutral shrink-0">
-          <div class="font-semibold text-base-content text-lg">
+        <div class="flex items-center justify-between px-6 pt-5 shrink-0">
+          <div class="font-extrabold text-xl">
             {render_slot(@header)}
           </div>
           <button
             type="button"
             phx-click={cancel_event(@on_cancel)}
-            class="text-base-content/50 hover:text-base-content transition-colors shrink-0 ml-4"
+            class="opacity-70 hover:opacity-100 transition-colors shrink-0 ml-4"
             aria-label="Close"
           >
             <CoreComponents.icon name="hero-x-mark" class="w-5 h-5" />
@@ -94,7 +94,7 @@ defmodule PremiereEcouteWeb.Components.Modal do
         </div>
 
         <%!-- Footer --%>
-        <div :if={@footer != []} class="flex items-center justify-end gap-2 px-6 py-4 border-t border-neutral shrink-0">
+        <div :if={@footer != []} class="board-buttons mx-6 pb-5 shrink-0">
           {render_slot(@footer)}
         </div>
       </div>

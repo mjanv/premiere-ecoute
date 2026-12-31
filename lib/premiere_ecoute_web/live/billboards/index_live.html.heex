@@ -9,90 +9,43 @@
       <div class="max-w-7xl mx-auto px-6">
         <!-- Billboards index header using reusable page_header component -->
         <.page_header
+          palette="coral"
           title={gettext("My Billboards")}
           subtitle={gettext("Manage your music billboard campaigns and collect playlist submissions")}
         >
           <:action>
-            <.link
-              navigate={~p"/billboards/new"}
-              class="px-6 py-3 bg-purple-600 hover:bg-purple-700 text-white rounded-lg transition-colors font-medium shadow-lg flex items-center"
-            >
-              <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
-              </svg>
+            <.button navigate={~p"/billboards/new"} variant="pixel">
+              <.icon name="hero-plus" class="w-4 h-4" />
               {gettext("New Billboard")}
-            </.link>
+            </.button>
           </:action>
         </.page_header>
 
-        <!-- Billboards grid or empty state -->
-        <%= if length(@billboards) == 0 do %>
-          <div class="text-center py-16">
-            <div class="w-24 h-24 bg-gray-800/50 rounded-full flex items-center justify-center mx-auto mb-6">
-              <svg class="w-12 h-12 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  stroke-width="2"
-                  d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 10l12-3"
-                />
-              </svg>
-            </div>
-            <h3 class="text-xl font-semibold text-white mb-2">{gettext("No billboards yet")}</h3>
-          </div>
-        <% else %>
-          <div class="space-y-3">
-            <%= for billboard <- @billboards do %>
-              <!-- Full-width clickable billboard card -->
-              <div
-                class="rounded-lg p-6 cursor-pointer transition-colors border border-gray-700 hover:border-purple-700 hover:bg-purple-300/20 backdrop-blur-sm"
-                phx-click="navigate"
-                phx-value-billboard_id={billboard.billboard_id}
-              >
-                <div class="flex items-center justify-between">
-                  <div class="flex items-center space-x-4 flex-1 min-w-0">
-                    <div class="flex items-center space-x-3 flex-1 min-w-0">
-                      <div class="w-16 h-16 bg-purple-600/20 rounded-lg flex items-center justify-center flex-shrink-0">
-                        <svg class="w-8 h-8 text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                          <path
-                            stroke-linecap="round"
-                            stroke-linejoin="round"
-                            stroke-width="2"
-                            d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 10l12-3"
-                          />
-                        </svg>
-                      </div>
+        <.empty_state
+          :if={@billboards == []}
+          palette="coral"
+          title={gettext("No billboards yet")}
+          description={gettext("Create a music chart by collecting playlist submissions from your community")}
+        >
+          <:action>
+            <.button navigate={~p"/billboards/new"} variant="primary">{gettext("New Billboard")}</.button>
+          </:action>
+        </.empty_state>
 
-                      <div class="flex-1 min-w-0">
-                        <h4 class="font-semibold text-white text-lg truncate">
-                          {billboard.title}
-                        </h4>
-                        <p class="text-gray-400 truncate">
-                          {ngettext("%{count} submission", "%{count} submissions", length(billboard.submissions || []),
-                            count: length(billboard.submissions || [])
-                          )}
-                        </p>
-                      </div>
-                    </div>
-                  </div>
-
-                  <div class="flex items-center space-x-4 flex-shrink-0">
-                    <div class="text-right">
-                      <.status_badge status={billboard.status} />
-                      <p class="text-sm text-gray-400 mt-1">
-                        {PremiereEcouteCore.Date.date(billboard.inserted_at)}
-                      </p>
-                    </div>
-
-                    <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
-                    </svg>
-                  </div>
-                </div>
-              </div>
-            <% end %>
-          </div>
-        <% end %>
+        <.board_list :if={@billboards != []} palette="coral">
+          <.board_row
+            :for={billboard <- @billboards}
+            id={"billboard-#{billboard.billboard_id}"}
+            title={billboard.title}
+            subtitle={ngettext("%{count} submission", "%{count} submissions", length(billboard.submissions || []))}
+            navigate={~p"/billboards/#{billboard.billboard_id}"}
+          >
+            <:fact>
+              <.status_badge status={billboard.status} />
+              <span class="board-soft">{Dates.date(billboard.inserted_at)}</span>
+            </:fact>
+          </.board_row>
+        </.board_list>
       </div>
     </div>
   </div>

@@ -10,7 +10,10 @@ defmodule PremiereEcouteWeb.Discography.ArtistsLive do
 
   @impl true
   def mount(_params, _session, socket) do
-    {:ok, assign(socket, :artists, Discography.list_artists())}
+    artists = Discography.list_artists()
+    covers = Discography.artist_covers(Enum.map(artists, & &1.id))
+
+    {:ok, assign(socket, artists: artists, artist_covers: covers)}
   end
 
   @impl true

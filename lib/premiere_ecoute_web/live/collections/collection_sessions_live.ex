@@ -2,8 +2,7 @@ defmodule PremiereEcouteWeb.Collections.CollectionSessionsLive do
   @moduledoc """
   Collection sessions list LiveView.
 
-  Displays the user's collection sessions with origin/destination playlist names,
-  selection mode badge, progress, and status.
+  Displays the user's collection sessions by status, with their playlists and how far they are.
   """
 
   use PremiereEcouteWeb, :live_view
@@ -24,11 +23,6 @@ defmodule PremiereEcouteWeb.Collections.CollectionSessionsLive do
   @impl true
   def handle_params(_params, _url, socket) do
     {:noreply, socket}
-  end
-
-  @impl true
-  def handle_event("navigate", %{"session_id" => session_id}, socket) do
-    {:noreply, push_navigate(socket, to: ~p"/collections/#{session_id}")}
   end
 
   @impl true
@@ -68,27 +62,23 @@ defmodule PremiereEcouteWeb.Collections.CollectionSessionsLive do
     |> then(fn socket -> {:noreply, socket} end)
   end
 
-  @doc """
-  Returns the label of a selection mode.
-  """
-  @spec mode_label(atom()) :: String.t()
-  def mode_label(:streamer_choice), do: "Streamer choice"
-  def mode_label(:viewer_vote), do: "Viewer vote"
-  def mode_label(:duel), do: "Duel"
+  # What is open first, as it is what one comes back to
+  defp groups(sessions) do
+    [
+      {gettext("In progress"), Enum.filter(sessions, &(&1.status == :active))},
+      {gettext("To start"), Enum.filter(sessions, &(&1.status == :pending))},
+      {gettext("Finished"), Enum.filter(sessions, &(&1.status == :completed))}
+    ]
+    |> Enum.reject(fn {_title, sessions} -> sessions == [] end)
+  end
 
-  @doc """
-  Returns the CSS classes of a selection mode badge.
-  """
-  @spec mode_class(atom()) :: String.t()
-  def mode_class(:streamer_choice), do: "bg-purple-600/20 text-purple-400 border-purple-500/30"
-  def mode_class(:viewer_vote), do: "bg-blue-600/20 text-blue-400 border-blue-500/30"
-  def mode_class(:duel), do: "bg-amber-600/20 text-amber-400 border-amber-500/30"
+  defp action(:active), do: gettext("Resume")
+  defp action(:pending), do: gettext("Start")
+  defp action(:completed), do: gettext("View")
 
-  @doc """
-  Returns the CSS classes of a session status badge.
-  """
-  @spec status_class(atom()) :: String.t()
-  def status_class(:pending), do: "bg-yellow-600/20 text-yellow-400 border-yellow-500/30"
-  def status_class(:active), do: "bg-green-600/20 text-green-400 border-green-500/30"
-  def status_class(:completed), do: "bg-gray-600/20 text-gray-400 border-gray-500/30"
+  # The library does not always know how many tracks a playlist has
+  defp total(session), do: session.origin_playlist.track_count || 0
+
+  # How many tracks have been reviewed
+  defp decided(session), do: length(session.kept) + length(session.rejected) + length(session.skipped)
 end

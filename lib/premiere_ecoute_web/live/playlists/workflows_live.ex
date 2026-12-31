@@ -174,6 +174,6 @@ defmodule PremiereEcouteWeb.Playlists.WorkflowsLive do
 
   defp format_time_period(%{month: month, year: year}) do
     Date.new!(year, month, 1)
-    |> Calendar.strftime("%B %Y")
+    |> Dates.strftime("%B %Y")
   end
 end

@@ -8,6 +8,7 @@
     <div class="flex-1 py-12">
       <div class="max-w-2xl mx-auto px-6">
         <.page_header
+          palette="rose"
           title={gettext("New collection")}
           subtitle={gettext("Set up a curation session for your community")}
         />
@@ -17,7 +18,7 @@
             <p class="text-lg mb-4">{gettext("No playlists in your library yet.")}</p>
             <.link
               navigate={~p"/playlists"}
-              class="inline-flex items-center px-4 py-2 bg-purple-600 hover:bg-purple-700 text-white rounded-lg transition-colors"
+              class="btn btn-primary"
             >
               {gettext("Go to your library")}
             </.link>
@@ -27,7 +28,7 @@
             for={@form}
             phx-change="validate"
             phx-submit="submit"
-            class="space-y-4 bg-white/5 rounded-xl p-6 border border-white/10"
+            class="board space-y-4 p-6"
           >
             <div class="grid grid-cols-2 gap-4">
               <div>
@@ -37,7 +38,7 @@
                 <select
                   name="session[origin_playlist_id]"
                   required
-                  class="w-full bg-white/10 border border-white/20 text-white rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                  class="w-full px-3 py-2 text-sm"
                 >
                   <option value="">{gettext("Select…")}</option>
                   <option
@@ -57,7 +58,7 @@
                 <select
                   name="session[destination_playlist_id]"
                   required
-                  class="w-full bg-white/10 border border-white/20 text-white rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                  class="w-full px-3 py-2 text-sm"
                 >
                   <option value="">{gettext("Select…")}</option>
                   <option
@@ -141,7 +142,7 @@
                 <div class="flex-shrink-0 w-36 flex justify-end">
                   <select
                     name="session[duel_sound]"
-                    class="bg-white/10 border border-white/20 text-white rounded-lg px-2 py-1.5 text-sm focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                    class="px-2 py-1.5 text-sm"
                   >
                     <option value="" selected={@form[:duel_sound].value == ""}>{gettext("None")}</option>
                     <option value="ding" selected={@form[:duel_sound].value == "ding"}>{gettext("Ding")}</option>
@@ -195,10 +196,11 @@
                       {Map.get(entry.labels, locale, entry.title)}
                     </button>
                   <% end %>
-                  <button
+                  <.button
                     type="button"
                     phx-click="add_reward"
-                    class="flex items-center gap-1.5 px-3 py-1.5 bg-white/10 hover:bg-white/20 text-white rounded-lg text-xs font-medium transition-colors border border-white/20 border-dashed"
+                    variant="outline"
+                    size="sm"
                   >
                     <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" viewBox="0 0 20 20" fill="currentColor">
                       <path
@@ -208,13 +210,13 @@
                       />
                     </svg>
                     {gettext("Custom")}
-                  </button>
+                  </.button>
                 </div>
               </div>
 
               <%= for {reward, i} <- Enum.with_index(@rewards) do %>
                 <% user_input_required = reward["is_user_input_required"] == "true" %>
-                <div class="bg-white/5 border border-white/10 rounded-lg p-3 space-y-2">
+                <div class="board p-3 space-y-2">
                   <div class="flex items-center gap-2">
                     <input
                       type="text"
@@ -222,7 +224,7 @@
                       value={reward["title"]}
                       placeholder={gettext("Reward title")}
                       phx-debounce="300"
-                      class="flex-1 bg-white/10 border border-white/20 text-white rounded-lg px-3 py-1.5 text-sm placeholder-gray-500 focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                      class="flex-1 px-3 py-1.5 text-sm"
                     />
                     <input
                       type="number"
@@ -230,7 +232,7 @@
                       value={reward["cost"]}
                       min="1"
                       phx-debounce="300"
-                      class="w-24 bg-white/10 border border-white/20 text-white rounded-lg px-3 py-1.5 text-sm text-center focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                      class="w-24 px-3 py-1.5 text-sm text-center"
                     />
                     <span class="text-xs text-gray-500">{gettext("pts")}</span>
                     <button
@@ -255,7 +257,7 @@
                       value={reward["prompt"]}
                       placeholder={gettext("Description (optional)")}
                       phx-debounce="300"
-                      class="flex-1 bg-white/10 border border-white/20 text-white rounded-lg px-3 py-1.5 text-xs placeholder-gray-500 focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                      class="flex-1 px-3 py-1.5 text-xs"
                     />
                     <input
                       type="hidden"
@@ -297,12 +299,12 @@
               >
                 {gettext("Cancel")}
               </.link>
-              <button
+              <.button
                 type="submit"
-                class="px-6 py-2 bg-purple-600 hover:bg-purple-700 text-white rounded-lg text-sm font-medium transition-colors"
+                variant="primary"
               >
                 {gettext("Start collection")}
-              </button>
+              </.button>
             </div>
           </.form>
         <% end %>

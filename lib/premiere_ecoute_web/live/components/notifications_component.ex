@@ -92,22 +92,17 @@ defmodule PremiereEcouteWeb.Live.Components.NotificationsComponent do
       <button
         phx-click="toggle"
         phx-target={@myself}
-        class="relative p-2 rounded-lg text-gray-400 hover:text-white hover:bg-gray-800 transition-colors"
-        aria-label="Notifications"
+        class="header-tool"
+        aria-label={gettext("Notifications")}
       >
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            stroke-width="2"
-            d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"
-          />
-        </svg>
-        <%= if unread_count(@notifications) > 0 do %>
-          <span class="absolute -top-0.5 -right-0.5 flex items-center justify-center w-4 h-4 text-xs font-bold text-white bg-red-500 rounded-full">
-            {min(unread_count(@notifications), 9)}
-          </span>
-        <% end %>
+        <.pixel_icon name="bell" />
+        <span
+          :if={unread_count(@notifications) > 0}
+          class="absolute top-0.5 right-0.5 grid place-items-center min-w-4 h-4 text-xs leading-none font-bold"
+          style="background: var(--pixel-pink); color: var(--pixel-cream);"
+        >
+          {min(unread_count(@notifications), 9)}
+        </span>
       </button>
 
       <!-- Dropdown -->
@@ -115,48 +110,15 @@ defmodule PremiereEcouteWeb.Live.Components.NotificationsComponent do
         <!-- Click-away overlay -->
         <div class="fixed inset-0 z-40" phx-click="close" phx-target={@myself}></div>
 
-        <div
-          class="absolute right-0 mt-2 w-[28rem] rounded-lg shadow-xl border z-50 flex flex-col max-h-96"
-          style="background-color: var(--color-dark-800); border-color: var(--color-dark-700);"
-        >
-          <!-- Header -->
-          <div
-            class="flex items-center justify-between px-4 py-3 border-b"
-            style="border-color: var(--color-dark-700);"
-          >
-            <span class="text-sm font-semibold text-white">{gettext("Notifications")}</span>
-            <%= if unread_count(@notifications) > 0 do %>
-              <button
-                phx-click="mark_all_read"
-                phx-target={@myself}
-                class="text-xs text-gray-400 hover:text-white transition-colors"
-              >
-                {gettext("Mark all read")}
-              </button>
-            <% end %>
-          </div>
-
+        <div class="header-menu header-menu-wide pixel-lilac">
           <!-- List -->
-          <div class="overflow-y-auto flex-1">
+          <div class="overflow-y-auto max-h-80">
             <%= if @notifications == [] do %>
-              <div class="flex flex-col items-center justify-center py-10 text-gray-500">
-                <svg class="w-8 h-8 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    stroke-width="1.5"
-                    d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"
-                  />
-                </svg>
-                <span class="text-sm">{gettext("No unread notifications")}</span>
-              </div>
+              <p class="header-menu-empty">{gettext("No unread notifications")}</p>
             <% else %>
               <%= for notification <- @notifications do %>
                 <% rendered = render_notification(notification) %>
-                <div
-                  class="relative flex items-start gap-3 px-4 py-3 hover:bg-gray-700/40 transition-colors border-b last:border-0"
-                  style="border-color: var(--color-dark-700);"
-                >
+                <div class="relative flex items-start gap-3 px-4 py-3 header-menu-row">
                   <a
                     href={rendered.path || "#"}
                     target={Map.get(rendered, :target)}
@@ -203,6 +165,16 @@ defmodule PremiereEcouteWeb.Live.Components.NotificationsComponent do
               <% end %>
             <% end %>
           </div>
+
+          <button
+            :if={@notifications != []}
+            type="button"
+            phx-click="mark_all_read"
+            phx-target={@myself}
+            class="header-menu-item"
+          >
+            {gettext("Mark all read")}
+          </button>
         </div>
       <% end %>
     </div>

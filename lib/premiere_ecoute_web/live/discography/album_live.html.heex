@@ -6,35 +6,17 @@
 >
   <div class="synthwave-bg relative min-h-screen text-white">
     <%!-- Hero backdrop --%>
-    <div class="absolute! inset-x-0 top-0 h-[32rem]">
-      <div
-        class="max-w-6xl mx-auto px-6 h-full relative overflow-hidden"
-        style="mask-image: linear-gradient(to bottom, black 45%, transparent 88%);"
-      >
-        <.cover
-          src={@album.cover_url}
-          alt=""
-          aria-hidden="true"
-          class="w-full h-full object-cover object-top"
-          style="filter: blur(4px) brightness(0.9) saturate(1.8);"
-        />
-      </div>
-      <div
-        class="absolute inset-0"
-        style="background: linear-gradient(to bottom, transparent 0%, rgba(11,2,34,0.35) 60%, transparent 100%);"
-      >
-      </div>
-    </div>
+    <.pixel_hero src={@album.cover_url} palette="plum" />
 
     <div class="max-w-6xl mx-auto px-6 pb-20 relative z-10 pt-72">
-      <div class="flex gap-10 items-start">
+      <div class="flex flex-col md:flex-row gap-10 md:items-start">
         <%!-- Left column --%>
-        <div class="w-64 shrink-0 space-y-6">
+        <div class="record-side">
           <.link
             id="back-link"
             phx-hook="BackLink"
             navigate={~p"/discography/albums"}
-            class="inline-flex items-center gap-1.5 ml-6 px-2.5 py-1.5 rounded-md bg-purple-600/50 hover:bg-purple-600/70 border border-purple-400/60 text-white text-xs font-medium"
+            class="btn btn-pixel btn-sm"
           >
             <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
@@ -45,8 +27,7 @@
           <.cover
             src={@album.cover_url}
             alt={@album.name}
-            class="w-full aspect-square object-cover rounded-lg shadow-2xl"
-            style="box-shadow: 0 8px 40px rgba(0,0,0,0.7);"
+            class="record-cover w-full aspect-square object-cover"
           />
 
           <%= if assigns[:current_scope] && assigns[:current_scope].user do %>
@@ -61,7 +42,7 @@
           <%!-- Bio --%>
           <%= if get_in(@album.external_links, ["wikipedia"]) do %>
             <div>
-              <h3 class="text-xs font-semibold uppercase tracking-widest text-slate-500 mb-3">
+              <h3 class="board-title">
                 {gettext("Bio")}
               </h3>
               <div class="space-y-2">
@@ -69,7 +50,7 @@
                   href={get_in(@album.external_links, ["wikipedia"])}
                   target="_blank"
                   rel="noopener"
-                  class="flex items-center gap-2 px-3 py-2 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 hover:border-white/20 text-slate-300 hover:text-white text-sm transition-all"
+                  class="board flex items-center gap-2 px-3 py-2 text-slate-300 hover:text-white text-sm board-hover"
                 >
                   <img src="https://en.wikipedia.org/static/favicon/wikipedia.ico" class="w-4 h-4 shrink-0" alt="Wikipedia" />
                   Wikipedia
@@ -80,7 +61,7 @@
           <%!-- Where to listen --%>
           <%= if @album.provider_ids[:spotify] || @album.provider_ids[:deezer] || @album.provider_ids[:tidal] do %>
             <div>
-              <h3 class="text-xs font-semibold uppercase tracking-widest text-slate-500 mb-3">
+              <h3 class="board-title">
                 {gettext("Where to listen")}
               </h3>
               <div class="space-y-2">
@@ -89,7 +70,7 @@
                     href={"https://open.spotify.com/album/#{id}"}
                     target="_blank"
                     rel="noopener"
-                    class="flex items-center gap-2 px-3 py-2 rounded-lg bg-white/5 hover:bg-[#1DB954]/10 border border-white/10 hover:border-[#1DB954]/40 text-slate-300 hover:text-[#1DB954] text-sm transition-all"
+                    class="board flex items-center gap-2 px-3 py-2 text-slate-300 hover:text-[#1DB954] text-sm board-hover"
                   >
                     <svg class="w-4 h-4 shrink-0 text-[#1DB954]" viewBox="0 0 24 24" fill="currentColor">
                       <path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32.42.18.479.659.301 1.02zm1.44-3.3c-.301.42-.841.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.021.6-1.141C9.6 9.9 15 10.561 18.72 12.84c.361.181.54.78.241 1.2zm.12-3.36C15.24 8.4 8.82 8.16 5.16 9.301c-.6.179-1.2-.181-1.38-.721-.18-.601.18-1.2.72-1.381 4.26-1.26 11.28-1.02 15.721 1.621.539.3.719 1.02.419 1.56-.299.421-1.02.599-1.559.3z" />
@@ -102,7 +83,7 @@
                     href={"https://www.deezer.com/album/#{id}"}
                     target="_blank"
                     rel="noopener"
-                    class="flex items-center gap-2 px-3 py-2 rounded-lg bg-white/5 hover:bg-purple-600/10 border border-white/10 hover:border-purple-500/40 text-slate-300 hover:text-white text-sm transition-all"
+                    class="board flex items-center gap-2 px-3 py-2 text-slate-300 hover:text-white text-sm board-hover"
                   >
                     <img src="https://www.deezer.com/favicon.ico" class="w-4 h-4 shrink-0" alt="Deezer" /> Deezer
                   </a>
@@ -112,7 +93,7 @@
                     href={"https://tidal.com/browse/album/#{id}"}
                     target="_blank"
                     rel="noopener"
-                    class="flex items-center gap-2 px-3 py-2 rounded-lg bg-white/5 hover:bg-[#000000]/30 border border-white/10 hover:border-white/40 text-slate-300 hover:text-white text-sm transition-all"
+                    class="board flex items-center gap-2 px-3 py-2 text-slate-300 hover:text-white text-sm board-hover"
                   >
                     <img src="https://tidal.com/favicon.ico" class="w-4 h-4 shrink-0" alt="Tidal" /> Tidal
                   </a>
@@ -123,7 +104,7 @@
         </div>
 
         <%!-- Right column --%>
-        <div class="flex-1 min-w-0">
+        <div class="record-main">
           <div class="mb-8">
             <h1 class="text-4xl font-bold text-white leading-tight mb-1">{@album.name}</h1>
             <%= if @album.artist && @album.artist.slug do %>
@@ -136,7 +117,7 @@
             <% else %>
               <p class="text-xl text-purple-300">{@album.artist}</p>
             <% end %>
-            <div class="flex items-center gap-3 mt-3 text-sm text-slate-500">
+            <div class="flex items-center gap-3 mt-3 text-base text-slate-300">
               <%= if @album.release_date do %>
                 <span>{@album.release_date.year}</span>
                 <span>·</span>
@@ -151,21 +132,21 @@
           <%!-- Track list --%>
           <%= if @album.tracks != [] do %>
             <section class="mb-10">
-              <h2 class="text-xs font-semibold uppercase tracking-widest text-slate-500 mb-3">
+              <h2 class="board-title">
                 {gettext("Tracks")}
               </h2>
-              <div class="space-y-1">
+              <div class="board board-lines px-2">
                 <%= for track <- Enum.sort_by(@album.tracks, & &1.track_number) do %>
                   <button
                     phx-click="open_track_modal"
                     phx-value-name={track.name}
                     phx-value-artist={to_string(@album.artist)}
-                    class="w-full flex items-center gap-4 px-3 py-2 rounded-lg hover:bg-white/5 transition-colors group cursor-pointer text-left"
+                    class="w-full flex items-center gap-4 px-3 py-3 group cursor-pointer text-left"
                   >
-                    <span class="text-slate-600 group-hover:text-slate-400 font-mono text-sm w-5 text-right shrink-0 transition-colors">
+                    <span class="board-soft tabular-nums w-6 text-right shrink-0">
                       {track.track_number}
                     </span>
-                    <p class="text-slate-200 group-hover:text-white text-sm truncate transition-colors">
+                    <p class="font-bold group-hover:text-purple-400 truncate">
                       {track.name}
                     </p>
                     <div class="ml-auto flex items-center gap-2 shrink-0">
@@ -174,7 +155,7 @@
                           href={get_in(track.external_links, ["genius"])}
                           target="_blank"
                           rel="noopener"
-                          class="flex items-center justify-center px-1.5 py-0.5 rounded bg-yellow-500/10 hover:bg-yellow-500/20 border border-yellow-500/30 transition-all"
+                          class="board flex items-center justify-center px-1.5 py-0.5 board-hover"
                           title="View lyrics on Genius"
                           onclick="event.stopPropagation();"
                         >
@@ -182,7 +163,7 @@
                         </a>
                       <% end %>
                       <%= if track.duration_ms do %>
-                        <span class="text-slate-600 text-xs">
+                        <span class="text-slate-300 text-sm">
                           {div(track.duration_ms, 60_000)}:{String.pad_leading(
                             to_string(rem(div(track.duration_ms, 1000), 60)),
                             2,
@@ -200,14 +181,14 @@
           <%!-- Sessions --%>
           <%= if @sessions != [] do %>
             <section class="mb-10">
-              <h2 class="text-xs font-semibold uppercase tracking-widest text-slate-500 mb-3">
+              <h2 class="board-title">
                 {gettext("Listening sessions")}
               </h2>
               <div class="space-y-2">
                 <%= for session <- @sessions do %>
                   <.link
                     navigate={session_href(session.user.username, session.share_token, @current_path)}
-                    class="flex items-center justify-between px-4 py-3 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 transition-colors group"
+                    class="board flex items-center justify-between px-4 py-3 group board-hover"
                   >
                     <div class="flex items-center gap-3 min-w-0">
                       <svg
@@ -223,13 +204,13 @@
                           d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 10l12-3"
                         />
                       </svg>
-                      <span class="text-slate-300 group-hover:text-white text-sm transition-colors truncate">
+                      <span class="font-bold group-hover:text-purple-400 truncate">
                         {gettext("by %{name}", name: session.user.username)}
                       </span>
                     </div>
                     <%= if session.started_at do %>
-                      <span class="text-slate-600 text-xs shrink-0 ml-4">
-                        {Calendar.strftime(session.started_at, "%b %d, %Y")}
+                      <span class="text-slate-300 text-sm shrink-0 ml-4">
+                        {Dates.strftime(session.started_at, "%b %d, %Y")}
                       </span>
                     <% end %>
                   </.link>
@@ -241,17 +222,17 @@
           <%!-- Reviews section --%>
           <div>
             <div class="flex items-center justify-between mb-4">
-              <h2 class="text-xs font-semibold uppercase tracking-widest text-slate-500">
+              <h2 class="board-title mb-0">
                 {gettext("Reviews")}
               </h2>
               <%= if assigns[:current_scope] && assigns[:current_scope].user do %>
                 <%= if !Reviews.get_for_user_and_album(@album.id, assigns[:current_scope].user.id) do %>
-                  <button
+                  <.button
                     phx-click="open_review_modal"
-                    class="px-3 py-1.5 rounded-md bg-purple-600/50 hover:bg-purple-600/70 border border-purple-400/60 text-white text-xs font-medium transition-all"
+                    variant="primary"
                   >
                     {gettext("Write a review")}
-                  </button>
+                  </.button>
                 <% end %>
               <% end %>
             </div>
@@ -261,7 +242,7 @@
             <% else %>
               <div class="space-y-4">
                 <%= for review <- @reviews do %>
-                  <div class="rounded-xl p-5 bg-white/5 border border-white/10">
+                  <div class="board p-5">
                     <div class="flex items-start justify-between gap-4">
                       <div class="flex items-center gap-3">
                         <div class="w-8 h-8 rounded-full bg-gradient-to-br from-purple-500 to-pink-500 flex items-center justify-center text-white font-bold text-xs shrink-0">
@@ -270,7 +251,7 @@
                         <div>
                           <p class="font-semibold text-white text-sm">{review.user.username}</p>
                           <p class="text-xs text-slate-500">
-                            {Calendar.strftime(review.inserted_at, "%B %d, %Y")}
+                            {Dates.strftime(review.inserted_at, "%B %d, %Y")}
                             <%= if review.session do %>
                               ·
                               <.link
@@ -377,9 +358,9 @@
                     <%= if review.tags && review.tags != [] do %>
                       <div class="mt-3 flex flex-wrap gap-1.5">
                         <%= for tag <- review.tags do %>
-                          <span class="px-2 py-0.5 bg-purple-900/40 text-purple-300 text-xs rounded-full border border-purple-400/20">
+                          <.board_tag palette="lilac">
                             {tag}
-                          </span>
+                          </.board_tag>
                         <% end %>
                       </div>
                     <% end %>
@@ -412,7 +393,7 @@
                       <% end %>
                       <%= if review.watched_on do %>
                         <span>•</span>
-                        <span>{gettext("Listened on")} {Calendar.strftime(review.watched_on, "%B %d, %Y")}</span>
+                        <span>{gettext("Listened on")} {Dates.strftime(review.watched_on, "%B %d, %Y")}</span>
                       <% end %>
                     </div>
                   </div>
@@ -455,7 +436,6 @@
 
         <%= if is_nil(@youtube_video_id) and is_nil(@genius_result) do %>
           <.empty_state
-            icon="hero-magnifying-glass"
             title={gettext("No results")}
             description={gettext("No results found")}
             size="sm"
@@ -477,7 +457,7 @@
                 type="date"
                 name="review[watched_on]"
                 value={to_string(@review_form[:watched_on].value || Date.utc_today())}
-                class="bg-black/40 border border-white/20 rounded-lg px-2 py-1.5 text-white text-xs focus:outline-none focus:border-purple-400"
+                class="px-2 py-1.5 text-xs"
               />
             </div>
             <div class="flex items-center gap-2 pb-2">
@@ -499,7 +479,7 @@
             <textarea
               name="review[content]"
               rows="10"
-              class="w-full bg-black/40 border border-white/20 rounded-lg px-3 py-2 text-white text-sm placeholder-slate-600 focus:outline-none focus:border-purple-400 resize-none"
+              class="w-full px-3 py-2 text-sm resize-none"
               placeholder={gettext("Share your thoughts about this album...")}
             >{@review_form[:content].value}</textarea>
           </div>
@@ -512,7 +492,7 @@
                 type="text"
                 name="review[tags_input]"
                 value={@review_form[:tags_input].value || Enum.join(@review_form[:tags].value || [], ", ")}
-                class="w-full bg-black/40 border border-white/20 rounded-lg px-3 py-2 text-white text-sm placeholder-slate-600 focus:outline-none focus:border-purple-400"
+                class="w-full px-3 py-2 text-sm"
                 placeholder={gettext("jazz, chill...")}
               />
             </div>
@@ -597,19 +577,22 @@
           </div>
 
           <div class="flex gap-3 pt-1">
-            <button
+            <.button
               type="submit"
-              class="flex-1 bg-purple-600 hover:bg-purple-500 text-white py-2.5 rounded-lg text-sm font-semibold transition-all"
+              variant="primary"
+              class="flex-1"
             >
               {gettext("Save")}
-            </button>
-            <button
+            </.button>
+            <.button
               type="button"
               phx-click="close_review_modal"
-              class="flex-1 bg-white/10 hover:bg-white/20 text-white py-2.5 rounded-lg text-sm font-semibold transition-all"
+              variant="outline"
+              size="sm"
+              class="flex-1"
             >
               {gettext("Cancel")}
-            </button>
+            </.button>
           </div>
         </.form>
       </.modal>

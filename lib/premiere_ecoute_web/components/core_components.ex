@@ -105,13 +105,15 @@ defmodule PremiereEcouteWeb.CoreComponents do
 
   attr :variant, :string,
     default: "default",
-    values: ~w(default primary secondary ghost outline danger icon),
+    values: ~w(default primary secondary ghost outline danger icon pixel),
     doc: "Visual style. 'default' renders primary soft."
 
   attr :size, :string,
     default: "md",
     values: ~w(xs sm md lg),
     doc: "Size modifier."
+
+  attr :class, :any, default: nil
 
   slot :inner_block, required: true
 
@@ -124,6 +126,7 @@ defmodule PremiereEcouteWeb.CoreComponents do
         "outline" -> "btn-outline"
         "danger" -> "btn-error"
         "icon" -> "btn-ghost btn-square"
+        "pixel" -> "btn-pixel"
         _ -> "btn-primary btn-soft"
       end
 
@@ -135,7 +138,7 @@ defmodule PremiereEcouteWeb.CoreComponents do
         _ -> nil
       end
 
-    assigns = assign(assigns, :cls, [variant_class, size_class])
+    assigns = assign(assigns, :cls, [variant_class, size_class, assigns[:class]])
 
     if rest[:href] || rest[:navigate] || rest[:patch] do
       ~H"""

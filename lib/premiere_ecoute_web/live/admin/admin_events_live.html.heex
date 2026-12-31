@@ -1,27 +1,17 @@
-<PremiereEcouteWeb.Components.Header.app_header current_user={@current_scope.user} current_scope={@current_scope} />
-
-<div class="bg-gray-900 min-h-screen">
+<div class="pixel-page min-h-screen">
+  <PremiereEcouteWeb.Components.Header.app_header current_user={@current_scope.user} current_scope={@current_scope} />
   <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-    <%!-- Header --%>
-    <div class="mb-8 flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
-      <div>
-        <div class="flex items-center gap-2 mb-2">
-          <.link navigate="/admin" class="inline-flex items-center text-sm text-gray-400 hover:text-white transition-colors">
-            <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
-            </svg>
-            {gettext("Back to Dashboard")}
-          </.link>
-        </div>
-        <h1 class="text-3xl font-bold text-white">{gettext("Event Store")}</h1>
-        <p class="mt-2 text-gray-400">{gettext("Browse raw events by stream")}</p>
-      </div>
+    <PremiereEcouteWeb.Admin.AdminComponents.admin_page_header
+      title={gettext("Event Store")}
+      subtitle={gettext("Browse raw events by stream")}
+    />
 
+    <div class="mb-8">
       <%!-- Stream selector --%>
       <form phx-change="change_stream">
         <select
           name="stream"
-          class="px-3 py-2 bg-gray-800 border border-gray-600 rounded-md text-sm text-white focus:outline-none focus:ring-2 focus:ring-violet-500"
+          class="px-3 py-2 text-sm"
         >
           <%= for s <- known_streams() do %>
             <option value={s} selected={s == @stream}>{s}</option>
@@ -31,9 +21,9 @@
     </div>
 
     <%!-- Events table --%>
-    <div class="bg-gray-800 rounded-lg border border-gray-700 overflow-hidden">
+    <div class="board overflow-hidden">
       <div class="px-6 py-4 border-b border-gray-700 flex items-center justify-between">
-        <h2 class="text-base font-semibold text-white">
+        <h2 class="board-title mb-0">
           {gettext("Stream")}: <span class="text-violet-400">{@stream}</span>
         </h2>
         <span class="text-sm text-gray-500">{gettext("Page")} {@page}</span>
@@ -41,7 +31,7 @@
 
       <div class="overflow-x-auto">
         <table class="min-w-full divide-y divide-gray-700">
-          <thead class="bg-gray-700">
+          <thead>
             <tr>
               <th class="px-4 py-3 text-left text-xs font-medium text-gray-300 uppercase tracking-wider w-12">#</th>
               <th class="px-4 py-3 text-left text-xs font-medium text-gray-300 uppercase tracking-wider w-20">v</th>
@@ -56,7 +46,7 @@
                 <td class="px-4 py-3 text-sm text-gray-500 tabular-nums">{event.event_number}</td>
                 <td class="px-4 py-3 text-sm text-gray-500 tabular-nums">{event.stream_version}</td>
                 <td class="px-4 py-3">
-                  <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-violet-900/50 text-violet-300 border border-violet-800">
+                  <span class="board-label board-label-primary">
                     {short_type(event.event_type)}
                   </span>
                 </td>
@@ -65,7 +55,7 @@
                     <%= for {key, value} <- (if is_map(event.data) and not is_struct(event.data), do: event.data, else: Map.from_struct(event.data)) do %>
                       <% str_val = inspect(value) %>
                       <%= if str_val != "nil" do %>
-                        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs bg-gray-700 text-gray-300 border border-gray-600">
+                        <span class="board-label">
                           <span class="text-gray-500">{key}</span>
                           <span class="text-white truncate max-w-32">{str_val}</span>
                         </span>
@@ -94,21 +84,19 @@
       <%!-- Pagination --%>
       <div class="px-6 py-4 border-t border-gray-700 flex items-center justify-center gap-1">
         <%= if @page > 1 do %>
-          <button
+          <.button
             phx-click="change_page"
             phx-value-page={@page - 1}
-            class="inline-flex items-center px-3 py-1.5 text-sm text-gray-300 bg-gray-700 border border-gray-600 rounded hover:bg-gray-600 transition-colors"
+            variant="outline"
+            size="sm"
           >
             <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
             </svg>
             {gettext("Previous")}
-          </button>
+          </.button>
         <% else %>
-          <span class="inline-flex items-center px-3 py-1.5 text-sm text-gray-600 bg-gray-800 border border-gray-700 rounded cursor-not-allowed">
-            <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
-            </svg>
+          <span class="board-label">
             {gettext("Previous")}
           </span>
         <% end %>
@@ -118,18 +106,19 @@
         </span>
 
         <%= if length(@events) == @size do %>
-          <button
+          <.button
             phx-click="change_page"
             phx-value-page={@page + 1}
-            class="inline-flex items-center px-3 py-1.5 text-sm text-gray-300 bg-gray-700 border border-gray-600 rounded hover:bg-gray-600 transition-colors"
+            variant="outline"
+            size="sm"
           >
             {gettext("Next")}
             <svg class="w-4 h-4 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
             </svg>
-          </button>
+          </.button>
         <% else %>
-          <span class="inline-flex items-center px-3 py-1.5 text-sm text-gray-600 bg-gray-800 border border-gray-700 rounded cursor-not-allowed">
+          <span class="board-label">
             {gettext("Next")}
             <svg class="w-4 h-4 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />

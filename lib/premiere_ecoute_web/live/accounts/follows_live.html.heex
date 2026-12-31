@@ -3,126 +3,67 @@
     <div class="flex-1 py-12">
       <div class="max-w-7xl mx-auto px-6">
         <.page_header
+          palette="sky"
           title={gettext("My Follows")}
           subtitle={gettext("Manage your followed streamers")}
         >
           <:action>
-            <.link
-              phx-click="show_follow_modal"
-              class="px-6 py-3 bg-purple-600 hover:bg-purple-700 text-white rounded-lg transition-colors font-medium shadow-lg flex items-center"
-            >
-              <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
-              </svg>
+            <.button phx-click="show_follow_modal" variant="pixel">
+              <.icon name="hero-plus" class="w-4 h-4" />
               {gettext("Follow")}
-            </.link>
+            </.button>
           </:action>
         </.page_header>
 
-        <div class="mt-8">
-          <%= if Enum.empty?(@current_user.channels) do %>
-            <div class="text-center py-12">
-              <div class="mx-auto h-12 w-12 text-gray-400">
-                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    stroke-width="2"
-                    d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197m13.5-9a2.5 2.5 0 11-5 0 2.5 2.5 0 015 0z"
-                  >
-                  </path>
-                </svg>
-              </div>
-              <h3 class="mt-2 text-sm font-medium text-white">No follows yet</h3>
-              <p class="mt-1 text-sm text-gray-400">Get started by following some streamers.</p>
-              <div class="mt-6">
-                <.button phx-click="show_follow_modal" class="bg-green-600 hover:bg-green-700">
-                  Follow Your First Streamer
-                </.button>
-              </div>
-            </div>
-          <% else %>
-            <div class="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-              <%= for streamer <- @current_user.channels do %>
-                <div class="bg-gray-800 overflow-hidden shadow rounded-lg border border-gray-700">
-                  <div class="p-6">
-                    <div class="flex items-center justify-between">
-                      <div class="flex items-center flex-1 min-w-0">
-                        <!-- Avatar -->
-                        <div class="w-12 h-12 rounded-full bg-purple-600 flex items-center justify-center text-white font-semibold text-lg mr-4">
-                          {String.upcase(String.first(streamer.username))}
-                        </div>
-                        <div class="flex-1 min-w-0">
-                          <h3 class="text-lg font-medium text-white truncate">
-                            {streamer.username}!
-                          </h3>
-                          <%= if streamer.twitch do %>
-                            <p class="text-sm text-gray-400">
-                              <span class="inline-flex items-center">
-                                <svg class="w-4 h-4 mr-1 text-purple-400" fill="currentColor" viewBox="0 0 24 24">
-                                  <path d="M11.571 4.714h1.715v5.143H11.57zm4.715 0H18v5.143h-1.714zM6 0L1.714 4.286v15.428h5.143V24l4.286-4.286h3.428L22.286 12V0zm14.571 11.143l-3.428 3.429h-3.429l-3 3v-3H6.857V1.714h13.714Z" />
-                                </svg>
-                                Twitch Streamer
-                              </span>
-                            </p>
-                          <% end %>
-                        </div>
-                      </div>
-                      <div class="flex-shrink-0">
-                        <.button
-                          phx-click="show_unfollow_modal"
-                          phx-value-streamer_id={streamer.id}
-                          class="btn-sm text-red-400 border-red-600 hover:bg-red-900 hover:border-red-500"
-                        >
-                          Unfollow
-                        </.button>
-                      </div>
-                    </div>
+        <.empty_state
+          :if={@current_user.channels == []}
+          palette="sky"
+          title={gettext("No follows yet")}
+          description={gettext("Get started by following some streamers.")}
+        >
+          <:action>
+            <.button phx-click="show_follow_modal" variant="primary">{gettext("Follow Your First Streamer")}</.button>
+          </:action>
+        </.empty_state>
 
-                    <!-- Follow date info -->
-                    <div class="mt-4 pt-4 border-t border-gray-700">
-                      <%= if follow = Enum.find(@current_user.follows, &(&1.followed_id == streamer.id)) do %>
-                        <p class="text-xs text-gray-500">
-                          Added {Calendar.strftime(follow.inserted_at, "%B %d, %Y")}
-                        </p>
-                        <%= if follow.followed_at do %>
-                          <p class="text-xs text-gray-500">
-                            - Followed {Calendar.strftime(follow.followed_at, "%B %d, %Y")}
-                          </p>
-                        <% end %>
-                      <% end %>
-                    </div>
-                  </div>
-                </div>
-              <% end %>
-            </div>
-          <% end %>
-        </div>
+        <.board_list :if={@current_user.channels != []} palette="sky">
+          <.board_row
+            :for={streamer <- @current_user.channels}
+            id={"follow-#{streamer.id}"}
+            title={streamer.username}
+            subtitle={followed_since(@current_user, streamer)}
+            navigate={~p"/users/#{streamer.username}"}
+          >
+            <:tool>
+              <.button phx-click="show_unfollow_modal" phx-value-streamer_id={streamer.id}>{gettext("Unfollow")}</.button>
+            </:tool>
+          </.board_row>
+        </.board_list>
 
         <!-- Unfollow Confirmation Modal -->
         <%= if @show_unfollow_modal and @to_unfollow do %>
           <.modal id="unfollow-modal" show on_cancel="hide_unfollow_modal" size="sm">
-            <:header>Unfollow Streamer</:header>
+            <:header>{gettext("Unfollow this streamer")}</:header>
             <p class="text-sm text-base-content/70">
-              Are you sure you want to unfollow <strong class="text-base-content">
+              {gettext("Are you sure you want to unfollow")} <strong class="text-base-content">
                 <%= @to_unfollow.twitch.username || String.split(@to_unfollow.email, "@") |> List.first() %>
               </strong>?
             </p>
             <:footer>
-              <.button phx-click="hide_unfollow_modal">Cancel</.button>
-              <.button phx-click="unfollow_streamer" class="btn-error">Unfollow</.button>
+              <.button phx-click="hide_unfollow_modal">{gettext("Cancel")}</.button>
+              <.button phx-click="unfollow_streamer" variant="danger">{gettext("Unfollow")}</.button>
             </:footer>
           </.modal>
         <% end %>
 
         <%= if @show_follow_modal do %>
           <.modal id="follow-modal" show on_cancel="hide_follow_modal" size="lg">
-            <:header>Follow Streamers</:header>
+            <:header>{gettext("Follow streamers")}</:header>
 
             <%= if Enum.empty?(@streamers) do %>
-              <p class="text-sm text-base-content/70">No new streamers available to follow at the moment.</p>
+              <p class="text-sm text-base-content/70">{gettext("No new streamers to follow at the moment.")}</p>
             <% else %>
-              <p class="text-sm text-base-content/70 mb-4">Choose streamers you'd like to follow:</p>
+              <p class="text-sm text-base-content/70 mb-4">{gettext("Choose streamers you'd like to follow:")}</p>
               <div class="space-y-3">
                 <%= for streamer <- @streamers do %>
                   <div class="flex items-center justify-between p-3 border border-neutral rounded-lg hover:bg-neutral/30">
@@ -133,12 +74,12 @@
                       <div class="flex-1 min-w-0">
                         <h4 class="text-sm font-medium truncate">{streamer.username}</h4>
                         <%= if streamer.twitch do %>
-                          <p class="text-xs text-base-content/50">Twitch Streamer</p>
+                          <p class="text-xs text-base-content/50">{gettext("Twitch streamer")}</p>
                         <% end %>
                       </div>
                     </div>
                     <.button phx-click="follow_streamer" phx-value-streamer_id={streamer.id}>
-                      Follow
+                      {gettext("Follow")}
                     </.button>
                   </div>
                 <% end %>
@@ -146,7 +87,7 @@
             <% end %>
 
             <:footer>
-              <.button phx-click="hide_follow_modal">Close</.button>
+              <.button phx-click="hide_follow_modal">{gettext("Close")}</.button>
             </:footer>
           </.modal>
         <% end %>

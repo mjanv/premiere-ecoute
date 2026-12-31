@@ -36,6 +36,9 @@ defmodule PremiereEcouteWeb.Playlists.PlaylistLive do
       |> assign(:select_all, false)
       |> assign(:deleting_tracks, false)
       |> assign(:submitters, %{})
+      |> assign(:automations, [])
+      |> assign(:show_automations_modal, false)
+      |> assign(:show_notify_modal, false)
 
     if library_playlist do
       user = socket.assigns.current_scope.user
@@ -48,8 +51,6 @@ defmodule PremiereEcouteWeb.Playlists.PlaylistLive do
       {:ok,
        socket
        |> assign(:automations, automations)
-       |> assign(:show_automations_modal, false)
-       |> assign(:show_notify_modal, false)
        |> assign(:counts_per_channel, %{})
        |> assign(:submission_url, submission_url)
        |> assign(:subscriber_count, subscriber_count)}
@@ -454,4 +455,21 @@ defmodule PremiereEcouteWeb.Playlists.PlaylistLive do
 
   defp ensure_metadata(%LibraryPlaylist{metadata: nil} = p), do: %{p | metadata: %{}}
   defp ensure_metadata(p), do: p
+
+  defp filtered?(%{search_query: q, date_filter: date, duplicate_filter: duplicate, submission_filter: submission}),
+    do: q != "" or {date, duplicate, submission} != {"all", "all", "all"}
+
+  defp summary(playlist) do
+    tracks = playlist.tracks || []
+
+    Enum.join(
+      [
+        playlist.owner_name || gettext("Unknown"),
+        "#{length(tracks)} #{ngettext("track", "tracks", length(tracks))}",
+        total_duration(tracks),
+        if(playlist.public, do: gettext("Public"), else: gettext("Private"))
+      ],
+      " · "
+    )
+  end
 end

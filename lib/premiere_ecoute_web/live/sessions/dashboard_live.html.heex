@@ -4,43 +4,15 @@
   banners={assigns[:banners] || []}
   current_scope={assigns[:current_scope] || %{}}
   current_page="my_sessions"
+  tabs={false}
 >
   <div id="note-hud-listener" phx-hook="NoteHud" class="hidden"></div>
-  <div class="synthwave-bg min-h-screen text-white" phx-hook="FileDownload" id="dashboard-page">
-    <div class="max-w-7xl mx-auto pt-12 pb-6 px-6 flex items-center">
-      <div class="w-2/3">
-        <%= if @listening_session.source == :album do %>
-          <div class="mb-8">
-            <div class="flex items-center justify-between">
-              <div>
-                <button
-                  class="text-4xl font-bold text-white mb-2 hover:text-purple-300 transition-colors text-left"
-                  phx-click="open_wikipedia"
-                  phx-value-artist={@listening_session.album.artist.name}
-                  phx-value-album={@listening_session.album.name}
-                >
-                  {ListeningSession.title(@listening_session)}
-                </button>
-                <p class="text-slate-300/90 text-lg">
-                  {@listening_session.user.username} - {PremiereEcouteCore.Date.date(@listening_session.inserted_at)}
-                </p>
-              </div>
-            </div>
-          </div>
-        <% else %>
-          <.page_header
-            title={ListeningSession.title(@listening_session)}
-            subtitle={"#{@listening_session.user.username} - #{PremiereEcouteCore.Date.date(@listening_session.inserted_at)}"}
-          />
-        <% end %>
-      </div>
-      <div class="w-1/3">
-        <.source_details listening_session={@listening_session} />
-      </div>
-    </div>
+  <div class="synthwave-bg relative min-h-screen text-white" phx-hook="FileDownload" id="dashboard-page">
+    <.pixel_hero src={ListeningSession.cover_url(@listening_session)} palette="plum" />
+    <.dashboard_header listening_session={@listening_session} />
 
-    <div class="max-w-7xl mx-auto px-6 flex h-screen">
-      <div class="w-1/3 p-6 overflow-y-auto">
+    <div class="relative z-10 max-w-7xl mx-auto px-6 lg:flex lg:h-screen">
+      <div class="lg:w-1/3 lg:pr-8 lg:overflow-y-auto">
         <.gradient_bg
           class={"p-6 mb-6 #{player_status_classes(@player_state)}"}
           status={@listening_session.status}
@@ -65,24 +37,24 @@
 
         <.gradient_bg class="p-6">
           <div class="flex items-center space-x-3 mb-4">
-            <div class="flex items-center gap-2 w-full">
-              <.status_badge variant="primary" size="sm">
+            <div class="flex flex-wrap items-center gap-2 w-full">
+              <.board_tag palette="lilac">
                 {gettext("Votes")}: {vote_type_display(@listening_session)}
-              </.status_badge>
-              <.status_badge variant="primary" size="sm">
+              </.board_tag>
+              <.board_tag palette="mint">
                 <%= if ListeningSession.album_vote?(@listening_session) do %>
                   {gettext("Album")}
                 <% else %>
                   {gettext("Track")}
                 <% end %>
-              </.status_badge>
+              </.board_tag>
               <div class="flex-1"></div>
               <.status_badge status={Atom.to_string(@listening_session.status)} size="sm" />
             </div>
           </div>
 
           <div class="space-y-3">
-            <div class="grid grid-cols-2 gap-4 mb-4">
+            <div class="grid grid-cols-2 gap-2 mb-4">
               <.session_stat
                 show={@listening_session.options["scores"]}
                 report={@report}
@@ -111,7 +83,7 @@
               />
             </div>
 
-            <div class="flex justify-center space-x-6 pt-2">
+            <div>
               <.session_toggle
                 phx-click="toggle"
                 phx-value-flag="votes"
@@ -128,14 +100,14 @@
 
             <!-- Next Track Timer/Slider — not shown for :track, :clip, or :free -->
             <%= if @listening_session.source not in [:track, :clip, :free] and @listening_session.status != :stopped do %>
-              <div class="mt-4 pt-4 border-t border-white/20 space-y-2">
+              <div class="mt-4 pt-4 border-t border-white/15 space-y-2">
                 <.next_track value={@listening_session.options["next_track"]} at={@next_track_at} phx-change="update_next_track" />
               </div>
             <% end %>
 
             <!-- Free mode controls: capture + open/close vote window -->
             <%= if @listening_session.source == :free && @listening_session.status == :active do %>
-              <div class="mt-4 pt-4 border-t border-white/20 space-y-2">
+              <div class="mt-4 pt-4 border-t border-white/15 space-y-2">
                 <button
                   phx-click="capture_track"
                   disabled={@open_vote}
@@ -205,7 +177,7 @@
 
             <!-- Speech markers / waveform -->
             <%= if @listening_session.status == :active do %>
-              <div class="mt-4 pt-4 border-t border-white/20">
+              <div class="mt-4 pt-4 border-t border-white/15">
                 <%!-- Single header row: label + segment count | last badge | transcribe toggle | mic button --%>
                 <div class="flex items-center gap-2 mb-3">
                   <span class="text-sm font-medium text-purple-200 tracking-wide">{gettext("Speech segments")}</span>
@@ -279,36 +251,42 @@
             <% end %>
 
             <!-- Session control buttons and visibility selector -->
-            <div class="mt-4 pt-4 border-t border-white/20">
+            <div class="mt-4 pt-4 border-t border-white/15">
               <div class="flex flex-col space-y-2">
                 <%= if @listening_session.status == :preparing do %>
-                  <button
+                  <.button
                     phx-click="start_session"
-                    class="w-full bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white py-2 px-4 rounded-lg font-medium transition-all duration-200 text-sm flex items-center justify-center space-x-2 shadow-md hover:shadow-lg"
+                    variant="primary"
+                    size="sm"
+                    class="w-full"
                   >
                     <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
                       <path d="M6.3 2.841A1.5 1.5 0 004 4.11v11.78a1.5 1.5 0 002.3 1.269l9.344-5.89a1.5 1.5 0 000-2.538L6.3 2.84z" />
                     </svg>
                     <span>{gettext("Start Session")}</span>
-                  </button>
+                  </.button>
                 <% end %>
 
                 <%= if @listening_session.status == :active && not(@listening_session.options["autostart"]) && @listening_session.source in [:album, :playlist] && is_nil(@listening_session.current_track_id) && is_nil(@listening_session.current_playlist_track_id) do %>
-                  <button
+                  <.button
                     phx-click="start_first_track"
-                    class="w-full bg-gradient-to-r from-amber-500 to-yellow-500 hover:from-amber-600 hover:to-yellow-600 text-white py-2 px-4 rounded-lg font-medium transition-all duration-200 text-sm flex items-center justify-center space-x-2 shadow-md hover:shadow-lg"
+                    variant="primary"
+                    size="sm"
+                    class="w-full"
                   >
                     <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
                       <path d="M6.3 2.841A1.5 1.5 0 004 4.11v11.78a1.5 1.5 0 002.3 1.269l9.344-5.89a1.5 1.5 0 000-2.538L6.3 2.84z" />
                     </svg>
                     <span>{gettext("Start First Track")}</span>
-                  </button>
+                  </.button>
                 <% end %>
 
                 <%= if @listening_session.status == :active do %>
-                  <button
+                  <.button
                     phx-click="stop_session"
-                    class="w-full bg-red-600 hover:bg-red-700 text-white py-2 px-4 rounded-lg font-medium transition-colors text-sm flex items-center justify-center space-x-2"
+                    variant="danger"
+                    size="sm"
+                    class="w-full"
                   >
                     <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
                       <path
@@ -318,14 +296,14 @@
                       />
                     </svg>
                     <span>{gettext("End Session")}</span>
-                  </button>
+                  </.button>
                 <% end %>
 
                 <%= if @listening_session.status == :stopped do %>
-                  <div class="flex-1 flex shadow-lg bg-linear-to-r from-purple-600 to-pink-600 items-stretch rounded-lg">
+                  <div class="relative flex-1 flex btn-primary items-stretch">
                     <.link
                       navigate={~p"/sessions/#{@listening_session.user.username}/#{@listening_session}/retrospective"}
-                      class="flex-1 hover:bg-black/10 text-white py-2 px-4 font-medium text-sm flex items-center justify-center space-x-2 transition-all rounded-l-lg"
+                      class="flex-1 hover:bg-black/10 py-2 px-12 font-bold flex items-center justify-center space-x-2 transition-all rounded-l-lg"
                       target="_blank"
                     >
                       <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -338,7 +316,7 @@
                       </svg>
                       <span>{gettext("View Retrospective")}</span>
                     </.link>
-                    <div class="border-l border-white/20 flex items-stretch rounded-r-lg">
+                    <div class="absolute inset-y-0 right-0 border-l border-black/20">
                       <.visibility_dropdown
                         compact={true}
                         current_visibility={@listening_session.visibility}
@@ -367,21 +345,23 @@
 
               <%= if @listening_session.status == :stopped do %>
                 <div class="mt-2">
-                  <button
+                  <.button
                     phx-click="open_youtube_modal"
-                    class="w-full bg-gradient-to-br from-red-500 via-orange-600 to-pink-600 hover:from-red-600 hover:via-orange-700 hover:to-pink-700 text-white py-2 px-4 rounded-lg font-medium text-sm flex items-center justify-center space-x-2 shadow-lg hover:shadow-xl transition-all"
+                    variant="primary"
+                    class="w-full btn-youtube"
                   >
                     <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
                       <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z" />
                     </svg>
                     <span>{gettext("Export to Youtube")}</span>
-                  </button>
+                  </.button>
                 </div>
 
                 <div class="mt-2">
-                  <button
+                  <.button
                     phx-click="open_premiere_modal"
-                    class="w-full bg-gradient-to-br from-violet-600 via-purple-600 to-indigo-600 hover:from-violet-700 hover:via-purple-700 hover:to-indigo-700 text-white py-2 px-4 rounded-lg font-medium text-sm flex items-center justify-center space-x-2 shadow-lg hover:shadow-xl transition-all"
+                    variant="primary"
+                    class="w-full btn-premiere"
                   >
                     <svg
                       class="w-4 h-4"
@@ -393,7 +373,7 @@
                       <path d="M10.15 8.42a2.93 2.93 0 00-1.18-.2 13.9 13.9 0 00-1.09.02v3.36l.39.02h.53c.39 0 .78-.06 1.15-.18.32-.09.6-.28.82-.53.21-.25.31-.59.31-1.03a1.45 1.45 0 00-.93-1.46zM19.75.3H4.25A4.25 4.25 0 000 4.55v14.9c0 2.35 1.9 4.25 4.25 4.25h15.5c2.35 0 4.25-1.9 4.25-4.25V4.55C24 2.2 22.1.3 19.75.3zm-7.09 11.65c-.4.56-.96.98-1.61 1.22-.68.25-1.43.34-2.25.34l-.5-.01-.43-.01v3.21a.12.12 0 01-.11.14H5.82c-.08 0-.12-.04-.12-.13V6.42c0-.07.03-.11.1-.11l.56-.01.76-.02.87-.02.91-.01c.82 0 1.5.1 2.06.31.5.17.96.45 1.34.82.32.32.57.71.73 1.14.15.42.23.85.23 1.3 0 .86-.2 1.57-.6 2.13zm6.82-3.15v1.95c0 .08-.05.11-.16.11a4.35 4.35 0 00-1.92.37c-.19.09-.37.21-.51.37v5.1c0 .1-.04.14-.13.14h-1.97a.14.14 0 01-.16-.12v-5.58l-.01-.75-.02-.78c0-.23-.02-.45-.04-.68a.1.1 0 01.07-.11h1.78c.1 0 .18.07.2.16a3.03 3.03 0 01.13.92c.3-.35.67-.64 1.08-.86a3.1 3.1 0 011.52-.39c.07-.01.13.04.14.11v.04z" />
                     </svg>
                     <span>{gettext("Export to Premiere")}</span>
-                  </button>
+                  </.button>
                 </div>
               <% end %>
             </div>
@@ -402,21 +382,21 @@
       </div>
 
       <!-- Right Column - Track List (2/3) -->
-      <div class="w-2/3 p-6 overflow-y-auto">
+      <div class="lg:w-2/3 max-lg:mt-8 lg:overflow-y-auto">
         <.vote_bar listening_session={@listening_session} open_vote={@open_vote} user_current_rating={@user_current_rating} />
 
-        <%= if @listening_session.options["scores"] && @listening_session.source not in [:track, :clip] do %>
-          <.gradient_bg status={@listening_session.status} statutes={[:active, :stopped]}>
+        <%= if @listening_session.options["scores"] && @listening_session.source not in [:track, :clip] && trends?(@vote_trends, @listening_session) do %>
+          <.gradient_bg class="mb-6" status={@listening_session.status} statutes={[:active, :stopped]}>
             <.note_graph listening_session={@listening_session} trends={@vote_trends} />
           </.gradient_bg>
         <% end %>
 
-        <div class="mb-6 mt-8 border border-white/30 rounded-xl">
-          <div class="flex items-center px-4 py-3 gap-3">
+        <div class="board mb-6">
+          <div class="flex flex-wrap items-center px-4 py-3 gap-3">
             <button
               type="button"
               phx-click="toggle_notes_open"
-              class="flex items-center gap-2 text-sm text-slate-400 hover:text-white transition-colors flex-1"
+              class="flex items-center gap-2 text-sm text-slate-400 hover:text-white transition-colors flex-1 basis-full sm:basis-0"
             >
               <svg
                 class={["w-4 h-4 transition-transform", if(@notes_open, do: "rotate-90", else: "")]}
@@ -427,11 +407,7 @@
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
               </svg>
               <span>{gettext("Notes")} ({length(@listening_session.session_notes)})</span>
-              <%= if @listening_session.status != :stopped do %>
-                <kbd class="inline-flex items-center px-1.5 py-0.5 rounded-sm text-[#4a4030] text-xs font-mono bg-[linear-gradient(to_bottom,#e8e0cc,#cfc8b4)] border border-[#a09070] shadow-[0_2px_0_#7a6a50,inset_0_1px_0_rgba(255,255,255,0.7)]">
-                  TAB
-                </kbd>
-              <% end %>
+              <kbd class="board-key">TAB</kbd>
             </button>
             <%= if @listening_session.status == :stopped do %>
               <button
@@ -469,10 +445,10 @@
               </div>
             <% end %>
             <%= if @current_scope.user.profile && @current_scope.user.profile.session_reminder not in [nil, ""] do %>
-              <button
+              <.button
                 type="button"
                 phx-click="open_reminder_modal"
-                class="flex items-center gap-1.5 text-slate-500 hover:text-white transition-colors border border-white/10 hover:border-white/30 rounded-md px-2 py-1"
+                variant="outline"
               >
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path
@@ -483,8 +459,8 @@
                   />
                 </svg>
                 <span class="text-xs">{gettext("Reminder")}</span>
-              </button>
-              <kbd class="inline-flex items-center px-1.5 py-0.5 rounded-sm text-[#4a4030] text-xs font-mono bg-[linear-gradient(to_bottom,#e8e0cc,#cfc8b4)] border border-[#a09070] shadow-[0_2px_0_#7a6a50,inset_0_1px_0_rgba(255,255,255,0.7)]">
+              </.button>
+              <kbd class="board-key">
                 R
               </kbd>
             <% end %>
@@ -498,7 +474,7 @@
                     <p class="text-xs text-slate-500 uppercase tracking-wide mb-2">{label}</p>
                     <div class="space-y-2">
                       <%= for note <- notes do %>
-                        <div class="rounded-lg bg-white/5 border border-white/20 px-4 py-3">
+                        <div class="board px-4 py-3">
                           <p class="text-white/80 text-sm leading-relaxed whitespace-pre-wrap">{note.content}</p>
                         </div>
                       <% end %>
@@ -507,7 +483,7 @@
                 <% end %>
               <% else %>
                 <%= if @notes_grouping == :none do %>
-                  <div class="rounded-lg bg-white/5 border border-white/20 px-4 py-3 space-y-2">
+                  <div class="board px-4 py-3 space-y-2">
                     <%= for note <- Enum.sort_by(@listening_session.session_notes, & &1.inserted_at, {:asc, DateTime}) do %>
                       <p class="text-white/80 text-sm leading-relaxed whitespace-pre-wrap">{note.content}</p>
                     <% end %>
@@ -515,7 +491,7 @@
                 <% else %>
                   <div class="space-y-2">
                     <%= for note <- Enum.sort_by(@listening_session.session_notes, & &1.inserted_at, {:asc, DateTime}) do %>
-                      <div class="rounded-lg bg-white/5 border border-white/20 px-4 py-3 flex items-start gap-3">
+                      <div class="board px-4 py-3 flex items-start gap-3">
                         <span class="text-white/30 text-xs pt-0.5 flex-shrink-0 tabular-nums">
                           {Calendar.strftime(note.inserted_at, "%H:%M")}
                         </span>
@@ -530,9 +506,14 @@
         </div>
 
         <%= if @listening_session.source in [:album, :playlist] and ListeningSession.album_vote?(@listening_session) do %>
-          <div class="mt-8 rounded-lg overflow-hidden border-2 border-purple-300/50">
-            <div class="px-4 pt-4 pb-2 bg-gradient-to-br from-slate-900/30 to-gray-900/30">
-              <div class="flex items-end justify-center h-32 mx-auto w-4/5">
+          <div class="board board-lines mt-8 overflow-hidden">
+            <div class="px-4 pt-4 pb-2">
+              <h2 class="board-title">
+                {if @listening_session.source == :album,
+                  do: gettext("Votes for the album"),
+                  else: gettext("Votes for the playlist")}
+              </h2>
+              <div class="flex items-end justify-center h-32 mx-auto w-full sm:w-4/5">
                 <.distribution_graph listening_session={@listening_session} report={@report} />
               </div>
             </div>
@@ -577,8 +558,8 @@
                     <% end %>
                   </div>
                 </div>
-                <div class="px-4 pt-4 pb-2 bg-gradient-to-br from-slate-900/30 to-gray-900/30 border-t border-slate-500/20">
-                  <div class="flex items-end justify-center h-32 mx-auto w-4/5">
+                <div class="px-4 pt-4 pb-2">
+                  <div class="flex items-end justify-center h-32 mx-auto w-full sm:w-4/5">
                     <.distribution_graph
                       listening_session={@listening_session}
                       report={@report}
@@ -591,9 +572,9 @@
 
             <%= if length(@listening_session.track_markers) > 0 do %>
               <div class="space-y-2">
-                <h3 class="text-sm font-medium text-gray-400 uppercase tracking-wide mb-3">{gettext("Captured tracks")}</h3>
+                <h3 class="board-title">{gettext("Captured tracks")}</h3>
                 <%= for {marker, i} <- @listening_session.track_markers |> Enum.sort_by(& &1.track_number) |> Enum.with_index(1) do %>
-                  <div class="flex items-center space-x-3 p-3 rounded-lg bg-white/5 border border-white/10">
+                  <div class="board flex items-center space-x-3 p-3">
                     <span class="text-gray-400 text-sm w-5 text-right flex-shrink-0">{i}</span>
                     <div class="flex-1 min-w-0">
                       <p class="text-white text-sm font-medium truncate">{marker.track_name || gettext("Unknown track")}</p>
@@ -673,8 +654,8 @@
                 </div>
               </div>
 
-              <div class="px-4 pt-4 pb-2 bg-gradient-to-br from-slate-900/30 to-gray-900/30 border-t border-slate-500/20">
-                <div class="flex items-end justify-center h-32 mx-auto w-4/5">
+              <div class="px-4 pt-4 pb-2">
+                <div class="flex items-end justify-center h-32 mx-auto w-full sm:w-4/5">
                   <.distribution_graph listening_session={@listening_session} report={@report} track={@listening_session.single} />
                 </div>
               </div>
@@ -689,9 +670,9 @@
                       do:
                         if(@open_vote,
                           do: "order-first mb-3 border-2 border-green-500/50 hover:bg-green-300/30",
-                          else: "order-first mb-3 border-2 border-orange-500/50 hover:bg-orange-300/30"
+                          else: "order-first mb-3 border-2 border-orange-500/50 board"
                         ),
-                      else: "border-purple-300/50 border-2 hover:bg-purple-300/30"
+                      else: "board"
                     )
                   ]}>
                     <div class={[
@@ -705,8 +686,8 @@
                         else: ""
                       )
                     ]}>
-                      <div class="flex items-center justify-between">
-                        <div class="flex items-center space-x-4 flex-1 min-w-0">
+                      <div class="flex flex-wrap items-center justify-between gap-y-3">
+                        <div class="flex items-center space-x-4 flex-1 basis-full sm:basis-0 min-w-0">
                           <%= if ListeningSession.current?(@listening_session, track) do %>
                             <span class={[
                               "text-lg w-8 flex-shrink-0 font-medium",
@@ -739,7 +720,7 @@
                           </div>
                         </div>
 
-                        <div class="flex items-center space-x-8 text-sm flex-shrink-0">
+                        <div class="flex items-center gap-8 text-sm flex-shrink-0 pl-12 sm:pl-0">
                           <%= if @listening_session.status == :active && ListeningSession.current?(@listening_session, track) do %>
                             <div class="text-center">
                               <div class={[
@@ -783,9 +764,9 @@
                       </div>
                     </div>
 
-                    <%= if not ListeningSession.album_vote?(@listening_session) and (ListeningSession.current?(@listening_session, track) || @listening_session.status == :stopped) do %>
-                      <div class="px-4 pt-4 pb-2 bg-gradient-to-br from-slate-900/30 to-gray-900/30 border-t border-slate-500/20">
-                        <div class="flex items-end justify-center h-32 mx-auto w-4/5">
+                    <%= if not ListeningSession.album_vote?(@listening_session) and (ListeningSession.current?(@listening_session, track) || voted?(@report, track, @listening_session)) do %>
+                      <div class="px-4 pt-4 pb-2">
+                        <div class="flex items-end justify-center h-32 mx-auto w-full sm:w-4/5">
                           <.distribution_graph listening_session={@listening_session} report={@report} track={track} />
                         </div>
                       </div>
@@ -837,9 +818,7 @@
           {gettext("Session Reminder")}
         </div>
       </:header>
-      <p class="text-sm leading-relaxed whitespace-pre-wrap">
-        {String.trim(@current_scope.user.profile.session_reminder)}
-      </p>
+      <p class="leading-relaxed whitespace-pre-wrap" phx-no-format>{String.trim(@current_scope.user.profile.session_reminder)}</p>
     </.modal>
   <% end %>
 
@@ -882,13 +861,13 @@
             class="flex-1 bg-transparent text-white placeholder-white/30 focus:outline-none text-sm resize-none leading-relaxed overflow-hidden"
           ></textarea>
           <div class="flex items-center gap-1 flex-shrink-0">
-            <kbd class="inline-flex items-center px-2 py-1 rounded-sm text-[#4a4030] text-xs font-mono bg-[linear-gradient(to_bottom,#e8e0cc,#cfc8b4)] border border-[#a09070] shadow-[0_3px_0_#7a6a50,0_4px_6px_rgba(0,0,0,0.4),inset_0_1px_0_rgba(255,255,255,0.7)]">
+            <kbd class="board-key">
               ↵
             </kbd>
-            <kbd class="inline-flex items-center px-2 py-1 rounded-sm text-[#4a4030] text-xs font-mono bg-[linear-gradient(to_bottom,#e8e0cc,#cfc8b4)] border border-[#a09070] shadow-[0_3px_0_#7a6a50,0_4px_6px_rgba(0,0,0,0.4),inset_0_1px_0_rgba(255,255,255,0.7)]">
+            <kbd class="board-key">
               ESC
             </kbd>
-            <kbd class="inline-flex items-center px-2 py-1 rounded-sm text-[#4a4030] text-xs font-mono bg-[linear-gradient(to_bottom,#e8e0cc,#cfc8b4)] border border-[#a09070] shadow-[0_3px_0_#7a6a50,0_4px_6px_rgba(0,0,0,0.4),inset_0_1px_0_rgba(255,255,255,0.7)]">
+            <kbd class="board-key">
               TAB
             </kbd>
           </div>

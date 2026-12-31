@@ -233,4 +233,6 @@ defmodule PremiereEcouteWeb.Playlists.LibraryLive do
         |> then(fn socket -> {:noreply, socket} end)
     end
   end
+
+  defp automations(assigns, playlist), do: Map.get(assigns[:automation_counts] || %{}, playlist.playlist_id, 0)
 end

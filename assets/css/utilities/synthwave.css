@@ -130,7 +130,7 @@ div[class*="fixed"][class*="inset-0"][class*="bg-black"] > div {
   z-index: 1;
 }
 
-.synthwave-bg button[type="submit"],
+.synthwave-bg button[type="submit"]:not(.btn),
 .synthwave-bg button[phx-click="clear_results"] {
   background: linear-gradient(45deg, #ff1493, #8b44e7);
   border: 2px solid transparent;
@@ -143,7 +143,7 @@ div[class*="fixed"][class*="inset-0"][class*="bg-black"] > div {
   transition: all 0.3s ease;
 }
 
-.synthwave-bg button[type="submit"]::before,
+.synthwave-bg button[type="submit"]:not(.btn)::before,
 .synthwave-bg button[phx-click="clear_results"]::before {
   content: '';
   position: absolute;
@@ -157,7 +157,7 @@ div[class*="fixed"][class*="inset-0"][class*="bg-black"] > div {
   pointer-events: none;
 }
 
-.synthwave-bg button[type="submit"]:hover,
+.synthwave-bg button[type="submit"]:not(.btn):hover,
 .synthwave-bg button[phx-click="clear_results"]:hover {
   transform: translateY(-1px);
   box-shadow: 
@@ -167,7 +167,7 @@ div[class*="fixed"][class*="inset-0"][class*="bg-black"] > div {
   text-shadow: 0 0 8px currentColor;
 }
 
-.synthwave-bg button[type="submit"]:disabled,
+.synthwave-bg button[type="submit"]:not(.btn):disabled,
 .synthwave-bg button[phx-click="clear_results"]:disabled {
   opacity: 0.5;
   transform: none;

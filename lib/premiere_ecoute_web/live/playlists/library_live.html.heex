@@ -11,83 +11,42 @@
         <div class="w-full">
           <!-- My Library page header with Add Playlist action button -->
           <.page_header
+            palette="amber"
             title={gettext("My Library")}
             subtitle={gettext("Manage your saved playlists and discover new music")}
           >
             <:action>
               <%= if PremiereEcouteCore.FeatureFlag.enabled?(:playlist_automations, for: @current_user) do %>
-                <a
-                  href={~p"/playlists/automations"}
-                  class="px-4 py-2.5 bg-gray-800 hover:bg-gray-700 border border-gray-600 text-white rounded-lg transition-colors font-medium flex items-center gap-2"
-                >
-                  <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                      stroke-width="2"
-                      d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"
-                    /><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                  </svg>
-                  {gettext("Automations")}
-                </a>
+                <.button href={~p"/playlists/automations"}>
+                  <.icon name="hero-cog-6-tooth" class="w-5 h-5" /> {gettext("Automations")}
+                </.button>
               <% end %>
             </:action>
 
             <:action>
               <div class="relative" phx-click-away="hide_add_dropdown">
-                <button
-                  phx-click="toggle_add_dropdown"
-                  class="px-4 py-2.5 bg-gray-800 hover:bg-gray-700 border border-gray-600 text-white rounded-lg transition-colors font-medium flex items-center gap-2"
-                >
-                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
-                  </svg>
-                  {gettext("Add")}
-                  <svg
-                    class={"w-3.5 h-3.5 text-gray-400 transition-transform #{if @show_add_dropdown, do: "rotate-180"}"}
-                    fill="none"
-                    stroke="currentColor"
-                    viewBox="0 0 24 24"
-                  >
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
-                  </svg>
-                </button>
+                <.button phx-click="toggle_add_dropdown" aria-expanded={to_string(@show_add_dropdown)} variant="pixel">
+                  <.icon name="hero-plus" class="w-5 h-5" /> {gettext("Add")}
+                  <.icon
+                    name="hero-chevron-down"
+                    class={"w-4 h-4 transition-transform #{if @show_add_dropdown, do: "rotate-180"}"}
+                  />
+                </.button>
                 <%= if @show_add_dropdown do %>
-                  <div class="absolute right-0 mt-2 w-48 bg-gray-800 border border-gray-700 rounded-lg shadow-xl z-10 overflow-hidden">
-                    <button
-                      phx-click="show_create_playlist_modal"
-                      class="w-full px-4 py-3 text-sm text-left text-white hover:bg-gray-700 transition-colors flex items-center gap-2"
-                    >
-                      <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
-                      </svg>
-                      {gettext("Create Playlist")}
+                  <div class="board-drop board-drop-menu mt-2">
+                    <button type="button" phx-click="show_create_playlist_modal" class="board-drop-item">
+                      <.icon name="hero-plus" class="w-5 h-5" /> {gettext("Create Playlist")}
                     </button>
-                    <button
-                      phx-click="show_playlist_modal"
-                      class="w-full px-4 py-3 text-sm text-left text-white hover:bg-gray-700 transition-colors flex items-center gap-2 border-t border-gray-700"
-                    >
-                      <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path
-                          stroke-linecap="round"
-                          stroke-linejoin="round"
-                          stroke-width="2"
-                          d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"
-                        />
-                      </svg>
-                      {gettext("Load Playlist")}
+                    <button type="button" phx-click="show_playlist_modal" class="board-drop-item">
+                      <.icon name="hero-arrow-up-tray" class="w-5 h-5" /> {gettext("Load Playlist")}
                     </button>
-                    <%= if PremiereEcouteCore.FeatureFlag.enabled?(:playlist_workflows, for: @current_user) do %>
-                      <a
-                        href={~p"/playlists/workflows"}
-                        class="w-full px-4 py-3 text-sm text-left text-white hover:bg-gray-700 transition-colors flex items-center gap-2 border-t border-gray-700"
-                      >
-                        <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3" />
-                        </svg>
-                        {gettext("Transfer Playlist")}
-                      </a>
-                    <% end %>
+                    <.link
+                      :if={PremiereEcouteCore.FeatureFlag.enabled?(:playlist_workflows, for: @current_user)}
+                      href={~p"/playlists/workflows"}
+                      class="board-drop-item"
+                    >
+                      <.icon name="hero-arrow-right" class="w-5 h-5" /> {gettext("Transfer Playlist")}
+                    </.link>
                   </div>
                 <% end %>
               </div>
@@ -96,109 +55,37 @@
 
           <!-- Library playlists grid with add playlist button -->
           <%= if PremiereEcouteCore.FeatureFlag.enabled?(:playlists, for: @current_user) do %>
-            <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4 mb-8">
-              <!-- Existing playlists -->
-              <%= for playlist <- assigns[:library_playlists] || [] do %>
-                <.link
-                  navigate={~p"/playlists/#{playlist.playlist_id}"}
-                  class="group relative rounded-lg overflow-hidden border border-gray-700 hover:border-green-500/50 transition-colors aspect-square cursor-pointer block"
-                >
-                  <!-- Background Cover -->
-                  <%= if playlist.cover_url do %>
-                    <.cover src={playlist.cover_url} alt={playlist.title} class="absolute inset-0 w-full h-full object-cover" />
-                  <% else %>
-                    <div class="absolute inset-0 bg-gradient-to-br from-green-500 to-green-600 flex items-center justify-center">
-                      <svg class="w-16 h-16 text-white/80" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path
-                          stroke-linecap="round"
-                          stroke-linejoin="round"
-                          stroke-width="2"
-                          d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 10l12-3"
-                        />
-                      </svg>
-                    </div>
-                  <% end %>
+            <.empty_state
+              :if={@library_playlists in [nil, []]}
+              palette="amber"
+              title={gettext("Your library is empty")}
+              description={gettext("Manage your saved playlists and discover new music")}
+            >
+              <:action>
+                <.button phx-click="show_playlist_modal" variant="primary">{gettext("Load Playlist")}</.button>
+              </:action>
+            </.empty_state>
 
-                  <!-- Overlay gradient for text readability -->
-                  <div class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/20 to-transparent"></div>
-
-                  <!-- Title at bottom -->
-                  <div class="absolute bottom-0 left-0 right-0 p-4 bg-black/40 backdrop-blur-sm">
-                    <h4 class="font-bold text-white text-base leading-tight drop-shadow-xl shadow-black/80" title={playlist.title}>
-                      {playlist.title}
-                    </h4>
-                  </div>
-
-                  <!-- Tags at top - visible on hover -->
-                  <div class="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity duration-200">
-                    <div class="flex flex-col space-y-1">
-                      <span class="inline-flex items-center px-2 py-1 rounded-full text-xs bg-black/60 text-white/90 backdrop-blur-sm">
-                        {String.capitalize(to_string(playlist.provider))}
-                      </span>
-                      <%= if playlist.public do %>
-                        <span class="inline-flex items-center px-2 py-1 rounded-full text-xs bg-black/60 text-white/90 backdrop-blur-sm">
-                          {gettext("Public")}
-                        </span>
-                      <% end %>
-                    </div>
-                  </div>
-                  <!-- Automation count badge -->
-                  <%= if Map.get(assigns[:automation_counts] || %{}, playlist.playlist_id, 0) > 0 do %>
-                    <div class="absolute top-2 left-2">
-                      <span class="inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs bg-purple-700/80 text-purple-200 backdrop-blur-sm">
-                        <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                          <path
-                            stroke-linecap="round"
-                            stroke-linejoin="round"
-                            stroke-width="2"
-                            d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"
-                          /><path
-                            stroke-linecap="round"
-                            stroke-linejoin="round"
-                            stroke-width="2"
-                            d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"
-                          />
-                        </svg>
-                        {Map.get(@automation_counts, playlist.playlist_id)}
-                      </span>
-                    </div>
-                  <% end %>
-                </.link>
-              <% end %>
+            <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-x-5 gap-y-6 pixel-amber">
+              <.media_card
+                :for={playlist <- @library_playlists || []}
+                src={playlist.cover_url}
+                alt={playlist.title}
+                title={playlist.title}
+                subtitle={String.capitalize(to_string(playlist.provider))}
+                navigate={~p"/playlists/#{playlist.playlist_id}"}
+              >
+                <:badge :if={automations(assigns, playlist) > 0}>
+                  <.icon name="hero-cog-6-tooth" class="w-4 h-4" /> {automations(assigns, playlist)}
+                </:badge>
+              </.media_card>
             </div>
-
-            <!-- Empty state when no playlists -->
-            <%= if is_nil(assigns[:library_playlists]) || Enum.empty?(assigns[:library_playlists] || []) do %>
-              <div class="text-center py-16">
-                <div class="w-24 h-24 bg-gray-800/50 rounded-full flex items-center justify-center mx-auto mb-6">
-                  <svg class="w-12 h-12 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                      stroke-width="2"
-                      d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 10l12-3"
-                    />
-                  </svg>
-                </div>
-                <h3 class="text-xl font-semibold text-white mb-2">{gettext("Your library is empty")}</h3>
-              </div>
-            <% end %>
           <% else %>
-            <!-- Feature not available -->
-            <div class="text-center py-16">
-              <div class="w-24 h-24 bg-gray-800/50 rounded-full flex items-center justify-center mx-auto mb-6">
-                <svg class="w-12 h-12 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    stroke-width="2"
-                    d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 10l12-3"
-                  />
-                </svg>
-              </div>
-              <h3 class="text-xl font-semibold text-white mb-2">{gettext("Library not available")}</h3>
-              <p class="text-gray-400">{gettext("The library feature is not currently enabled for your account")}</p>
-            </div>
+            <.empty_state
+              palette="amber"
+              title={gettext("Library not available")}
+              description={gettext("The library feature is not currently enabled for your account")}
+            />
           <% end %>
         </div>
       </div>
@@ -212,174 +99,54 @@
       <div class="flex-1 overflow-y-auto">
         <%= if assigns[:playlists_loading] do %>
           <div class="flex items-center justify-center py-12">
-            <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-green-500"></div>
+            <.loading_spinner size="md" />
             <span class="ml-3 text-gray-300">{gettext("Loading your playlists...")}</span>
           </div>
         <% else %>
           <%= if assigns[:playlists] && length(@playlists) > 0 do %>
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-              <%= for playlist <- @playlists do %>
-                <div
-                  class={[
-                    "bg-gray-700 rounded-lg p-4 transition-colors cursor-pointer border-2",
-                    if @selected_playlist && @selected_playlist.playlist_id == playlist.playlist_id do
-                      "border-green-500 bg-green-600/10"
-                    else
-                      "border-transparent hover:bg-gray-600"
-                    end
-                  ]}
-                  phx-click="select_playlist"
-                  phx-value-playlist_id={playlist.playlist_id}
-                >
-                  <div class="flex items-start space-x-3">
-                    <%= if playlist.cover_url do %>
-                      <.cover
-                        src={playlist.cover_url}
-                        alt={playlist.title}
-                        class="w-16 h-16 rounded-lg object-cover flex-shrink-0"
-                      />
-                    <% else %>
-                      <div class="w-16 h-16 bg-gray-600 rounded-lg flex items-center justify-center flex-shrink-0">
-                        <svg class="w-8 h-8 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                          <path
-                            stroke-linecap="round"
-                            stroke-linejoin="round"
-                            stroke-width="2"
-                            d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 10l12-3"
-                          />
-                        </svg>
-                      </div>
-                    <% end %>
-                    <div class="flex-1 min-w-0">
-                      <h4 class="font-semibold text-white truncate" title={playlist.title}>
-                        {playlist.title}
-                      </h4>
-                      <%= if playlist.description && playlist.description != "" do %>
-                        <p class="text-sm text-gray-300 mt-1 line-clamp-2" title={playlist.description}>
-                          {playlist.description}
-                        </p>
-                      <% end %>
-                      <div class="flex items-center mt-2 space-x-2">
-                        <%= if playlist.public do %>
-                          <span class="inline-flex items-center px-2 py-1 rounded-full text-xs bg-green-600/20 text-green-300">
-                            <svg class="w-3 h-3 mr-1" fill="currentColor" viewBox="0 0 20 20">
-                              <path d="M10 12a2 2 0 100-4 2 2 0 000 4z" />
-                              <path
-                                fill-rule="evenodd"
-                                d="M.458 10C1.732 5.943 5.522 3 10 3s8.268 2.943 9.542 7c-1.274 4.057-5.064 7-9.542 7S1.732 14.057.458 10zM14 10a4 4 0 11-8 0 4 4 0 018 0z"
-                                clip-rule="evenodd"
-                              />
-                            </svg>
-                            {gettext("Public")}
-                          </span>
-                        <% else %>
-                          <span class="inline-flex items-center px-2 py-1 rounded-full text-xs bg-gray-600/50 text-gray-300">
-                            <svg class="w-3 h-3 mr-1" fill="currentColor" viewBox="0 0 20 20">
-                              <path
-                                fill-rule="evenodd"
-                                d="M5 9V7a5 5 0 0110 0v2a2 2 0 012 2v5a2 2 0 01-2 2H5a2 2 0 01-2-2v-5a2 2 0 012-2zm8-2v2H7V7a3 3 0 016 0z"
-                                clip-rule="evenodd"
-                              />
-                            </svg>
-                            {gettext("Private")}
-                          </span>
-                        <% end %>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              <% end %>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+              <button
+                :for={playlist <- @playlists}
+                type="button"
+                class="board-option flex-row items-center gap-4"
+                aria-pressed={to_string(@selected_playlist != nil && @selected_playlist.playlist_id == playlist.playlist_id)}
+                phx-click="select_playlist"
+                phx-value-playlist_id={playlist.playlist_id}
+              >
+                <.cover src={playlist.cover_url} alt="" class="w-14 h-14 object-cover shrink-0" />
+                <span class="min-w-0">
+                  <b class="block truncate">{playlist.title}</b>
+                  <span class="block truncate board-soft">
+                    {if playlist.public, do: gettext("Public"), else: gettext("Private")}
+                  </span>
+                </span>
+              </button>
             </div>
 
             <!-- Load More button for pagination -->
             <%= if assigns[:has_more_playlists] && @has_more_playlists do %>
               <div class="text-center mt-6">
-                <button
-                  phx-click="load_more_playlists"
-                  disabled={assigns[:loading_more] && @loading_more}
-                  class={[
-                    "px-6 py-3 rounded-lg font-medium transition-all",
-                    if assigns[:loading_more] && @loading_more do
-                      "bg-gray-600 text-gray-400 cursor-not-allowed"
-                    else
-                      "bg-green-600 hover:bg-green-700 text-white hover:shadow-lg"
-                    end
-                  ]}
-                >
-                  <%= if assigns[:loading_more] && @loading_more do %>
-                    <div class="flex items-center space-x-2">
-                      <div class="animate-spin rounded-full h-4 w-4 border-2 border-gray-400 border-t-transparent"></div>
-                      <span>{gettext("Loading...")}</span>
-                    </div>
-                  <% else %>
-                    {gettext("Load Playlist")}
-                  <% end %>
-                </button>
+                <.button phx-click="load_more_playlists" disabled={assigns[:loading_more] && @loading_more}>
+                  {if assigns[:loading_more] && @loading_more, do: gettext("Loading..."), else: gettext("Load Playlist")}
+                </.button>
               </div>
             <% end %>
           <% else %>
-            <div class="text-center py-12">
-              <svg class="w-16 h-16 text-gray-400 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  stroke-width="2"
-                  d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 10l12-3"
-                />
-              </svg>
-              <h4 class="text-lg font-semibold text-white mb-2">{gettext("No playlists found")}</h4>
-              <p class="text-gray-400">{gettext("You don't have any playlists in your Spotify library yet.")}</p>
-            </div>
+            <.empty_state
+              palette="amber"
+              title={gettext("No playlists found")}
+              description={gettext("You don't have any playlists in your Spotify library yet.")}
+            />
           <% end %>
         <% end %>
       </div>
 
-      <!-- Modal Footer -->
-      <div class="border-t border-gray-700">
-        <!-- Selected playlist info section - separate from scrollable content -->
-        <%= if @selected_playlist do %>
-          <div class="px-6 pt-4 pb-2 bg-green-600/10 border-b border-green-500/20">
-            <div class="flex items-center justify-between">
-              <div class="flex items-center space-x-3">
-                <%= if @selected_playlist.cover_url do %>
-                  <.cover
-                    src={@selected_playlist.cover_url}
-                    alt={@selected_playlist.title}
-                    class="w-10 h-10 rounded object-cover"
-                  />
-                <% else %>
-                  <div class="w-10 h-10 bg-green-600 rounded flex items-center justify-center">
-                    <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                        stroke-width="2"
-                        d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 10l12-3"
-                      />
-                    </svg>
-                  </div>
-                <% end %>
-                <div>
-                  <h4 class="font-medium text-white text-sm">{@selected_playlist.title}</h4>
-                  <p class="text-xs text-green-300">{gettext("Selected for registration")}</p>
-                </div>
-              </div>
-
-              <button
-                phx-click="register_playlist"
-                class="px-4 py-2 rounded-lg font-medium transition-all flex items-center space-x-2 bg-green-600 hover:bg-green-700 text-white hover:shadow-lg"
-              >
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
-                </svg>
-                <span>{gettext("Add to Library")}</span>
-              </button>
-            </div>
-          </div>
-        <% end %>
-      </div>
       <:footer>
-        <.button phx-click="hide_playlist_modal">{gettext("Close")}</.button>
+        <span :if={@selected_playlist} class="mr-auto min-w-0 truncate font-bold">{@selected_playlist.title}</span>
+        <.button phx-click="hide_playlist_modal" variant="ghost">{gettext("Close")}</.button>
+        <.button :if={@selected_playlist} phx-click="register_playlist" variant="primary">
+          {gettext("Add to Library")}
+        </.button>
       </:footer>
     </.modal>
   <% end %>
@@ -391,49 +158,39 @@
       <!-- Modal Content -->
       <form
         phx-submit="create_playlist"
-        class="p-6 space-y-4"
+        class="space-y-4"
       >
         <div class="space-y-2">
-          <label for="playlist_title" class="block text-sm font-medium text-gray-200">{gettext("Title")}</label>
+          <label for="playlist_title" class="block font-bold">{gettext("Title")}</label>
           <input
             type="text"
             name="playlist[title]"
             placeholder={gettext("Enter playlist title")}
-            class="block w-full px-4 py-3 bg-gray-800/50 border border-gray-600/50 rounded-lg text-white placeholder-gray-400 focus:border-purple-500 focus:ring-2 focus:ring-purple-500/20 focus:bg-gray-800 transition-all duration-200"
+            class="block w-full px-4 py-3"
             required
           />
         </div>
 
         <div class="space-y-2">
-          <label for="playlist_description" class="block text-sm font-medium text-gray-200">{gettext("Description")}</label>
+          <label for="playlist_description" class="block font-bold">{gettext("Description")}</label>
           <textarea
             name="playlist[description]"
             rows="3"
             placeholder={gettext("Enter playlist description (optional)")}
-            class="block w-full px-4 py-3 bg-gray-800/50 border border-gray-600/50 rounded-lg text-white placeholder-gray-400 focus:border-purple-500 focus:ring-2 focus:ring-purple-500/20 focus:bg-gray-800 transition-all duration-200 resize-none"
+            class="block w-full px-4 py-3 resize-none"
           ></textarea>
         </div>
 
-        <div class="flex items-center justify-between p-4 bg-gray-800/30 rounded-lg border border-gray-700/50">
-          <div class="flex flex-col">
-            <span class="text-sm font-medium text-gray-200">{gettext("Make playlist public")}</span>
-            <span class="text-xs text-gray-400 mt-1">{gettext("Anyone can search for and view this playlist")}</span>
-          </div>
-          <label class="relative inline-flex items-center cursor-pointer">
-            <input
-              type="checkbox"
-              name="playlist[public]"
-              value="true"
-              class="sr-only peer"
-            />
-            <div class="w-11 h-6 bg-gray-600 peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-purple-500/50 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-purple-600">
-            </div>
-          </label>
-        </div>
+        <.board_setting
+          title={gettext("Make playlist public")}
+          description={gettext("Anyone can search for and view this playlist")}
+        >
+          <.board_switch name="playlist[public]" value="true" checked={false} label={gettext("Make playlist public")} />
+        </.board_setting>
 
-        <div class="flex justify-end gap-3 pt-6 border-t border-neutral/50">
-          <.button type="button" phx-click="hide_create_playlist_modal">{gettext("Cancel")}</.button>
-          <.button type="submit">{gettext("Create Playlist")}</.button>
+        <div class="board-buttons">
+          <.button type="button" variant="ghost" phx-click="hide_create_playlist_modal">{gettext("Cancel")}</.button>
+          <.button type="submit" variant="primary">{gettext("Create Playlist")}</.button>
         </div>
       </form>
     </.modal>

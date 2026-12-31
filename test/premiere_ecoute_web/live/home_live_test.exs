@@ -39,12 +39,11 @@ defmodule PremiereEcouteWeb.HomeLiveTest do
 
       # Streamer action buttons
       assert html =~ "Sessions"
-      assert html =~ "Retrospective"
+      assert html =~ "Your first session"
 
       # Check button links
       assert html =~ "href=\"/sessions/new\""
       assert html =~ "href=\"/sessions\""
-      assert html =~ "href=\"/sessions/retrospective\""
     end
 
     test "flags a stopped session from a followed streamer the viewer did not vote in", %{conn: conn} do
@@ -61,7 +60,8 @@ defmodule PremiereEcouteWeb.HomeLiveTest do
 
       {:ok, _lv, html} = live(conn, ~p"/home")
 
-      assert html =~ "1 missed"
+      assert html =~ "Missed"
+      assert html =~ "Add to wantlist"
     end
 
     test "does not flag a stopped session the viewer voted in", %{conn: conn} do
@@ -85,7 +85,7 @@ defmodule PremiereEcouteWeb.HomeLiveTest do
 
       {:ok, _lv, html} = live(conn, ~p"/home")
 
-      refute html =~ "missed"
+      refute html =~ "Missed"
     end
   end
 end

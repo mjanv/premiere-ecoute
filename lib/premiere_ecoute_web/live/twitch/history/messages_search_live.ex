@@ -5,6 +5,8 @@ defmodule PremiereEcouteWeb.Twitch.History.MessagesSearchLive do
 
   use PremiereEcouteWeb, :live_view
 
+  import PremiereEcouteWeb.Twitch.History.HistoryComponents
+
   alias Explorer.DataFrame, as: DataFrame
   alias PremiereEcoute.Twitch.History
   alias PremiereEcoute.Twitch.History.SiteHistory

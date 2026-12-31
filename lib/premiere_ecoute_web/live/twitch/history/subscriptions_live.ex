@@ -5,6 +5,8 @@ defmodule PremiereEcouteWeb.Twitch.History.SubscriptionsLive do
 
   use PremiereEcouteWeb, :live_view
 
+  import PremiereEcouteWeb.Twitch.History.HistoryComponents
+
   require Explorer.DataFrame, as: DataFrame
 
   alias Explorer.Series
@@ -148,19 +150,20 @@ defmodule PremiereEcouteWeb.Twitch.History.SubscriptionsLive do
 
   defp subscription_type(sub) do
     cond do
-      sub["is_paid"] == true -> "Paid"
-      sub["is_gift"] == true -> "Gift"
-      sub["is_prime_sub"] == true -> "Prime"
-      true -> "Other"
+      sub["is_paid"] == true -> {gettext("Paid"), "rose"}
+      sub["is_gift"] == true -> {gettext("Gifted"), "lilac"}
+      sub["is_prime_sub"] == true -> {"Prime", "amber"}
+      true -> {gettext("Other"), "sand"}
     end
   end
 
-  defp subscription_type_color(type) do
-    case type do
-      "Paid" -> "bg-pink-600/10 text-pink-300 border-pink-500/30"
-      "Gift" -> "bg-purple-600/10 text-purple-300 border-purple-500/30"
-      "Prime" -> "bg-orange-600/10 text-orange-300 border-orange-500/30"
-      _ -> "bg-slate-600/10 text-slate-300 border-slate-500/30"
+  # An end in 2999 means that there is none
+  defp subscription_dates(%{"access_start" => from, "access_end" => to}) do
+    with to when is_binary(to) and to != "2999-12-31 23:59:59" <- to,
+         {:ok, to} <- NaiveDateTime.from_iso8601(to) do
+      "#{Dates.date(from)} – #{Dates.date(to)}"
+    else
+      _ -> Dates.date(from)
     end
   end
 end

@@ -1,0 +1,423 @@
+/*
+  Pixel cards: a title in lamps, a picture in two inks and a caption. A palette gives a card its `--ground` (dark),
+  its `--ink` (light) and the `--unlit` colour of the lamps that are off. The canvases read them (PixelCanvas hook).
+*/
+
+.pixel-plum { --ground: #3a0c3f; --ink: #ffc46b; --unlit: #5c2a5e; }
+.pixel-lilac { --ground: #1c0b38; --ink: #b08cf0; --unlit: #2a1750; }
+.pixel-mint { --ground: #0b3a45; --ink: #66e0d0; --unlit: #16505a; }
+.pixel-moss { --ground: #13262a; --ink: #5f8c8a; --unlit: #1d383d; }
+.pixel-amber { --ground: #33230f; --ink: #ffc46b; --unlit: #46331a; }
+.pixel-rose { --ground: #2e0a1c; --ink: #ff7ac8; --unlit: #46162f; }
+.pixel-sand { --ground: #2a1c10; --ink: #e9cf9f; --unlit: #3d2c1c; }
+.pixel-sky { --ground: #10243f; --ink: #a9c8ea; --unlit: #1d3657; }
+.pixel-leaf { --ground: #1b2a12; --ink: #b9d98a; --unlit: #2b3f1f; }
+.pixel-coral { --ground: #3a1206; --ink: #ff9a5a; --unlit: #532212; }
+
+.pixel-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--ground);
+  color: var(--pixel-paper);
+}
+
+.pixel-card canvas {
+  display: block;
+  flex: none;
+  image-rendering: pixelated;
+}
+
+.pixel-title {
+  position: relative;
+  flex: none;
+  height: 4.75rem;
+  overflow: hidden;
+}
+
+.pixel-title-large {
+  height: 6rem;
+}
+
+/* The lamps of the large title are cream, whatever the ink of the picture */
+.pixel-title-large canvas {
+  --ink: var(--pixel-cream);
+}
+
+.pixel-picture {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.pixel-picture canvas {
+  position: absolute;
+  inset: 0 auto auto 0;
+}
+
+.pixel-caption {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 1.125rem 1.25rem 1.25rem;
+  line-height: 1.4;
+}
+
+.pixel-caption b {
+  display: block;
+  font-size: 1.125rem;
+}
+
+.pixel-caption b,
+.pixel-caption .pixel-soft {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pixel-soft {
+  opacity: 0.78;
+}
+
+/* The whole card opens the link of its caption, except its other buttons, which stay over it */
+.pixel-cover-link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+.pixel-card:has(.pixel-cover-link):hover .pixel-arrow {
+  translate: 4px 0;
+}
+
+.pixel-arrow {
+  flex: none;
+  transition: translate 0.15s;
+}
+
+.pixel-card:has(.pixel-cover-link:focus-visible),
+.pixel-tube:focus-visible {
+  outline: 3px solid var(--pixel-paper);
+  outline-offset: 2px;
+}
+
+.pixel-cover-link:focus-visible {
+  outline: none;
+}
+
+.pixel-action {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 2.75rem;
+  height: 2.75rem;
+  background: var(--pixel-cream);
+  color: var(--pixel-night);
+  cursor: pointer;
+}
+
+.pixel-action:hover {
+  background: #fff;
+}
+
+.pixel-action:focus-visible {
+  outline: 3px solid var(--pixel-pink);
+  outline-offset: 2px;
+}
+
+.pixel-action:disabled {
+  background: var(--pixel-pink);
+  color: var(--pixel-cream);
+  cursor: default;
+}
+
+.pixel-text {
+  display: block;
+  flex: none;
+}
+
+.pixel-text canvas {
+  --ink: var(--pixel-cream);
+}
+
+.pixel-tube {
+  color: var(--ink);
+}
+
+.pixel-tube-title {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  height: var(--tube-title, 20.5rem);
+  padding-block: 1rem;
+}
+
+.pixel-tube-title b {
+  height: 100%;
+  overflow: hidden;
+  font-size: 1.375rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  writing-mode: vertical-rl;
+  rotate: 180deg;
+}
+
+.pixel-tube-score {
+  display: grid;
+  place-items: center;
+  flex: none;
+  height: 4.875rem;
+  background: var(--ink);
+}
+
+.pixel-tube-score canvas {
+  --ink: var(--ground);
+}
+
+.pixel-tube-none {
+  width: 1.5rem;
+  height: 0.375rem;
+  background: var(--ground);
+}
+
+.pixel-tube:hover .pixel-tube-score {
+  filter: brightness(1.12);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pixel-arrow {
+    transition: none;
+  }
+}
+
+/*
+  The header of a page: a plate with holes, the title being the lit ones, over a dark strip for the subtitle and the
+  buttons. The buttons are blocks of the strip or, with `page-header-side`, tall keys next to both.
+*/
+.page-header {
+  /* The ground of the section, brighter than on a card to stand out on the page */
+  --plate: oklch(from var(--ground) calc(l + 0.12) calc(c * 1.6) h);
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  background: var(--ground);
+  color: var(--pixel-paper);
+}
+
+/* A light edge at the top and a dark one at the bottom raise it from the page */
+.page-header::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  box-shadow:
+    inset 0 2px 0 rgb(255 255 255 / 0.14),
+    inset 0 -5px 0 rgb(0 0 0 / 0.28);
+  pointer-events: none;
+}
+
+.page-header :is(.page-header-lamps, .page-header-title) {
+  grid-column: 1 / -1;
+  background: var(--plate);
+}
+
+.page-header-lamps {
+  position: relative;
+  height: 7.5rem;
+  overflow: hidden;
+}
+
+.page-header-lamps canvas {
+  --ink: var(--pixel-cream);
+  --unlit: oklch(from var(--ground) calc(l - 0.03) c h);
+  display: block;
+}
+
+.page-header-title {
+  padding: 1.75rem 2rem;
+  font-size: 2rem;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+
+.page-header > p {
+  align-self: center;
+  padding: 0.875rem 1.5rem 1.125rem 2rem;
+  font-size: 1.0625rem;
+}
+
+.page-header-actions {
+  grid-column: 2;
+  display: flex;
+  min-height: 3.75rem;
+}
+
+.page-header-actions > * {
+  display: flex;
+}
+
+.page-header .page-header-actions .btn {
+  height: auto;
+  min-height: 100%;
+  gap: 0.6rem;
+  padding: 0 1.5rem 3px;
+  border: 0;
+  background: var(--plate);
+  color: var(--pixel-paper);
+  font-size: 1.0625rem;
+  font-weight: 800;
+  white-space: nowrap;
+  box-shadow: none;
+}
+
+.page-header .page-header-actions .btn-pixel {
+  background: var(--pixel-cream);
+  color: var(--pixel-night);
+}
+
+.page-header .page-header-actions .btn[aria-pressed="false"] {
+  background: none;
+  color: var(--pixel-mute);
+}
+
+.page-header .page-header-actions .btn:hover {
+  filter: brightness(1.15);
+}
+
+.page-header .page-header-actions .btn[aria-pressed="false"]:hover {
+  color: var(--pixel-paper);
+}
+
+.page-header .page-header-actions .btn:active {
+  translate: none;
+  filter: brightness(0.9);
+}
+
+.page-header .page-header-actions .btn:focus-visible {
+  z-index: 1;
+  outline: 3px solid var(--pixel-pink);
+  outline-offset: -3px;
+}
+
+@media (min-width: 48.01rem) {
+  .page-header-side :is(.page-header-lamps, .page-header-title) {
+    grid-column: 1;
+  }
+
+  .page-header-side .page-header-actions {
+    grid-row: 1 / span 2;
+  }
+
+  .page-header.page-header-side .page-header-actions .btn {
+    flex-direction: column;
+    width: 9.5rem;
+    padding-inline: 0.5rem;
+    line-height: 1.15;
+    white-space: normal;
+  }
+
+  /* The main icon of a key, not the arrow of a menu */
+  .page-header-side .page-header-actions .btn > :first-child:is(svg, span) {
+    width: 2rem;
+    height: 2rem;
+  }
+
+  .page-header-side .page-header-actions .btn:not(.btn-pixel) {
+    background: var(--ground);
+    color: var(--ink);
+  }
+}
+
+/* The buttons share a row under the subtitle, or several */
+@media (max-width: 48rem) {
+  .page-header-lamps {
+    height: 6rem;
+  }
+
+  .page-header > p {
+    grid-column: 1 / -1;
+    padding: 0.875rem 1rem 1rem;
+  }
+
+  .page-header-title {
+    padding: 1.25rem 1rem;
+    font-size: 1.5rem;
+  }
+
+  .page-header-actions {
+    grid-column: 1 / -1;
+    flex-wrap: wrap;
+  }
+
+  .page-header-actions > * {
+    flex: 1;
+  }
+
+  .page-header .page-header-actions .btn {
+    flex: 1;
+    min-height: 3.5rem;
+    padding-inline: 0.75rem;
+    font-size: 1rem;
+  }
+}
+
+/* The days of the radio: an arrow on each side of the date */
+.page-header.page-header-days {
+  grid-template-columns: auto minmax(0, 1fr) auto;
+}
+
+.page-header-days :is(.page-header-lamps, .page-header-actions) {
+  grid-column: auto;
+}
+
+/* The backdrop of the page of a record. The class is doubled to win over the `position` of `.synthwave-bg > *` */
+.pixel-page .pixel-hero.pixel-hero {
+  z-index: 0;
+  position: absolute;
+  inset: 0 0 auto;
+  height: 22rem;
+  overflow: hidden;
+  background: var(--ground);
+  mask-image: linear-gradient(to bottom, #000 40%, transparent 88%);
+}
+
+.pixel-hero canvas {
+  display: block;
+  image-rendering: pixelated;
+}
+
+/* The cover in two inks behind a whole screen, dimmed so that text stays readable */
+.pixel-backdrop {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: var(--ground);
+}
+
+.pixel-backdrop::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: rgb(13 6 12 / 0.72);
+}
+
+/* The cover in its own colours: a light veil is enough, the text is on boards */
+.pixel-backdrop-colors::after {
+  background: rgb(13 6 12 / 0.35);
+}
+
+.pixel-backdrop canvas {
+  display: block;
+  image-rendering: pixelated;
+}

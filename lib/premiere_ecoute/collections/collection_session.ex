@@ -127,6 +127,20 @@ defmodule PremiereEcoute.Collections.CollectionSession do
       order_by: [desc: s.inserted_at]
     )
     |> Repo.all()
-    |> Enum.map(&preload/1)
+    |> preload()
+  end
+
+  @doc """
+  Returns the last collection a user started or prepared and did not finish, if any.
+  """
+  @spec current_for_user(User.t()) :: t() | nil
+  def current_for_user(%User{id: user_id}) do
+    from(s in __MODULE__,
+      where: s.user_id == ^user_id and s.status in [:pending, :active],
+      order_by: [asc: s.status, desc: s.updated_at],
+      limit: 1
+    )
+    |> Repo.one()
+    |> preload()
   end
 end

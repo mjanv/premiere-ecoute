@@ -29,3 +29,39 @@ button:disabled {
   color: var(--color-base-content);
   border-color: color-mix(in oklch, var(--color-neutral) 80%, var(--color-base-200));
 }
+/* The flat cream button of the pixel cards, on its hard shadow */
+.btn-pixel {
+  --pixel-button-shadow: 5px;
+  height: 3.25rem;
+  padding: 0 1.25rem;
+  gap: 0.6rem;
+  border: 0;
+  border-radius: 0;
+  background: var(--pixel-cream);
+  color: var(--pixel-night);
+  font-size: 1.0625rem;
+  font-weight: 800;
+  white-space: nowrap;
+  box-shadow: var(--pixel-button-shadow) var(--pixel-button-shadow) 0 var(--pixel-shade);
+}
+
+.btn-pixel:hover {
+  background: #fff;
+}
+
+.btn-pixel:focus-visible {
+  outline: 3px solid var(--pixel-night);
+  outline-offset: 2px;
+}
+
+.btn-pixel:active {
+  translate: 2px 2px;
+  box-shadow: calc(var(--pixel-button-shadow) - 2px) calc(var(--pixel-button-shadow) - 2px) 0 var(--pixel-shade);
+}
+
+.btn-pixel.btn-sm {
+  --pixel-button-shadow: 0px;
+  height: 2.5rem;
+  padding: 0 0.875rem;
+  font-size: 1rem;
+}

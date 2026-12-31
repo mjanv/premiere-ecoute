@@ -68,11 +68,11 @@ defmodule PremiereEcouteWeb.Agenda.Components do
   """
   @spec format_time(DateTime.t(), String.t(), String.t() | nil) :: String.t()
   def format_time(datetime, sale_zone, viewer_zone) when viewer_zone in [nil, sale_zone] do
-    Calendar.strftime(shift(datetime, sale_zone), "%a %d %b %Y, %H:%M") <> " " <> zone_suffix(sale_zone)
+    Dates.strftime(shift(datetime, sale_zone), "%a %d %b %Y, %H:%M") <> " " <> zone_suffix(sale_zone)
   end
 
   def format_time(datetime, sale_zone, viewer_zone) do
-    Calendar.strftime(shift(datetime, viewer_zone), "%a %d %b %Y, %H:%M") <>
+    Dates.strftime(shift(datetime, viewer_zone), "%a %d %b %Y, %H:%M") <>
       " (" <> Calendar.strftime(shift(datetime, sale_zone), "%H:%M") <> " " <> zone_suffix(sale_zone) <> ")"
   end
 

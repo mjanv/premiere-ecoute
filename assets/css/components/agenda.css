@@ -1,106 +1,5 @@
 /* Agenda: a box-office board. Openings are ticket stubs, notched and perforated, coloured by phase kind. */
 
-.agenda-kicker {
-  font-size: 0.7rem;
-  font-weight: 700;
-  letter-spacing: 0.28em;
-  text-transform: uppercase;
-  color: var(--color-primary-400);
-}
-
-.agenda-month {
-  font-size: clamp(2.75rem, 7vw, 5.5rem);
-  font-weight: 800;
-  line-height: 0.9;
-  letter-spacing: -0.04em;
-  text-transform: uppercase;
-}
-
-.agenda-year {
-  color: transparent;
-  -webkit-text-stroke: 1.5px color-mix(in oklab, white 45%, transparent);
-  margin-left: 0.15em;
-}
-
-/* Masthead: same columns as .agenda-layout, so the controls line up with what they act on */
-.agenda-masthead {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 1.25rem 1.5rem;
-  align-items: end;
-}
-
-@media (min-width: 1024px) {
-  .agenda-masthead { grid-template-columns: minmax(0, 1fr) 19rem; }
-}
-
-/* Month on the left, its selector pinned to the grid's right edge so it doesn't move with the month name */
-.agenda-masthead__month {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 0.75rem 1.25rem;
-}
-
-/* Previous, Today, next */
-.agenda-monthnav {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  padding-bottom: 0.35rem;
-}
-
-.agenda-monthnav .btn {
-  width: 2.75rem;
-  height: 2.75rem;
-  min-height: 0;
-  padding: 0;
-  border: 1px solid color-mix(in oklab, white 22%, transparent);
-  border-radius: 9999px;
-  color: white;
-  background: color-mix(in oklab, white 7%, transparent);
-  transition: border-color 150ms ease, background-color 150ms ease, transform 150ms ease;
-}
-
-.agenda-monthnav .btn:hover,
-.agenda-monthnav .btn:focus-visible {
-  border-color: color-mix(in oklab, white 45%, transparent);
-  background: color-mix(in oklab, white 14%, transparent);
-  transform: translateY(-1px);
-}
-
-/* "Today", the only one with a text label (<.button> ignores a passed class) */
-.agenda-monthnav .btn:not([aria-label]) {
-  width: auto;
-  padding: 0 1.1rem;
-  font-size: 0.9rem;
-  font-weight: 600;
-}
-
-/* Add a sale: a full-width gradient bar over the My sales column */
-.agenda-add .btn {
-  width: 100%;
-  height: 2.75rem;
-  min-height: 2.75rem;
-  gap: 0.5rem;
-  border: 0;
-  border-radius: 0.75rem;
-  font-weight: 600;
-  color: white;
-  background: var(--gradient-primary);
-  box-shadow: 0 6px 22px -8px color-mix(in oklab, var(--color-primary-600) 80%, transparent);
-  transition: transform 150ms ease, box-shadow 150ms ease, filter 150ms ease;
-}
-
-.agenda-add .btn:hover,
-.agenda-add .btn:focus-visible {
-  background: var(--gradient-primary);
-  transform: translateY(-1px);
-  filter: brightness(1.08);
-  box-shadow: 0 10px 28px -8px color-mix(in oklab, var(--color-primary-600) 90%, transparent);
-}
-
 /* Phase kind colours: one distinct hue per kind */
 .agenda-stub--general { --stub: #a78bfa; }
 .agenda-stub--presale { --stub: #f472b6; }
@@ -110,28 +9,28 @@
 
 /* Board */
 .agenda-board {
-  border: 1px solid var(--color-dark-700);
-  border-radius: 0.75rem;
+  border: 0;
+  border-radius: 0;
   overflow: hidden;
-  background: color-mix(in oklab, var(--color-dark-900) 90%, transparent);
+  background: var(--board);
 }
 
 .agenda-weekday {
   padding: 0.6rem 0.75rem;
-  font-size: 0.65rem;
+  font-size: 0.875rem;
   font-weight: 700;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-  color: color-mix(in oklab, white 45%, transparent);
-  border-bottom: 1px solid var(--color-dark-700);
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--pixel-paper);
+  border-bottom: 2px dotted rgb(255 240 251 / 0.25);
 }
 
 .agenda-day {
   position: relative;
   min-height: 8.5rem;
   padding: 2.2rem 0.4rem 0.5rem;
-  border-right: 1px solid var(--color-dark-800);
-  border-bottom: 1px solid var(--color-dark-800);
+  border-right: 1px solid rgb(255 240 251 / 0.08);
+  border-bottom: 1px solid rgb(255 240 251 / 0.08);
   transition: background-color 150ms ease;
 }
 
@@ -139,7 +38,7 @@
 .agenda-day:hover { background: color-mix(in oklab, white 3%, transparent); }
 .agenda-day--weekend { background: color-mix(in oklab, white 1.5%, transparent); }
 .agenda-day--outside { opacity: 0.35; }
-.agenda-day--past .agenda-stub { filter: saturate(0.35); opacity: 0.6; }
+.agenda-day--past .agenda-stub { filter: saturate(0.6); opacity: 0.8; }
 .agenda-day--past .agenda-stub:hover { filter: none; opacity: 1; }
 
 /* Above the stubs, which lift on hover */
@@ -151,7 +50,7 @@
   font-size: 1.05rem;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
-  color: color-mix(in oklab, white 55%, transparent);
+  color: rgb(255 240 251 / 0.75);
 }
 
 .agenda-day--today {
@@ -162,7 +61,7 @@
 .agenda-day--today .agenda-day__number {
   color: var(--color-primary-content);
   background: var(--color-primary);
-  border-radius: 999px;
+  border-radius: 0;
   padding: 0 0.45rem;
   box-shadow: 0 0 18px color-mix(in oklab, var(--color-primary) 70%, transparent);
 }
@@ -174,14 +73,14 @@
   display: flex;
   align-items: stretch;
   min-width: 0;
-  font-size: 0.72rem;
+  font-size: 0.875rem;
   line-height: 1.2;
-  border-radius: 4px;
+  border-radius: 0;
   background-color: color-mix(in oklab, var(--stub) 16%, var(--color-dark-800));
   border-left: 3px solid var(--stub);
   mask:
-    radial-gradient(circle at 2.6rem 0, transparent var(--notch), black calc(var(--notch) + 0.5px)) top / 100% 51% no-repeat,
-    radial-gradient(circle at 2.6rem 100%, transparent var(--notch), black calc(var(--notch) + 0.5px)) bottom / 100% 51% no-repeat;
+    radial-gradient(circle at 3.2rem 0, transparent var(--notch), black calc(var(--notch) + 0.5px)) top / 100% 51% no-repeat,
+    radial-gradient(circle at 3.2rem 100%, transparent var(--notch), black calc(var(--notch) + 0.5px)) bottom / 100% 51% no-repeat;
   transition: transform 150ms ease, background-color 150ms ease, box-shadow 150ms ease;
 }
 
@@ -194,12 +93,12 @@
 
 .agenda-stub__time {
   flex: none;
-  width: 2.6rem;
+  width: 3.2rem;
   display: grid;
   place-items: center;
-  font-family: ui-monospace, 'SF Mono', 'JetBrains Mono', monospace;
+  font-family: inherit;
   font-weight: 700;
-  font-size: 0.68rem;
+  font-size: 0.8rem;
   color: var(--stub);
   border-right: 1px dashed color-mix(in oklab, var(--stub) 55%, transparent);
 }
@@ -220,11 +119,11 @@
 }
 
 .agenda-stub__phase {
-  font-size: 0.6rem;
+  font-size: 0.8rem;
   font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: color-mix(in oklab, white 60%, transparent);
+  letter-spacing: 0;
+  text-transform: none;
+  color: rgb(255 240 251 / 0.75);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -252,7 +151,7 @@
 
 .agenda-stub__clock {
   margin-right: 0.35rem;
-  font-family: ui-monospace, 'SF Mono', 'JetBrains Mono', monospace;
+  font-family: inherit;
   font-weight: 700;
   letter-spacing: 0;
   color: var(--stub);
@@ -260,9 +159,9 @@
 
 .agenda-more {
   padding-left: 0.3rem;
-  font-size: 0.65rem;
+  font-size: 0.8rem;
   font-weight: 600;
-  color: color-mix(in oklab, white 50%, transparent);
+  color: rgb(255 240 251 / 0.75);
 }
 
 /* Sale page: phases as full tickets, a date block torn from the body */
@@ -270,7 +169,7 @@
   --notch: 9px;
   display: grid;
   grid-template-columns: 6rem 1fr;
-  border-radius: 10px;
+  border-radius: 0;
   background: color-mix(in oklab, var(--stub) 10%, var(--color-dark-900));
   border: 1px solid color-mix(in oklab, var(--stub) 35%, transparent);
   mask:
@@ -292,10 +191,10 @@
 }
 
 .agenda-ticket__month {
-  font-size: 0.7rem;
+  font-size: 0.875rem;
   font-weight: 700;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
+  letter-spacing: 0;
+  text-transform: none;
 }
 
 .agenda-ticket__day {
@@ -307,8 +206,8 @@
 
 .agenda-ticket__time {
   margin-top: 0.25rem;
-  font-family: ui-monospace, 'SF Mono', 'JetBrains Mono', monospace;
-  font-size: 0.8rem;
+  font-family: inherit;
+  font-size: 0.9rem;
   font-weight: 700;
 }
 
@@ -356,22 +255,17 @@
   top: 0.45rem;
   width: 8px;
   height: 8px;
-  border-radius: 999px;
+  border-radius: 0;
   background: var(--color-primary-400);
 }
 
 /* Sale form: one sheet, sections as rows with their title on the left */
 .agenda-sheet {
-  border: 1px solid var(--color-dark-700);
-  border-radius: 1rem;
+  border: 0;
+  border-radius: 0;
   /* No backdrop-filter: over the animated synthwave background it re-blurs every frame and lags every input */
-  background: color-mix(in oklab, var(--color-dark-900) 92%, transparent);
+  background: var(--board);
   overflow: visible;
-}
-
-.agenda-sheet__header {
-  padding: 1.5rem 1.75rem 1.25rem;
-  border-bottom: 1px solid var(--color-dark-800);
 }
 
 .agenda-sheet__section {
@@ -397,7 +291,7 @@
   justify-content: flex-end;
   gap: 0.5rem;
   padding: 1rem 1.75rem;
-  border-radius: 0 0 1rem 1rem;
+  border-radius: 0;
   background: color-mix(in oklab, var(--color-dark-800) 60%, transparent);
 }
 
@@ -478,7 +372,7 @@
   align-items: stretch;
   padding: 0.25rem;
   border: 1px solid var(--color-dark-700);
-  border-radius: 0.5rem;
+  border-radius: 0;
   background: var(--color-dark-800);
   box-shadow: 0 12px 30px rgb(0 0 0 / 0.45);
 }
@@ -548,8 +442,8 @@
 
 .agenda-monthlist {
   border: 1px solid var(--color-dark-700);
-  border-radius: 0.75rem;
-  background: color-mix(in oklab, var(--color-dark-900) 90%, transparent);
+  border-radius: 0;
+  background: color-mix(in oklab, rgb(13 6 12) 80%, transparent);
 }
 
 .agenda-monthlist__head {
@@ -562,7 +456,7 @@
   gap: 0.5rem;
   padding: 0.75rem 1rem;
   border-bottom: 1px solid var(--color-dark-700);
-  background: var(--color-dark-900);
+  background: none;
 }
 
 .agenda-monthlist__day {
@@ -715,31 +609,3 @@ html:has(.agenda-overlay) body {
 }
 
 /* Beside "Add a sale", for streamers: a round button to the OBS overlay settings, styled like the month arrows */
-.agenda-add {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  padding-bottom: 0.35rem; /* same baseline as the month arrows */
-}
-
-.agenda-add .btn { flex: 1; }
-
-.agenda-add__overlay {
-  flex: none;
-  display: grid;
-  place-items: center;
-  width: 2.75rem;
-  height: 2.75rem;
-  border: 1px solid color-mix(in oklab, white 22%, transparent);
-  border-radius: 9999px;
-  color: white;
-  background: color-mix(in oklab, white 7%, transparent);
-  transition: border-color 150ms ease, background-color 150ms ease, transform 150ms ease;
-}
-
-.agenda-add__overlay:hover,
-.agenda-add__overlay:focus-visible {
-  border-color: color-mix(in oklab, white 45%, transparent);
-  background: color-mix(in oklab, white 14%, transparent);
-  transform: translateY(-1px);
-}

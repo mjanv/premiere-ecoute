@@ -5,22 +5,19 @@
   current_page="festivals"
 >
   <div class="synthwave-bg text-white min-h-screen">
-    <div class="container mx-auto px-4 py-8">
+    <div class="max-w-7xl mx-auto px-6 py-12">
       <!-- Header -->
-      <div class="mb-8">
-        <h1 class="text-4xl font-bold text-white mb-2">
-          {gettext("Festival Playlists")}
-        </h1>
-        <p class="text-gray-400">
-          {gettext("Upload festival posters and create playlists for your events")}
-        </p>
-      </div>
+      <.page_header
+        title={gettext("Festivals")}
+        subtitle={gettext("Upload festival posters and create playlists for your events")}
+        palette="leaf"
+      />
 
       <!-- Main Content Grid -->
-      <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 min-h-[600px]">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 items-start">
         <!-- Left Side - Image Upload -->
-        <div class="bg-gray-800/50 backdrop-blur-sm rounded-lg p-6 border border-gray-700">
-          <h2 class="text-2xl font-semibold text-white mb-4">
+        <div class="board p-6">
+          <h2 class="board-title">
             {gettext("Poster")}
           </h2>
 
@@ -34,25 +31,13 @@
                 <!-- Custom Upload Area -->
                 <div class="border-2 border-dashed border-gray-600 rounded-lg p-8 text-center hover:border-gray-500 transition-colors">
                   <div class="space-y-4">
-                    <div class="w-16 h-16 bg-gray-700 rounded-full flex items-center justify-center mx-auto">
-                      <svg class="w-8 h-8 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path
-                          stroke-linecap="round"
-                          stroke-linejoin="round"
-                          stroke-width="2"
-                          d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"
-                        />
-                      </svg>
-                    </div>
-
                     <div>
-                      <button
+                      <.button
                         type="button"
+                        variant="primary"
+                        class="h-auto py-2"
                         onclick="document.querySelector('input[type=file]').click()"
-                        class="inline-flex items-center px-4 py-2 bg-purple-600 hover:bg-purple-700 text-white rounded-lg font-medium transition-colors"
-                      >
-                        {gettext("Choose Festival Poster")}
-                      </button>
+                      >{gettext("Choose Festival Poster")}</.button>
                       <p class="text-sm text-gray-400 mt-2">
                         {gettext("PNG, JPG up to 10MB")}
                       </p>
@@ -103,13 +88,9 @@
               </div>
 
               <!-- Submit Button -->
-              <button
-                type="submit"
-                disabled={Enum.empty?(@uploads.poster.entries)}
-                class="w-full py-2 px-4 bg-green-600 hover:bg-green-700 disabled:bg-gray-600 disabled:cursor-not-allowed text-white rounded-lg font-medium transition-colors"
-              >
-                {gettext("Upload Poster")}
-              </button>
+              <.button type="submit" variant="primary" class="w-full" disabled={Enum.empty?(@uploads.poster.entries)}>{gettext(
+                "Upload Poster"
+              )}</.button>
             </.form>
           <% end %>
 
@@ -130,9 +111,9 @@
         </div>
 
         <!-- Right Side - Artists Display -->
-        <div class="bg-gray-800/50 backdrop-blur-sm rounded-lg p-6 border border-gray-700">
+        <div class="board p-6">
           <div class="flex items-center justify-between mb-4">
-            <h2 class="text-2xl font-semibold text-white">
+            <h2 class="board-title mb-0">
               {gettext("Festival")}
               <%= if @festival.ok? do %>
                 <span class="text-lg text-gray-400 font-normal ml-2">
@@ -160,13 +141,11 @@
               <!-- Festival Results (partial or final) -->
               <div class="space-y-4">
                 <%= if @festival.result.name do %>
-                  <div class="bg-slate-700/30 rounded-lg p-4 border border-slate-600/50">
+                  <div class="board p-4">
                     <h3 class="text-xl font-bold text-white mb-2">{@festival.result.name}</h3>
                     <%= if @festival.result.start_date do %>
                       <p class="text-slate-300 text-sm">
-                        {PremiereEcouteCore.Date.date(@festival.result.start_date)} - {PremiereEcouteCore.Date.date(
-                          @festival.result.end_date
-                        )}
+                        {Dates.date(@festival.result.start_date)} - {Dates.date(@festival.result.end_date)}
                       </p>
                     <% end %>
                     <%= if @festival.result.location || @festival.result.country do %>
@@ -208,13 +187,13 @@
 
                 <!-- Spotify Playlist Export Section -->
                 <%= if @festival.result.concerts && not Enum.empty?(@festival.result.concerts) do %>
-                  <div class="mt-6 mb-3 p-4 bg-green-600/20 rounded-lg border border-green-500/30">
+                  <div class="mt-6 mb-3 p-4 board">
                     <div class="flex items-center justify-between mb-3">
                       <div class="flex items-center space-x-2">
                         <svg class="w-5 h-5 text-green-400" fill="currentColor" viewBox="0 0 24 24">
                           <path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.859-.179-.98-.539-.122-.421.18-.86.54-.98 4.56-1.021 8.52-.6 11.64 1.32.42.18.479.659.299 1.02v.08zm1.44-3.3c-.301.42-.841.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.021.6-1.141C9.6 9.9 15 10.561 18.72 12.84c.361.181.54.78.241 1.2zm.12-3.36C15.24 8.4 8.82 8.16 5.16 9.301c-.6.179-1.2-.181-1.38-.721-.18-.601.18-1.2.72-1.381 4.26-1.26 11.28-1.02 15.721 1.621.539.3.719 1.02.42 1.56-.299.421-1.02.599-1.559.3z" />
                         </svg>
-                        <h4 class="text-lg font-medium text-green-300">
+                        <h4 class="text-lg font-medium text-white">
                           {gettext("Export to Spotify Playlist")}
                         </h4>
                       </div>
@@ -246,10 +225,11 @@
                         </p>
 
                         <!-- Export Button -->
-                        <button
+                        <.button
                           phx-click="create_festival_playlist"
+                          variant="primary"
+                          class="w-full"
                           disabled={@export.ok? && @export.result}
-                          class="w-full py-2 px-4 bg-green-600 hover:bg-green-700 disabled:bg-gray-600 disabled:cursor-not-allowed text-white rounded-lg font-medium transition-colors"
                         >
                           <%= if @export.ok? && @export.result do %>
                             <div class="flex items-center justify-center space-x-2">
@@ -271,7 +251,7 @@
                               <span>{gettext("Create Festival Playlist")}</span>
                             </div>
                           <% end %>
-                        </button>
+                        </.button>
 
                         <%= if @export.failed do %>
                           <p class="text-xs text-red-400 mt-2 text-center">
@@ -381,25 +361,7 @@
                 </div>
               </div>
             <% true -> %>
-              <!-- No Image Uploaded -->
-              <div class="flex items-center justify-center h-64 text-gray-400">
-                <div class="text-center">
-                  <svg class="w-16 h-16 mx-auto mb-4 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                      stroke-width="2"
-                      d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"
-                    />
-                  </svg>
-                  <p class="text-lg font-medium">
-                    {gettext("Upload a Festival Poster")}
-                  </p>
-                  <p class="text-sm text-gray-500 mt-2">
-                    {gettext("Artists will be automatically detected and displayed here")}
-                  </p>
-                </div>
-              </div>
+              <p class="board-soft">{gettext("Artists will be automatically detected and displayed here")}</p>
           <% end %>
         </div>
       </div>

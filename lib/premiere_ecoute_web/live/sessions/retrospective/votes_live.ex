@@ -13,7 +13,8 @@ defmodule PremiereEcouteWeb.Sessions.Retrospective.VotesLive do
 
   @impl true
   def mount(_params, _session, socket) do
-    current_date = DateTime.utc_now()
+    # The month of the last vote, not one still empty
+    current_date = Sessions.last_vote_at(socket.assigns.current_scope.user) || DateTime.utc_now()
 
     socket
     |> assign(:current_user, socket.assigns.current_scope.user)
@@ -58,7 +59,7 @@ defmodule PremiereEcouteWeb.Sessions.Retrospective.VotesLive do
     |> assign_async(:votes_data, fn ->
       votes =
         case source do
-          :album -> Sessions.get_votes_by_period(user, period, %{year: year, month: month})
+          :album -> user |> Sessions.get_votes_by_period(period, %{year: year, month: month}) |> once_per_album()
           :track -> Sessions.get_single_votes_by_period(user, period, %{year: year, month: month})
           :playlist -> Sessions.get_playlist_votes_by_period(user, period, %{year: year, month: month})
           :clip -> Sessions.get_clip_votes_by_period(user, period, %{year: year, month: month})

@@ -24,32 +24,26 @@ defmodule PremiereEcouteWeb.Podcasts.ShowsLive do
     ~H"""
     <Layouts.app flash={@flash} current_scope={@current_scope} current_page="podcasts">
       <div class="synthwave-bg min-h-screen text-white">
-        <div class="max-w-3xl mx-auto px-6 py-12">
-          <h1 class="text-2xl font-bold text-white mb-6">
-            {gettext("Podcasts by %{username}", username: @username)}
-          </h1>
+        <div class="max-w-6xl mx-auto px-6 py-12">
+          <.page_header
+            title={gettext("Podcasts")}
+            subtitle={gettext("Podcasts by %{username}", username: @username)}
+            palette="leaf"
+          />
 
-          <div :if={@shows == []} class="text-gray-400">{gettext("No podcasts published yet.")}</div>
+          <.empty_state :if={@shows == []} palette="leaf" title={gettext("No podcasts published yet.")} />
 
-          <ul class="space-y-4">
-            <li
+          <.board_list :if={@shows != []} palette="leaf">
+            <.board_row
               :for={show <- @shows}
-              class="rounded-xl bg-white/5 border border-white/10 hover:border-purple-500/50 hover:bg-white/10 transition-colors"
-            >
-              <.link navigate={~p"/podcasts/#{@username}/#{show.slug}"} class="flex items-center gap-4 p-4">
-                <img
-                  :if={show.cover_key}
-                  src={~p"/podcasts/shows/#{show.id}/cover"}
-                  alt={show.title}
-                  class="w-16 h-16 rounded-lg object-cover flex-shrink-0"
-                />
-                <div class="min-w-0">
-                  <div class="font-semibold text-white truncate">{show.title}</div>
-                  <div class="text-sm text-gray-400 line-clamp-2">{show.description}</div>
-                </div>
-              </.link>
-            </li>
-          </ul>
+              id={"show-#{show.id}"}
+              title={show.title}
+              subtitle={show.description}
+              cover={show.cover_key && ~p"/podcasts/shows/#{show.id}/cover"}
+              icon="podcasts"
+              navigate={~p"/podcasts/#{@username}/#{show.slug}"}
+            />
+          </.board_list>
         </div>
       </div>
     </Layouts.app>

@@ -6,19 +6,15 @@
 >
   <div class="synthwave-bg relative min-h-screen text-white">
     <div class="max-w-5xl mx-auto px-4 sm:px-6 py-10">
-      <.form for={@form} id="sale-form" phx-change="validate" phx-submit="save" class="agenda-form agenda-sheet">
-        <header class="agenda-sheet__header">
-          <.link
-            navigate={if @sale.id, do: ~p"/agenda/#{@sale.id}", else: ~p"/agenda"}
-            class="text-sm text-slate-400 hover:text-white inline-flex items-center gap-1"
-          >
-            <.icon name="hero-arrow-left" class="w-4 h-4" /> {if @sale.id,
-              do: gettext("Back to the sale"),
-              else: gettext("Agenda")}
-          </.link>
-          <h1 class="mt-2 text-2xl font-bold">{@page_title}</h1>
-        </header>
+      <.page_header title={@page_title} palette="coral">
+        <:action>
+          <.button navigate={if @sale.id, do: ~p"/agenda/#{@sale.id}", else: ~p"/agenda"}>
+            {if @sale.id, do: gettext("Back to the sale"), else: gettext("Agenda")}
+          </.button>
+        </:action>
+      </.page_header>
 
+      <.form for={@form} id="sale-form" phx-change="validate" phx-submit="save" class="agenda-form agenda-sheet">
         <section class="agenda-sheet__section">
           <h2 class="agenda-sheet__title">{gettext("Artists")}</h2>
           <div>

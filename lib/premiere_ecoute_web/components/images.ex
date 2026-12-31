@@ -38,5 +38,7 @@ defmodule PremiereEcouteWeb.Components.Images do
   @doc "Returns the proxy URL for a given image source, or nil if src is nil."
   @spec proxy_url(String.t() | nil) :: String.t() | nil
   def proxy_url(nil), do: nil
+  # Already served by us, such as the cover of a podcast
+  def proxy_url("/" <> _path = src), do: src
   def proxy_url(src), do: ~p"/img?url=#{src}"
 end

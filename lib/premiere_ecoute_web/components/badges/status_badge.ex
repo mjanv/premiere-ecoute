@@ -1,11 +1,10 @@
 defmodule PremiereEcouteWeb.Components.StatusBadge do
   @moduledoc """
-  Status badge components
+  The state of something: a coloured square and a word.
   """
 
   use Phoenix.Component
-
-  alias PremiereEcouteWeb.CoreComponents
+  use Gettext, backend: PremiereEcoute.Gettext
 
   @doc """
   Renders a status badge with consistent styling.
@@ -18,21 +17,19 @@ defmodule PremiereEcouteWeb.Components.StatusBadge do
         Custom content
       </.status_badge>
 
-      <.status_badge variant="success" icon="hero-check-circle" size="lg">
+      <.status_badge variant="success" size="lg">
         Completed
       </.status_badge>
   """
   @spec status_badge(map()) :: Phoenix.LiveView.Rendered.t()
-  attr :status, :string,
+  attr :status, :any,
     default: "info",
-    values: ~w(active preparing completed stopped cancelled success warning error info secondary),
     doc: "Predefined status type"
 
   attr :variant, :string,
     default: nil,
     doc: "Custom variant (overrides status) - success, warning, error, info, primary, secondary"
 
-  attr :icon, :string, default: nil, doc: "Heroicon name to display"
   attr :size, :string, default: "md", values: ~w(xs sm md lg), doc: "Size variant"
   attr :class, :string, default: nil
   attr :rest, :global
@@ -40,41 +37,14 @@ defmodule PremiereEcouteWeb.Components.StatusBadge do
   slot :inner_block, doc: "Badge content (overrides predefined status text)"
 
   def status_badge(assigns) do
-    variant = assigns.variant || status_to_variant(assigns.status)
-
-    icon_classes =
-      [
-        "flex-shrink-0",
-        icon_size(assigns.size),
-        assigns.inner_block != [] && icon_spacing(assigns.size)
-      ]
-      |> Enum.filter(& &1)
-      |> Enum.join(" ")
-
-    assigns =
-      assigns
-      |> assign(:status, to_string(assigns.status))
-      |> assign(:variant, variant)
-      |> assign(:icon_classes, icon_classes)
+    assigns = assign(assigns, :variant, assigns.variant || status_to_variant(assigns.status))
 
     ~H"""
-    <span
-      class={[
-        "inline-flex items-center rounded-full font-medium border",
-        size(@size),
-        variant(@variant),
-        @class
-      ]}
-      {@rest}
-    >
-      <%= if @icon do %>
-        <CoreComponents.icon name={@icon} class={@icon_classes} />
-      <% end %>
-
+    <span class={["board-label", "board-label-#{@variant}", size(@size), @class]} {@rest}>
       <%= if @inner_block != [] do %>
         {render_slot(@inner_block)}
       <% else %>
-        {String.capitalize(@status)}
+        {status_text(@status)}
       <% end %>
     </span>
     """
@@ -84,32 +54,26 @@ defmodule PremiereEcouteWeb.Components.StatusBadge do
     case to_string(status) do
       "active" -> "success"
       "preparing" -> "warning"
-      "completed" -> "info"
-      "stopped" -> "secondary"
+      "pending" -> "warning"
+      status when status in ~w(success warning error info) -> status
       _ -> "secondary"
     end
   end
 
-  defp size("xs"), do: "px-2 py-0.5 text-xs"
-  defp size("sm"), do: "px-2.5 py-1 text-xs"
-  defp size("md"), do: "px-3 py-1 text-sm"
-  defp size("lg"), do: "px-4 py-1.5 text-base"
+  defp status_text(status) do
+    case to_string(status) do
+      "active" -> gettext("Active")
+      "preparing" -> gettext("Preparing")
+      "pending" -> gettext("Pending")
+      "completed" -> gettext("Completed")
+      "stopped" -> gettext("Stopped")
+      "cancelled" -> gettext("Cancelled")
+      other -> String.capitalize(other)
+    end
+  end
 
-  defp icon_size("xs"), do: "w-3 h-3"
-  defp icon_size("sm"), do: "w-3 h-3"
-  defp icon_size("md"), do: "w-4 h-4"
-  defp icon_size("lg"), do: "w-5 h-5"
-
-  defp icon_spacing("xs"), do: "mr-1"
-  defp icon_spacing("sm"), do: "mr-1"
-  defp icon_spacing("md"), do: "mr-1.5"
-  defp icon_spacing("lg"), do: "mr-2"
-
-  defp variant("success"), do: "bg-green-500/20 text-green-300 border-green-400/40"
-  defp variant("warning"), do: "bg-amber-500/20 text-amber-300 border-amber-400/40"
-  defp variant("error"), do: "bg-red-500/20 text-red-300 border-red-400/40"
-  defp variant("info"), do: "bg-cyan-500/20 text-cyan-300 border-cyan-400/40"
-  defp variant("primary"), do: "bg-purple-500/25 text-purple-200 border-purple-400/45"
-  defp variant("secondary"), do: "bg-white/10 text-white/75 border-white/20"
-  defp variant(_), do: "bg-white/10 text-white/75 border-white/20"
+  defp size("xs"), do: "text-sm"
+  defp size("sm"), do: "text-sm"
+  defp size("md"), do: "text-base"
+  defp size("lg"), do: "text-lg"
 end

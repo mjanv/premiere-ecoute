@@ -35,6 +35,7 @@ defmodule PremiereEcoute.Playlists do
   defdelegate create_submission(playlist, user, provider_id), to: Submission, as: :create
   defdelegate count_submissions_for_viewer(playlist, user), to: Submission, as: :count_for_viewer
   defdelegate list_submissions_for_viewer(playlist, user), to: Submission, as: :list_for_viewer
+  defdelegate latest_suggestions(user, since), to: Submission, as: :latest_for_owner
   defdelegate delete_submission_for_viewer(playlist, user, provider_id), to: Submission, as: :delete_for_viewer
   defdelegate submitters_map(playlist), to: Submission
   defdelegate delete_stale_submissions(playlist, live_track_ids), to: Submission, as: :delete_stale

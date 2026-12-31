@@ -62,8 +62,13 @@ defmodule PremiereEcouteWeb.Components.Live.Graph do
       background: nil
     )
     |> Vl.data_from_values(data, only: [x, y])
-    |> Vl.mark(:bar, tooltip: tooltip_encoding, color: "#a870ff", corner_radius_end: 3)
-    |> Vl.encode_field(:x, x, type: :ordinal, sort: x_sort, title: String.capitalize(x), axis: [label_color: "#ffffff"])
+    |> Vl.mark(:bar, tooltip: tooltip_encoding, color: "#e83e8c", corner_radius_end: 3)
+    |> Vl.encode_field(:x, x,
+      type: :ordinal,
+      sort: x_sort,
+      title: nil,
+      axis: [label_color: "#ffffff", label_overlap: x == "date"]
+    )
     |> Vl.encode_field(:y, y, type: :quantitative, title: String.capitalize(y), axis: nil)
     |> Vl.to_spec()
   end
@@ -97,7 +102,7 @@ defmodule PremiereEcouteWeb.Components.Live.Graph do
           type: :nominal,
           scale: [
             domain: ["Paid", "Gift", "Prime"],
-            range: ["#ec4899", "#a855f7", "#f97316"]
+            range: ["#e83e8c", "#b18cff", "#ffc24b"]
           ],
           legend: [orient: "bottom", title: nil, label_color: "#ffffff"]
         ]
@@ -107,7 +112,7 @@ defmodule PremiereEcouteWeb.Components.Live.Graph do
           type: :nominal,
           scale: [
             domain: unique_values,
-            scheme: "category20"
+            range: ["#e83e8c", "#b18cff", "#ffc24b", "#5fe0c2", "#7cc4ff", "#ff8a5c", "#a3e635", "#fff0fb", "#c65bff", "#d8a06a"]
           ],
           legend: [orient: "bottom", title: nil, label_color: "#ffffff"]
         ]
@@ -121,7 +126,12 @@ defmodule PremiereEcouteWeb.Components.Live.Graph do
     )
     |> Vl.data_from_values(data, only: [x, y, stack_by])
     |> Vl.mark(:bar, tooltip: tooltip_encoding, corner_radius_end: 3)
-    |> Vl.encode_field(:x, x, type: :ordinal, sort: x_sort, title: String.capitalize(x), axis: [label_color: "#ffffff"])
+    |> Vl.encode_field(:x, x,
+      type: :ordinal,
+      sort: x_sort,
+      title: nil,
+      axis: [label_color: "#ffffff", label_overlap: x == "date"]
+    )
     |> Vl.encode_field(:y, y, type: :quantitative, title: String.capitalize(y), axis: nil, stack: true)
     |> Vl.encode_field(:color, stack_by, color_encoding)
     |> Vl.to_spec()

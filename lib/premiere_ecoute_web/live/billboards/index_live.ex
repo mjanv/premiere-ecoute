@@ -16,11 +16,4 @@ defmodule PremiereEcouteWeb.Billboards.IndexLive do
     |> assign(:current_user, user)
     |> then(fn socket -> {:ok, socket} end)
   end
-
-  @impl true
-  def handle_event("navigate", %{"billboard_id" => billboard_id}, socket) do
-    {:noreply, push_navigate(socket, to: ~p"/billboards/#{billboard_id}")}
-  end
-
-  # Helper functions
 end

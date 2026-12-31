@@ -20,12 +20,15 @@ defmodule PremiereEcouteWeb do
       Components.ActivityCard,
       Components.AlbumTrackDisplay,
       Components.Backgrounds,
+      Components.Board,
       Components.Images,
       Components.Card,
       Components.EmptyState,
       Components.LoadingState,
       Components.Modal,
       Components.PageHeader,
+      Components.PixelCard,
+      Components.PixelIcon,
       Components.Search,
       Components.MediaCard,
       Components.StatsCard,
@@ -137,15 +140,20 @@ defmodule PremiereEcouteWeb do
     quote do
       use Gettext, backend: PremiereEcoute.Gettext
 
+      alias PremiereEcouteWeb.Dates
+
       import Phoenix.HTML
       import PremiereEcouteWeb.CoreComponents
       import PremiereEcouteWeb.ReturnTo, only: [session_href: 3]
       import PremiereEcouteWeb.Components.Images
       import PremiereEcouteWeb.Components.Modal
       import PremiereEcouteWeb.Components.Backgrounds
+      import PremiereEcouteWeb.Components.Board
       import PremiereEcouteWeb.Components.Card
       import PremiereEcouteWeb.Components.EmptyState
       import PremiereEcouteWeb.Components.MediaCard
+      import PremiereEcouteWeb.Components.PixelCard
+      import PremiereEcouteWeb.Components.PixelIcon
       import PremiereEcouteWeb.Components.StatsCard
 
       alias Phoenix.LiveView.AsyncResult

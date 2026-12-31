@@ -70,7 +70,7 @@ defmodule PremiereEcouteWeb.Accounts.FollowsLive do
   def handle_event("follow_streamer", %{"streamer_id" => id}, %{assigns: %{streamers: streamers}} = socket) do
     case Enum.find(streamers, &(&1.id == String.to_integer(id))) do
       nil ->
-        {:noreply, put_flash(socket, :error, "Streamer not found")}
+        {:noreply, put_flash(socket, :error, gettext("Streamer not found"))}
 
       streamer ->
         case Accounts.follow_streamer(socket.assigns.current_scope, streamer) do
@@ -81,12 +81,12 @@ defmodule PremiereEcouteWeb.Accounts.FollowsLive do
             |> assign(:current_user, user)
             |> assign(:show_follow_modal, false)
             |> assign(:streamers, Accounts.discover_follows(user))
-            |> put_flash(:info, "Successfully followed #{streamer.email}")
+            |> put_flash(:info, gettext("You now follow %{username}", username: streamer.username))
             |> then(fn socket -> {:noreply, socket} end)
 
           {:error, _changeset} ->
             socket
-            |> put_flash(:error, "Failed to follow streamer")
+            |> put_flash(:error, gettext("Failed to follow streamer"))
             |> then(fn socket -> {:noreply, socket} end)
         end
     end
@@ -96,7 +96,7 @@ defmodule PremiereEcouteWeb.Accounts.FollowsLive do
   def handle_event("unfollow_streamer", _params, socket) do
     case socket.assigns.to_unfollow do
       nil ->
-        {:noreply, put_flash(socket, :error, "No streamer selected")}
+        {:noreply, put_flash(socket, :error, gettext("No streamer selected"))}
 
       streamer ->
         case Accounts.unfollow(socket.assigns.current_user, streamer) do
@@ -108,16 +108,22 @@ defmodule PremiereEcouteWeb.Accounts.FollowsLive do
             |> assign(:show_unfollow_modal, false)
             |> assign(:to_unfollow, nil)
             |> assign(:streamers, Accounts.discover_follows(user))
-            |> put_flash(:info, "Successfully unfollowed #{streamer.email}")
+            |> put_flash(:info, gettext("You no longer follow %{username}", username: streamer.username))
             |> then(fn socket -> {:noreply, socket} end)
 
           {:error, _changeset} ->
             socket
             |> assign(:show_unfollow_modal, false)
             |> assign(:to_unfollow, nil)
-            |> put_flash(:error, "Failed to unfollow streamer")
+            |> put_flash(:error, gettext("Failed to unfollow streamer"))
             |> then(fn socket -> {:noreply, socket} end)
         end
+    end
+  end
+
+  defp followed_since(user, streamer) do
+    with %{} = follow <- Enum.find(user.follows, &(&1.followed_id == streamer.id)) do
+      gettext("Followed %{date}", date: Dates.strftime(follow.followed_at || follow.inserted_at, "%B %d, %Y"))
     end
   end
 end

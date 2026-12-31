@@ -117,7 +117,7 @@ defmodule PremiereEcouteWeb.Sessions.Components.SpotifyPlayer do
     ~H"""
     <div class={["space-y-3", @player_state.status != :normal && "group"]}>
       <div class="flex items-center justify-between">
-        <h4 class="text-sm font-medium text-gray-300 uppercase tracking-wide">
+        <h4 class="board-title board-title-small mb-0">
           Spotify
         </h4>
         <div class="flex items-center space-x-2">
@@ -155,7 +155,7 @@ defmodule PremiereEcouteWeb.Sessions.Components.SpotifyPlayer do
       <%= if @player_state.status != :normal do %>
         <div class="grid grid-rows-[0fr] group-hover:grid-rows-[1fr] transition-[grid-template-rows] duration-150 -mt-3 group-hover:mt-0">
           <div class="overflow-hidden">
-            <ul class="bg-black/30 rounded-lg p-2 text-xs text-gray-300 space-y-0.5">
+            <ul class="board p-2 text-xs text-gray-300 space-y-0.5">
               <li :for={point <- status_tooltip(@player_state.status)}>- {point}</li>
             </ul>
           </div>
@@ -184,20 +184,24 @@ defmodule PremiereEcouteWeb.Sessions.Components.SpotifyPlayer do
       <% end %>
 
       <div class="flex space-x-2">
-        <button
+        <.button
           phx-click="previous_track"
           phx-target={@myself}
-          class="flex-1 bg-white/20 hover:bg-white/30 text-white py-2 px-2 rounded-lg font-medium transition-colors text-xs flex items-center justify-center space-x-1"
+          variant="outline"
+          size="sm"
+          class="flex-1"
         >
           <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
             <path d="M8.445 14.832A1 1 0 0010 14v-2.798l5.445 3.63A1 1 0 0017 14V6a1 1 0 00-1.555-.832L10 8.798V6a1 1 0 00-1.555-.832l-6 4a1 1 0 000 1.664l6 4z" />
           </svg>
           <span>{gettext("Previous")}</span>
-        </button>
-        <button
+        </.button>
+        <.button
           phx-click="toggle_playback"
           phx-target={@myself}
-          class="flex-1 bg-green-600 hover:bg-green-700 text-white py-2 px-2 rounded-lg font-medium transition-colors text-xs flex items-center justify-center space-x-1"
+          variant="primary"
+          size="sm"
+          class="flex-1"
         >
           <%= if @player_state.is_playing do %>
             <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
@@ -218,17 +222,19 @@ defmodule PremiereEcouteWeb.Sessions.Components.SpotifyPlayer do
             </svg>
             <span>{gettext("Play")}</span>
           <% end %>
-        </button>
-        <button
+        </.button>
+        <.button
           phx-click="next_track"
           phx-target={@myself}
-          class="flex-1 bg-white/20 hover:bg-white/30 text-white py-2 px-2 rounded-lg font-medium transition-colors text-xs flex items-center justify-center space-x-1"
+          variant="outline"
+          size="sm"
+          class="flex-1"
         >
           <span>{gettext("Next")}</span>
           <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
             <path d="M4.555 5.168A1 1 0 003 6v8a1 1 0 001.555.832L10 11.202V14a1 1 0 001.555.832l6-4a1 1 0 000-1.664l-6-4A1 1 0 0010 6v2.798l-5.445-3.63z" />
           </svg>
-        </button>
+        </.button>
       </div>
     </div>
     """

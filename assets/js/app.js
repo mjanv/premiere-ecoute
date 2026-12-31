@@ -21,8 +21,10 @@ import "phoenix_html"
 import {Socket} from "phoenix"
 import {LiveSocket} from "phoenix_live_view"
 import Alpine from "alpinejs"
+import { railMenu } from "./rail_menu"
 import topbar from "../vendor/topbar"
 import {Hooks} from "./hooks/index.js"
+import {drawPixelCanvases} from "./hooks/pixel_canvas"
 import {bind, play, setEnabled} from "cuelume"
 
 const csrfToken = document.querySelector("meta[name='csrf-token']").getAttribute("content")
@@ -48,10 +50,12 @@ window.addEventListener("beforeunload", () => {
   leaving = setTimeout(() => document.documentElement.toggleAttribute("data-leaving", false), 10000)
 })
 
+drawPixelCanvases()
 liveSocket.connect()
 window.liveSocket = liveSocket
 
 window.Alpine = Alpine
+Alpine.data("railMenu", railMenu)
 Alpine.start()
 
 // Interaction sound effects (data-cuelume-* attributes), toggled via user profile preference

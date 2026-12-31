@@ -1,37 +1,49 @@
 <Layouts.app flash={@flash} banners={assigns[:banners] || []} current_scope={@current_scope}>
-  <div class="mx-auto max-w-sm">
-    <.header class="text-center">Welcome {@user.email}</.header>
+  <div class="mx-auto max-w-lg px-6 py-12">
+    <.page_header title={gettext("Welcome")} subtitle={@user.email} palette="plum" />
 
-    <.form
-      :if={!@user.confirmed_at}
-      for={@form}
-      id="confirmation_form"
-      phx-submit="submit"
-      action={~p"/users/log-in?_action=confirmed"}
-      phx-trigger-action={@trigger_submit}
-    >
-      <input type="hidden" name={@form[:token].name} value={@form[:token].value} />
-      <.input :if={!@current_scope} field={@form[:remember_me]} type="checkbox" label="Keep me logged in" />
-      <.button variant="primary" phx-disable-with="Confirming..." class="w-full">
-        Confirm my account
-      </.button>
-    </.form>
+    <div class="board board-panel">
+      <.form
+        :if={!@user.confirmed_at}
+        for={@form}
+        id="confirmation_form"
+        phx-submit="submit"
+        action={~p"/users/log-in?_action=confirmed"}
+        phx-trigger-action={@trigger_submit}
+      >
+        <input type="hidden" name={@form[:token].name} value={@form[:token].value} />
+        <.input
+          :if={!@current_scope}
+          field={@form[:remember_me]}
+          type="checkbox"
+          label={gettext("Keep me logged in")}
+        />
+        <.button variant="primary" phx-disable-with={gettext("Confirming...")} class="w-full">
+          {gettext("Confirm my account")}
+        </.button>
+      </.form>
 
-    <.form
-      :if={@user.confirmed_at}
-      for={@form}
-      id="login_form"
-      phx-submit="submit"
-      action={~p"/users/log-in"}
-      phx-trigger-action={@trigger_submit}
-    >
-      <input type="hidden" name={@form[:token].name} value={@form[:token].value} />
-      <.input :if={!@current_scope} field={@form[:remember_me]} type="checkbox" label="Keep me logged in" />
-      <.button variant="primary" phx-disable-with="Logging in..." class="w-full">Log in</.button>
-    </.form>
+      <.form
+        :if={@user.confirmed_at}
+        for={@form}
+        id="login_form"
+        phx-submit="submit"
+        action={~p"/users/log-in"}
+        phx-trigger-action={@trigger_submit}
+      >
+        <input type="hidden" name={@form[:token].name} value={@form[:token].value} />
+        <.input
+          :if={!@current_scope}
+          field={@form[:remember_me]}
+          type="checkbox"
+          label={gettext("Keep me logged in")}
+        />
+        <.button variant="primary" phx-disable-with={gettext("Logging in...")} class="w-full">{gettext("Log in")}</.button>
+      </.form>
 
-    <p :if={!@user.confirmed_at} class="alert alert-outline mt-8">
-      Tip: If you prefer passwords, you can enable them in the user settings.
-    </p>
+      <p :if={!@user.confirmed_at} class="board-soft mt-6">
+        {gettext("If you prefer passwords, you can enable them in the user settings.")}
+      </p>
+    </div>
   </div>
 </Layouts.app>

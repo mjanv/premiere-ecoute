@@ -89,6 +89,22 @@ defmodule PremiereEcoute.Playlists.LibraryPlaylist.Submission do
   end
 
   @doc """
+  Returns the playlist of a user that got the last suggestion of a viewer since a date, and how many it got, or `nil`.
+  """
+  @spec latest_for_owner(User.t(), NaiveDateTime.t()) :: {LibraryPlaylist.t(), pos_integer()} | nil
+  def latest_for_owner(%User{id: user_id}, since) do
+    from(s in __MODULE__,
+      join: p in assoc(s, :library_playlist),
+      where: p.user_id == ^user_id and s.user_id != ^user_id and s.inserted_at >= ^since,
+      group_by: p.id,
+      order_by: [desc: max(s.inserted_at)],
+      limit: 1,
+      select: {p, count(s.id)}
+    )
+    |> Repo.one()
+  end
+
+  @doc """
   Deletes a single submission record owned by the given user.
 
   Returns {:ok, submission} if found and deleted, {:error, :not_found} if the

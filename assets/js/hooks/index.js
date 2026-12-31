@@ -3,7 +3,6 @@ import { FileDownload } from "./file_download";
 import { OpenUrl } from "./open_url";
 import { PlaylistStorage } from "./playlist_storage";
 import { Carousel } from "./carousel";
-import { NoteGraph } from "./note_graph";
 import { ClickOutside } from "./click_outside";
 import { AutoDismissFlash } from "./auto_dismiss_flash";
 import { NextTrackTimer } from "./next_track_timer";
@@ -32,6 +31,7 @@ import { ClipProgressBar } from "./clip_progress_bar";
 import { DitherSwap } from "./dither_swap";
 import { PaperTexture } from "./paper_texture";
 import { HalftoneGrain } from "./halftone_grain";
+import { PixelCanvas } from "./pixel_canvas";
 import { PixelProgress } from "./pixel_progress";
 import { LiquidField } from "./liquid_field";
 import { LightVeils } from "./light_veils";
@@ -49,7 +49,6 @@ export const Hooks = {
   FileDownload: FileDownload,
   PlaylistStorage: PlaylistStorage,
   Carousel: Carousel,
-  NoteGraph: NoteGraph,
   ClickOutside: ClickOutside,
   NextTrackTimer: NextTrackTimer,
   VisibilityDropdown: VisibilityDropdown,
@@ -77,6 +76,7 @@ export const Hooks = {
   DitherSwap: DitherSwap,
   PaperTexture: PaperTexture,
   HalftoneGrain: HalftoneGrain,
+  PixelCanvas: PixelCanvas,
   PixelProgress: PixelProgress,
   LiquidField: LiquidField,
   LightVeils: LightVeils,

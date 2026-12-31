@@ -5,21 +5,21 @@ defmodule PremiereEcouteWeb.Components.EmptyState do
 
   use Phoenix.Component
 
+  import PremiereEcouteWeb.Components.PixelCard, only: [pixel_picture: 1]
+
   alias PremiereEcouteWeb.CoreComponents
 
   @doc """
-  Renders an empty state with icon, title, description, and optional action.
+  Renders an empty state with waves, a title, description, and optional action.
 
   ## Examples
   use Phoenix.Component
       <.empty_state
-        icon="hero-musical-note"
         title="No Albums Yet"
         description="You haven't added any albums to your library."
       />
 
       <.empty_state
-        icon="hero-users"
         title="No Sessions"
         description="No listening sessions have been created yet."
       >
@@ -31,66 +31,29 @@ defmodule PremiereEcouteWeb.Components.EmptyState do
       </.empty_state>
   """
   @spec empty_state(map()) :: Phoenix.LiveView.Rendered.t()
-  attr :icon, :string, required: true, doc: "Heroicon name for the empty state"
   attr :title, :string, required: true, doc: "Main title for the empty state"
-  attr :description, :string, required: true, doc: "Description text explaining the empty state"
-  attr :size, :string, default: "md", values: ~w(sm md lg), doc: "Size variant"
+  attr :description, :string, default: nil, doc: "Description text explaining the empty state"
+  attr :size, :string, default: "md", values: ~w(sm md lg), doc: "Size of the waves"
+  attr :palette, :string, default: "plum", doc: "palette of the pixel cards"
   attr :class, :string, default: nil
   attr :rest, :global
 
   slot :action, doc: "Optional action button or link"
 
   def empty_state(assigns) do
-    icon_classes =
-      [
-        "text-surface-muted",
-        size_icon_classes(assigns.size)
-      ]
-      |> Enum.join(" ")
-
-    assigns = assign(assigns, :icon_classes, icon_classes)
-
     ~H"""
-    <div
-      class={[
-        "text-center",
-        size_padding_classes(@size),
-        @class
-      ]}
-      {@rest}
-    >
-      <!-- Icon Container -->
-      <div class={[
-        "rounded-full flex items-center justify-center mx-auto mb-6 bg-surface-card",
-        size_icon_container_classes(@size)
-      ]}>
-        <CoreComponents.icon name={@icon} class={@icon_classes} />
-      </div>
-
-      <!-- Content -->
-      <h3 class={[
-        "font-medium text-surface-bright mb-2",
-        size_title_classes(@size)
-      ]}>
-        {@title}
-      </h3>
-
-      <p class={[
-        "text-surface-muted mb-6",
-        size_description_classes(@size)
-      ]}>
-        {@description}
-      </p>
-
-      <!-- Action -->
-      <%= if @action != [] do %>
-        <div class="flex justify-center">
-          {render_slot(@action)}
-        </div>
-      <% end %>
+    <div class={["board board-empty", "pixel-#{@palette}", @class]} style={"--waves: #{waves(@size)}"} {@rest}>
+      <div class="board-waves"><.pixel_picture id={"empty-#{:erlang.phash2(@title)}"} dot={4} /></div>
+      <b>{@title}</b>
+      <span :if={@description} class="board-soft">{@description}</span>
+      <div :if={@action != []} class="board-empty-action">{render_slot(@action)}</div>
     </div>
     """
   end
+
+  defp waves("sm"), do: "6rem"
+  defp waves("md"), do: "11rem"
+  defp waves("lg"), do: "14rem"
 
   @doc """
   Renders a simple empty state for lists/tables.
@@ -136,45 +99,5 @@ defmodule PremiereEcouteWeb.Components.EmptyState do
       <% end %>
     </div>
     """
-  end
-
-  defp size_padding_classes(size) do
-    case size do
-      "sm" -> "py-8"
-      "md" -> "py-16"
-      "lg" -> "py-24"
-    end
-  end
-
-  defp size_icon_container_classes(size) do
-    case size do
-      "sm" -> "w-16 h-16"
-      "md" -> "w-24 h-24"
-      "lg" -> "w-32 h-32"
-    end
-  end
-
-  defp size_icon_classes(size) do
-    case size do
-      "sm" -> "w-8 h-8"
-      "md" -> "w-12 h-12"
-      "lg" -> "w-16 h-16"
-    end
-  end
-
-  defp size_title_classes(size) do
-    case size do
-      "sm" -> "text-lg"
-      "md" -> "text-xl"
-      "lg" -> "text-2xl"
-    end
-  end
-
-  defp size_description_classes(size) do
-    case size do
-      "sm" -> "text-sm"
-      "md" -> "text-base"
-      "lg" -> "text-lg"
-    end
   end
 end

@@ -112,15 +112,15 @@ defmodule PremiereEcouteWeb.Admin.AdminSessionsLive do
     |> then(fn socket -> {:noreply, socket} end)
   end
 
-  defp status_class(:preparing), do: "bg-yellow-100 text-yellow-800"
-  defp status_class(:active), do: "bg-green-100 text-green-800"
-  defp status_class(:stopped), do: "bg-gray-100 text-gray-800"
-  defp status_class(_), do: "bg-gray-100 text-gray-800"
+  defp status_class(:preparing), do: "board-label board-label-warning"
+  defp status_class(:active), do: "board-label board-label-success"
+  defp status_class(:stopped), do: "board-label"
+  defp status_class(_), do: "board-label"
 
-  defp status_text(:preparing), do: "Preparing"
-  defp status_text(:active), do: "Active"
-  defp status_text(:stopped), do: "Stopped"
-  defp status_text(_), do: "Unknown"
+  defp status_text(:preparing), do: gettext("Preparing")
+  defp status_text(:active), do: gettext("Active")
+  defp status_text(:stopped), do: gettext("Stopped")
+  defp status_text(_), do: gettext("Unknown")
 
   defp session_stats do
     status_counts = ListeningSession.count_by_status()

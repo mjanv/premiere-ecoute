@@ -5,6 +5,8 @@ defmodule PremiereEcouteWeb.Twitch.History.BitsLive do
 
   use PremiereEcouteWeb, :live_view
 
+  import PremiereEcouteWeb.Twitch.History.HistoryComponents
+
   require Explorer.DataFrame, as: DataFrame
 
   alias Explorer.Series
@@ -15,7 +17,7 @@ defmodule PremiereEcouteWeb.Twitch.History.BitsLive do
   @impl true
   def mount(%{"id" => id}, _session, socket) do
     socket
-    |> assign(:id, id)
+    |> assign(:filename, id)
     |> assign(:periods, %{bits: "month"})
     |> assign_async(:bits, fn ->
       bits = Commerce.BitsCheered.read(History.file_path(id))

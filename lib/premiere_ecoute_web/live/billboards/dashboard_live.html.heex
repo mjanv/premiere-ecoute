@@ -1,14 +1,14 @@
-<div class="min-h-screen text-white p-8 font-mono relative overflow-hidden synthwave-bg">
+<div class="min-h-screen text-white p-4 sm:p-8 relative overflow-hidden pixel-page">
   <div class="max-w-6xl mx-auto">
     <.back href={~p"/billboards/#{@billboard.billboard_id}"}>{gettext("Back")}</.back>
 
-    <div class="text-center mb-8">
+    <div class="mb-8">
       <.billboard title={@billboard.title} />
 
       <div class="text-center mb-6">
         <.link
           href={~p"/billboards/#{@billboard.billboard_id}/submission/new"}
-          class="inline-flex items-center px-6 py-3 bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 text-white rounded-lg text-sm font-medium transition-all duration-200 transform hover:scale-105 synthwave-button"
+          class="btn btn-pixel"
         >
           <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
@@ -157,14 +157,14 @@
       <div class="text-center mb-6">
         <div class="text-3xl mb-4">{rank_icon(@selected.rank, @display_mode)} {@selected.rank}</div>
         <div class="flex items-center justify-center space-x-4">
-          <h2 class="text-xl font-bold text-white">
+          <h2 class="board-title mb-0">
             {@selected.track.artist} - <span class="text-gray-300">{@selected.track.name}</span>
           </h2>
           <div class="flex space-x-2">
             <a
               href={PremiereEcoute.Discography.url(@selected.track, @selected.track.provider)}
               target="_blank"
-              class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg font-semibold transition-colors text-sm"
+              class="btn btn-primary btn-sm"
             >
               {String.capitalize(Atom.to_string(@selected.track.provider))}
             </a>
@@ -174,10 +174,10 @@
 
       <div class="space-y-4">
         <div class="border-t border-gray-700 pt-4">
-          <h3 class="text-lg font-semibold text-white mb-4">{gettext("Found in playlists:")}</h3>
+          <h3 class="board-title">{gettext("Found in playlists:")}</h3>
           <div class="space-y-2 max-h-96 overflow-y-auto">
             <%= for track <- @selected.tracks |> Enum.uniq_by(&{&1.provider, &1.playlist_id}) do %>
-              <div class="bg-gray-800 p-3 rounded-lg">
+              <div class="board p-3">
                 <a
                   href={PremiereEcoute.Discography.url(track, track.provider)}
                   target="_blank"
@@ -195,7 +195,7 @@
     <%= if @display_mode == :artist do %>
       <div class="text-center mb-6">
         <div class="text-3xl mb-4">{rank_icon(@selected.rank, @display_mode)} {@selected.rank}</div>
-        <h2 class="text-2xl font-bold text-white mb-2">{@selected.artist}</h2>
+        <h2 class="board-title">{@selected.artist}</h2>
         <div class="text-lg text-gray-300">
           {ngettext("%{count} occurrence", "%{count} occurrences", @selected.count, count: @selected.count)} • {ngettext(
             "%{count} track",
@@ -208,10 +208,10 @@
 
       <div class="space-y-4">
         <div class="border-t border-gray-700 pt-4">
-          <h3 class="text-lg font-semibold text-white mb-4">{gettext("Tracks by this artist:")}</h3>
+          <h3 class="board-title">{gettext("Tracks by this artist:")}</h3>
           <div class="space-y-2 max-h-96 overflow-y-auto">
             <%= for track_group <- @selected.tracks do %>
-              <div class="bg-gray-800 p-4 rounded-lg flex items-center justify-between">
+              <div class="board p-4 flex items-center justify-between">
                 <div class="flex-1">
                   <div class="text-white font-semibold">{track_group.track.name}</div>
                   <div class="text-gray-400 text-sm">
@@ -222,7 +222,7 @@
                   <a
                     href={PremiereEcoute.Discography.url(track_group.track, track_group.track.provider)}
                     target="_blank"
-                    class="bg-green-600 hover:bg-green-700 text-white px-3 py-1 rounded font-semibold transition-colors text-sm"
+                    class="btn btn-primary btn-sm"
                   >
                     {String.capitalize(Atom.to_string(track_group.track.provider))}
                   </a>
@@ -237,7 +237,7 @@
     <%= if @display_mode == :year do %>
       <div class="text-center mb-6">
         <div class="text-3xl mb-4">{rank_icon(@selected.rank, @display_mode)} {@selected.rank}</div>
-        <h2 class="text-2xl font-bold text-white mb-2">{@selected.year}</h2>
+        <h2 class="board-title">{@selected.year}</h2>
         <div class="text-lg text-gray-300">
           {ngettext("%{count} occurrence", "%{count} occurrences", @selected.count, count: @selected.count)} • {ngettext(
             "%{count} track",
@@ -250,10 +250,10 @@
 
       <div class="space-y-4">
         <div class="border-t border-gray-700 pt-4">
-          <h3 class="text-lg font-semibold text-white mb-4">{gettext("Tracks from this year:")}</h3>
+          <h3 class="board-title">{gettext("Tracks from this year:")}</h3>
           <div class="space-y-2 max-h-96 overflow-y-auto">
             <%= for track_group <- @selected.tracks do %>
-              <div class="bg-gray-800 p-4 rounded-lg flex items-center justify-between">
+              <div class="board p-4 flex items-center justify-between">
                 <div class="flex-1">
                   <div class="text-white font-semibold">{track_group.track.artist} - {track_group.track.name}</div>
                   <div class="text-gray-400 text-sm">
@@ -264,7 +264,7 @@
                   <a
                     href={PremiereEcoute.Discography.url(track_group.track, track_group.track.provider)}
                     target="_blank"
-                    class="bg-green-600 hover:bg-green-700 text-white px-3 py-1 rounded font-semibold transition-colors text-sm"
+                    class="btn btn-primary btn-sm"
                   >
                     {String.capitalize(Atom.to_string(track_group.track.provider))}
                   </a>
@@ -280,7 +280,7 @@
       <!-- Playlist Modal -->
       <div class="text-center mb-6">
         <div class="text-3xl mb-4">{rank_icon(@selected.rank, @display_mode)} {@selected.rank}</div>
-        <h2 class="text-2xl font-bold text-white mb-2">{@selected.title}</h2>
+        <h2 class="board-title">{@selected.title}</h2>
         <div class="text-lg text-gray-400 mb-2">by {@selected.owner_name}</div>
         <div class="text-lg text-gray-300">
           {ngettext("%{count} track", "%{count} tracks", length(@selected.tracks), count: length(@selected.tracks))} • {gettext(
@@ -292,7 +292,7 @@
           <a
             href={PremiereEcoute.Discography.url(@selected, @selected.provider)}
             target="_blank"
-            class="bg-purple-600 hover:bg-purple-700 text-white px-6 py-3 rounded-lg font-semibold transition-colors"
+            class="btn btn-primary"
           >
             {gettext("Open %{provider} Playlist", provider: String.capitalize(Atom.to_string(@selected.provider)))}
           </a>
@@ -337,7 +337,7 @@
           <div>
             <div class="space-y-2 max-h-96 overflow-y-auto">
               <%= for track <- @selected.tracks do %>
-                <div class="bg-gray-800 p-4 rounded-lg flex items-center justify-between">
+                <div class="board p-4 flex items-center justify-between">
                   <div class="flex-1">
                     <div class="text-white font-semibold">{track.artist} - {track.name}</div>
                     <div class="text-gray-400 text-sm">{track.release_date.year}</div>
@@ -346,7 +346,7 @@
                     <a
                       href={PremiereEcoute.Discography.url(track, track.provider)}
                       target="_blank"
-                      class="bg-green-600 hover:bg-green-700 text-white px-3 py-1 rounded font-semibold transition-colors text-sm"
+                      class="btn btn-primary btn-sm"
                     >
                       {String.capitalize(Atom.to_string(track.provider))}
                     </a>
@@ -361,7 +361,7 @@
           <div>
             <div class="space-y-2 max-h-96 overflow-y-auto">
               <%= for {similar_playlist, index} <- Enum.with_index(@selected.top_similar, 1) do %>
-                <div class="bg-gray-800 p-4 rounded-lg flex items-center justify-between">
+                <div class="board p-4 flex items-center justify-between">
                   <div class="flex items-center space-x-3">
                     <span class="text-lg">
                       <%= case index do %>
@@ -384,7 +384,7 @@
                     <a
                       href={PremiereEcoute.Discography.url(similar_playlist, similar_playlist.provider)}
                       target="_blank"
-                      class="bg-purple-600 hover:bg-purple-700 text-white px-3 py-1 rounded font-semibold transition-colors text-sm"
+                      class="btn btn-primary btn-sm"
                     >
                       {gettext("Open")}
                     </a>

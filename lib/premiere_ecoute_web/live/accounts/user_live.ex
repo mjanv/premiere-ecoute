@@ -79,7 +79,7 @@ defmodule PremiereEcouteWeb.Accounts.UserLive do
          |> assign(:follower_count, socket.assigns.follower_count + 1)}
 
       {:error, _} ->
-        {:noreply, put_flash(socket, :error, "Could not follow user")}
+        {:noreply, put_flash(socket, :error, gettext("Could not follow user"))}
     end
   end
 
@@ -96,7 +96,7 @@ defmodule PremiereEcouteWeb.Accounts.UserLive do
          |> assign(:follower_count, socket.assigns.follower_count - 1)}
 
       {:error, _} ->
-        {:noreply, put_flash(socket, :error, "Could not unfollow user")}
+        {:noreply, put_flash(socket, :error, gettext("Could not unfollow user"))}
     end
   end
 end

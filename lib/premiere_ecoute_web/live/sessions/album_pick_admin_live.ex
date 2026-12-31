@@ -143,4 +143,8 @@ defmodule PremiereEcouteWeb.Sessions.AlbumPickAdminLive do
     |> put_flash(:error, gettext("Search failed. Please try again."))
     |> then(fn socket -> {:noreply, socket} end)
   end
+
+  defp submitter(%{source: :viewer, submitter: name}) when name not in [nil, ""], do: "#{gettext("viewer")} · #{name}"
+  defp submitter(%{source: :viewer}), do: gettext("viewer")
+  defp submitter(_pick), do: gettext("streamer")
 end

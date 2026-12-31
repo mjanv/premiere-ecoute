@@ -1,15 +1,12 @@
 <!-- Full-page retrospective layout without sidebar/header for sharing -->
-<div class="synthwave-bg min-h-screen text-white">
+<div class="pixel-page min-h-screen text-white">
   <!-- Hero Section: Album/Playlist/Single Cover Background with Stats Overlay -->
   <%= if @listening_session.source == :free || @listening_session.album || @listening_session.playlist || @listening_session.single do %>
-    <div class="relative h-screen flex items-center justify-center overflow-hidden">
+    <div class="relative min-h-screen flex items-center justify-center overflow-hidden">
       <!-- Full-width Cover Background -->
       <%= if get_session_cover_url(@listening_session) do %>
-        <div
-          class="absolute inset-0 bg-cover bg-center bg-no-repeat"
-          style={"background-image: url('#{proxy_url(get_session_cover_url(@listening_session))}')"}
-        >
-          <div class="absolute inset-0 bg-black/60 backdrop-blur-sm"></div>
+        <div class="pixel-backdrop pixel-backdrop-colors pixel-plum" aria-hidden="true">
+          <.pixel_picture id="retrospective-cover" src={get_session_cover_url(@listening_session)} dot={6} colors />
         </div>
       <% else %>
         <div class="absolute inset-0 bg-gradient-to-br from-purple-900 to-pink-900">
@@ -24,7 +21,7 @@
       <!-- Back Link -->
       <.link
         navigate={~p"/sessions/#{@listening_session.share_token}/dashboard"}
-        class="absolute top-4 left-4 z-20 bg-black/60 hover:bg-black/80 text-white px-4 py-2 rounded-lg transition-all text-sm flex items-center space-x-2 backdrop-blur-sm border border-white/20"
+        class="btn btn-pixel btn-sm absolute top-4 left-4 z-20"
       >
         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
@@ -33,25 +30,23 @@
       </.link>
 
       <!-- Content Overlay -->
-      <div class="relative z-10 w-full h-full flex flex-col justify-center px-8">
+      <div class="relative z-10 w-full h-full flex flex-col justify-center px-4 pt-20 pb-8 lg:px-8 lg:py-8">
         <!-- Main Layout: Stats + Carousel -->
         <.async_result :let={report} assign={@report}>
           <:loading>
-            <div class="flex-1 grid grid-cols-1 lg:grid-cols-3 gap-16 items-center max-w-none mx-auto w-full px-16">
+            <div class="flex-1 grid grid-cols-1 lg:grid-cols-3 gap-6 lg:gap-x-16 lg:gap-y-8 content-center max-w-none mx-auto w-full lg:px-16">
               <!-- Loading Stats (1/3) -->
-              <div class="lg:col-span-1 space-y-8">
+              <div class="lg:row-start-2 grid grid-cols-2 gap-4 lg:grid-cols-1 lg:grid-rows-2 lg:gap-8">
                 <%= for _ <- 1..2 do %>
-                  <div class="bg-gradient-to-br from-purple-900/50 to-pink-900/50 backdrop-blur-md rounded-2xl p-8 animate-pulse border border-purple-400/30">
+                  <div class="board p-8 animate-pulse">
                     <div class="h-16 bg-white/20 rounded mb-4"></div>
                     <div class="h-8 bg-white/20 rounded"></div>
                   </div>
                 <% end %>
               </div>
               <!-- Loading Carousel (2/3) -->
-              <div class="lg:col-span-2 bg-black/40 backdrop-blur-md rounded-2xl p-8 animate-pulse">
-                <div class="h-12 bg-white/20 rounded mb-8 w-1/2 mx-auto"></div>
-                <div class="h-80 bg-white/20 rounded mb-4"></div>
-                <div class="h-8 bg-white/20 rounded w-1/3 mx-auto"></div>
+              <div class="board board-panel lg:col-start-2 lg:col-span-2 lg:row-start-2 animate-pulse">
+                <div class="h-80 bg-white/20 rounded"></div>
               </div>
             </div>
           </:loading>
@@ -62,12 +57,12 @@
             </div>
           </:failed>
 
-          <div class="flex-1 grid grid-cols-1 lg:grid-cols-3 gap-16 items-center max-w-none mx-auto w-full px-16">
+          <div class="flex-1 grid grid-cols-1 lg:grid-cols-3 gap-6 lg:gap-x-16 lg:gap-y-8 content-center max-w-none mx-auto w-full lg:px-16">
             <!-- Left Side: Dynamic Scores (1/3) -->
-            <div class="lg:col-span-1 space-y-8">
+            <div class="lg:row-start-2 grid grid-cols-2 gap-4 lg:grid-cols-1 lg:grid-rows-2 lg:gap-8">
               <!-- Viewer Score -->
-              <div class="bg-gradient-to-br from-purple-900/50 to-pink-900/50 backdrop-blur-md rounded-2xl p-8 text-center border border-purple-400/30">
-                <p id="viewer-score" class="text-6xl md:text-7xl font-bold text-purple-300 mb-4">
+              <div class="board p-4 lg:p-8 flex flex-col justify-center text-center">
+                <p id="viewer-score" class="text-4xl lg:text-7xl font-bold text-white mb-2 lg:mb-4">
                   <%= case session_average_score(report) do %>
                     <% score when is_number(score) -> %>
                       {score}
@@ -75,14 +70,14 @@
                       —
                   <% end %>
                 </p>
-                <p class="text-2xl font-bold text-purple-100">
+                <p class="text-base lg:text-2xl font-bold board-soft">
                   {gettext("Viewers")}
                 </p>
               </div>
 
               <!-- Streamer Score -->
-              <div class="bg-gradient-to-br from-purple-900/50 to-pink-900/50 backdrop-blur-md rounded-2xl p-8 text-center border border-purple-400/30">
-                <p id="streamer-score" class="text-6xl md:text-7xl font-bold text-pink-300 mb-4">
+              <div class="board p-4 lg:p-8 flex flex-col justify-center text-center">
+                <p id="streamer-score" class="text-4xl lg:text-7xl font-bold text-white mb-2 lg:mb-4">
                   <%= case session_streamer_score(report) do %>
                     <% score when is_number(score) -> %>
                       {score}
@@ -90,16 +85,16 @@
                       —
                   <% end %>
                 </p>
-                <p class="text-2xl font-bold text-pink-100">
+                <p class="text-base lg:text-2xl font-bold board-soft">
                   {gettext("Streamer")}
                 </p>
               </div>
             </div>
 
-            <!-- Right Side: Carousel with Histograms (2/3) -->
+            <!-- Right Side: Title, Histograms as high as the scores, Navigation (2/3) -->
             <div
               id="retrospective-carousel"
-              class="lg:col-span-2 relative"
+              class="contents"
               phx-hook="Carousel"
               data-session-viewer-score={session_average_score(report)}
               data-session-streamer-score={session_streamer_score(report)}
@@ -109,23 +104,23 @@
               data-least-liked-track={if @least_liked.ok?, do: @least_liked.result, else: ""}
               {build_track_data_attributes(@listening_session, report)}
             >
-              <!-- Dynamic Carousel Title -->
-              <div class="text-center mb-8 relative px-32">
+              <!-- Dynamic Carousel Title: with room for two lines, so that nothing moves from a track to another -->
+              <div class="order-first lg:order-none lg:col-start-2 lg:col-span-2 lg:row-start-1 lg:min-h-26 lg:flex lg:flex-col lg:justify-end lg:items-center text-center relative pt-10 lg:pt-0 lg:px-32">
                 <!-- Badges positioned outside the padded title area -->
                 <span
                   id="least-liked-badge"
-                  class="absolute -left-4 top-1/2 -translate-y-1/2 bg-red-500/30 text-red-200 px-4 py-2 rounded-full text-sm font-bold border border-red-400/50 opacity-0 transition-opacity duration-300 whitespace-nowrap"
+                  class="absolute left-1/2 top-0 -translate-x-1/2 lg:left-0 lg:top-1/2 lg:translate-x-0 lg:-translate-y-1/2 board-tag opacity-0 transition-opacity duration-300 whitespace-nowrap"
                 >
-                  💔 {gettext("Least liked")}
+                  {gettext("Least liked")}
                 </span>
                 <span
                   id="most-liked-badge"
-                  class="absolute -right-4 top-1/2 -translate-y-1/2 bg-pink-500/30 text-pink-200 px-4 py-2 rounded-full text-sm font-bold border border-pink-400/50 opacity-0 transition-opacity duration-300 whitespace-nowrap"
+                  class="absolute left-1/2 top-0 -translate-x-1/2 lg:left-auto lg:right-0 lg:top-1/2 lg:translate-x-0 lg:-translate-y-1/2 board-tag pixel-rose opacity-0 transition-opacity duration-300 whitespace-nowrap"
                 >
-                  💖 {gettext("Most liked")}
+                  {gettext("Most liked")}
                 </span>
 
-                <h2 id="carousel-title" class="text-4xl md:text-5xl font-bold text-purple-300 drop-shadow-xl">
+                <h2 id="carousel-title" class="text-2xl lg:text-5xl font-bold text-white">
                   {get_session_title(@listening_session)}
                 </h2>
                 <%= case @listening_session do %>
@@ -133,7 +128,7 @@
                     <.link
                       navigate={~p"/discography/artists/#{slug}"}
                       id="carousel-subtitle"
-                      class="text-xl md:text-2xl text-purple-200 mt-2 drop-shadow-lg hover:text-purple-100 transition-colors"
+                      class="text-xl md:text-2xl board-soft mt-2 hover:board-soft transition-colors"
                     >
                       {get_session_artist(@listening_session)}
                     </.link>
@@ -141,219 +136,198 @@
                     <.link
                       navigate={~p"/discography/artists/#{slug}"}
                       id="carousel-subtitle"
-                      class="text-xl md:text-2xl text-purple-200 mt-2 drop-shadow-lg hover:text-purple-100 transition-colors"
+                      class="text-xl md:text-2xl board-soft mt-2 hover:board-soft transition-colors"
                     >
                       {get_session_artist(@listening_session)}
                     </.link>
                   <% _ -> %>
-                    <p id="carousel-subtitle" class="text-xl md:text-2xl text-purple-200 mt-2 drop-shadow-lg">
+                    <p id="carousel-subtitle" class="text-xl md:text-2xl board-soft mt-2">
                       {get_session_artist(@listening_session)}
                     </p>
                 <% end %>
               </div>
 
-              <div id="histogram-carousel" class="overflow-hidden">
-                <div class="flex transition-transform duration-300" id="carousel-container">
-                  <!-- Overall Session Histogram -->
-                  <div class="w-full flex-shrink-0">
-                    <div class="bg-black/40 backdrop-blur-md rounded-2xl p-6 border border-white/20">
-                      <div class="flex items-end justify-center h-80 mx-auto overflow-x-auto">
-                        <% session_distribution = session_vote_distribution(report, @listening_session) %>
-                        <% max_votes = session_distribution |> Enum.map(&elem(&1, 1)) |> Enum.max(fn -> 0 end) %>
-                        <% vote_options = session_vote_options(@listening_session) %>
-                        <% padding_class = bar_padding_class(length(vote_options)) %>
-                        <% font_size_class = vote_count_font_size(max_votes) %>
-                        <%= for {rating, votes} <- session_distribution do %>
-                          <% bar_height = calculate_bar_height(votes, max_votes, 272, 8) %>
-                          <% vote_position = vote_count_position(bar_height) %>
-                          <div class={"flex-1 flex flex-col items-center #{padding_class} min-w-0"}>
-                            <%= if votes > 0 && vote_position == :above do %>
-                              <span class={"#{font_size_class} font-bold text-white mb-2 drop-shadow-lg"}>
-                                {format_vote_count(votes)}
-                              </span>
-                            <% end %>
-                            <div
-                              class={[
-                                "w-full rounded-t transition-all duration-300 min-w-0 relative flex items-center justify-center",
-                                vote_option_color(rating, @listening_session)
-                              ]}
-                              style={"height: #{bar_height}px"}
-                            >
-                              <%= if votes > 0 && vote_position == :inside do %>
-                                <span class={"#{font_size_class} font-bold text-white drop-shadow-lg"}>
+              <div class="board board-panel lg:col-start-2 lg:col-span-2 lg:row-start-2 min-w-0 flex flex-col justify-center">
+                <div id="histogram-carousel" class="overflow-hidden">
+                  <div class="flex transition-transform duration-300" id="carousel-container">
+                    <!-- Overall Session Histogram -->
+                    <div class="w-full flex-shrink-0">
+                      <div>
+                        <div class="flex items-end justify-center h-80 mx-auto overflow-x-auto">
+                          <% session_distribution = session_vote_distribution(report, @listening_session) %>
+                          <% max_votes = session_distribution |> Enum.map(&elem(&1, 1)) |> Enum.max(fn -> 0 end) %>
+                          <% vote_options = session_vote_options(@listening_session) %>
+                          <% padding_class = bar_padding_class(length(vote_options)) %>
+                          <% font_size_class = vote_count_font_size(max_votes) %>
+                          <%= for {rating, votes} <- session_distribution do %>
+                            <% bar_height = calculate_bar_height(votes, max_votes, 272, 8) %>
+                            <% vote_position = vote_count_position(bar_height) %>
+                            <div class={"flex-1 flex flex-col items-center #{padding_class} min-w-0"}>
+                              <%= if votes > 0 && vote_position == :above do %>
+                                <span class={"#{font_size_class} font-bold text-white mb-2"}>
                                   {format_vote_count(votes)}
                                 </span>
                               <% end %>
+                              <div
+                                class="w-full rounded-t transition-all duration-300 min-w-0 relative flex items-center justify-center"
+                                style={"height: #{bar_height}px; background: #{vote_option_color(rating, @listening_session)}"}
+                              >
+                                <%= if votes > 0 && vote_position == :inside do %>
+                                  <span class={"#{font_size_class} font-bold text-white"}>
+                                    {format_vote_count(votes)}
+                                  </span>
+                                <% end %>
+                              </div>
+                              <span class="text-xs md:text-xl font-bold text-white mt-2">
+                                {rating}
+                              </span>
                             </div>
-                            <span class="text-base md:text-xl font-bold text-white mt-2 drop-shadow-lg">
-                              {rating}
-                            </span>
-                          </div>
-                        <% end %>
+                          <% end %>
+                        </div>
                       </div>
                     </div>
-                  </div>
 
-                  <!-- Track Histograms -->
-                  <%= if length(get_session_tracks(@listening_session)) > 0 do %>
-                    <.async_result :let={_most_liked} assign={@most_liked}>
-                      <:loading>
-                        <%= for {track, index} <- Enum.with_index(get_session_tracks(@listening_session), 1) do %>
-                          <div class="w-full flex-shrink-0">
-                            <div class="bg-black/40 backdrop-blur-md rounded-2xl p-6 border border-white/20">
-                              <div class="flex items-end justify-center h-80 mx-auto overflow-x-auto">
-                                <% track_distribution =
-                                  track_vote_distribution(get_track_id(track, @listening_session), report, @listening_session) %>
-                                <% track_max_votes = track_distribution |> Enum.map(&elem(&1, 1)) |> Enum.max(fn -> 0 end) %>
-                                <% vote_options = session_vote_options(@listening_session) %>
-                                <% padding_class = bar_padding_class(length(vote_options)) %>
-                                <% font_size_class = vote_count_font_size(track_max_votes) %>
-                                <%= for {rating, votes} <- track_distribution do %>
-                                  <% bar_height = calculate_bar_height(votes, track_max_votes, 272, 8) %>
-                                  <% vote_position = vote_count_position(bar_height) %>
-                                  <div class={"flex-1 flex flex-col items-center #{padding_class} min-w-0"}>
-                                    <%= if votes > 0 && vote_position == :above do %>
-                                      <span class={"#{font_size_class} font-bold text-white mb-2"}>
-                                        {format_vote_count(votes)}
-                                      </span>
-                                    <% end %>
-                                    <div
-                                      class={[
-                                        "w-full rounded-t transition-all duration-300 min-w-0 relative flex items-center justify-center",
-                                        vote_option_color(rating, @listening_session)
-                                      ]}
-                                      style={"height: #{bar_height}px"}
-                                    >
-                                      <%= if votes > 0 && vote_position == :inside do %>
-                                        <span class={"#{font_size_class} font-bold text-white"}>
+                    <!-- Track Histograms -->
+                    <%= if length(get_session_tracks(@listening_session)) > 0 do %>
+                      <.async_result :let={_most_liked} assign={@most_liked}>
+                        <:loading>
+                          <%= for {track, index} <- Enum.with_index(get_session_tracks(@listening_session), 1) do %>
+                            <div class="w-full flex-shrink-0">
+                              <div>
+                                <div class="flex items-end justify-center h-80 mx-auto overflow-x-auto">
+                                  <% track_distribution =
+                                    track_vote_distribution(get_track_id(track, @listening_session), report, @listening_session) %>
+                                  <% track_max_votes = track_distribution |> Enum.map(&elem(&1, 1)) |> Enum.max(fn -> 0 end) %>
+                                  <% vote_options = session_vote_options(@listening_session) %>
+                                  <% padding_class = bar_padding_class(length(vote_options)) %>
+                                  <% font_size_class = vote_count_font_size(track_max_votes) %>
+                                  <%= for {rating, votes} <- track_distribution do %>
+                                    <% bar_height = calculate_bar_height(votes, track_max_votes, 272, 8) %>
+                                    <% vote_position = vote_count_position(bar_height) %>
+                                    <div class={"flex-1 flex flex-col items-center #{padding_class} min-w-0"}>
+                                      <%= if votes > 0 && vote_position == :above do %>
+                                        <span class={"#{font_size_class} font-bold text-white mb-2"}>
                                           {format_vote_count(votes)}
                                         </span>
                                       <% end %>
-                                    </div>
-                                    <span class="text-xs md:text-sm font-bold text-white mt-2">
-                                      {rating}
-                                    </span>
-                                  </div>
-                                <% end %>
-                              </div>
-                            </div>
-                          </div>
-                        <% end %>
-                      </:loading>
-                      <:failed>
-                        <%= for {track, index} <- Enum.with_index(get_session_tracks(@listening_session), 1) do %>
-                          <div class="w-full flex-shrink-0">
-                            <div class="bg-black/40 backdrop-blur-md rounded-2xl p-6 border border-white/20">
-                              <div class="flex items-end justify-center h-80 mx-auto overflow-x-auto">
-                                <% track_distribution =
-                                  track_vote_distribution(get_track_id(track, @listening_session), report, @listening_session) %>
-                                <% track_max_votes = track_distribution |> Enum.map(&elem(&1, 1)) |> Enum.max(fn -> 0 end) %>
-                                <% vote_options = session_vote_options(@listening_session) %>
-                                <% padding_class = bar_padding_class(length(vote_options)) %>
-                                <% font_size_class = vote_count_font_size(track_max_votes) %>
-                                <%= for {rating, votes} <- track_distribution do %>
-                                  <% bar_height = calculate_bar_height(votes, track_max_votes, 272, 8) %>
-                                  <% vote_position = vote_count_position(bar_height) %>
-                                  <div class={"flex-1 flex flex-col items-center #{padding_class} min-w-0"}>
-                                    <%= if votes > 0 && vote_position == :above do %>
-                                      <span class={"#{font_size_class} font-bold text-white mb-2"}>
-                                        {format_vote_count(votes)}
+                                      <div
+                                        class="w-full rounded-t transition-all duration-300 min-w-0 relative flex items-center justify-center"
+                                        style={"height: #{bar_height}px; background: #{vote_option_color(rating, @listening_session)}"}
+                                      >
+                                        <%= if votes > 0 && vote_position == :inside do %>
+                                          <span class={"#{font_size_class} font-bold text-white"}>
+                                            {format_vote_count(votes)}
+                                          </span>
+                                        <% end %>
+                                      </div>
+                                      <span class="text-xs md:text-sm font-bold text-white mt-2">
+                                        {rating}
                                       </span>
-                                    <% end %>
-                                    <div
-                                      class={[
-                                        "w-full rounded-t transition-all duration-300 min-w-0 relative flex items-center justify-center",
-                                        vote_option_color(rating, @listening_session)
-                                      ]}
-                                      style={"height: #{bar_height}px"}
-                                    >
-                                      <%= if votes > 0 && vote_position == :inside do %>
-                                        <span class={"#{font_size_class} font-bold text-white"}>
-                                          {format_vote_count(votes)}
-                                        </span>
-                                      <% end %>
                                     </div>
-                                    <span class="text-xs md:text-sm font-bold text-white mt-2">
-                                      {rating}
-                                    </span>
-                                  </div>
-                                <% end %>
-                              </div>
-                            </div>
-                          </div>
-                        <% end %>
-                      </:failed>
-
-                      <%= for {track, index} <- Enum.with_index(get_session_tracks(@listening_session), 1) do %>
-                        <div class="w-full flex-shrink-0">
-                          <!-- Highlight most liked track with pink background -->
-                          <div class={[
-                            "backdrop-blur-md rounded-2xl p-6 border",
-                            cond do
-                              @most_liked.ok? && @most_liked.result == get_track_id(track, @listening_session) ->
-                                "bg-gradient-to-br from-pink-900/20 to-purple-900/20 border-pink-400/50"
-
-                              @least_liked.ok? && @least_liked.result == get_track_id(track, @listening_session) ->
-                                "bg-gradient-to-br from-red-900/20 to-orange-900/20 border-red-400/50"
-
-                              true ->
-                                "bg-black/40 border-white/20"
-                            end
-                          ]}>
-                            <div class="flex items-end justify-center h-80 mx-auto">
-                              <% track_distribution =
-                                track_vote_distribution(get_track_id(track, @listening_session), report, @listening_session) %>
-                              <% track_max_votes = track_distribution |> Enum.map(&elem(&1, 1)) |> Enum.max(fn -> 0 end) %>
-                              <% vote_options = session_vote_options(@listening_session) %>
-                              <% padding_class = bar_padding_class(length(vote_options)) %>
-                              <% font_size_class = vote_count_font_size(track_max_votes) %>
-                              <%= for {rating, votes} <- track_distribution do %>
-                                <% bar_height = calculate_bar_height(votes, track_max_votes, 272, 8) %>
-                                <% vote_position = vote_count_position(bar_height) %>
-                                <div class={"flex-1 flex flex-col items-center #{padding_class} min-w-0"}>
-                                  <%= if votes > 0 && vote_position == :above do %>
-                                    <span class={"#{font_size_class} font-bold text-white mb-2 drop-shadow-lg"}>
-                                      {format_vote_count(votes)}
-                                    </span>
                                   <% end %>
-                                  <div
-                                    class={[
-                                      "w-full rounded-t transition-all duration-300 min-w-0 relative flex items-center justify-center",
-                                      vote_option_color(rating, @listening_session),
-                                      if(votes > 0 && votes == track_max_votes,
-                                        do: "ring-2 ring-white/50",
-                                        else: ""
-                                      )
-                                    ]}
-                                    style={"height: #{bar_height}px"}
-                                  >
-                                    <%= if votes > 0 && vote_position == :inside do %>
-                                      <span class={"#{font_size_class} font-bold text-white drop-shadow-lg"}>
+                                </div>
+                              </div>
+                            </div>
+                          <% end %>
+                        </:loading>
+                        <:failed>
+                          <%= for {track, index} <- Enum.with_index(get_session_tracks(@listening_session), 1) do %>
+                            <div class="w-full flex-shrink-0">
+                              <div>
+                                <div class="flex items-end justify-center h-80 mx-auto overflow-x-auto">
+                                  <% track_distribution =
+                                    track_vote_distribution(get_track_id(track, @listening_session), report, @listening_session) %>
+                                  <% track_max_votes = track_distribution |> Enum.map(&elem(&1, 1)) |> Enum.max(fn -> 0 end) %>
+                                  <% vote_options = session_vote_options(@listening_session) %>
+                                  <% padding_class = bar_padding_class(length(vote_options)) %>
+                                  <% font_size_class = vote_count_font_size(track_max_votes) %>
+                                  <%= for {rating, votes} <- track_distribution do %>
+                                    <% bar_height = calculate_bar_height(votes, track_max_votes, 272, 8) %>
+                                    <% vote_position = vote_count_position(bar_height) %>
+                                    <div class={"flex-1 flex flex-col items-center #{padding_class} min-w-0"}>
+                                      <%= if votes > 0 && vote_position == :above do %>
+                                        <span class={"#{font_size_class} font-bold text-white mb-2"}>
+                                          {format_vote_count(votes)}
+                                        </span>
+                                      <% end %>
+                                      <div
+                                        class="w-full rounded-t transition-all duration-300 min-w-0 relative flex items-center justify-center"
+                                        style={"height: #{bar_height}px; background: #{vote_option_color(rating, @listening_session)}"}
+                                      >
+                                        <%= if votes > 0 && vote_position == :inside do %>
+                                          <span class={"#{font_size_class} font-bold text-white"}>
+                                            {format_vote_count(votes)}
+                                          </span>
+                                        <% end %>
+                                      </div>
+                                      <span class="text-xs md:text-sm font-bold text-white mt-2">
+                                        {rating}
+                                      </span>
+                                    </div>
+                                  <% end %>
+                                </div>
+                              </div>
+                            </div>
+                          <% end %>
+                        </:failed>
+
+                        <%= for {track, index} <- Enum.with_index(get_session_tracks(@listening_session), 1) do %>
+                          <div class="w-full flex-shrink-0">
+                            <div>
+                              <div class="flex items-end justify-center h-80 mx-auto">
+                                <% track_distribution =
+                                  track_vote_distribution(get_track_id(track, @listening_session), report, @listening_session) %>
+                                <% track_max_votes = track_distribution |> Enum.map(&elem(&1, 1)) |> Enum.max(fn -> 0 end) %>
+                                <% vote_options = session_vote_options(@listening_session) %>
+                                <% padding_class = bar_padding_class(length(vote_options)) %>
+                                <% font_size_class = vote_count_font_size(track_max_votes) %>
+                                <%= for {rating, votes} <- track_distribution do %>
+                                  <% bar_height = calculate_bar_height(votes, track_max_votes, 272, 8) %>
+                                  <% vote_position = vote_count_position(bar_height) %>
+                                  <div class={"flex-1 flex flex-col items-center #{padding_class} min-w-0"}>
+                                    <%= if votes > 0 && vote_position == :above do %>
+                                      <span class={"#{font_size_class} font-bold text-white mb-2"}>
                                         {format_vote_count(votes)}
                                       </span>
                                     <% end %>
+                                    <div
+                                      class={[
+                                        "w-full rounded-t transition-all duration-300 min-w-0 relative flex items-center justify-center",
+                                        if(votes > 0 && votes == track_max_votes,
+                                          do: "ring-2 ring-white/50",
+                                          else: ""
+                                        )
+                                      ]}
+                                      style={"height: #{bar_height}px; background: #{vote_option_color(rating, @listening_session)}"}
+                                    >
+                                      <%= if votes > 0 && vote_position == :inside do %>
+                                        <span class={"#{font_size_class} font-bold text-white"}>
+                                          {format_vote_count(votes)}
+                                        </span>
+                                      <% end %>
+                                    </div>
+                                    <span class="text-xs md:text-xl font-bold text-white mt-2">
+                                      {rating}
+                                    </span>
                                   </div>
-                                  <span class="text-base md:text-xl font-bold text-white mt-2 drop-shadow-lg">
-                                    {rating}
-                                  </span>
-                                </div>
-                              <% end %>
+                                <% end %>
+                              </div>
                             </div>
                           </div>
-                        </div>
-                      <% end %>
-                    </.async_result>
-                  <% end %>
+                        <% end %>
+                      </.async_result>
+                    <% end %>
+                  </div>
                 </div>
               </div>
 
               <!-- Carousel Navigation & Indicators -->
               <%= if @listening_session.source != :track do %>
-                <div class="flex justify-center items-center space-x-6 mt-6">
+                <div class="lg:col-start-2 lg:col-span-2 lg:row-start-3 flex justify-between lg:justify-center items-center lg:space-x-6">
                   <!-- Previous Button -->
                   <button
                     id="carousel-prev"
-                    class="bg-black/70 hover:bg-black/90 text-white p-3 rounded-full transition-all shadow-lg border border-purple-500/30"
+                    class="board-choice p-3"
                   >
                     <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
@@ -361,7 +335,7 @@
                   </button>
 
                   <!-- Dot Indicators -->
-                  <div class="flex justify-center space-x-2">
+                  <div class="hidden lg:flex justify-center space-x-2">
                     <button class="w-3 h-3 bg-white/60 rounded-full carousel-dot active"></button>
                     <%= for _ <- get_session_tracks(@listening_session) do %>
                       <button class="w-3 h-3 bg-white/30 rounded-full carousel-dot"></button>
@@ -371,7 +345,7 @@
                   <!-- Next Button -->
                   <button
                     id="carousel-next"
-                    class="bg-black/70 hover:bg-black/90 text-white p-3 rounded-full transition-all shadow-lg border border-purple-500/30"
+                    class="board-choice p-3"
                   >
                     <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>

@@ -8,6 +8,8 @@ defmodule PremiereEcouteWeb.Twitch.HistoryLive do
 
   use PremiereEcouteWeb, :live_view
 
+  import PremiereEcouteWeb.Twitch.History.HistoryComponents
+
   alias PremiereEcoute.Twitch.History
 
   @impl true
@@ -46,8 +48,8 @@ defmodule PremiereEcouteWeb.Twitch.HistoryLive do
     end)
     |> case do
       [id] when is_binary(id) -> {:noreply, push_navigate(socket, to: ~p"/twitch/history/#{id}")}
-      [nil] -> {:noreply, assign(socket, upload_error: "Invalid Twitch data export file")}
-      [] -> {:noreply, assign(socket, upload_error: "Failed to upload file")}
+      [nil] -> {:noreply, assign(socket, upload_error: gettext("This file is not an export from Twitch."))}
+      [] -> {:noreply, assign(socket, upload_error: gettext("The file could not be sent."))}
     end
   end
 
@@ -78,7 +80,7 @@ defmodule PremiereEcouteWeb.Twitch.HistoryLive do
 
   @doc "Converts upload error atoms to user-friendly error messages."
   @spec error_to_string(atom()) :: String.t()
-  def error_to_string(:too_large), do: "File is too large (max 999 MB)"
-  def error_to_string(:not_accepted), do: "Please select a valid .zip file"
-  def error_to_string(:external_client_failure), do: "Something went wrong during upload"
+  def error_to_string(:too_large), do: gettext("The file is over 999 MB.")
+  def error_to_string(:not_accepted), do: gettext("Select a .zip file.")
+  def error_to_string(:external_client_failure), do: gettext("The file could not be sent.")
 end

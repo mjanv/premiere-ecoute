@@ -42,13 +42,13 @@ defmodule PremiereEcouteWeb.Admin.PodcastsLive do
   def render(assigns) do
     ~H"""
     <Layouts.app flash={@flash} current_scope={@current_scope}>
-      <div class="bg-gray-900 min-h-screen text-white">
+      <div class="min-h-screen text-white">
         <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-          <h1 class="text-2xl font-bold text-white mb-6">{gettext("Podcast moderation")}</h1>
+          <PremiereEcouteWeb.Admin.AdminComponents.admin_page_header title={gettext("Podcast moderation")} />
 
           <div :if={@shows == []} class="text-gray-400">{gettext("No shows.")}</div>
 
-          <div :if={@shows != []} class="rounded-xl bg-gray-800 border border-gray-700 overflow-hidden">
+          <div :if={@shows != []} class="board overflow-hidden">
             <table class="w-full text-sm">
               <thead>
                 <tr class="text-left text-gray-400 border-b border-gray-700">
@@ -68,22 +68,25 @@ defmodule PremiereEcouteWeb.Admin.PodcastsLive do
                     {if show.published, do: gettext("Published"), else: gettext("Draft")}
                   </td>
                   <td class="px-4 py-3 text-right whitespace-nowrap">
-                    <button
+                    <.button
                       :if={show.published}
                       phx-click="unpublish"
                       phx-value-id={show.id}
-                      class="px-2.5 py-1 rounded-lg bg-gray-700 hover:bg-gray-600 text-white text-xs mr-1 transition-colors"
+                      variant="outline"
+                      size="sm"
+                      class="mr-1"
                     >
                       {gettext("Unpublish")}
-                    </button>
-                    <button
+                    </.button>
+                    <.button
                       phx-click="delete"
                       phx-value-id={show.id}
                       data-confirm={gettext("Delete this show and all its episodes?")}
-                      class="px-2.5 py-1 rounded-lg bg-red-600/20 hover:bg-red-600/40 text-red-400 hover:text-red-300 text-xs transition-colors"
+                      variant="danger"
+                      size="sm"
                     >
                       {gettext("Delete")}
-                    </button>
+                    </.button>
                   </td>
                 </tr>
               </tbody>

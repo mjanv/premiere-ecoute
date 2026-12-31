@@ -11,7 +11,7 @@ defmodule PremiereEcouteWeb.Layouts do
   use PremiereEcouteWeb, :html
 
   import PremiereEcouteWeb.Components.Header
-  import PremiereEcouteWeb.Components.Sidebar
+  import PremiereEcouteWeb.Components.Menu
 
   embed_templates "*"
 
@@ -40,6 +40,8 @@ defmodule PremiereEcouteWeb.Layouts do
 
   attr :header, :boolean, default: true, doc: "whether the header is shown"
 
+  attr :tabs, :boolean, default: true, doc: "whether the tabs of the section of the page are shown"
+
   attr :footer_class, :string,
     default: nil,
     doc: "class of the footer, which can give it the colours of the page by setting the `--color-dark-*` variables it uses"
@@ -47,31 +49,24 @@ defmodule PremiereEcouteWeb.Layouts do
   slot :inner_block, required: true
 
   def app(assigns) do
-    ~H"""
-    <div class={"min-h-screen bg-gray-900 flex flex-col #{if @show_modal, do: "blur-sm", else: ""}"}>
-      <!-- Layout with left sidebar for authenticated users -->
-      <div class="flex flex-1">
-        <.left_sidebar
-          current_user={(@current_scope && Map.get(@current_scope, :user)) || nil}
-          current_scope={@current_scope}
-          current_page={@current_page}
-        />
-        <!-- Spacer to reserve collapsed sidebar width -->
-        <%= if (@current_scope && Map.get(@current_scope, :user)) do %>
-          <div class="w-20 flex-shrink-0"></div>
-        <% end %>
+    assigns = assign(assigns, :current_user, assigns.current_scope && Map.get(assigns.current_scope, :user))
 
-        <!-- Right column: header + banners + main content -->
+    ~H"""
+    <div class={[
+      "min-h-screen bg-gray-900 flex flex-col",
+      @header && "pixel-page",
+      @current_user && "menu-page",
+      @show_modal && "blur-sm"
+    ]}>
+      <.menu current_user={@current_user} current_page={@current_page} />
+      <div class="flex flex-1">
+        <!-- Header + banners + main content -->
         <div class="flex flex-col flex-1 min-w-0">
-          <.app_header
-            :if={@header}
-            current_user={(@current_scope && Map.get(@current_scope, :user)) || nil}
-            current_scope={@current_scope}
-          />
+          <.app_header :if={@header} current_user={@current_user} current_scope={@current_scope} current_page={@current_page} menu />
 
           <!-- Spotify connection notification for streamers -->
-          <%= if @current_scope && Map.get(@current_scope, :user) && Map.get(@current_scope, :user).role in [:streamer, :admin] && needs_spotify_connection?(Map.get(@current_scope, :user)) do %>
-            <div class="bg-green-600 px-6 py-2">
+          <%= if @current_user && @current_user.role in [:streamer, :admin] && needs_spotify_connection?(@current_user) do %>
+            <div id="connect-spotify" class="bg-green-600 px-6 py-2">
               <div class="flex items-center justify-between">
                 <div class="flex items-center space-x-3">
                   <svg class="w-5 h-5 text-white" fill="currentColor" viewBox="0 0 24 24">
@@ -121,6 +116,8 @@ defmodule PremiereEcouteWeb.Layouts do
             </div>
           <% end %>
 
+          <.section_tabs :if={@tabs} current_user={@current_user} current_page={@current_page} />
+
           <!-- Main content area -->
           <main class="flex-1">
             {render_slot(@inner_block)}
@@ -128,10 +125,9 @@ defmodule PremiereEcouteWeb.Layouts do
         </div>
       </div>
 
-      <!-- Footer - spans full width under both sidebar and content -->
       <footer
-        class={["py-4 px-6 mt-auto", @footer_class]}
-        style="border-top: 1px solid var(--color-dark-800); background-color: var(--color-dark-900);"
+        class={["app-footer py-4 px-6 mt-auto", @footer_class]}
+        style={if(!@header, do: "border-top: 1px solid var(--color-dark-800); background-color: var(--color-dark-900);")}
       >
         <div class="max-w-5xl mx-auto text-center">
           <div class="flex flex-wrap justify-center items-center gap-x-3 gap-y-1">
@@ -203,7 +199,6 @@ defmodule PremiereEcouteWeb.Layouts do
     """
   end
 
-  defp needs_spotify_connection?(nil), do: false
   defp needs_spotify_connection?(user), do: user.spotify == nil
 
   @doc """

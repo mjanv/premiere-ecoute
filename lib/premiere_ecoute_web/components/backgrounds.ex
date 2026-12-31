@@ -22,7 +22,7 @@ defmodule PremiereEcouteWeb.Components.Backgrounds do
     ~H"""
     <%= if is_nil(@status) or @status in @statutes do %>
       <div class={[
-        "rounded-xl bg-gradient-to-br from-purple-900/80 to-pink-900/80",
+        "board",
         @class
       ]}>
         {render_slot(@inner_block)}
