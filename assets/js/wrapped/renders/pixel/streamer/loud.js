@@ -39,8 +39,8 @@ function measure(parts) {
 const inMemory = (canvas) => canvas.getContext("2d", { willReadFrequently: true });
 
 // Words on one line, `scale` times a font of 100 pixels, on a canvas of their own with `pad` pixels on each side;
-// `first` is the ink of the first
-function print(parts, scale, first = 0, pad = 0) {
+// `first` is the ink of the first, among `colors`
+function print(parts, scale, first = 0, pad = 0, colors = COLORS) {
   const { gap, widths, total } = measure(parts);
   const size = 100 * scale;
   const canvas = document.createElement("canvas");
@@ -58,7 +58,7 @@ function print(parts, scale, first = 0, pad = 0) {
       ctx.transform(1, 0, SLANT, 1, 0, 0);
       ctx.scale(SQUEEZE * scale, scale);
       ctx.globalAlpha = alpha;
-      ctx.fillStyle = COLORS[ink % COLORS.length];
+      ctx.fillStyle = colors[ink % colors.length];
       ctx.fillText(part, 0, 0);
       ctx.restore();
     }
@@ -287,9 +287,9 @@ export function reels(s, text, y, t, { start, stop, apart, before, inks }, { sca
 }
 
 // Words as large as a box of `width` by `height` lets them be, centred on (x, y); on two lines when they are long.
-// `scale`, `turn` and `alpha` move them. The end of the text between asterisks takes the next ink.
+// `scale`, `turn` and `alpha` move them. The end of the text between asterisks takes the next ink, among `colors`.
 const LONG = 24;
-export function shout(s, text, { x = 160, y, width = 290, height = 90, scale = 1, turn = 0, alpha = 1, ink = 0 }) {
+export function shout(s, text, { x = 160, y, width = 290, height = 90, scale = 1, turn = 0, alpha = 1, ink = 0, colors = COLORS }) {
   const [plain, marked = ""] = text.toUpperCase().split("*");
   const wordsOf = (part) => part.split(/\s+/).filter(Boolean);
   const words = [...wordsOf(plain), ...wordsOf(marked)];
@@ -309,10 +309,10 @@ export function shout(s, text, { x = 160, y, width = 290, height = 90, scale = 1
     return { parts: [before, own].filter((part) => part.length).map((part) => part.join(" ")), first: before.length ? ink : ink + 1 };
   });
 
-  const canvas = once(s, `${lines.join("/")}|${width}|${height}|${ink}`, () => {
+  const canvas = once(s, `${lines.join("/")}|${width}|${height}|${ink}|${colors}`, () => {
     const widest = Math.max(...lines.map((line) => measure([line]).total));
     const fit = Math.min(width / (widest * SQUEEZE * 1.06), height / (80 * lines.length)) * s.unit;
-    const printed = inks.map(({ parts, first }) => print(parts, fit, first, 4 * s.unit));
+    const printed = inks.map(({ parts, first }) => print(parts, fit, first, 4 * s.unit, colors));
     if (printed.length === 1) return printed[0];
 
     const both = document.createElement("canvas");

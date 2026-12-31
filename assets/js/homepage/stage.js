@@ -28,6 +28,9 @@ const MARGIN = 4;
 // Width of the title for a height of 1, and the middle of its lines
 const TITLE_RATIO = 1.62;
 const LINES_AT = [0.2, 0.72];
+// The ink of each line, the one of the other printed underneath: the pink and the lilac of the application,
+// brighter since the print wears them
+const INKS = ["#ff4a9e", "#c3a1ff"];
 
 // The screen seen through a mask: a pixel shows when `seen` lets it
 const through = (s, seen) => {
@@ -162,7 +165,7 @@ export class Stage {
     const h = w / TITLE_RATIO;
     const top = slot.y + (slot.h - h) / 2;
     const line = (stage, i, scale = 1, alpha = 1) =>
-      shout(stage, this.lines[i], { x: slot.x + w / 2, y: top + h * LINES_AT[i], width: w + 2 * MARGIN, height: 400, scale, alpha, ink: i });
+      shout(stage, this.lines[i], { x: slot.x + w / 2, y: top + h * LINES_AT[i], width: w + 2 * MARGIN, height: 400, scale, alpha, ink: i, colors: INKS });
 
     // Printed ahead, a little at each frame: it would hold the page otherwise
     const size = `${s.unit}|${w}`;

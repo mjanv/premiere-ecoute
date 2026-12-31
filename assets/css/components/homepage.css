@@ -3,14 +3,14 @@
 
   The Homepage hook draws on the canvases: the first screen, with the title and the wall of covers at the place of the
   elements that carry a `data-slot`, and a picture for each feature. The colours are those of the palettes of the
-  pixel render (plum, ember, sea and mint in `kit.js`) and of its loud type.
+  pixel render (plum, ember, sea and mint in `kit.js`), the title and its buttons in the pink and lilac of the application.
 */
 
 .homepage {
   --homepage-night: #0d060c;
   --homepage-paper: #fff0fb;
-  --homepage-magenta: #ff1fe0;
-  --homepage-orange: #ff5a0a;
+  --homepage-pink: var(--pixel-pink);
+  --homepage-lilac: var(--pixel-lilac);
   --homepage-side: clamp(1.25rem, 6vw, 8rem);
   /* As large as the title is printed, whose width is 1.62 times its height */
   --homepage-title: min(84%, 42rem, 43vh * 1.62);
@@ -102,12 +102,12 @@
 /* A plate with stepped corners and a shadow printed off register, as the one of the QR code */
 .homepage-door {
   --step: 4px;
-  filter: drop-shadow(5px 5px 0 var(--homepage-magenta));
+  filter: drop-shadow(5px 5px 0 var(--homepage-pink));
   transition: translate 0.08s steps(2), filter 0.08s steps(2);
 }
 
 .homepage-door-viewer {
-  filter: drop-shadow(5px 5px 0 var(--homepage-orange));
+  filter: drop-shadow(5px 5px 0 var(--homepage-lilac));
 }
 
 .homepage-door > span {
@@ -140,12 +140,12 @@
 .homepage-door:hover,
 .homepage-door:active {
   translate: 3px 3px;
-  filter: drop-shadow(2px 2px 0 var(--homepage-magenta));
+  filter: drop-shadow(2px 2px 0 var(--homepage-pink));
 }
 
 .homepage-door-viewer:hover,
 .homepage-door-viewer:active {
-  filter: drop-shadow(2px 2px 0 var(--homepage-orange));
+  filter: drop-shadow(2px 2px 0 var(--homepage-lilac));
 }
 
 .homepage-door:focus-visible {
