@@ -58,7 +58,7 @@ If you have no account and want your votes deleted, write to us with your Twitch
 
 ### 2.5 Donations
 
-If you donate through Buy Me a Coffee, we receive and keep the transaction information this service sends us, including your name, your email address, your message if any, the amount and the date. We do not receive your bank details.
+If you donate through Buy Me a Coffee or Ko-fi, we receive and keep the transaction information this service sends us, including your name, your email address, your message if any, the amount and the date. We do not receive your bank details.
 
 ### 2.6 Twitch data export
 

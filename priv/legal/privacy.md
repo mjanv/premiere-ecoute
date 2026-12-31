@@ -58,7 +58,7 @@ Si vous n'avez pas de compte et souhaitez la suppression de vos votes, écrivez-
 
 ### 2.5 Dons
 
-Si vous faites un don via Buy Me a Coffee, nous recevons et conservons les informations de la transaction que ce service nous envoie, dont votre nom, votre adresse e-mail, votre message éventuel, le montant et la date. Nous ne recevons pas vos données bancaires.
+Si vous faites un don via Buy Me a Coffee ou Ko-fi, nous recevons et conservons les informations de la transaction que ce service nous envoie, dont votre nom, votre adresse e-mail, votre message éventuel, le montant et la date. Nous ne recevons pas vos données bancaires.
 
 ### 2.6 Export de données Twitch
 
