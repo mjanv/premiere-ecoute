@@ -46,10 +46,16 @@ defmodule PremiereEcoute.Accounts.User.Profile do
     embeds_one :radio_settings, RadioSettings, on_replace: :update, primary_key: false do
       @moduledoc "Settings of the radio."
 
-      @type t :: %__MODULE__{enabled: boolean(), retention_days: integer(), visibility: :private | :public}
+      @type t :: %__MODULE__{
+              enabled: boolean(),
+              retention_days: integer(),
+              keep_forever: boolean(),
+              visibility: :private | :public
+            }
 
       field :enabled, :boolean, default: false
       field :retention_days, :integer, default: 7
+      field :keep_forever, :boolean, default: false
       field :visibility, Ecto.Enum, values: [:private, :public], default: :public
     end
 
@@ -151,7 +157,7 @@ defmodule PremiereEcoute.Accounts.User.Profile do
 
   defp radio_settings_changeset(settings, attrs) do
     settings
-    |> cast(attrs, [:enabled, :retention_days, :visibility])
+    |> cast(attrs, [:enabled, :retention_days, :keep_forever, :visibility])
     |> validate_number(:retention_days, greater_than: 0)
   end
 
@@ -272,7 +278,7 @@ end
 
 defimpl Jason.Encoder, for: PremiereEcoute.Accounts.User.Profile.RadioSettings do
   def encode(settings, opts) do
-    Jason.Encode.map(Map.take(settings, [:enabled, :retention_days, :visibility]), opts)
+    Jason.Encode.map(Map.take(settings, [:enabled, :retention_days, :keep_forever, :visibility]), opts)
   end
 end
 

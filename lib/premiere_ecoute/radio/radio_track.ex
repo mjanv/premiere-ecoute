@@ -167,6 +167,19 @@ defmodule PremiereEcoute.Radio.RadioTrack do
   end
 
   @doc """
+  Returns the day of the oldest track of a user, or `nil` without any track.
+  """
+  @spec first_date(integer()) :: Date.t() | nil
+  def first_date(user_id) do
+    from(t in __MODULE__, where: t.user_id == ^user_id, select: min(t.started_at))
+    |> Repo.one()
+    |> case do
+      nil -> nil
+      started_at -> DateTime.to_date(started_at)
+    end
+  end
+
+  @doc """
   Delete all tracks for a user that started before the given datetime.
 
   ## Examples

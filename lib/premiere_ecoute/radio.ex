@@ -13,6 +13,7 @@ defmodule PremiereEcoute.Radio do
   defdelegate get_track(track_id), to: RadioTrack, as: :get
   defdelegate last_tracks(user_id, limit \\ 10), to: RadioTrack, as: :last_tracks
   defdelegate add_provider(track, new_ids), to: RadioTrack, as: :update_provider_ids
+  defdelegate first_track_date(user_id), to: RadioTrack, as: :first_date
 
   @doc """
   Lists the tracks played on a given day.

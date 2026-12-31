@@ -50,6 +50,21 @@ defmodule PremiereEcoute.Radio.Workers.CleanupOldTracksTest do
       assert track.provider_ids == %{spotify: "track:recent"}
     end
 
+    test "keeps every track for users who keep their tracks forever" do
+      user = user_fixture(%{role: :streamer})
+      {:ok, _} = User.edit_user_profile(user, %{radio_settings: %{enabled: true, retention_days: 7, keep_forever: true}})
+
+      old_started_at = DateTime.add(DateTime.utc_now(), -400, :day) |> DateTime.truncate(:second)
+
+      Oban.Testing.with_testing_mode(:manual, fn ->
+        Radio.insert_track(user.id, "spotify", track_attrs("track:old", old_started_at))
+      end)
+
+      assert :ok = perform_job(CleanupOldTracks, %{})
+
+      assert [_track] = Radio.get_tracks(user.id, DateTime.to_date(old_started_at))
+    end
+
     test "does not delete tracks for users with tracking disabled" do
       user = user_fixture(%{role: :streamer})
 

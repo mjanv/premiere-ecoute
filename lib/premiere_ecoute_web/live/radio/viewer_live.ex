@@ -38,13 +38,20 @@ defmodule PremiereEcouteWeb.Radio.ViewerLive do
          date: date,
          tracks: [],
          today: today,
-         oldest_date: Date.add(today, -Accounts.profile(user, [:radio_settings, :retention_days])),
+         oldest_date: oldest_date(user, today),
          timezone: Accounts.profile(user, [:timezone], "UTC"),
          wantlisted_ids: MapSet.new()
        )}
     else
       _ -> {:ok, push_navigate(socket, to: "/")}
     end
+  end
+
+  # The first day the navigation can go back to.
+  defp oldest_date(user, today) do
+    if Accounts.profile(user, [:radio_settings, :keep_forever], false),
+      do: Radio.first_track_date(user.id) || today,
+      else: Date.add(today, -Accounts.profile(user, [:radio_settings, :retention_days]))
   end
 
   @impl true

@@ -22,6 +22,7 @@ defmodule PremiereEcouteWeb.Schemas.Profile do
         properties: %{
           enabled: %OpenApiSpex.Schema{type: :boolean},
           retention_days: %OpenApiSpex.Schema{type: :integer, minimum: 1},
+          keep_forever: %OpenApiSpex.Schema{type: :boolean},
           visibility: %OpenApiSpex.Schema{type: :string, enum: ["private", "public"]}
         }
       }

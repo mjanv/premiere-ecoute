@@ -60,4 +60,32 @@ defmodule PremiereEcouteWeb.Radio.ViewerLiveTest do
       refute_receive {:user_notification, _notification, _rendered}, 200
     end
   end
+
+  describe "day navigation" do
+    test "goes back to the oldest track when tracks are kept forever", %{conn: conn} do
+      streamer = user_fixture(%{role: :streamer})
+
+      {:ok, _} =
+        User.edit_user_profile(streamer, %{
+          radio_settings: %{visibility: :public, enabled: true, retention_days: 7, keep_forever: true}
+        })
+
+      started_at = DateTime.add(DateTime.utc_now(), -30, :day)
+      oldest = DateTime.to_date(started_at)
+
+      {:ok, _track} =
+        RadioTrack.insert(streamer.id, %{
+          provider_ids: %{spotify: "sp_radio_track_old"},
+          name: "One More Time",
+          artist: "Daft Punk",
+          started_at: started_at
+        })
+
+      {:ok, lv, _html} = live(conn, ~p"/radio/#{streamer.username}/#{Date.to_iso8601(Date.add(oldest, 1))}")
+      assert has_element?(lv, "[aria-label='Previous day']")
+
+      {:ok, lv, _html} = live(conn, ~p"/radio/#{streamer.username}/#{Date.to_iso8601(oldest)}")
+      refute has_element?(lv, "[aria-label='Previous day']")
+    end
+  end
 end

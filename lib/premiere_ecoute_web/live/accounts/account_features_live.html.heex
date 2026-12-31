@@ -187,19 +187,35 @@
                     </select>
                   </div>
 
+                  <% expires? = rs[:keep_forever].value not in [true, "true"] %>
                   <div class="flex items-center justify-between gap-4 px-5 py-3">
                     <div>
                       <p class="text-white text-base font-bold">{gettext("Retention")}</p>
-                      <p class="board-soft">{gettext("Days before tracks are deleted")}</p>
+                      <p class="board-soft">
+                        {if expires?, do: gettext("Days before tracks are deleted"), else: gettext("Tracks are never deleted")}
+                      </p>
                     </div>
-                    <input
-                      type="number"
-                      id={rs[:retention_days].id}
-                      name={rs[:retention_days].name}
-                      value={rs[:retention_days].value}
-                      min="1"
-                      class="w-20 px-3 py-1.5 text-sm text-center"
-                    />
+                    <div class="flex items-center gap-3">
+                      <input
+                        type="number"
+                        id={rs[:retention_days].id}
+                        name={rs[:retention_days].name}
+                        value={if expires?, do: rs[:retention_days].value}
+                        min="1"
+                        disabled={!expires?}
+                        aria-label={gettext("Days before tracks are deleted")}
+                        class="w-20 px-3 py-1.5 text-sm text-center disabled:opacity-40"
+                      />
+                      <%!-- The switch is on when tracks expire, the opposite of keep_forever. --%>
+                      <input type="hidden" name={rs[:keep_forever].name} value="true" />
+                      <.board_switch
+                        name={rs[:keep_forever].name}
+                        value="false"
+                        checked={expires?}
+                        label={gettext("Retention")}
+                        id={rs[:keep_forever].id}
+                      />
+                    </div>
                   </div>
                 </.inputs_for>
 
