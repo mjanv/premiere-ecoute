@@ -139,18 +139,7 @@
         phx-click="toggle_submissions"
       />
     </.board_setting>
-    <div :if={Backlog.submissions_open?(@user)} class="board-line flex items-center gap-4 pt-4">
-      <code id="viewer-submit-url" class="block min-w-0 flex-1 break-all">{@viewer_submit_url}</code>
-      <.button
-        id="copy-submit-url"
-        type="button"
-        variant="outline"
-        onclick={"navigator.clipboard.writeText('#{@viewer_submit_url}')"}
-        title={gettext("Copy to clipboard")}
-      >
-        {gettext("Copy")}
-      </.button>
-    </div>
+    <.link_to_copy :if={Backlog.submissions_open?(@user)} id="viewer-submit-url" url={@viewer_submit_url} />
   </.modal>
 
   <.modal :if={@show_remove_modal && MapSet.size(@selected) > 0} id="remove-modal" show on_cancel="close_remove_modal" size="sm">

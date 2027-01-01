@@ -7,6 +7,9 @@
         palette="sky"
       >
         <:action>
+          <.button patch={planning_path(@month, share: "")} title={gettext("Share")} aria-label={gettext("Share")}>
+            <.icon name="hero-share" class="w-5 h-5" />
+          </.button>
           <.button navigate={~p"/sessions/backlog"}>
             <.icon name="hero-queue-list" class="w-5 h-5" /> {gettext("Backlog")}
           </.button>
@@ -91,6 +94,24 @@
       </div>
     </div>
   </div>
+
+  <.modal :if={@sharing} id="share-planning" size="lg" show on_cancel={JS.patch(planning_path(@month))}>
+    <:header>{gettext("Share your planning")}</:header>
+    <.board_setting
+      title={if Backlog.planning_public?(@user), do: gettext("Public planning"), else: gettext("Private planning")}
+      description={
+        if Backlog.planning_public?(@user),
+          do: gettext("Anyone can see your planning at these addresses, and only you can change it."),
+          else: gettext("Only you see your planning.")
+      }
+    >
+      <.board_switch checked={Backlog.planning_public?(@user)} label={gettext("Public planning")} phx-click="toggle_public" />
+    </.board_setting>
+    <div :if={Backlog.planning_public?(@user)}>
+      <.link_to_copy id="public-planning-url" label={gettext("Web page")} url={url(~p"/sessions/#{@user.username}/planning")} />
+      <.link_to_copy id="public-calendar-url" label={gettext("Calendar")} url={url(~p"/sessions/#{@user.username}/planning.ics")} />
+    </div>
+  </.modal>
 
   <.modal :if={@day && !@adding} id="day-picker" show on_cancel={JS.patch(planning_path(@month))}>
     <:header>{Dates.strftime(@day, "%B %d, %Y")}</:header>

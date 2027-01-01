@@ -3,7 +3,7 @@ defmodule PremiereEcouteWeb.Sessions.PlanningLive do
   The planning of a streamer: the month with the albums on their day, and the backlog beside it, to drag onto the days.
 
   The month is in the address, with what is open over the page: `entry` with the identifier of an album, `edit` to change it, `day` to choose
-  an album for a day, and `add` for a new one.
+  an album for a day, `add` for a new one, and `share` to make the planning public.
   """
 
   use PremiereEcouteWeb, :live_view
@@ -33,6 +33,7 @@ defmodule PremiereEcouteWeb.Sessions.PlanningLive do
   def handle_params(params, _uri, %{assigns: %{today: today}} = socket) do
     socket
     |> assign(:month, Months.parse(params["month"]) || Date.beginning_of_month(today))
+    |> assign(:sharing, Map.has_key?(params, "share"))
     |> assign(:day, coming_day(params["day"], today))
     |> assign(adding: Map.has_key?(params, "add"), editing: Map.has_key?(params, "edit"), entry_id: params["entry"])
     |> assign_entry()
@@ -51,15 +52,7 @@ defmodule PremiereEcouteWeb.Sessions.PlanningLive do
     |> assign(:ready, ready)
     |> assign(:coming, Enum.sort_by(coming, &Release.sort_key(Entry.release(&1))))
     |> assign(:planned_count, Enum.count(others, &(&1.planned_on && Backlog.state(&1) != :done)))
-    |> assign(:days, days(picks, timezone))
-  end
-
-  # The albums that are done come first on their day, as they were listened to
-  defp days(picks, timezone) do
-    picks
-    |> Enum.sort_by(&{Backlog.state(&1) != :done, &1.position, &1.id})
-    |> Enum.group_by(&Backlog.day(&1, timezone))
-    |> Map.delete(nil)
+    |> assign(:days, Backlog.by_day(picks, timezone))
   end
 
   defp assign_entry(%{assigns: %{picks: picks, entry_id: id}} = socket) do
@@ -100,6 +93,13 @@ defmodule PremiereEcouteWeb.Sessions.PlanningLive do
   def handle_event("remove", %{"id" => id}, socket) do
     with id when is_integer(id) <- integer(id), do: Backlog.remove_entry(socket.assigns.user.id, id)
     {:noreply, socket}
+  end
+
+  def handle_event("toggle_public", _params, %{assigns: %{user: user}} = socket) do
+    case Backlog.publish_planning(user, !Backlog.planning_public?(user)) do
+      {:ok, user} -> {:noreply, assign(socket, :user, user)}
+      {:error, _changeset} -> {:noreply, socket}
+    end
   end
 
   # What changed comes back with `:backlog_changed`

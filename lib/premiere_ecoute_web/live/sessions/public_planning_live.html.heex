@@ -1,0 +1,60 @@
+<Layouts.app
+  flash={@flash}
+  banners={assigns[:banners] || []}
+  current_scope={assigns[:current_scope] || %{}}
+  current_page="public_planning"
+>
+  <div class="synthwave-bg min-h-screen text-white">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-10">
+      <.page_header
+        title={gettext("Planning")}
+        subtitle={gettext("The next albums of %{name}", name: @streamer.username)}
+        palette="sky"
+      >
+        <:action>
+          <.button href={google_url(@streamer)} target="_blank" rel="noopener">Google Calendar</.button>
+          <.button href={webcal(@streamer)} variant="pixel">
+            <.icon name="hero-calendar-days" class="w-5 h-5" /> {gettext("Add to my calendar")}
+          </.button>
+        </:action>
+      </.page_header>
+
+      <div id="planning" class="planning">
+        <div class="hidden sm:block min-w-0">
+          <.board_bar>
+            <.board_pager label={period_label({@month, :month})} />
+            <.board_choices label={gettext("Month")}>
+              <:choice selected={@month == Date.beginning_of_month(@today)} event="today">{gettext("Today")}</:choice>
+            </.board_choices>
+          </.board_bar>
+
+          <.month_grid id="planning-month" month={@month} today={@today} items={@days}>
+            <:item :let={pick}>
+              <div class="month-item pixel-sky" role="img" title={label(pick)} aria-label={label(pick)}>
+                <.pixel_picture id={"month-cover-#{pick.id}"} src={pick.cover_url} colors dot={2} />
+              </div>
+            </:item>
+          </.month_grid>
+        </div>
+
+        <section id="upcoming" class="planning-side">
+          <div>
+            <.board_title title={gettext("Coming up")} count={length(@upcoming)} />
+            <.board_list :if={@upcoming != []} palette="sky">
+              <.board_row
+                :for={pick <- @upcoming}
+                id={"upcoming-#{pick.id}"}
+                title={pick_title(pick)}
+                subtitle={pick_subtitle(pick)}
+                cover={pick.cover_url}
+              >
+                <:fact>{planned_label(pick, @today)}</:fact>
+              </.board_row>
+            </.board_list>
+            <.empty_state :if={@upcoming == []} title={gettext("Nothing planned")} palette="sky" size="sm" />
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+</Layouts.app>

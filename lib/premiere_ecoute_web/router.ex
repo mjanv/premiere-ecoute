@@ -295,6 +295,7 @@ defmodule PremiereEcouteWeb.Router do
 
     get "/feed.xml", FeedController, :index
     get "/:username/feed.xml", FeedController, :show
+    get "/:username/planning.ics", PlanningCalendarController, :show
   end
 
   scope "/sessions", PremiereEcouteWeb.Sessions do
@@ -326,6 +327,11 @@ defmodule PremiereEcouteWeb.Router do
       live "/:share_token/dashboard", DashboardLive, :show
       live "/backlog", BacklogLive, :index
       live "/backlog/planning", PlanningLive, :index
+    end
+
+    # After /sessions/backlog/planning, which it would match
+    live_session :public_planning, on_mount: [{UserAuth, :current_scope}] do
+      live "/:username/planning", PublicPlanningLive, :index
     end
 
     # viewer_retrospective merged into sessions_viewer (same :viewer on_mount) so

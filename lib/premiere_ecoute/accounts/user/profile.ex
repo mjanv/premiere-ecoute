@@ -114,9 +114,10 @@ defmodule PremiereEcoute.Accounts.User.Profile do
     embeds_one :backlog_settings, BacklogSettings, on_replace: :update, primary_key: false do
       @moduledoc "Settings of the backlog of albums."
 
-      @type t :: %__MODULE__{viewer_submissions: boolean()}
+      @type t :: %__MODULE__{viewer_submissions: boolean(), public_planning: boolean()}
 
       field :viewer_submissions, :boolean, default: true
+      field :public_planning, :boolean, default: false
     end
   end
 
@@ -176,7 +177,7 @@ defmodule PremiereEcoute.Accounts.User.Profile do
     cast(settings, attrs, [:save_wantlist, :vote_enabled])
   end
 
-  defp backlog_settings_changeset(settings, attrs), do: cast(settings, attrs, [:viewer_submissions])
+  defp backlog_settings_changeset(settings, attrs), do: cast(settings, attrs, [:viewer_submissions, :public_planning])
 
   defp video_settings_changeset(settings, attrs) do
     settings
@@ -305,7 +306,7 @@ end
 
 defimpl Jason.Encoder, for: PremiereEcoute.Accounts.User.Profile.BacklogSettings do
   def encode(settings, opts) do
-    Jason.Encode.map(Map.take(settings, [:viewer_submissions]), opts)
+    Jason.Encode.map(Map.take(settings, [:viewer_submissions, :public_planning]), opts)
   end
 end
 

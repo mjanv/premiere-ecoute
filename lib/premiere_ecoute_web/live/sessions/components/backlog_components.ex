@@ -97,6 +97,32 @@ defmodule PremiereEcouteWeb.Sessions.Components.BacklogComponents do
     """
   end
 
+  @doc "Renders an address to share, with a button to copy it."
+  @spec link_to_copy(map()) :: Phoenix.LiveView.Rendered.t()
+  attr :id, :string, required: true
+  attr :url, :string, required: true
+  attr :label, :string, default: nil
+
+  def link_to_copy(assigns) do
+    ~H"""
+    <div class="board-line flex items-center gap-4 py-4">
+      <div class="min-w-0 flex-1">
+        <b :if={@label} class="block">{@label}</b>
+        <code id={@id} class="block break-all">{@url}</code>
+      </div>
+      <.button
+        id={"copy-#{@id}"}
+        type="button"
+        variant="outline"
+        onclick={"navigator.clipboard.writeText('#{@url}')"}
+        title={gettext("Copy to clipboard")}
+      >
+        {gettext("Copy")}
+      </.button>
+    </div>
+    """
+  end
+
   @doc "Link to start a session with an entry."
   @spec start_path(Entry.t()) :: String.t()
   def start_path(%Entry{id: id}), do: ~p"/sessions/new?#{[entry: id]}"

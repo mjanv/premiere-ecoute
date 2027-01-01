@@ -13,6 +13,7 @@ defmodule PremiereEcoute.Sessions.Backlog do
   alias PremiereEcoute.Sessions.Backlog.Entry
   alias PremiereEcoute.Sessions.Backlog.Queries
   alias PremiereEcoute.Sessions.Backlog.Release
+  alias PremiereEcoute.Sessions.Backlog.Services.PlanningCalendar
   alias PremiereEcoute.Sessions.ListeningSession
 
   @type warning :: :before_release | :unconfirmed_release | :to_find
@@ -70,6 +71,15 @@ defmodule PremiereEcoute.Sessions.Backlog do
 
   def day(%Entry{planned_on: date}, _timezone), do: date
 
+  @doc "The entries on each day, in the given timezone. Those that are done come first, as they were listened to."
+  @spec by_day([Entry.t()], String.t()) :: %{Date.t() => [Entry.t()]}
+  def by_day(entries, timezone) do
+    entries
+    |> Enum.sort_by(&{state(&1) != :done, &1.position, &1.id})
+    |> Enum.group_by(&day(&1, timezone))
+    |> Map.delete(nil)
+  end
+
   @doc "Whether the day of an entry is over without a session."
   @spec missed?(Entry.t(), Date.t()) :: boolean()
   def missed?(%Entry{planned_on: nil}, _today), do: false
@@ -97,6 +107,48 @@ defmodule PremiereEcoute.Sessions.Backlog do
       true ->
         []
     end
+  end
+
+  @doc "Whether anyone can see the planning of a streamer. It is private until they publish it."
+  @spec planning_public?(User.t()) :: boolean()
+  def planning_public?(%User{} = user), do: Accounts.profile(user, [:backlog_settings, :public_planning], false)
+
+  @doc "Makes the planning of a streamer public, or private again."
+  @spec publish_planning(User.t(), boolean()) :: {:ok, User.t()} | {:error, Ecto.Changeset.t()}
+  def publish_planning(%User{} = user, public?) do
+    user |> Accounts.edit_user_profile(%{backlog_settings: %{public_planning: public?}}) |> changed(user.id)
+  end
+
+  @doc "Returns a streamer whose planning is public, `nil` otherwise."
+  @spec get_public_planner(String.t()) :: User.t() | nil
+  def get_public_planner(username) do
+    with %User{role: role} = user when role in [:streamer, :admin] <- Accounts.get_user_by_username(username),
+         true <- planning_public?(user) do
+      user
+    else
+      _ -> nil
+    end
+  end
+
+  @doc """
+  Returns what anyone can see of the planning of a streamer, from the first day to the last: the albums to come and those listened to, without
+  those that were missed nor the private sessions.
+  """
+  @spec public_planning(User.t()) :: [Entry.t()]
+  def public_planning(%User{} = user), do: user |> public_days() |> Enum.map(&elem(&1, 1))
+
+  @doc "Renders the public planning of a streamer for the calendar apps. `url` is its page."
+  @spec render_calendar(User.t(), String.t()) :: String.t()
+  def render_calendar(%User{} = user, url), do: PlanningCalendar.render(user.username, public_days(user), url)
+
+  defp public_days(user) do
+    timezone = Accounts.profile(user, [:timezone], "UTC")
+    today = timezone |> DateTime.now!(Tzdata.TimeZoneDatabase) |> DateTime.to_date()
+
+    for {day, entries} <- user.id |> Queries.shareable() |> Repo.all() |> by_day(timezone) |> Enum.sort_by(&elem(&1, 0), Date),
+        entry <- entries,
+        not missed?(entry, today),
+        do: {day, entry}
   end
 
   @doc "Returns the entries planned on a day, in their order, with those that are done."

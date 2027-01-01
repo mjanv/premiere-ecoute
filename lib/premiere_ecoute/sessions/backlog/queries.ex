@@ -44,6 +44,17 @@ defmodule PremiereEcoute.Sessions.Backlog.Queries do
     user_id |> of_user() |> where([p], p.planned_on == ^date) |> order_by([p], [p.position, p.id]) |> preload(:session)
   end
 
+  @doc "The entries of a user with a day or a session, without those of a private session, with their session."
+  @spec shareable(integer()) :: Ecto.Query.t()
+  def shareable(user_id) do
+    user_id
+    |> of_user()
+    |> join(:left, [p], s in assoc(p, :session))
+    |> where([p, s], not is_nil(p.planned_on) or not is_nil(s.id))
+    |> where([p, s], is_nil(s.id) or s.visibility != :private)
+    |> preload([p, s], session: s)
+  end
+
   @doc "The entries of everyone planned between two days that were not looked for on Spotify yet, with their user."
   @spec to_search(Date.t(), Date.t()) :: Ecto.Query.t()
   def to_search(from, to) do
