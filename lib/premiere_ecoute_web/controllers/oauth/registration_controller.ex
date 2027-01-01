@@ -108,13 +108,19 @@ defmodule PremiereEcouteWeb.Oauth.RegistrationController do
     |> json(%{
       client_id: client.id,
       client_secret: client.secret,
+      client_secret_expires_at: 0,
       client_id_issued_at: System.system_time(:second),
       client_name: client.name,
       redirect_uris: client.redirect_uris,
       grant_types: client.supported_grant_types,
-      token_endpoint_auth_method: client.token_endpoint_auth_methods
+      token_endpoint_auth_method: auth_method(conn, client)
     })
   end
+
+  # RFC 7591 wants a single string where Boruta stores a list: claude.ai refuses the registration
+  # when it gets the list.
+  defp auth_method(%Plug.Conn{private: %{pkce_required: true}}, _client), do: "none"
+  defp auth_method(_conn, client), do: List.first(client.token_endpoint_auth_methods)
 
   # Boruta >= 2.3.7 fixed CVE-2026-65635 (over-privileged self-registered OAuth clients) by no
   # longer letting POST /oauth/register callers cast :pkce/:confidential/:supported_grant_types

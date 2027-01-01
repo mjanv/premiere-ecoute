@@ -30,6 +30,21 @@ defmodule PremiereEcouteWeb.Oauth.RegistrationControllerTest do
       assert stored.pkce
     end
 
+    for method <- ["client_secret_post", "client_secret_basic", "none"] do
+      test "returns #{method} as a string and the expiry of the secret", %{conn: conn} do
+        conn =
+          post(conn, ~p"/oauth/register", %{
+            "redirect_uris" => ["https://claude.ai/api/mcp/auth_callback"],
+            "client_name" => "Claude",
+            "token_endpoint_auth_method" => unquote(method)
+          })
+
+        body = json_response(conn, 201)
+        assert body["token_endpoint_auth_method"] == unquote(method)
+        assert body["client_secret_expires_at"] == 0
+      end
+    end
+
     test "rejects registration with invalid metadata", %{conn: conn} do
       conn =
         post(conn, ~p"/oauth/register", %{
