@@ -19,6 +19,13 @@
             "x-struct": null,
             "x-validate": null
           },
+          "name": {
+            "description": "Name given by the streamer",
+            "nullable": true,
+            "type": "string",
+            "x-struct": null,
+            "x-validate": null
+          },
           "rejected_count": {
             "type": "integer",
             "x-struct": null,
@@ -238,6 +245,11 @@
           "radio_settings": {
             "properties": {
               "enabled": {
+                "type": "boolean",
+                "x-struct": null,
+                "x-validate": null
+              },
+              "keep_forever": {
                 "type": "boolean",
                 "x-struct": null,
                 "x-validate": null

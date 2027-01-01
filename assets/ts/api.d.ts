@@ -377,6 +377,8 @@ export interface components {
             current_index?: number;
             id?: number;
             kept_count?: number;
+            /** @description Name given by the streamer */
+            name?: string | null;
             rejected_count?: number;
             skipped_count?: number;
             /** @enum {string} */
@@ -448,6 +450,7 @@ export interface components {
             language?: "en" | "fr" | "it" | "pt";
             radio_settings?: {
                 enabled?: boolean;
+                keep_forever?: boolean;
                 retention_days?: number;
                 /** @enum {string} */
                 visibility?: "private" | "public";

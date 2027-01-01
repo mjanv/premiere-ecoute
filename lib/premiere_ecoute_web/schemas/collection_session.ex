@@ -8,6 +8,7 @@ defmodule PremiereEcouteWeb.Schemas.CollectionSession do
     type: :object,
     properties: %{
       id: %OpenApiSpex.Schema{type: :integer},
+      name: %OpenApiSpex.Schema{type: :string, nullable: true, description: "Name given by the streamer"},
       status: %OpenApiSpex.Schema{type: :string, enum: ["pending", "active", "completed"]},
       current_index: %OpenApiSpex.Schema{type: :integer},
       kept_count: %OpenApiSpex.Schema{type: :integer},

@@ -240,6 +240,7 @@ defmodule PremiereEcouteWeb.Api.Collection.DashboardController do
   defp session_json(session) do
     %{
       id: session.id,
+      name: session.name,
       status: session.status,
       current_index: session.current_index,
       kept_count: length(session.kept),
