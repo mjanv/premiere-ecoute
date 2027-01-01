@@ -1,14 +1,36 @@
 # Changelog
 
-<!-- Last analyzed commit: c0530fee (2026-12-13) -->
+<!-- Last analyzed commit: bb389245 (2026-12-31) -->
 
 ## December 2026
 
 * [Feature] Ticket sales agenda: a shared calendar of concert ticket sales and presales. Anyone signed in adds a sale with its phases (general, presale, fan club, venue members, partner); only its creator edits or removes it, with full history and revert. Includes bookmarks, a "My sales" list and an OBS overlay of the month's upcoming and open phases.
 * [Feature] Public changelog at /changelog: one page per month for streamers and viewers, with audience and type filters and optional details (text, images, video) in a modal. Backfilled from June 2025.
 * [Feature] /jul page: the cumulative number of unique Jul tracks over time, with albums as hoverable events and a two-year forecast.
+* [Feature] Streamer Wrapped 2026: a retrospective to present live, with month calendars, a hidden album of the year, chat against streamer, music previews and a QR code to the viewer Wrapped. Open to admins and `streamer_wrapped` testers.
+* [Feature] Music Friday cards in flonflon's retrospective: the year Friday by Friday, regulars, discoveries and a playable wall of every song.
+* [Feature] Wrapped admin page: plays, completion share and time spent on each card.
+* [Feature] Grafana dashboard to follow the Wrapped live.
+* [Feature] New home page with a wall of covers that play previews on click, retrospective podiums and feature boxes.
+* [Feature] RSS feeds of listening sessions, for the whole platform and for each streamer.
+* [Feature] Ko-fi tips next to Buy Me a Coffee, with every donation listed in the admin pages. Off until configured.
+* [Feature] Legal pages rewritten, corrected and translated into English, in the application's layout.
+* [Improvement] The whole site takes the pixel design of the Wrapped, with new navigation, and every page fits a phone.
+* [Improvement] Viewer Wrapped: pixel render by default, music previews, a poster to save or share, and a recap from 2 albums voted on. Releases of 2 tracks or fewer count as singles and requested sessions are left out.
+* [Improvement] Voters without an account have their Wrapped prepared ahead, so it plays at first login.
+* [Improvement] Session creation shows which tracks the interlude setting will skip.
+* [Improvement] MCP server ready for users: consent screen, connected apps with disconnection, rate limits, usage metrics and stronger sign-in.
+* [Improvement] New users accept the terms only; signup links to the privacy and cookies policies.
+* [Improvement] Privacy: PostHog is off, fonts and scripts are served by us, and logs no longer hold names or donation contents.
 * [Fix] Albums with more than 50 tracks now load completely instead of being cut at 50.
 * [Fix] Album sessions can be prepared again when one of the album's tracks was first released as a single.
+* [Fix] Twitch can be linked again from the Wrapped and account pages.
+* [Fix] Sign-ups no longer fail when many arrive at once.
+* [Fix] A link clicked before the page finished loading, such as Twitch login, now works.
+* [Fix] Albums, singles and artists sharing a name no longer crash their pages.
+* [Fix] Votes and top charts no longer repeat singles with several artists or count clips as tracks, and a "67" vote is no longer a note out of 10.
+* [Fix] Artists of a record keep their credited order, and service logos show on album and artist pages.
+* [Fix] The dashboard R key opens the reminder instead of crashing, and simultaneous data exports no longer collide.
 
 ## November 2026
 
