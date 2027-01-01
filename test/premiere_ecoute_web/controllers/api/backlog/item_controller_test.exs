@@ -15,6 +15,7 @@ defmodule PremiereEcouteWeb.Api.Backlog.ItemControllerTest do
 
   setup %{conn: conn} do
     user = user_fixture(%{role: :streamer})
+    PremiereEcouteCore.FeatureFlag.enable(:backlog, for_actor: user)
     {:ok, conn: conn |> auth(user) |> put_req_header("content-type", "application/json"), user: user}
   end
 

@@ -94,8 +94,10 @@ defmodule PremiereEcouteWeb.HomeLive do
 
   # The first album planned today that was not listened to
   defp planned_pick(user, zone) do
-    today = today(zone || Accounts.profile(user, [:timezone], "UTC"))
-    user.id |> Backlog.planned_on(today) |> Enum.find(&(Backlog.state(&1) != :done))
+    if Backlog.enabled?(user) do
+      today = today(zone || Accounts.profile(user, [:timezone], "UTC"))
+      user.id |> Backlog.planned_on(today) |> Enum.find(&(Backlog.state(&1) != :done))
+    end
   end
 
   defp assign_radio(socket, user) do

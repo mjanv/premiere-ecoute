@@ -1,7 +1,7 @@
 defmodule PremiereEcoute.Sessions.PublicPlanningTest do
   @moduledoc false
 
-  use PremiereEcoute.DataCase, async: true
+  use PremiereEcoute.DataCase, async: false
 
   alias PremiereEcoute.Accounts
   alias PremiereEcoute.Discography.Album

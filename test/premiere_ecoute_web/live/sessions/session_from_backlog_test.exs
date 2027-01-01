@@ -13,6 +13,7 @@ defmodule PremiereEcouteWeb.Sessions.SessionFromBacklogTest do
 
   setup %{conn: conn} do
     user = user_fixture(%{role: :streamer, spotify: %{user_id: "spotify_user_123", username: "spotifyuser"}})
+    PremiereEcouteCore.FeatureFlag.enable(:backlog, for_actor: user)
     FunWithFlags.enable(:listening_session_album)
     on_exit(fn -> FunWithFlags.disable(:listening_session_album) end)
 

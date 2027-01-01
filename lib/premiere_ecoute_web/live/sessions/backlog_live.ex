@@ -21,6 +21,10 @@ defmodule PremiereEcouteWeb.Sessions.BacklogLive do
   @impl true
   def mount(_params, _session, socket) do
     user = socket.assigns.current_scope.user
+    if Backlog.enabled?(user), do: {:ok, open(socket, user)}, else: {:ok, redirect(socket, to: ~p"/sessions")}
+  end
+
+  defp open(socket, user) do
     if connected?(socket), do: Backlog.subscribe(user.id)
 
     socket
@@ -29,7 +33,6 @@ defmodule PremiereEcouteWeb.Sessions.BacklogLive do
     |> assign(:viewer_submit_url, url(~p"/sessions/#{user.username}/backlog"))
     |> assign(:today, socket |> timezone() |> today())
     |> load()
-    |> then(fn socket -> {:ok, socket} end)
   end
 
   @impl true

@@ -22,9 +22,12 @@ defmodule PremiereEcoute.Sessions.Backlog.Services.BacklogItems do
   @type params :: %{String.t() => term()}
   @type error :: {:error, :not_found | String.t()}
 
-  @doc "Whether a user has a backlog."
-  @spec allowed?(User.t()) :: boolean()
-  def allowed?(%User{role: role}), do: role in [:streamer, :admin]
+  @doc "Whether a user can have a backlog, and has it."
+  @spec access(User.t()) :: :ok | {:error, :not_streamer | :disabled}
+  def access(%User{role: role} = user) when role in [:streamer, :admin],
+    do: if(Backlog.enabled?(user), do: :ok, else: {:error, :disabled})
+
+  def access(%User{}), do: {:error, :not_streamer}
 
   @doc """
   Lists the items, those planned first, by day. Without a `state`, what was not listened to yet. 50 items at most, out of `total`.

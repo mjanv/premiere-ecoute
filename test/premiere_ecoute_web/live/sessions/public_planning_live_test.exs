@@ -1,5 +1,5 @@
 defmodule PremiereEcouteWeb.Sessions.PublicPlanningLiveTest do
-  use PremiereEcouteWeb.ConnCase, async: true
+  use PremiereEcouteWeb.ConnCase, async: false
 
   import Phoenix.LiveViewTest
 
@@ -8,6 +8,7 @@ defmodule PremiereEcouteWeb.Sessions.PublicPlanningLiveTest do
 
   setup %{conn: conn} do
     user = user_fixture(%{role: :streamer})
+    PremiereEcouteCore.FeatureFlag.enable(:backlog, for_actor: user)
     {:ok, conn: conn, user: user, today: Date.utc_today(), path: "/sessions/#{user.username}/planning"}
   end
 

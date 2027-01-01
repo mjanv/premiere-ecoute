@@ -15,7 +15,12 @@ defmodule PremiereEcouteWeb.Mcp.Components.BacklogTest do
   @tools ~w(list_backlog add_backlog_item update_backlog_item remove_backlog_item)
 
   setup :verify_on_exit!
-  setup do: {:ok, user: user_fixture(%{role: :streamer})}
+
+  setup do
+    user = user_fixture(%{role: :streamer})
+    PremiereEcouteCore.FeatureFlag.enable(:backlog, for_actor: user)
+    {:ok, user: user}
+  end
 
   defp call(user, tool, arguments \\ %{}) do
     frame = Frame.assign(Frame.new(), :current_user, user)
@@ -44,7 +49,9 @@ defmodule PremiereEcouteWeb.Mcp.Components.BacklogTest do
       assert {:error, "Forbidden" <> _} = call(viewer, tool, arguments)
     end
 
-    assert {:ok, _} = call(user_fixture(%{role: :admin}), "list_backlog")
+    admin = user_fixture(%{role: :admin})
+    PremiereEcouteCore.FeatureFlag.enable(:backlog, for_actor: admin)
+    assert {:ok, _} = call(admin, "list_backlog")
   end
 
   describe "add_backlog_item" do

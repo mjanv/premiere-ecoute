@@ -15,10 +15,15 @@ defmodule PremiereEcoute.Sessions.Backlog do
   alias PremiereEcoute.Sessions.Backlog.Release
   alias PremiereEcoute.Sessions.Backlog.Services.PlanningCalendar
   alias PremiereEcoute.Sessions.ListeningSession
+  alias PremiereEcouteCore.FeatureFlag
 
   @type warning :: :before_release | :unconfirmed_release | :to_find
   @type state :: :done | :ready | :coming | :no_date
   @type error :: {:error, :not_found | Ecto.Changeset.t()}
+
+  @doc "Whether a user has the backlog and its planning, which are behind the feature flag `backlog`."
+  @spec enabled?(User.t()) :: boolean()
+  def enabled?(%User{} = user), do: FeatureFlag.enabled?(:backlog, for: user)
 
   @doc "Subscribes to `:backlog_changed`, sent after any change of the list of a user."
   @spec subscribe(integer()) :: :ok | {:error, term()}
@@ -119,11 +124,11 @@ defmodule PremiereEcoute.Sessions.Backlog do
     user |> Accounts.edit_user_profile(%{backlog_settings: %{public_planning: public?}}) |> changed(user.id)
   end
 
-  @doc "Returns a streamer whose planning is public, `nil` otherwise."
+  @doc "Returns a streamer who has a planning and made it public, `nil` otherwise."
   @spec get_public_planner(String.t()) :: User.t() | nil
   def get_public_planner(username) do
     with %User{role: role} = user when role in [:streamer, :admin] <- Accounts.get_user_by_username(username),
-         true <- planning_public?(user) do
+         true <- enabled?(user) and planning_public?(user) do
       user
     else
       _ -> nil
@@ -202,7 +207,7 @@ defmodule PremiereEcoute.Sessions.Backlog do
     Date.add(today, -1)
     |> Queries.to_search(Date.add(today, 1))
     |> Repo.all()
-    |> Enum.filter(&search_time?(&1, now))
+    |> Enum.filter(&(search_time?(&1, now) and enabled?(&1.user)))
   end
 
   defp search_time?(%Entry{user: user, planned_on: day}, now) do

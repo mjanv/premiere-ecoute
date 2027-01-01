@@ -12,11 +12,12 @@ defmodule PremiereEcouteWeb.Mcp.Components.Backlog do
   @spec reply(Frame.t(), (User.t() -> {:ok, map()} | {:error, term()})) :: {:reply, Response.t(), Frame.t()}
   def reply(%{assigns: %{current_user: user}} = frame, action) do
     response =
-      with true <- BacklogItems.allowed?(user),
+      with :ok <- BacklogItems.access(user),
            {:ok, result} <- action.(user) do
         Response.json(Response.tool(), result)
       else
-        false -> Response.error(Response.tool(), "Forbidden: admin or streamer role required.")
+        {:error, :not_streamer} -> Response.error(Response.tool(), "Forbidden: admin or streamer role required.")
+        {:error, :disabled} -> Response.error(Response.tool(), "Forbidden: the backlog is not enabled for this account.")
         {:error, reason} -> Response.error(Response.tool(), BacklogItems.message(reason))
       end
 

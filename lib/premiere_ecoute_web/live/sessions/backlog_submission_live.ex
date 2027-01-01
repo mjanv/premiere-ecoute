@@ -18,7 +18,7 @@ defmodule PremiereEcouteWeb.Sessions.BacklogSubmissionLive do
          true <- streamer.role in [:streamer, :admin] do
       socket
       |> assign(:streamer, streamer)
-      |> assign(:open, Backlog.submissions_open?(streamer))
+      |> assign(:open, Backlog.enabled?(streamer) and Backlog.submissions_open?(streamer))
       |> assign(:search_form, to_form(%{"query" => ""}))
       |> assign(:search_albums, AsyncResult.ok([]))
       |> assign(:selected_album, nil)

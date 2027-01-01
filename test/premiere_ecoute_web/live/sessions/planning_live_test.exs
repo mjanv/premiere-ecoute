@@ -16,6 +16,7 @@ defmodule PremiereEcouteWeb.Sessions.PlanningLiveTest do
 
   setup %{conn: conn} do
     user = user_fixture(%{role: :streamer})
+    PremiereEcouteCore.FeatureFlag.enable(:backlog, for_actor: user)
     today = Date.utc_today()
     # A day to come whose month is the one of the page that `open/3` asks for
     {:ok, conn: log_in_user(conn, user), user: user, today: today, soon: Date.add(today, 3)}

@@ -35,8 +35,9 @@ defmodule PremiereEcouteWeb.Components.Menu do
     [
       section("sessions", gettext("Sessions"), [
         enabled?.(:listening_sessions) && {gettext("All sessions"), ~p"/sessions", ["my_sessions"]},
-        enabled?.(:listening_sessions) && {gettext("Planning"), ~p"/sessions/backlog/planning", ["planning"]},
-        enabled?.(:listening_sessions) && {gettext("Backlog"), ~p"/sessions/backlog", ["backlog"]},
+        enabled?.(:listening_sessions) && enabled?.(:backlog) &&
+          {gettext("Planning"), ~p"/sessions/backlog/planning", ["planning"]},
+        enabled?.(:listening_sessions) && enabled?.(:backlog) && {gettext("Backlog"), ~p"/sessions/backlog", ["backlog"]},
         enabled?.(:listening_sessions) && {gettext("Retrospective"), ~p"/sessions/retrospective", ["retrospective"]},
         enabled?.(:listening_sessions) && {gettext("My votes"), ~p"/sessions/retrospective/votes", ["votes"]},
         enabled?.(:listening_sessions) && {gettext("Top charts"), ~p"/sessions/retrospective/tops", ["tops"]}

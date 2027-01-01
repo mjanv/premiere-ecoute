@@ -36,6 +36,7 @@ defmodule PremiereEcouteWeb.Sessions.SessionSelectionLive do
     |> assign(:current_scope, socket.assigns[:current_scope] || %{})
     |> assign(:vote_options_preset, nil)
     |> assign(:vote_options_configured, false)
+    |> assign(:backlog?, Backlog.enabled?(socket.assigns.current_scope.user))
     |> assign(:show_backlog, false)
     |> assign(:backlog_query, "")
     |> assign(:random_pick, nil)
@@ -57,6 +58,8 @@ defmodule PremiereEcouteWeb.Sessions.SessionSelectionLive do
     |> then(fn socket -> {:ok, socket} end)
   end
 
+  defp assign_backlog(%{assigns: %{backlog?: false}} = socket), do: assign(socket, planned_today: [], backlog: [])
+
   # What can be listened to: what is planned today apart, then the rest, the next planned first
   defp assign_backlog(socket) do
     {planned_today, others} =
@@ -75,6 +78,8 @@ defmodule PremiereEcouteWeb.Sessions.SessionSelectionLive do
   end
 
   defp found(picks, query), do: Enum.filter(picks, &pick_matches?(&1, query))
+
+  defp choose_pick(%{assigns: %{backlog?: false}} = socket, _id), do: socket
 
   # An entry without an album first asks which one it is
   defp choose_pick(%{assigns: %{planned_today: planned, backlog: backlog}} = socket, id) when is_binary(id) do

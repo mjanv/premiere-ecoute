@@ -36,6 +36,7 @@ user =
       user
   end
 
+PremiereEcouteCore.FeatureFlag.enable(:backlog, for_actor: user)
 {:ok, user} = Backlog.open_submissions(user, true)
 {:ok, user} = Backlog.publish_planning(user, false)
 Repo.delete_all(from(s in ListeningSession, where: s.user_id == ^user.id))

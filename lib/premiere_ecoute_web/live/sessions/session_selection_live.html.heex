@@ -21,6 +21,7 @@
         <!-- Step 2: Content selection -->
         <.album_step
           :if={@source_type == "album"}
+          backlog?={@backlog?}
           selected_album={@selected_album}
           search_albums={@search_albums}
           search_form={@search_form}
@@ -29,7 +30,7 @@
           interlude_threshold_s={@interlude_threshold_s}
         />
         <.backlog_modal
-          :if={@show_backlog}
+          :if={@backlog? && @show_backlog}
           planned_today={found(@planned_today, @backlog_query)}
           backlog={found(@backlog, @backlog_query)}
           empty={@planned_today == [] && @backlog == []}

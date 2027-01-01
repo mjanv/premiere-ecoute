@@ -10,7 +10,7 @@ defmodule PremiereEcouteWeb.Api.Backlog.ItemController do
   alias PremiereEcoute.Sessions.Backlog.Services.BacklogItems
   alias PremiereEcouteWeb.Schemas
 
-  plug :streamer_only
+  plug :check_access
 
   tags(["Backlog"])
   security([%{"bearer" => []}])
@@ -116,11 +116,15 @@ defmodule PremiereEcouteWeb.Api.Backlog.ItemController do
   end
 
   # `x-role` only filters the documentation
-  defp streamer_only(conn, _opts) do
-    if BacklogItems.allowed?(user(conn)),
-      do: conn,
-      else: conn |> put_status(:forbidden) |> json(%{error: "Streamer role required"}) |> halt()
+  defp check_access(conn, _opts) do
+    case BacklogItems.access(user(conn)) do
+      :ok -> conn
+      {:error, :not_streamer} -> forbid(conn, "Streamer role required")
+      {:error, :disabled} -> forbid(conn, "The backlog is not enabled for this account")
+    end
   end
+
+  defp forbid(conn, message), do: conn |> put_status(:forbidden) |> json(%{error: message}) |> halt()
 
   defp user(%{assigns: %{current_scope: %{user: user}}}), do: user
 

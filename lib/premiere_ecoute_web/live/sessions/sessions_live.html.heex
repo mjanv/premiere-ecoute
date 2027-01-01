@@ -25,10 +25,10 @@
           subtitle={gettext("Manage your listening sessions and track your music discoveries")}
         >
           <:action>
-            <.button navigate={~p"/sessions/backlog/planning"}>
+            <.button :if={@backlog?} navigate={~p"/sessions/backlog/planning"}>
               <.icon name="hero-calendar-days" class="w-5 h-5" /> {gettext("Planning")}
             </.button>
-            <.button navigate={~p"/sessions/backlog"}>
+            <.button :if={@backlog?} navigate={~p"/sessions/backlog"}>
               <.icon name="hero-queue-list" class="w-5 h-5" /> {gettext("Backlog")}
             </.button>
             <.button href={~p"/sessions/new"} variant="pixel">

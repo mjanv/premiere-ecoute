@@ -17,6 +17,7 @@ defmodule PremiereEcouteWeb.Sessions.BacklogLiveTest do
 
   setup %{conn: conn} do
     user = user_fixture(%{role: :streamer})
+    PremiereEcouteCore.FeatureFlag.enable(:backlog, for_actor: user)
     {:ok, conn: log_in_user(conn, user), user: user}
   end
 

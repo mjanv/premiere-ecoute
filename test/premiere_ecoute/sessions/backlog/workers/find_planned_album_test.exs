@@ -16,6 +16,7 @@ defmodule PremiereEcoute.Sessions.Backlog.Workers.FindPlannedAlbumTest do
 
   defp streamer(timezone \\ "Europe/Paris") do
     {:ok, user} = User.edit_user_profile(user_fixture(%{role: :streamer}), %{timezone: timezone})
+    PremiereEcouteCore.FeatureFlag.enable(:backlog, for_actor: user)
     user
   end
 

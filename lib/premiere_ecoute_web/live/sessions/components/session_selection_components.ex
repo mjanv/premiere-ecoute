@@ -122,6 +122,7 @@ defmodule PremiereEcouteWeb.Sessions.Components.SessionSelectionComponents do
   attr :selected_album, :any, required: true
   attr :search_albums, :any, required: true
   attr :search_form, :any, required: true
+  attr :backlog?, :boolean, required: true, doc: "whether an album can come from the backlog"
   attr :pick_to_match, :any, default: nil, doc: "the chosen entry, when its album is not known yet"
   attr :interlude_skip, :boolean, default: false
   attr :interlude_threshold_s, :integer, default: 45
@@ -166,7 +167,7 @@ defmodule PremiereEcouteWeb.Sessions.Components.SessionSelectionComponents do
             />
           </.results>
         </div>
-        <button type="button" phx-click="open_backlog" class="board-choice">{gettext("Backlog")}</button>
+        <button :if={@backlog?} type="button" phx-click="open_backlog" class="board-choice">{gettext("Backlog")}</button>
       </div>
 
       <.chosen

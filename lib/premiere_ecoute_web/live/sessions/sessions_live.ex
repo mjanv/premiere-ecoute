@@ -11,6 +11,7 @@ defmodule PremiereEcouteWeb.Sessions.SessionsLive do
 
   alias PremiereEcoute.Discography.Playlist
   alias PremiereEcoute.Sessions
+  alias PremiereEcoute.Sessions.Backlog
   alias PremiereEcoute.Sessions.ListeningSession
   alias PremiereEcoute.Sessions.Services.ReplayVideo
 
@@ -22,6 +23,7 @@ defmodule PremiereEcouteWeb.Sessions.SessionsLive do
     if connected?(socket), do: PremiereEcoute.PubSub.subscribe("uploads:#{scope.user.id}")
 
     socket
+    |> assign(:backlog?, Backlog.enabled?(scope.user))
     |> assign(:show_delete_modal, false)
     |> assign(:session_to_delete, nil)
     |> assign(:pasting, nil)
