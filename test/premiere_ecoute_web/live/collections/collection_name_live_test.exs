@@ -34,7 +34,7 @@ defmodule PremiereEcouteWeb.Collections.CollectionNameLiveTest do
     row = lv |> element("#collection-#{session.id}") |> render()
 
     assert row =~ "Summer cleanup"
-    assert row =~ "Origin Playlist to Destination Playlist"
+    assert row =~ "Origin Playlist → Destination Playlist"
   end
 
   test "the page of a collection shows its name", %{conn: conn, user: user} do

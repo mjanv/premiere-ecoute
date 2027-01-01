@@ -78,14 +78,8 @@ defmodule PremiereEcouteWeb.Collections.CollectionSessionsLive do
   defp action(:completed), do: gettext("View")
 
   # A name says nothing of the origin playlist, the title of an unnamed collection already does
-  defp subtitle(%{name: nil} = session), do: gettext("to %{playlist}", playlist: session.destination_playlist.title)
-
-  defp subtitle(session) do
-    gettext("%{origin} to %{destination}",
-      origin: session.origin_playlist.title,
-      destination: session.destination_playlist.title
-    )
-  end
+  defp subtitle(%{name: nil} = session), do: "→ #{session.destination_playlist.title}"
+  defp subtitle(session), do: "#{session.origin_playlist.title} → #{session.destination_playlist.title}"
 
   # The library does not always know how many tracks a playlist has
   defp total(session), do: session.origin_playlist.track_count || 0
