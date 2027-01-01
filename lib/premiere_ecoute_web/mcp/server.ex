@@ -16,20 +16,20 @@ defmodule PremiereEcouteWeb.Mcp.Server do
     capabilities: [:tools, :resources, :prompts]
 
   component(Components.Profile)
-  component(Components.Discography.Search.Album)
-  component(Components.Discography.Search.Single)
-  component(Components.Discography.Search.Artist)
-  component(Components.Discography.Get.Album)
+  component(Components.Discography.Search.Album, name: "search_albums")
+  component(Components.Discography.Search.Single, name: "search_singles")
+  component(Components.Discography.Search.Artist, name: "search_artists")
+  component(Components.Discography.Get.Album, name: "get_album")
   component(Components.Wantlist.List)
-  component(Components.Wantlist.Add)
-  component(Components.Wantlist.Remove)
-  component(Components.Wantlist.SaveCurrentTrack)
+  component(Components.Wantlist.Add, name: "add_wantlist_item")
+  component(Components.Wantlist.Remove, name: "remove_wantlist_item")
+  component(Components.Wantlist.SaveCurrentTrack, name: "save_current_track")
   component(Components.Prompts.AlbumReview)
   component(Components.Sessions.Active)
-  component(Components.Sessions.Search)
-  component(Components.Sessions.Get)
-  component(Components.Radio.GetTracks)
-  component(Components.Radio.SaveTracks)
+  component(Components.Sessions.Search, name: "search_sessions")
+  component(Components.Sessions.Get, name: "get_session")
+  component(Components.Radio.GetTracks, name: "get_radio_tracks")
+  component(Components.Radio.SaveTracks, name: "save_radio_tracks")
 
   # tools/list, prompts/list, resources/list and similar discovery calls stay
   # unauthenticated so claude.ai can display the connector's capabilities before OAuth completes;

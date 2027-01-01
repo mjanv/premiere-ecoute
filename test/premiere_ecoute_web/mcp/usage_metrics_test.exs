@@ -32,16 +32,16 @@ defmodule PremiereEcouteWeb.Mcp.UsageMetricsTest do
 
   describe "MCP requests" do
     test "records the tool, the outcome and the duration", %{ref: ref} do
-      call("tools/call", %{"name" => "artist", "arguments" => %{"name" => "nobody"}}, user_fixture())
+      call("tools/call", %{"name" => "search_artists", "arguments" => %{"name" => "nobody"}}, user_fixture())
 
-      assert_received {@request, ^ref, %{duration: duration}, %{method: "tools/call", name: "artist", outcome: :ok}}
+      assert_received {@request, ^ref, %{duration: duration}, %{method: "tools/call", name: "search_artists", outcome: :ok}}
       assert is_integer(duration) and duration >= 0
     end
 
     test "tells a tool that answers with an error from a success", %{ref: ref} do
-      call("tools/call", %{"name" => "album", "arguments" => %{"album_id" => 0}}, user_fixture())
+      call("tools/call", %{"name" => "get_album", "arguments" => %{"album_id" => 0}}, user_fixture())
 
-      assert_received {@request, ^ref, _, %{name: "album", outcome: :tool_error}}
+      assert_received {@request, ^ref, _, %{name: "get_album", outcome: :tool_error}}
     end
 
     test "records resources by uri", %{ref: ref} do
@@ -57,9 +57,9 @@ defmodule PremiereEcouteWeb.Mcp.UsageMetricsTest do
     end
 
     test "records a call without a user", %{ref: ref} do
-      call("tools/call", %{"name" => "artist"}, nil)
+      call("tools/call", %{"name" => "search_artists"}, nil)
 
-      assert_received {@request, ^ref, _, %{name: "artist", outcome: :unauthorized}}
+      assert_received {@request, ^ref, _, %{name: "search_artists", outcome: :unauthorized}}
     end
   end
 
