@@ -37,6 +37,7 @@ user =
   end
 
 {:ok, user} = Backlog.open_submissions(user, true)
+{:ok, user} = Backlog.publish_planning(user, false)
 Repo.delete_all(from(s in ListeningSession, where: s.user_id == ^user.id))
 Repo.delete_all(from(p in Entry, where: p.user_id == ^user.id))
 

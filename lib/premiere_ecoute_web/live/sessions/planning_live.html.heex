@@ -95,7 +95,7 @@
     </div>
   </div>
 
-  <.modal :if={@sharing} id="share-planning" size="lg" show on_cancel={JS.patch(planning_path(@month))}>
+  <.modal :if={@sharing} id="share-planning" size="xl" show on_cancel={JS.patch(planning_path(@month))}>
     <:header>{gettext("Share your planning")}</:header>
     <.board_setting
       title={if Backlog.planning_public?(@user), do: gettext("Public planning"), else: gettext("Private planning")}
