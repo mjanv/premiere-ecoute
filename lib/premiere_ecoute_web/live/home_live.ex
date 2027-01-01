@@ -12,6 +12,7 @@ defmodule PremiereEcouteWeb.HomeLive do
   alias PremiereEcoute.Accounts
   alias PremiereEcoute.Accounts.User
   alias PremiereEcoute.Collections
+  alias PremiereEcoute.Collections.CollectionSession
   alias PremiereEcoute.Discography.LibraryPlaylist
   alias PremiereEcoute.Playlists
   alias PremiereEcoute.Podcasts

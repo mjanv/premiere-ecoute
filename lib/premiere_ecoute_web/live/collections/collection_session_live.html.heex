@@ -8,8 +8,8 @@
     <div class="flex-1 py-10">
       <div class="max-w-7xl mx-auto px-6">
         <.page_header
-          title={if @session.origin_playlist, do: @session.origin_playlist.title, else: gettext("Collections")}
-          subtitle={@session.destination_playlist && "→ #{@session.destination_playlist.title}"}
+          title={CollectionSession.title(@session)}
+          subtitle={playlists(@session)}
           palette="rose"
           lamps={false}
         >

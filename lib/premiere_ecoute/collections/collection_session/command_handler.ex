@@ -39,12 +39,14 @@ defmodule PremiereEcoute.Collections.CollectionSession.CommandHandler do
   @doc false
   def handle(%PrepareCollectionSession{
         scope: %{user: %{id: user_id}},
+        name: name,
         origin_playlist_id: origin_playlist_id,
         destination_playlist_id: destination_playlist_id,
         options: options
       }) do
     %{
       user_id: user_id,
+      name: name,
       origin_playlist_id: origin_playlist_id,
       destination_playlist_id: destination_playlist_id,
       options: options

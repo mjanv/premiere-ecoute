@@ -45,8 +45,8 @@
             <.board_row
               :for={session <- sessions}
               id={"collection-#{session.id}"}
-              title={session.origin_playlist.title}
-              subtitle={gettext("to %{playlist}", playlist: session.destination_playlist.title)}
+              title={CollectionSession.title(session)}
+              subtitle={subtitle(session)}
               cover={session.origin_playlist.cover_url || false}
               navigate={~p"/collections/#{session.id}"}
             >

@@ -7,6 +7,8 @@ defmodule PremiereEcoute.Collections.CollectionSession do
   upon completion.
 
   Decisions are stored as three arrays of track_ids directly on the session.
+
+  The streamer can give a collection a name, otherwise it goes by its origin playlist.
   """
 
   use PremiereEcouteCore.Aggregate,
@@ -15,7 +17,7 @@ defmodule PremiereEcoute.Collections.CollectionSession do
       origin_playlist: [],
       destination_playlist: []
     ],
-    json: [:id, :status, :current_index, :kept, :rejected, :skipped]
+    json: [:id, :name, :status, :current_index, :kept, :rejected, :skipped]
 
   alias PremiereEcoute.Accounts.User
   alias PremiereEcoute.Discography.LibraryPlaylist
@@ -25,6 +27,7 @@ defmodule PremiereEcoute.Collections.CollectionSession do
 
   @type t :: %__MODULE__{
           id: integer() | nil,
+          name: String.t() | nil,
           status: :pending | :active | :completed,
           current_index: integer(),
           kept: [String.t()],
@@ -39,6 +42,7 @@ defmodule PremiereEcoute.Collections.CollectionSession do
         }
 
   schema "collection_sessions" do
+    field :name, :string
     field :status, Ecto.Enum, values: [:pending, :active, :completed], default: :pending
     field :current_index, :integer, default: 0
 
@@ -59,6 +63,7 @@ defmodule PremiereEcoute.Collections.CollectionSession do
   def changeset(session, attrs) do
     session
     |> cast(attrs, [
+      :name,
       :status,
       :current_index,
       :kept,
@@ -69,12 +74,19 @@ defmodule PremiereEcoute.Collections.CollectionSession do
       :origin_playlist_id,
       :destination_playlist_id
     ])
+    |> update_change(:name, &(&1 && String.trim(&1)))
+    |> validate_length(:name, max: 100)
     |> validate_required([:user_id, :origin_playlist_id, :destination_playlist_id])
     |> validate_inclusion(:status, [:pending, :active, :completed])
     |> foreign_key_constraint(:user_id)
     |> foreign_key_constraint(:origin_playlist_id)
     |> foreign_key_constraint(:destination_playlist_id)
   end
+
+  @doc "Returns the name of a collection, or the title of its origin playlist when it has none."
+  @spec title(t()) :: String.t()
+  def title(%__MODULE__{name: nil, origin_playlist: %LibraryPlaylist{title: title}}), do: title
+  def title(%__MODULE__{name: name}), do: name
 
   @doc "Creates a collection session and publishes CollectionCreated event."
   @spec create(map()) :: {:ok, t()} | {:error, Ecto.Changeset.t()}

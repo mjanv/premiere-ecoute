@@ -8,12 +8,13 @@ defmodule PremiereEcoute.Collections.CollectionSession.Commands do
 
     @type t :: %__MODULE__{
             scope: Scope.t(),
+            name: String.t() | nil,
             origin_playlist_id: integer(),
             destination_playlist_id: integer(),
             options: map()
           }
 
-    defstruct [:scope, :origin_playlist_id, :destination_playlist_id, options: %{}]
+    defstruct [:scope, :name, :origin_playlist_id, :destination_playlist_id, options: %{}]
   end
 
   defmodule StartCollectionSession do

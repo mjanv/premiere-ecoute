@@ -120,6 +120,7 @@ defmodule PremiereEcouteWeb.Collections.CollectionSessionNewLive do
 
     %PrepareCollectionSession{
       scope: scope,
+      name: params["name"],
       origin_playlist_id: parse_id(params["origin_playlist_id"]),
       destination_playlist_id: parse_id(params["destination_playlist_id"]),
       options: options
@@ -148,6 +149,7 @@ defmodule PremiereEcouteWeb.Collections.CollectionSessionNewLive do
 
   defp default_form do
     %{
+      "name" => "",
       "origin_playlist_id" => "",
       "destination_playlist_id" => "",
       "duel_reminder_enabled" => "false",

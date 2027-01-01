@@ -167,7 +167,7 @@
           >
             <.pixel_caption
               :if={@collection}
-              title={@collection.origin_playlist.title}
+              title={CollectionSession.title(@collection)}
               subtitle={if @collection.status == :active, do: gettext("Sorting in progress"), else: gettext("Ready to start")}
               href={~p"/collections/#{@collection.id}"}
             />

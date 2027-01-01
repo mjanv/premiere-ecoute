@@ -30,6 +30,14 @@ defmodule PremiereEcouteWeb.Collections.CollectionSessionLive do
   alias PremiereEcouteCore.Cache
   alias PremiereEcouteCore.CommandBus
 
+  # The origin playlist is already the title of a collection without a name
+  defp playlists(%{destination_playlist: nil}), do: nil
+
+  defp playlists(%{name: name, origin_playlist: %{title: origin}} = session) when is_binary(name),
+    do: "#{origin} → #{session.destination_playlist.title}"
+
+  defp playlists(%{destination_playlist: %{title: destination}}), do: "→ #{destination}"
+
   @impl true
   def mount(%{"id" => id}, _session, %{assigns: %{current_scope: scope}} = socket) do
     session_id = String.to_integer(id)

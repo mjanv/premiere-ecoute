@@ -28,7 +28,7 @@ msgstr "Tem a certeza de que quer eliminar esta sessão de audição? Esta açã
 #: lib/premiere_ecoute_web/live/billboards/show_live.html.heex:352
 #: lib/premiere_ecoute_web/live/billboards/show_live.html.heex:478
 #: lib/premiere_ecoute_web/live/collections/collection_session_live.html.heex:592
-#: lib/premiere_ecoute_web/live/collections/collection_session_new_live.html.heex:300
+#: lib/premiere_ecoute_web/live/collections/collection_session_new_live.html.heex:316
 #: lib/premiere_ecoute_web/live/collections/collection_sessions_live.html.heex:12
 #: lib/premiere_ecoute_web/live/discography/album_live.html.heex:594
 #: lib/premiere_ecoute_web/live/festivals/poster_live.html.heex:69
@@ -653,7 +653,7 @@ msgstr "faixas"
 msgid "Ready to Start"
 msgstr "Pronto para Começar"
 
-#: lib/premiere_ecoute_web/live/collections/collection_session_new_live.html.heex:131
+#: lib/premiere_ecoute_web/live/collections/collection_session_new_live.html.heex:147
 #: lib/premiere_ecoute_web/live/sessions/components/session_selection_components.ex:221
 #, elixir-autogen, elixir-format
 msgid "min"
@@ -2364,7 +2364,7 @@ msgstr "Diminuir número de faixas"
 msgid "Description"
 msgstr "Descrição"
 
-#: lib/premiere_ecoute_web/live/collections/collection_session_new_live.html.heex:56
+#: lib/premiere_ecoute_web/live/collections/collection_session_new_live.html.heex:72
 #: lib/premiere_ecoute_web/live/playlists/workflows_live.html.heex:269
 #, elixir-autogen, elixir-format
 msgid "Destination playlist"
@@ -3699,12 +3699,12 @@ msgstr "Fechar os votos"
 msgid "Copy URL"
 msgstr "Copiar URL"
 
-#: lib/premiere_ecoute_web/live/home_live.ex:340
+#: lib/premiere_ecoute_web/live/home_live.ex:341
 #, elixir-autogen, elixir-format
 msgid "Failed to start radio"
 msgstr "Impossível iniciar a rádio"
 
-#: lib/premiere_ecoute_web/live/home_live.ex:348
+#: lib/premiere_ecoute_web/live/home_live.ex:349
 #, elixir-autogen, elixir-format
 msgid "Failed to stop radio"
 msgstr "Impossível parar a rádio"
@@ -4133,7 +4133,7 @@ msgstr "Fechar antecipadamente"
 msgid "Collection complete!"
 msgstr "Coleção concluída!"
 
-#: lib/premiere_ecoute_web/live/collections/collection_session_live.ex:40
+#: lib/premiere_ecoute_web/live/collections/collection_session_live.ex:48
 #, elixir-autogen, elixir-format
 msgid "Collection not found"
 msgstr "Coleção não encontrada"
@@ -4141,7 +4141,6 @@ msgstr "Coleção não encontrada"
 #: lib/premiere_ecoute_web/components/navigation/menu.ex:50
 #: lib/premiere_ecoute_web/components/navigation/menu.ex:51
 #: lib/premiere_ecoute_web/live/accounts/account_features_live.html.heex:53
-#: lib/premiere_ecoute_web/live/collections/collection_session_live.html.heex:11
 #: lib/premiere_ecoute_web/live/collections/collection_sessions_live.html.heex:20
 #: lib/premiere_ecoute_web/live/home/streamer.html.heex:164
 #: lib/premiere_ecoute_web/live/homepage_live.html.heex:58
@@ -4192,7 +4191,7 @@ msgstr "Duelo"
 msgid "End session"
 msgstr "Terminar sessão"
 
-#: lib/premiere_ecoute_web/live/collections/collection_session_new_live.ex:134
+#: lib/premiere_ecoute_web/live/collections/collection_session_new_live.ex:135
 #, elixir-autogen, elixir-format
 msgid "Failed to create collection: %{reason}"
 msgstr "Falha ao criar a coleção: %{reason}"
@@ -4325,7 +4324,7 @@ msgstr "A avaliar — vote 1 para manter, 2 para rejeitar"
 msgid "Open vote"
 msgstr "Abrir voto"
 
-#: lib/premiere_ecoute_web/live/collections/collection_session_new_live.html.heex:36
+#: lib/premiere_ecoute_web/live/collections/collection_session_new_live.html.heex:52
 #, elixir-autogen, elixir-format
 msgid "Origin playlist"
 msgstr "Playlist de origem"
@@ -4362,8 +4361,8 @@ msgstr "Remover faixas guardadas da origem"
 msgid "Remove rejected tracks from origin"
 msgstr "Remover faixas rejeitadas da origem"
 
-#: lib/premiere_ecoute_web/live/collections/collection_session_new_live.html.heex:43
-#: lib/premiere_ecoute_web/live/collections/collection_session_new_live.html.heex:63
+#: lib/premiere_ecoute_web/live/collections/collection_session_new_live.html.heex:59
+#: lib/premiere_ecoute_web/live/collections/collection_session_new_live.html.heex:79
 #, elixir-autogen, elixir-format
 msgid "Select…"
 msgstr "Selecionar…"
@@ -4412,7 +4411,7 @@ msgid "Start a collection to curate a playlist with your community."
 msgstr "Inicie uma coleção para editar uma playlist com a sua comunidade."
 
 #: lib/premiere_ecoute_web/live/collections/collection_session_live.html.heex:54
-#: lib/premiere_ecoute_web/live/collections/collection_session_new_live.html.heex:306
+#: lib/premiere_ecoute_web/live/collections/collection_session_new_live.html.heex:322
 #, elixir-autogen, elixir-format
 msgid "Start collection"
 msgstr "Iniciar coleção"
@@ -5192,7 +5191,7 @@ msgstr "Adicione álbuns, faixas ou artistas a partir das páginas de discografi
 msgid "Add to wantlist"
 msgstr "Adicionar à lista de desejos"
 
-#: lib/premiere_ecoute_web/live/home_live.ex:359
+#: lib/premiere_ecoute_web/live/home_live.ex:360
 #, elixir-autogen, elixir-format
 msgid "Added to wantlist"
 msgstr "Adicionado à lista de desejos"
@@ -5200,7 +5199,7 @@ msgstr "Adicionado à lista de desejos"
 #: lib/premiere_ecoute_web/live/discography/album_live.ex:234
 #: lib/premiere_ecoute_web/live/discography/artist_live.ex:57
 #: lib/premiere_ecoute_web/live/discography/single_live.ex:52
-#: lib/premiere_ecoute_web/live/home_live.ex:362
+#: lib/premiere_ecoute_web/live/home_live.ex:363
 #, elixir-autogen, elixir-format
 msgid "Could not add to wantlist"
 msgstr "Não foi possível adicionar à lista de desejos"
@@ -5323,37 +5322,37 @@ msgstr "Os espectadores podem consultar a sua avaliação da sessão atual"
 msgid "Vote average"
 msgstr "Média dos votos"
 
-#: lib/premiere_ecoute_web/live/collections/collection_session_new_live.html.heex:148
+#: lib/premiere_ecoute_web/live/collections/collection_session_new_live.html.heex:164
 #, elixir-autogen, elixir-format
 msgid "Ding"
 msgstr "Ding"
 
-#: lib/premiere_ecoute_web/live/collections/collection_session_new_live.html.heex:79
+#: lib/premiere_ecoute_web/live/collections/collection_session_new_live.html.heex:95
 #, elixir-autogen, elixir-format
 msgid "Duel reminder"
 msgstr "Lembrete de duelo"
 
-#: lib/premiere_ecoute_web/live/collections/collection_session_new_live.html.heex:139
+#: lib/premiere_ecoute_web/live/collections/collection_session_new_live.html.heex:155
 #, elixir-autogen, elixir-format
 msgid "Duel sound"
 msgstr "Som de duelo"
 
-#: lib/premiere_ecoute_web/live/collections/collection_session_new_live.html.heex:80
+#: lib/premiere_ecoute_web/live/collections/collection_session_new_live.html.heex:96
 #, elixir-autogen, elixir-format
 msgid "Get a reminder to start a duel at regular intervals"
 msgstr "Receber um lembrete para iniciar um duelo a intervalos regulares"
 
-#: lib/premiere_ecoute_web/live/collections/collection_session_new_live.html.heex:147
+#: lib/premiere_ecoute_web/live/collections/collection_session_new_live.html.heex:163
 #, elixir-autogen, elixir-format
 msgid "None"
 msgstr "Nenhum"
 
-#: lib/premiere_ecoute_web/live/collections/collection_session_new_live.html.heex:140
+#: lib/premiere_ecoute_web/live/collections/collection_session_new_live.html.heex:156
 #, elixir-autogen, elixir-format
 msgid "Play a sound on the overlay when it's time for a duel"
 msgstr "Reproduzir um som no overlay quando for altura de um duelo"
 
-#: lib/premiere_ecoute_web/live/collections/collection_session_new_live.html.heex:149
+#: lib/premiere_ecoute_web/live/collections/collection_session_new_live.html.heex:165
 #, elixir-autogen, elixir-format
 msgid "Yugioh"
 msgstr "Yugioh"
@@ -5506,7 +5505,7 @@ msgstr "segundos"
 msgid "Are you sure you want to delete this collection? This action cannot be undone."
 msgstr "Tem a certeza de que quer eliminar esta coleção? Esta ação não pode ser anulada."
 
-#: lib/premiere_ecoute_web/live/collections/collection_sessions_live.ex:53
+#: lib/premiere_ecoute_web/live/collections/collection_sessions_live.ex:54
 #, elixir-autogen, elixir-format
 msgid "Collection deleted successfully"
 msgstr "Coleção eliminada com sucesso"
@@ -5522,7 +5521,7 @@ msgstr "Eliminar coleção"
 msgid "Delete collection"
 msgstr "Eliminar coleção"
 
-#: lib/premiere_ecoute_web/live/collections/collection_sessions_live.ex:56
+#: lib/premiere_ecoute_web/live/collections/collection_sessions_live.ex:57
 #, elixir-autogen, elixir-format
 msgid "Failed to delete collection"
 msgstr "Falha ao eliminar a coleção"
@@ -5812,17 +5811,17 @@ msgstr[1] "%{count} recompensas"
 msgid "Canceled"
 msgstr "Cancelado"
 
-#: lib/premiere_ecoute_web/live/collections/collection_session_new_live.html.heex:157
+#: lib/premiere_ecoute_web/live/collections/collection_session_new_live.html.heex:173
 #, elixir-autogen, elixir-format
 msgid "Channel point rewards"
 msgstr "Recompensas de pontos de canal"
 
-#: lib/premiere_ecoute_web/live/collections/collection_session_new_live.html.heex:212
+#: lib/premiere_ecoute_web/live/collections/collection_session_new_live.html.heex:228
 #, elixir-autogen, elixir-format
 msgid "Custom"
 msgstr "Personalizado"
 
-#: lib/premiere_ecoute_web/live/collections/collection_session_new_live.html.heex:258
+#: lib/premiere_ecoute_web/live/collections/collection_session_new_live.html.heex:274
 #, elixir-autogen, elixir-format
 msgid "Description (optional)"
 msgstr "Descrição (opcional)"
@@ -5832,7 +5831,7 @@ msgstr "Descrição (opcional)"
 msgid "Fulfilled"
 msgstr "Validado"
 
-#: lib/premiere_ecoute_web/live/collections/collection_session_new_live.html.heex:288
+#: lib/premiere_ecoute_web/live/collections/collection_session_new_live.html.heex:304
 #, elixir-autogen, elixir-format
 msgid "Input"
 msgstr "Entrada"
@@ -5847,22 +5846,22 @@ msgstr "Ainda sem trocas."
 msgid "Redemptions"
 msgstr "Trocas"
 
-#: lib/premiere_ecoute_web/live/collections/collection_session_new_live.html.heex:271
+#: lib/premiere_ecoute_web/live/collections/collection_session_new_live.html.heex:287
 #, elixir-autogen, elixir-format
 msgid "Require viewer text input"
 msgstr "Pedir introdução de texto ao espectador"
 
-#: lib/premiere_ecoute_web/live/collections/collection_session_new_live.html.heex:225
+#: lib/premiere_ecoute_web/live/collections/collection_session_new_live.html.heex:241
 #, elixir-autogen, elixir-format
 msgid "Reward title"
 msgstr "Título da recompensa"
 
-#: lib/premiere_ecoute_web/live/collections/collection_session_new_live.html.heex:159
+#: lib/premiere_ecoute_web/live/collections/collection_session_new_live.html.heex:175
 #, elixir-autogen, elixir-format
 msgid "Rewards created on Twitch when the session starts, removed when it ends"
 msgstr "Recompensas criadas na Twitch ao iniciar a sessão, removidas no final"
 
-#: lib/premiere_ecoute_web/live/collections/collection_session_new_live.html.heex:237
+#: lib/premiere_ecoute_web/live/collections/collection_session_new_live.html.heex:253
 #, elixir-autogen, elixir-format
 msgid "pts"
 msgstr "pts"
@@ -5976,9 +5975,9 @@ msgstr "Receber as atualizações da playlist em %{email}"
 msgid "Send"
 msgstr "Enviar"
 
-#: lib/premiere_ecoute_web/live/home_live.ex:272
-#: lib/premiere_ecoute_web/live/home_live.ex:295
-#: lib/premiere_ecoute_web/live/home_live.ex:332
+#: lib/premiere_ecoute_web/live/home_live.ex:273
+#: lib/premiere_ecoute_web/live/home_live.ex:296
+#: lib/premiere_ecoute_web/live/home_live.ex:333
 #: lib/premiere_ecoute_web/live/sessions/backlog_live.ex:109
 #, elixir-autogen, elixir-format
 msgid "Something went wrong. Please try again."
@@ -7205,7 +7204,7 @@ msgstr "Estamos a juntar o teu ano, é só um instante."
 msgid "See yours"
 msgstr "Vê o teu"
 
-#: lib/premiere_ecoute_web/live/collections/collection_sessions_live.ex:76
+#: lib/premiere_ecoute_web/live/collections/collection_sessions_live.ex:77
 #: lib/premiere_ecoute_web/live/sessions/backlog_live.ex:224
 #: lib/premiere_ecoute_web/live/wrapped/pixel_stories.ex:65
 #: lib/premiere_ecoute_web/live/wrapped/stories.ex:72
@@ -8650,23 +8649,23 @@ msgstr "%{day} de %{month}"
 #: lib/premiere_ecoute_web/live/home/viewer.html.heex:39
 #: lib/premiere_ecoute_web/live/home/viewer.html.heex:47
 #: lib/premiere_ecoute_web/live/home/viewer.html.heex:55
-#: lib/premiere_ecoute_web/live/home_live.ex:116
+#: lib/premiere_ecoute_web/live/home_live.ex:117
 #, elixir-autogen, elixir-format
 msgid "Hello"
 msgstr "Olá"
 
-#: lib/premiere_ecoute_web/live/home_live.ex:115
+#: lib/premiere_ecoute_web/live/home_live.ex:116
 #, elixir-autogen, elixir-format
 msgid "Last"
 msgstr "Última"
 
-#: lib/premiere_ecoute_web/live/home_live.ex:124
+#: lib/premiere_ecoute_web/live/home_live.ex:125
 #, elixir-autogen, elixir-format
 msgid "Last track on %{day}"
 msgstr "Última faixa em %{day}"
 
 #: lib/premiere_ecoute_web/live/home/viewer.html.heex:13
-#: lib/premiere_ecoute_web/live/home_live.ex:114
+#: lib/premiere_ecoute_web/live/home_live.ex:115
 #, elixir-autogen, elixir-format
 msgid "Live"
 msgstr "Ao vivo"
@@ -8718,7 +8717,7 @@ msgstr "Pronta para começar"
 msgid "Results"
 msgstr "Resultados"
 
-#: lib/premiere_ecoute_web/live/home_live.ex:120
+#: lib/premiere_ecoute_web/live/home_live.ex:121
 #, elixir-autogen, elixir-format
 msgid "Track %{position} of %{total}"
 msgstr "Faixa %{position} de %{total}"
@@ -8735,12 +8734,12 @@ msgid_plural "sessions this year"
 msgstr[0] "sessão este ano"
 msgstr[1] "sessões este ano"
 
-#: lib/premiere_ecoute_web/live/home_live.ex:191
+#: lib/premiere_ecoute_web/live/home_live.ex:192
 #, elixir-autogen, elixir-format
 msgid "%{name} is listening to it"
 msgstr "%{name} está ouvindo"
 
-#: lib/premiere_ecoute_web/live/home_live.ex:188
+#: lib/premiere_ecoute_web/live/home_live.ex:189
 #, elixir-autogen, elixir-format
 msgid "%{name} is on track %{position} of %{total}"
 msgstr "%{name} está na faixa %{position} de %{total}"
@@ -8807,7 +8806,7 @@ msgstr "Novo"
 msgid "Nobody is live"
 msgstr "Ninguém está ao vivo"
 
-#: lib/premiere_ecoute_web/live/home_live.ex:182
+#: lib/premiere_ecoute_web/live/home_live.ex:183
 #, elixir-autogen, elixir-format
 msgid "Playlist by %{name}"
 msgstr "Playlist de %{name}"
@@ -8817,7 +8816,7 @@ msgstr "Playlist de %{name}"
 msgid "Playlists and podcasts"
 msgstr "Playlists e podcasts"
 
-#: lib/premiere_ecoute_web/live/home_live.ex:183
+#: lib/premiere_ecoute_web/live/home_live.ex:184
 #, elixir-autogen, elixir-format
 msgid "Podcast by %{name}"
 msgstr "Podcast de %{name}"
@@ -8888,12 +8887,12 @@ msgstr "Billboard"
 msgid "%{kept} kept out of %{total}"
 msgstr "%{kept} mantidas de %{total}"
 
-#: lib/premiere_ecoute_web/live/collections/collection_sessions_live.ex:70
+#: lib/premiere_ecoute_web/live/collections/collection_sessions_live.ex:71
 #, elixir-autogen, elixir-format
 msgid "Finished"
 msgstr "Terminadas"
 
-#: lib/premiere_ecoute_web/live/collections/collection_sessions_live.ex:68
+#: lib/premiere_ecoute_web/live/collections/collection_sessions_live.ex:69
 #, elixir-autogen, elixir-format
 msgid "In progress"
 msgstr "Em curso"
@@ -8922,22 +8921,22 @@ msgstr "Período"
 msgid "Previous period"
 msgstr "Período anterior"
 
-#: lib/premiere_ecoute_web/live/collections/collection_sessions_live.ex:75
+#: lib/premiere_ecoute_web/live/collections/collection_sessions_live.ex:76
 #, elixir-autogen, elixir-format
 msgid "Resume"
 msgstr "Retomar"
 
-#: lib/premiere_ecoute_web/live/collections/collection_sessions_live.ex:69
+#: lib/premiere_ecoute_web/live/collections/collection_sessions_live.ex:70
 #, elixir-autogen, elixir-format
 msgid "To start"
 msgstr "Por começar"
 
-#: lib/premiere_ecoute_web/live/collections/collection_sessions_live.ex:77
+#: lib/premiere_ecoute_web/live/collections/collection_sessions_live.ex:78
 #, elixir-autogen, elixir-format
 msgid "View"
 msgstr "Ver"
 
-#: lib/premiere_ecoute_web/live/collections/collection_sessions_live.html.heex:49
+#: lib/premiere_ecoute_web/live/collections/collection_sessions_live.ex:81
 #, elixir-autogen, elixir-format
 msgid "to %{playlist}"
 msgstr "para %{playlist}"
@@ -10360,3 +10359,18 @@ msgstr "Página web"
 #, elixir-autogen, elixir-format
 msgid "Private planning"
 msgstr "Planeamento privado"
+
+#: lib/premiere_ecoute_web/live/collections/collection_sessions_live.ex:84
+#, elixir-autogen, elixir-format
+msgid "%{origin} to %{destination}"
+msgstr "%{origin} para %{destination}"
+
+#: lib/premiere_ecoute_web/live/collections/collection_session_new_live.html.heex:35
+#, elixir-autogen, elixir-format
+msgid "Name (optional)"
+msgstr "Nome (opcional)"
+
+#: lib/premiere_ecoute_web/live/collections/collection_session_new_live.html.heex:43
+#, elixir-autogen, elixir-format
+msgid "The title of the origin playlist by default"
+msgstr "Por predefinição, o título da playlist de origem"
