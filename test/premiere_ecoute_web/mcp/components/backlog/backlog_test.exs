@@ -79,10 +79,20 @@ defmodule PremiereEcouteWeb.Mcp.Components.BacklogTest do
       assert {:ok, %{"item" => %{"title" => nil, "release" => nil}}} = call(user, "add_backlog_item", %{"artist" => "Rihanna"})
     end
 
+    test "says when the release is missing, until it is given", %{user: user} do
+      assert {:ok, %{"item" => %{"id" => id, "warnings" => ["no_release"]}}} =
+               call(user, "add_backlog_item", %{"artist" => "Blondie", "title" => "High Noon"})
+
+      assert {:ok, %{"items" => [%{"warnings" => ["no_release"]}]}} = call(user, "list_backlog")
+
+      assert {:ok, %{"item" => %{"release" => "2027-02-26", "warnings" => []}}} =
+               call(user, "update_backlog_item", %{"item_id" => id, "release" => "2027-02-26"})
+    end
+
     test "adds an album from its link", %{user: user} do
       expect(SpotifyApi.Mock, :get_album, fn @id -> {:ok, album()} end)
 
-      assert {:ok, %{"item" => %{"title" => "LUX", "state" => "ready", "spotify_album_id" => @id}}} =
+      assert {:ok, %{"item" => %{"title" => "LUX", "state" => "ready", "spotify_album_id" => @id, "warnings" => []}}} =
                call(user, "add_backlog_item", %{"spotify_album" => "https://open.spotify.com/album/#{@id}?si=1"})
     end
 

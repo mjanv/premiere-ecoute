@@ -26,8 +26,9 @@ defmodule PremiereEcouteWeb.Schemas.BacklogItem do
       session_id: %Schema{type: :integer, nullable: true, description: "Session it was listened to in, once done"},
       warnings: %Schema{
         type: :array,
-        description: "What may go wrong on the planned day. They never prevent a change.",
-        items: %Schema{type: :string, enum: ["before_release", "unconfirmed_release", "to_find", "not_streamed"]}
+        description:
+          "What may go wrong on the planned day, or `no_release` when the release of an album to come is missing. They never prevent a change.",
+        items: %Schema{type: :string, enum: ["before_release", "unconfirmed_release", "to_find", "not_streamed", "no_release"]}
       }
     }
   })

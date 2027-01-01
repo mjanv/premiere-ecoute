@@ -220,7 +220,9 @@ defmodule PremiereEcoute.Sessions.Backlog.Services.BacklogItems do
 
   defp format(%Entry{} = entry, today) do
     state = state(entry)
+    release = entry |> Entry.release() |> Release.format()
     missed = if Backlog.missed?(entry, today), do: [:not_streamed], else: []
+    no_release = if state == "coming" and is_nil(release), do: [:no_release], else: []
 
     %{
       id: entry.id,
@@ -229,12 +231,12 @@ defmodule PremiereEcoute.Sessions.Backlog.Services.BacklogItems do
       spotify_album_id: entry.album_id,
       cover_url: entry.cover_url,
       state: state,
-      release: entry |> Entry.release() |> Release.format(),
+      release: release,
       release_estimated: entry.release_estimated,
       planned_on: entry.planned_on && Date.to_iso8601(entry.planned_on),
       suggested_by: if(entry.source == :viewer, do: entry.submitter),
       session_id: if(state == "done", do: entry.session_id),
-      warnings: if(state == "done", do: [], else: missed ++ Backlog.warnings(entry))
+      warnings: if(state == "done", do: [], else: missed ++ no_release ++ Backlog.warnings(entry))
     }
   end
 end

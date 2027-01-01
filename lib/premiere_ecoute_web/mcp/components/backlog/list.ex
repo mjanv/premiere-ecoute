@@ -1,6 +1,6 @@
 defmodule PremiereEcouteWeb.Mcp.Components.Backlog.List do
   @moduledoc """
-  Lists the backlog of the streamer: the albums they want to listen to on stream, released or not, and the day each one is planned on. Streamers only.
+  Lists the backlog of the streamer: the albums they want to listen to on stream, released or not, and the day each one is planned on. The warning no_release marks those whose release is missing. Streamers only.
   """
 
   use Hermes.Server.Component, type: :tool, annotations: %{"readOnlyHint" => true}

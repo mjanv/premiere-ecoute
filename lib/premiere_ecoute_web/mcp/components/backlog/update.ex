@@ -21,7 +21,7 @@ defmodule PremiereEcouteWeb.Mcp.Components.Backlog.Update do
 
     field :release, :string,
       description:
-        "What is known of the release, as precisely as it was announced and no more: 2027-05-14, 2027-05, 2027-Q2 or 2027. Empty when it is unknown. Not needed for an album on Spotify."
+        "What is known of the release, as precisely as it was announced and no more: 2027-05-14, 2027-05, 2027-Q2 or 2027. Empty only to clear it. Not needed for an album on Spotify."
 
     field :release_estimated, :boolean, description: "Whether the day given in release is only an estimate."
   end
