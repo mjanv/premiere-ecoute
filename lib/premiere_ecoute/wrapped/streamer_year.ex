@@ -66,18 +66,16 @@ defmodule PremiereEcoute.Wrapped.StreamerYear do
   # Albums the chat and the streamer disagreed on, shown
   @apart 1
 
-  @doc "Tells whether a user can open the years of the streamers. While it is tested: admins, and the testers of the `:streamer_wrapped` flag, not the streamer as such."
-  @spec visible?(User.t()) :: boolean()
-  def visible?(%User{role: :admin}), do: true
-  def visible?(%User{} = user), do: FeatureFlag.enabled?(:streamer_wrapped, for: user)
-
-  @doc "The year to promote to a streamer on their home page: the one of the running campaign, if they can open it and held album or single sessions. `nil` otherwise."
+  @doc "The year to promote to a streamer on their home page: the one of the running campaign, if they are an admin or a tester of the `:streamer_wrapped` flag, and held album or single sessions. `nil` otherwise. The page itself is open to every logged in user."
   @spec promoted(User.t(), Date.t()) :: integer() | nil
   def promoted(%User{} = streamer, today \\ Date.utc_today()) do
     year = Recap.campaign_year(today)
 
-    if year && Sessions.count_sessions_by_year(streamer, year) > 0 && visible?(streamer), do: year
+    if year && Sessions.count_sessions_by_year(streamer, year) > 0 && promotable?(streamer), do: year
   end
+
+  defp promotable?(%User{role: :admin}), do: true
+  defp promotable?(%User{} = user), do: FeatureFlag.enabled?(:streamer_wrapped, for: user)
 
   @doc """
   Builds the year of a streamer.

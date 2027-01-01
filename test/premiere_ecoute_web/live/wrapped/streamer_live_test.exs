@@ -109,15 +109,16 @@ defmodule PremiereEcouteWeb.Wrapped.StreamerLiveTest do
     assert has_element?(home, link) == (Recap.campaign_year() == @year)
   end
 
-  test "sends anyone else away", %{conn: conn, streamer: streamer} do
-    assert {:error, {:live_redirect, %{to: "/"}}} = live(conn, year_path(streamer))
+  test "sends a visitor to log in, and opens to any other user", %{conn: conn, streamer: streamer} do
+    assert {:error, {:redirect, %{to: "/", flash: %{"error" => "You must log in to access this page."}}}} =
+             live(conn, year_path(streamer))
 
-    other = user_fixture(%{role: :streamer})
-    assert {:error, {:live_redirect, %{to: "/"}}} = conn |> log_in_user(other) |> live(year_path(streamer))
+    other = user_fixture(%{role: :viewer})
+    assert {:ok, _view, _html} = conn |> log_in_user(other) |> live(year_path(streamer))
   end
 
-  test "sends away a streamer who is not a tester, even from their own year", %{conn: conn, streamer: streamer} do
-    assert {:error, {:live_redirect, %{to: "/"}}} = conn |> log_in_user(streamer) |> live(year_path(streamer))
+  test "lets a streamer open their own year without the flag", %{conn: conn, streamer: streamer} do
+    assert {:ok, _view, _html} = conn |> log_in_user(streamer) |> live(year_path(streamer))
   end
 
   test "sends away from an unknown streamer or a year without Wrapped", %{conn: conn, streamer: streamer, tester: tester} do

@@ -2,7 +2,7 @@ defmodule PremiereEcouteWeb.Wrapped.StreamerLive do
   @moduledoc """
   Year of a streamer's Premières Écoutes: wide pixel cards to go through one after the other, in the style of the pixel render of the viewer Wrapped.
 
-  While it is tested, shown to admins and to the testers of the `:streamer_wrapped` flag only, not to the streamer as such. Built on each visit from the sessions of the year (`Wrapped.streamer_year/2`), and for a streamer who has one, from their Music Friday (`Wrapped.music_friday/2`). The cards are drawn on one canvas by the `WrappedStreamer` hook. The server sends the year as data, with covers served by the image proxy, plus the translated labels. A plain list of what the cards say is kept for screen readers.
+  Open to every logged in user, whoever the streamer is. Built on each visit from the sessions of the year (`Wrapped.streamer_year/2`), and for a streamer who has one, from their Music Friday (`Wrapped.music_friday/2`). The cards are drawn on one canvas by the `WrappedStreamer` hook. The server sends the year as data, with covers served by the image proxy, plus the translated labels. A plain list of what the cards say is kept for screen readers.
   """
 
   use PremiereEcouteWeb, :live_view
@@ -23,8 +23,7 @@ defmodule PremiereEcouteWeb.Wrapped.StreamerLive do
   def mount(%{"year" => year, "username" => username}, _session, socket) do
     with {year, ""} <- Integer.parse(year),
          true <- Wrapped.year?(year),
-         %User{} = streamer <- Accounts.get_user_by_username(username),
-         true <- allowed?(socket.assigns[:current_scope]) do
+         %User{} = streamer <- Accounts.get_user_by_username(username) do
       data = Wrapped.streamer_year(streamer, year)
       friday = Wrapped.music_friday(streamer, year)
 
@@ -44,9 +43,6 @@ defmodule PremiereEcouteWeb.Wrapped.StreamerLive do
       _ -> {:ok, push_navigate(socket, to: ~p"/")}
     end
   end
-
-  defp allowed?(%{user: %User{} = user}), do: Wrapped.streamer_year_visible?(user)
-  defp allowed?(_scope), do: false
 
   # The waiting card comes before the first of the year: it is not part of the play
   @impl true
