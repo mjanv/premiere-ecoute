@@ -209,7 +209,9 @@
 
           <%!-- MCP server address --%>
           <div class="flex items-center justify-between px-5 py-3 gap-3">
-            <p class="text-white text-sm font-medium shrink-0">MCP</p>
+            <p class="text-white text-sm font-medium shrink-0">
+              <.link navigate={~p"/docs/mcp"} class="underline">MCP</.link>
+            </p>
             <div class="flex items-center gap-1.5 min-w-0">
               <code class="text-amber-400 text-xs bg-gray-900/60 px-2 py-1 rounded font-mono truncate">
                 {PremiereEcouteWeb.Endpoint.url()}/mcp

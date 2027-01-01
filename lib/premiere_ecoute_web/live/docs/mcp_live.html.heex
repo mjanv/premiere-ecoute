@@ -1,0 +1,105 @@
+<div class="apidoc" lang="en">
+  <nav class="apidoc-menu" aria-label="Contents">
+    <.link navigate={~p"/"} class="apidoc-brand">Premiere Ecoute</.link>
+    <a href="#connect">Getting started</a>
+    <div :for={{domain, tools} <- @groups}>
+      <p>{domain}</p>
+      <a :for={tool <- tools} href={"#tool-#{tool.name}"}>
+        <span class={"apidoc-dot apidoc-#{elem(access(tool), 0)}"}></span>{tool.name}
+      </a>
+    </div>
+    <p>More</p>
+    <a href="#resources">Resources</a>
+    <a href="#prompts">Prompts</a>
+  </nav>
+
+  <main class="apidoc-main">
+    <section id="connect" class="apidoc-operation">
+      <div class="apidoc-text">
+        <h1>{@page_title}</h1>
+        <p>
+          Premiere Ecoute has an MCP server: with it, your AI assistant can search the discography and work with your wantlist.
+        </p>
+        <code id="mcp-url" class="apidoc-url">{@url}</code>
+
+        <h2>Connect</h2>
+        <p>
+          In a chat app that accepts custom MCP connectors, add the address above, then sign in and approve the access. Other tools send
+          a token in the <code>x-api-key</code>
+          header: create it on your <.link navigate={~p"/users/account"} class="underline">account page</.link>
+          and put it in place of <code>TOKEN</code>.
+        </p>
+        <div :for={{label, code} <- @snippets}>
+          <h3>{label}</h3>
+          <pre>{code}</pre>
+        </div>
+
+        <h3>What the assistant can access</h3>
+        <p>
+          It acts with your account: it reads your profile, email included, and your wantlist, and it can change your wantlist. An app you
+          signed in to can be disconnected from your account page. A token is revoked there too.
+        </p>
+      </div>
+      <div class="apidoc-code">
+        <h4>Things to ask</h4>
+        <p>“Add the song playing on this stream to my wantlist.”</p>
+        <p>“What did this streamer play on their radio yesterday?”</p>
+        <p>“Which albums of this artist are on Premiere Ecoute?”</p>
+      </div>
+    </section>
+
+    <section :for={tool <- Enum.flat_map(@groups, &elem(&1, 1))} id={"tool-#{tool.name}"} class="apidoc-operation">
+      <div class="apidoc-text">
+        <h2>
+          <span class={"apidoc-badge apidoc-#{elem(access(tool), 0)}"}>{elem(access(tool), 1)}</span>
+          <code>{tool.name}</code>
+        </h2>
+        <p>{tool.description}</p>
+
+        <h3>Parameters</h3>
+        <table>
+          <tr :for={field <- fields(tool)}>
+            <th scope="row">
+              <code>{field["name"]}</code>
+              <span :if={field["required"]} class="apidoc-required">required</span>
+            </th>
+            <td>
+              <span class="apidoc-type">{field["type"]}</span>
+              <p>{field["description"]}</p>
+            </td>
+          </tr>
+        </table>
+      </div>
+      <div class="apidoc-code">
+        <h4>Example call</h4>
+        <pre>{example(tool)}</pre>
+      </div>
+    </section>
+
+    <section id="resources" class="apidoc-operation">
+      <div class="apidoc-text">
+        <h2>Resources</h2>
+        <table>
+          <tr :for={resource <- @resources} id={"resource-#{resource.name}"}>
+            <th scope="row"><code>{resource.uri}</code></th>
+            <td>{resource.description}</td>
+          </tr>
+        </table>
+      </div>
+      <div class="apidoc-code"></div>
+    </section>
+
+    <section id="prompts" class="apidoc-operation">
+      <div class="apidoc-text">
+        <h2>Prompts</h2>
+        <table>
+          <tr :for={prompt <- @prompts} id={"prompt-#{prompt.name}"}>
+            <th scope="row"><code>{prompt.name}</code></th>
+            <td>{prompt.description}</td>
+          </tr>
+        </table>
+      </div>
+      <div class="apidoc-code"></div>
+    </section>
+  </main>
+</div>

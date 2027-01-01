@@ -1,0 +1,48 @@
+/* The MCP reference, laid out like the render of an OpenAPI specification. Light whatever the theme. */
+.apidoc { display: grid; grid-template-columns: 16rem minmax(0, 1fr); min-height: 100vh; background: #fff; color: #263238; line-height: 1.6; }
+
+.apidoc-menu { position: sticky; top: 0; height: 100vh; overflow-y: auto; padding: 1.25rem 0; background: #f6f7f9; border-right: 1px solid #e3e6ea; font-size: 0.85rem; }
+.apidoc-menu a { display: flex; align-items: center; gap: 0.5rem; padding: 0.3rem 1.25rem; }
+.apidoc-menu a:hover { background: #e9ecf0; }
+.apidoc-menu p { margin: 1.25rem 0 0.25rem; padding: 0 1.25rem; font-size: 0.7rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #78838c; }
+.apidoc-menu .apidoc-brand { font-size: 1rem; font-weight: 700; margin-bottom: 0.75rem; }
+.apidoc-dot { width: 0.5rem; height: 0.5rem; border-radius: 50%; flex: none; }
+
+.apidoc-operation { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); border-bottom: 1px solid #e3e6ea; scroll-margin-top: 0; }
+.apidoc-text { padding: 2.5rem; }
+.apidoc-code { padding: 2.5rem 1.75rem; background: #1f2933; color: #e4e7eb; font-size: 0.85rem; }
+
+.apidoc h1 { font-size: 1.9rem; font-weight: 700; margin-bottom: 1rem; }
+.apidoc h2 { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; font-size: 1.35rem; font-weight: 700; margin-bottom: 0.75rem; }
+.apidoc-url + h2 { margin-top: 2rem; }
+.apidoc h3 { margin: 1.75rem 0 0.5rem; font-size: 0.95rem; font-weight: 700; }
+.apidoc h4 { margin: 0 0 0.5rem; font-size: 0.7rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #9aa5b1; }
+.apidoc pre + h4 { margin-top: 1.75rem; }
+.apidoc-text p + p { margin-top: 0.5rem; }
+.apidoc pre { padding: 1rem; background: #11181f; border-radius: 6px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.apidoc-code p { margin-bottom: 0.5rem; }
+.apidoc-text pre { background: #f6f7f9; border: 1px solid #e3e6ea; font-size: 0.85rem; }
+.apidoc-url { display: block; margin-top: 0.5rem; padding: 0.6rem 0.8rem; background: #f6f7f9; border: 1px solid #e3e6ea; border-radius: 6px; overflow-wrap: anywhere; }
+
+.apidoc table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+.apidoc tr { border-top: 1px solid #e3e6ea; }
+.apidoc th, .apidoc td { padding: 0.75rem 0; text-align: left; vertical-align: top; }
+.apidoc th { width: 35%; padding-right: 1rem; font-weight: 600; overflow-wrap: anywhere; }
+.apidoc-type { color: #78838c; font-size: 0.8rem; }
+.apidoc-required { display: block; color: #c62828; font-size: 0.7rem; font-weight: 700; text-transform: uppercase; }
+
+.apidoc-badge { padding: 0.1rem 0.6rem; border-radius: 4px; color: #fff; font-size: 0.7rem; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; }
+.apidoc-read { background: #1976d2; }
+.apidoc-write { background: #2e7d32; }
+.apidoc-delete { background: #c62828; }
+
+@media (max-width: 64rem) {
+  .apidoc-operation { grid-template-columns: minmax(0, 1fr); }
+  .apidoc-text, .apidoc-code { padding: 1.5rem 1.25rem; }
+  .apidoc-code:empty { display: none; }
+}
+
+@media (max-width: 48rem) {
+  .apidoc { grid-template-columns: minmax(0, 1fr); }
+  .apidoc-menu { position: static; height: auto; max-height: 40vh; border-right: 0; border-bottom: 1px solid #e3e6ea; }
+}

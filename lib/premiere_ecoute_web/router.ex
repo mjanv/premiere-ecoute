@@ -485,6 +485,14 @@ defmodule PremiereEcouteWeb.Router do
     end
   end
 
+  scope "/docs", PremiereEcouteWeb.Docs do
+    pipe_through :browser
+
+    live_session :docs, on_mount: [{UserAuth, :current_scope}] do
+      live "/mcp", McpLive
+    end
+  end
+
   scope "/legal", PremiereEcouteWeb.Legal do
     pipe_through :browser
 

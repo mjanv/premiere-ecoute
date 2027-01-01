@@ -1,7 +1,7 @@
 defmodule PremiereEcouteWeb.Mcp.Components.Radio.GetTracks do
   @moduledoc "List tracks played on a streamer's radio for a date or date range (public radios only)"
 
-  use Hermes.Server.Component, type: :tool
+  use Hermes.Server.Component, type: :tool, annotations: %{"readOnlyHint" => true}
 
   alias Hermes.Server.Response
   alias PremiereEcoute.Accounts.User
@@ -10,7 +10,7 @@ defmodule PremiereEcouteWeb.Mcp.Components.Radio.GetTracks do
   @max_tracks 200
 
   schema do
-    field :username, :string, required: true
+    field :username, :string, required: true, description: "Username of the streamer."
     field :date_from, :string, description: "Start date in YYYY-MM-DD format. Defaults to today."
     field :date_to, :string, description: "End date in YYYY-MM-DD format. Defaults to date_from."
   end

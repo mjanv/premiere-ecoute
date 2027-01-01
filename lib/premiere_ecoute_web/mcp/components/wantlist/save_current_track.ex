@@ -1,7 +1,7 @@
 defmodule PremiereEcouteWeb.Mcp.Components.Wantlist.SaveCurrentTrack do
   @moduledoc "Save the track currently playing on a broadcaster's stream to the authenticated user's wantlist (streamers with a public radio only)"
 
-  use Hermes.Server.Component, type: :tool
+  use Hermes.Server.Component, type: :tool, annotations: %{"readOnlyHint" => false, "destructiveHint" => false}
 
   alias Hermes.Server.Response
   alias PremiereEcoute.Accounts
@@ -11,7 +11,7 @@ defmodule PremiereEcouteWeb.Mcp.Components.Wantlist.SaveCurrentTrack do
   alias PremiereEcoute.Wantlists
 
   schema do
-    field :broadcaster_twitch_id, :string, required: true
+    field :broadcaster_twitch_id, :string, required: true, description: "Twitch user id of the streamer."
   end
 
   @impl true

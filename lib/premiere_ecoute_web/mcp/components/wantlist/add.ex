@@ -1,14 +1,14 @@
 defmodule PremiereEcouteWeb.Mcp.Components.Wantlist.Add do
   @moduledoc "Adds an item to the authenticated user's wantlist"
 
-  use Hermes.Server.Component, type: :tool
+  use Hermes.Server.Component, type: :tool, annotations: %{"readOnlyHint" => false, "destructiveHint" => false}
 
   alias Hermes.Server.Response
   alias PremiereEcoute.Wantlists
 
   schema do
-    field :type, :string, required: true
-    field :record_id, :integer, required: true
+    field :type, :string, required: true, description: "One of: album, track, artist."
+    field :record_id, :integer, required: true, description: "Id of the album, single or artist, as returned by a search tool."
   end
 
   @impl true

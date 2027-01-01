@@ -1,13 +1,13 @@
 defmodule PremiereEcouteWeb.Mcp.Components.Wantlist.Remove do
   @moduledoc "Removes an item from the authenticated user's wantlist by item ID"
 
-  use Hermes.Server.Component, type: :tool
+  use Hermes.Server.Component, type: :tool, annotations: %{"readOnlyHint" => false, "destructiveHint" => true}
 
   alias Hermes.Server.Response
   alias PremiereEcoute.Wantlists
 
   schema do
-    field :item_id, :integer, required: true
+    field :item_id, :integer, required: true, description: "item_id of the entry, as listed in the user://me/wantlist resource."
   end
 
   @impl true

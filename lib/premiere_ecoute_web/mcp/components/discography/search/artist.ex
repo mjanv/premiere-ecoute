@@ -1,7 +1,7 @@
 defmodule PremiereEcouteWeb.Mcp.Components.Discography.Search.Artist do
   @moduledoc "Search for artists by name"
 
-  use Hermes.Server.Component, type: :tool
+  use Hermes.Server.Component, type: :tool, annotations: %{"readOnlyHint" => true}
 
   alias Hermes.Server.Response
   alias PremiereEcoute.Discography.Artist
@@ -9,7 +9,7 @@ defmodule PremiereEcouteWeb.Mcp.Components.Discography.Search.Artist do
   @max_results 50
 
   schema do
-    field :name, :string, required: true
+    field :name, :string, required: true, description: "Artist name to look for."
   end
 
   @impl true

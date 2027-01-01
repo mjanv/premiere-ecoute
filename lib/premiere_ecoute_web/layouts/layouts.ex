@@ -184,6 +184,14 @@ defmodule PremiereEcouteWeb.Layouts do
             </.link>
             <span class="text-sm" style="color: var(--color-dark-500);">&bull;</span>
             <.link
+              href={~p"/docs/mcp"}
+              class="text-sm font-medium transition-colors hover:text-white"
+              style="color: var(--color-dark-300);"
+            >
+              MCP
+            </.link>
+            <span class="text-sm" style="color: var(--color-dark-500);">&bull;</span>
+            <.link
               href={~p"/sessions/feed.xml"}
               class="text-sm font-medium transition-colors hover:text-white"
               style="color: var(--color-dark-300);"

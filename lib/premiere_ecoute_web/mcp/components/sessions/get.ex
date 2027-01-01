@@ -1,14 +1,14 @@
 defmodule PremiereEcouteWeb.Mcp.Components.Sessions.Get do
   @moduledoc "Fetch a stopped session with its track markers and scores (admin/streamer, own sessions only)"
 
-  use Hermes.Server.Component, type: :tool
+  use Hermes.Server.Component, type: :tool, annotations: %{"readOnlyHint" => true}
 
   alias Hermes.Server.Response
   alias PremiereEcoute.Sessions
   alias PremiereEcoute.Sessions.ListeningSession
 
   schema do
-    field :session_id, :integer, required: true
+    field :session_id, :integer, required: true, description: "Session id, as returned by search_sessions."
   end
 
   @impl true

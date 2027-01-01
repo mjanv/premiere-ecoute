@@ -1,13 +1,13 @@
 defmodule PremiereEcouteWeb.Mcp.Components.Sessions.Search do
   @moduledoc "List past stopped sessions for the authenticated user (admin/streamer only)"
 
-  use Hermes.Server.Component, type: :tool
+  use Hermes.Server.Component, type: :tool, annotations: %{"readOnlyHint" => true}
 
   alias Hermes.Server.Response
   alias PremiereEcoute.Sessions.ListeningSession
 
   schema do
-    field :limit, :integer
+    field :limit, :integer, description: "Number of sessions, 10 by default and 50 at most."
   end
 
   @impl true

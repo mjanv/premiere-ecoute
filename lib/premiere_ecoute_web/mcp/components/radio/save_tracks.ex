@@ -1,7 +1,7 @@
 defmodule PremiereEcouteWeb.Mcp.Components.Radio.SaveTracks do
   @moduledoc "Save tracks from a streamer's radio to the authenticated user's wantlist, filtered by spotify_id, track name, or artist"
 
-  use Hermes.Server.Component, type: :tool
+  use Hermes.Server.Component, type: :tool, annotations: %{"readOnlyHint" => false, "destructiveHint" => false}
 
   alias Hermes.Server.Response
   alias PremiereEcoute.Accounts.User
@@ -12,11 +12,11 @@ defmodule PremiereEcouteWeb.Mcp.Components.Radio.SaveTracks do
   @max_tracks 20
 
   schema do
-    field :username, :string, required: true
+    field :username, :string, required: true, description: "Username of the streamer."
     field :date, :string, description: "Date in YYYY-MM-DD format. Defaults to today."
-    field :spotify_id, :string
-    field :track_name, :string
-    field :artist_name, :string
+    field :spotify_id, :string, description: "Only the track with this Spotify id."
+    field :track_name, :string, description: "Only the tracks with this name."
+    field :artist_name, :string, description: "Only the tracks of this artist."
   end
 
   @impl true

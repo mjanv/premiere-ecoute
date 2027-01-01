@@ -1,13 +1,13 @@
 defmodule PremiereEcouteWeb.Mcp.Components.Discography.Get.Album do
   @moduledoc "Fetch a full album with its tracks and artists by album id"
 
-  use Hermes.Server.Component, type: :tool
+  use Hermes.Server.Component, type: :tool, annotations: %{"readOnlyHint" => true}
 
   alias Hermes.Server.Response
   alias PremiereEcoute.Discography.Album
 
   schema do
-    field :album_id, :integer, required: true
+    field :album_id, :integer, required: true, description: "Album id, as returned by search_albums."
   end
 
   @impl true

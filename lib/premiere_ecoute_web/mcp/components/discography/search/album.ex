@@ -1,7 +1,7 @@
 defmodule PremiereEcouteWeb.Mcp.Components.Discography.Search.Album do
   @moduledoc "Search for albums by album/artist name, or list all albums for a given artist_id"
 
-  use Hermes.Server.Component, type: :tool
+  use Hermes.Server.Component, type: :tool, annotations: %{"readOnlyHint" => true}
 
   alias Hermes.Server.Response
   alias PremiereEcoute.Discography.Album
@@ -9,8 +9,8 @@ defmodule PremiereEcouteWeb.Mcp.Components.Discography.Search.Album do
   @max_results 50
 
   schema do
-    field :name, :string
-    field :artist_id, :integer
+    field :name, :string, description: "Album or artist name to look for. Required without artist_id."
+    field :artist_id, :integer, description: "Artist id, as returned by search_artists. Takes precedence over name."
   end
 
   @impl true
