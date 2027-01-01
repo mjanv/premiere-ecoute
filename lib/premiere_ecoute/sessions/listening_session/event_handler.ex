@@ -15,6 +15,7 @@ defmodule PremiereEcoute.Sessions.ListeningSession.EventHandler do
   alias PremiereEcoute.Apis
   alias PremiereEcoute.Apis.Players.PlaybackState
   alias PremiereEcoute.Sessions
+  alias PremiereEcoute.Sessions.Backlog
   alias PremiereEcoute.Sessions.ListeningSession
   alias PremiereEcoute.Sessions.ListeningSession.Commands.StartListeningSession
   alias PremiereEcoute.Sessions.ListeningSession.Events.NextTrackStarted
@@ -74,6 +75,10 @@ defmodule PremiereEcoute.Sessions.ListeningSession.EventHandler do
     else
       _ -> :ok
     end
+  end
+
+  def dispatch(%SessionPrepared{source: :album, session_id: session_id}) do
+    session_id |> ListeningSession.get() |> Backlog.link_session()
   end
 
   def dispatch(%SessionPrepared{source: :clip, session_id: session_id, user_id: user_id}) do

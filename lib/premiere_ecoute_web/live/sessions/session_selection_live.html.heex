@@ -24,12 +24,16 @@
           selected_album={@selected_album}
           search_albums={@search_albums}
           search_form={@search_form}
+          pick_to_match={@pick_to_match}
           interlude_skip={@interlude_skip}
           interlude_threshold_s={@interlude_threshold_s}
         />
-        <.random_album_modal
-          :if={@show_random_modal}
-          picks_empty={@picks_empty}
+        <.backlog_modal
+          :if={@show_backlog}
+          planned_today={found(@planned_today, @backlog_query)}
+          backlog={found(@backlog, @backlog_query)}
+          empty={@planned_today == [] && @backlog == []}
+          query={@backlog_query}
           pick_spinning={@pick_spinning}
           random_pick={@random_pick}
         />

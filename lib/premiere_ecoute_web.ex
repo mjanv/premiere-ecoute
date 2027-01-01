@@ -21,6 +21,7 @@ defmodule PremiereEcouteWeb do
       Components.AlbumTrackDisplay,
       Components.Backgrounds,
       Components.Board,
+      Components.MonthGrid,
       Components.Images,
       Components.Card,
       Components.EmptyState,
@@ -150,6 +151,7 @@ defmodule PremiereEcouteWeb do
       import PremiereEcouteWeb.Components.Modal
       import PremiereEcouteWeb.Components.Backgrounds
       import PremiereEcouteWeb.Components.Board
+      import PremiereEcouteWeb.Components.MonthGrid
       import PremiereEcouteWeb.Components.Card
       import PremiereEcouteWeb.Components.EmptyState
       import PremiereEcouteWeb.Components.MediaCard

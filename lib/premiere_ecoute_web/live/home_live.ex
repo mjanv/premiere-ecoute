@@ -7,7 +7,9 @@ defmodule PremiereEcouteWeb.HomeLive do
 
   import PremiereEcouteWeb.Agenda.Components, only: [browser_timezone: 1]
   import PremiereEcouteWeb.Home.Components
+  import PremiereEcouteWeb.Sessions.Components.BacklogComponents, only: [pick_subtitle: 1, pick_title: 1, start_path: 1, today: 1]
 
+  alias PremiereEcoute.Accounts
   alias PremiereEcoute.Accounts.User
   alias PremiereEcoute.Collections
   alias PremiereEcoute.Discography.LibraryPlaylist
@@ -15,6 +17,7 @@ defmodule PremiereEcouteWeb.HomeLive do
   alias PremiereEcoute.Podcasts
   alias PremiereEcoute.Radio
   alias PremiereEcoute.Sessions
+  alias PremiereEcoute.Sessions.Backlog
   alias PremiereEcoute.Sessions.ListeningSession
   alias PremiereEcoute.Wantlists
   alias PremiereEcoute.Wrapped
@@ -78,6 +81,7 @@ defmodule PremiereEcouteWeb.HomeLive do
     year = Date.utc_today().year
 
     socket
+    |> assign(:planned_pick, if(current, do: nil, else: planned_pick(user, socket.assigns.zone)))
     |> assign(live_session: live, ready_session: ready, last_session: List.first(recent), past_sessions: past)
     |> assign(:scores, session_scores(recent, "streamer_score"))
     |> assign(:chat_score, live && session_scores([live], "viewer_score")[live.id])
@@ -85,6 +89,12 @@ defmodule PremiereEcouteWeb.HomeLive do
     |> assign(suggestions: suggestions, playlist_count: length(playlists), playlist_cover: playlist_cover(suggestions, playlists))
     |> assign(:collection, Collections.current_session(user))
     |> assign_radio(user)
+  end
+
+  # The first album planned today that was not listened to
+  defp planned_pick(user, zone) do
+    today = today(zone || Accounts.profile(user, [:timezone], "UTC"))
+    user.id |> Backlog.planned_on(today) |> Enum.find(&(Backlog.state(&1) != :done))
   end
 
   defp assign_radio(socket, user) do

@@ -313,15 +313,19 @@ defmodule PremiereEcouteWeb.Router do
       live "/retrospective", Retrospective.StreamerLive, :index
     end
 
-    live_session :picks, on_mount: [{UserAuth, :current_scope}] do
-      live "/:username/pick", AlbumPickSubmissionLive, :new
+    # Shared by streamers before the page was renamed
+    get "/:username/pick", BacklogRedirectController, :show
+
+    live_session :backlog_submissions, on_mount: [{UserAuth, :current_scope}] do
+      live "/:username/backlog", BacklogSubmissionLive, :new
     end
 
     live_session :sessions_streamer, on_mount: [{UserAuth, :streamer}] do
       live "/", SessionsLive, :index
       live "/new", SessionSelectionLive, :index
       live "/:share_token/dashboard", DashboardLive, :show
-      live "/pick/albums", AlbumPickAdminLive, :index
+      live "/backlog", BacklogLive, :index
+      live "/backlog/planning", PlanningLive, :index
     end
 
     # viewer_retrospective merged into sessions_viewer (same :viewer on_mount) so

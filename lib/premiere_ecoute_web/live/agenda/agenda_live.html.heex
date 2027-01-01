@@ -8,7 +8,7 @@
     <div class="max-w-screen-2xl mx-auto px-4 sm:px-6 py-10">
       <.page_header title={Dates.strftime(@month, "%B %Y")} palette="coral">
         <:action>
-          <.button patch={agenda_path(previous_month(@month))} aria-label={gettext("Previous month")}>
+          <.button patch={agenda_path(Months.previous(@month))} aria-label={gettext("Previous month")}>
             <.icon name="hero-chevron-left" class="w-5 h-5" />
           </.button>
         </:action>
@@ -21,7 +21,7 @@
           </.button>
         </:action>
         <:action>
-          <.button patch={agenda_path(next_month(@month))} aria-label={gettext("Next month")}>
+          <.button patch={agenda_path(Months.next(@month))} aria-label={gettext("Next month")}>
             <.icon name="hero-chevron-right" class="w-5 h-5" />
           </.button>
         </:action>

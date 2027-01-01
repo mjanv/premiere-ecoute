@@ -31,6 +31,7 @@ import { ClipProgressBar } from "./clip_progress_bar";
 import { DitherSwap } from "./dither_swap";
 import { PaperTexture } from "./paper_texture";
 import { HalftoneGrain } from "./halftone_grain";
+import { PickDrag } from "./pick_drag";
 import { PixelCanvas } from "./pixel_canvas";
 import { PixelProgress } from "./pixel_progress";
 import { LiquidField } from "./liquid_field";
@@ -76,6 +77,7 @@ export const Hooks = {
   DitherSwap: DitherSwap,
   PaperTexture: PaperTexture,
   HalftoneGrain: HalftoneGrain,
+  PickDrag: PickDrag,
   PixelCanvas: PixelCanvas,
   PixelProgress: PixelProgress,
   LiquidField: LiquidField,

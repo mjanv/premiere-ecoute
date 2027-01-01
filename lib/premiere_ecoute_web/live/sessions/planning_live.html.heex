@@ -1,0 +1,133 @@
+<Layouts.app flash={@flash} banners={assigns[:banners] || []} current_scope={@current_scope} current_page="planning">
+  <div class="synthwave-bg min-h-screen text-white">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-10">
+      <.page_header
+        title={gettext("Planning")}
+        subtitle={ngettext("%{count} album planned", "%{count} albums planned", @planned_count)}
+        palette="sky"
+      >
+        <:action>
+          <.button navigate={~p"/sessions/backlog"}>
+            <.icon name="hero-queue-list" class="w-5 h-5" /> {gettext("Backlog")}
+          </.button>
+          <.button patch={planning_path(@month, add: "")} variant="pixel">
+            <.icon name="hero-plus" class="w-4 h-4" /> {gettext("Add an album")}
+          </.button>
+        </:action>
+      </.page_header>
+
+      <div id="planning" class="planning" phx-hook="PickDrag">
+        <div class="min-w-0">
+          <.board_bar>
+            <.board_pager label={period_label({@month, :month})} />
+            <.board_choices label={gettext("Month")}>
+              <:choice selected={@month == Date.beginning_of_month(@today)} event="today">{gettext("Today")}</:choice>
+            </.board_choices>
+          </.board_bar>
+
+          <.month_grid
+            id="planning-month"
+            class="hidden sm:grid"
+            month={@month}
+            today={@today}
+            items={@days}
+            day_path={&if(Date.compare(&1, @today) != :lt, do: planning_path(@month, day: to_string(&1)))}
+          >
+            <:item :let={pick}>
+              <.month_item pick={pick} month={@month} shared={length(@days[Backlog.day(pick, @timezone)]) > 1} />
+            </:item>
+          </.month_grid>
+
+          <div id="planning-days" class="sm:hidden grid gap-5">
+            <section
+              :for={{day, picks} <- listed_days(@days, @month, @today)}
+              class={Date.compare(day, @today) == :lt && "opacity-60"}
+            >
+              <h2 class="board-title board-title-small">
+                {Dates.strftime(day, "%a")} {Dates.strftime(day, "%d %b")}
+                <.board_tag :if={day == @today} palette="rose">{gettext("Today")}</.board_tag>
+                <span :if={Date.compare(day, @today) != :lt} class="board-title-actions">
+                  <.link patch={planning_path(@month, day: to_string(day))} class="underline">{gettext("Plan")}</.link>
+                </span>
+              </h2>
+              <.board_list :if={picks != []} palette="sky">
+                <.board_row
+                  :for={pick <- picks}
+                  id={"day-pick-#{pick.id}"}
+                  title={pick_title(pick)}
+                  subtitle={pick_subtitle(pick)}
+                  cover={pick.cover_url}
+                  patch={planning_path(@month, entry: pick.id)}
+                >
+                  <:fact><.pick_warnings pick={pick} /></:fact>
+                </.board_row>
+              </.board_list>
+              <p :if={picks == []} class="board board-panel">{gettext("Nothing planned")}</p>
+            </section>
+          </div>
+        </div>
+
+        <aside class="planning-side" data-backlog aria-label={gettext("Backlog")}>
+          <.side id="planning-missed" title={gettext("Not streamed")} picks={@missed} month={@month} prefix="missed">
+            <:tool :let={pick}>
+              <.button patch={planning_path(@month, entry: pick.id)} size="sm" variant="outline">{gettext("Plan again")}</.button>
+              <.button type="button" phx-click="remove" phx-value-id={pick.id} size="sm" variant="ghost">{gettext("Remove")}</.button>
+            </:tool>
+          </.side>
+          <.side id="planning-ready" title={gettext("Ready to play")} picks={@ready} month={@month} />
+          <.side id="planning-coming" title={gettext("Coming")} picks={@coming} month={@month} />
+          <.empty_state
+            :if={@missed == [] && @ready == [] && @coming == []}
+            title={gettext("Your backlog is empty")}
+            description={gettext("Add albums, released or not, then drag them onto a day.")}
+            palette="sky"
+            size="sm"
+          >
+            <:action>
+              <.button patch={planning_path(@month, add: "")} variant="primary">{gettext("Add an album")}</.button>
+            </:action>
+          </.empty_state>
+        </aside>
+      </div>
+    </div>
+  </div>
+
+  <.modal :if={@day && !@adding} id="day-picker" show on_cancel={JS.patch(planning_path(@month))}>
+    <:header>{Dates.strftime(@day, "%B %d, %Y")}</:header>
+    <p :if={@ready == [] && @coming == []}>{gettext("Your backlog is empty")}</p>
+    <div class="max-h-96 overflow-y-auto">
+      <.album_choice
+        :for={pick <- @ready ++ @coming}
+        title={pick_title(pick)}
+        subtitle={pick_subtitle(pick)}
+        cover={pick.cover_url}
+        fact={if Backlog.state(pick) != :ready, do: release_label(pick)}
+        phx-click="pick_for_day"
+        phx-value-id={pick.id}
+      />
+    </div>
+    <:footer>
+      <.button patch={planning_path(@month, add: "", day: to_string(@day))} variant="primary">{gettext("Add an album")}</.button>
+    </:footer>
+  </.modal>
+
+  <.live_component
+    :if={@adding || (@entry && @editing && is_nil(@entry.album_id))}
+    module={EntryFormComponent}
+    id={"form-#{@entry && @entry.id}"}
+    pick={@entry}
+    date={@day}
+    user_id={@user.id}
+    back={if @entry, do: planning_path(@month, entry: @entry.id), else: planning_path(@month)}
+  />
+  <.live_component
+    :if={@entry && !@editing}
+    module={EntryDetailsComponent}
+    id={"details-#{@entry.id}"}
+    pick={@entry}
+    username={@user.username}
+    today={@today}
+    back={planning_path(@month)}
+    edit={planning_path(@month, entry: @entry.id, edit: "")}
+  />
+</Layouts.app>

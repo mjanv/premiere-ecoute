@@ -36,8 +36,11 @@ msgstr "Are you sure you want to delete this listening session? This action cann
 #: lib/premiere_ecoute_web/live/playlists/library_live.html.heex:192
 #: lib/premiere_ecoute_web/live/playlists/playlist_live.html.heex:280
 #: lib/premiere_ecoute_web/live/podcasts/studio/episode_form_live.ex:164
-#: lib/premiere_ecoute_web/live/sessions/album_pick_admin_live.html.heex:127
-#: lib/premiere_ecoute_web/live/sessions/components/replay_slots.ex:80
+#: lib/premiere_ecoute_web/live/sessions/backlog_live.html.heex:104
+#: lib/premiere_ecoute_web/live/sessions/backlog_live.html.heex:160
+#: lib/premiere_ecoute_web/live/sessions/components/entry_details_component.ex:88
+#: lib/premiere_ecoute_web/live/sessions/components/entry_form_component.ex:180
+#: lib/premiere_ecoute_web/live/sessions/components/replay_slots.ex:117
 #: lib/premiere_ecoute_web/live/sessions/session_live.html.heex:694
 #: lib/premiere_ecoute_web/live/sessions/session_live.html.heex:850
 #: lib/premiere_ecoute_web/live/sessions/session_live.html.heex:948
@@ -60,6 +63,8 @@ msgstr "Cancel"
 #: lib/premiere_ecoute_web/live/playlists/automations/show_live.html.heex:30
 #: lib/premiere_ecoute_web/live/podcasts/studio/show_dashboard_live.ex:165
 #: lib/premiere_ecoute_web/live/podcasts/studio/show_dashboard_live.ex:166
+#: lib/premiere_ecoute_web/live/sessions/backlog_live.html.heex:105
+#: lib/premiere_ecoute_web/live/sessions/backlog_live.html.heex:161
 #: lib/premiere_ecoute_web/live/sessions/session_live.html.heex:548
 #: lib/premiere_ecoute_web/live/sessions/sessions_live.html.heex:17
 #, elixir-autogen, elixir-format
@@ -81,21 +86,23 @@ msgstr "Delete Session"
 msgid "Account"
 msgstr "Account"
 
-#: lib/premiere_ecoute_web/live/sessions/components/session_selection_components.ex:128
+#: lib/premiere_ecoute_web/live/sessions/components/session_selection_components.ex:132
 #, elixir-autogen, elixir-format
 msgid "Album Selection"
 msgstr "Album Selection"
 
-#: lib/premiere_ecoute_web/live/sessions/album_pick_admin_live.html.heex:36
-#: lib/premiere_ecoute_web/live/sessions/album_pick_submission_live.html.heex:39
-#: lib/premiere_ecoute_web/live/sessions/components/session_selection_components.ex:144
+#: lib/premiere_ecoute_web/live/sessions/backlog_submission_live.html.heex:43
+#: lib/premiere_ecoute_web/live/sessions/components/entry_form_component.ex:79
+#: lib/premiere_ecoute_web/live/sessions/components/entry_form_component.ex:80
+#: lib/premiere_ecoute_web/live/sessions/components/session_selection_components.ex:152
 #, elixir-autogen, elixir-format
 msgid "Search Spotify albums..."
 msgstr "Search Spotify albums..."
 
-#: lib/premiere_ecoute_web/live/sessions/album_pick_admin_live.html.heex:43
-#: lib/premiere_ecoute_web/live/sessions/album_pick_submission_live.html.heex:47
-#: lib/premiere_ecoute_web/live/sessions/components/session_selection_components.ex:150
+#: lib/premiere_ecoute_web/live/sessions/backlog_submission_live.html.heex:51
+#: lib/premiere_ecoute_web/live/sessions/components/entry_form_component.ex:88
+#: lib/premiere_ecoute_web/live/sessions/components/entry_match_component.ex:38
+#: lib/premiere_ecoute_web/live/sessions/components/session_selection_components.ex:158
 #, elixir-autogen, elixir-format
 msgid "Searching albums..."
 msgstr "Searching albums..."
@@ -107,6 +114,7 @@ msgstr "Twitch"
 
 #: lib/premiere_ecoute_web/live/admin/admin_users_live.html.heex:20
 #: lib/premiere_ecoute_web/live/changelog/changelog_live.ex:88
+#: lib/premiere_ecoute_web/live/sessions/backlog_live.html.heex:58
 #: lib/premiere_ecoute_web/live/sessions/dashboard_live.html.heex:63
 #: lib/premiere_ecoute_web/live/sessions/retrospective_live.html.heex:74
 #: lib/premiere_ecoute_web/live/sessions/session_live.html.heex:297
@@ -115,8 +123,8 @@ msgid "Viewers"
 msgstr "Viewers"
 
 #: lib/premiere_ecoute_web/live/admin/admin_sessions_live.html.heex:113
-#: lib/premiere_ecoute_web/live/sessions/sessions_live.html.heex:108
 #: lib/premiere_ecoute_web/live/sessions/sessions_live.html.heex:109
+#: lib/premiere_ecoute_web/live/sessions/sessions_live.html.heex:110
 #, elixir-autogen, elixir-format
 msgid "Delete session"
 msgstr "Delete session"
@@ -361,9 +369,9 @@ msgstr "Dashboard"
 
 #: lib/premiere_ecoute_web/live/admin/admin_albums_live.html.heex:32
 #: lib/premiere_ecoute_web/live/admin/admin_sessions_live.html.heex:46
-#: lib/premiere_ecoute_web/live/sessions/components/session_selection_components.ex:106
+#: lib/premiere_ecoute_web/live/sessions/components/session_selection_components.ex:109
 #: lib/premiere_ecoute_web/live/sessions/dashboard_live.html.heex:46
-#: lib/premiere_ecoute_web/live/sessions/sessions_live.ex:219
+#: lib/premiere_ecoute_web/live/sessions/sessions_live.ex:213
 #, elixir-autogen, elixir-format
 msgid "Album"
 msgstr "Album"
@@ -378,13 +386,12 @@ msgstr "Album Information"
 msgid "Album deleted successfully"
 msgstr "Album deleted successfully"
 
-#: lib/premiere_ecoute_web/components/navigation/menu.ex:76
+#: lib/premiere_ecoute_web/components/navigation/menu.ex:78
 #: lib/premiere_ecoute_web/live/admin/admin_albums_live.html.heex:24
 #: lib/premiere_ecoute_web/live/admin/admin_live.html.heex:45
 #: lib/premiere_ecoute_web/live/discography/albums_live.html.heex:10
 #: lib/premiere_ecoute_web/live/discography/artist_live.html.heex:139
 #: lib/premiere_ecoute_web/live/discography/discography_live.html.heex:56
-#: lib/premiere_ecoute_web/live/sessions/album_pick_admin_live.html.heex:84
 #: lib/premiere_ecoute_web/live/sessions/retrospective/streamer_live.html.heex:20
 #: lib/premiere_ecoute_web/live/sessions/retrospective/votes_live.html.heex:20
 #: lib/premiere_ecoute_web/live/wantlist/wantlist_live.html.heex:59
@@ -404,6 +411,7 @@ msgstr "Albums will appear here when they are added to the system."
 
 #: lib/premiere_ecoute_web/live/admin/admin_albums_live.html.heex:35
 #: lib/premiere_ecoute_web/live/admin/admin_artists_live.html.heex:32
+#: lib/premiere_ecoute_web/live/sessions/components/entry_form_component.ex:120
 #: lib/premiere_ecoute_web/live/wantlist/wantlist_live.html.heex:172
 #, elixir-autogen, elixir-format
 msgid "Artist"
@@ -564,7 +572,7 @@ msgstr "Sessions"
 msgid "Sessions Management"
 msgstr "Sessions Management"
 
-#: lib/premiere_ecoute_web/live/sessions/session_selection_live.html.heex:95
+#: lib/premiere_ecoute_web/live/sessions/session_selection_live.html.heex:99
 #, elixir-autogen, elixir-format
 msgid "Start Listening Session"
 msgstr "Start Listening Session"
@@ -595,7 +603,8 @@ msgstr "Twitch Username"
 #: lib/premiere_ecoute_web/live/accounts/account_live.html.heex:62
 #: lib/premiere_ecoute_web/live/admin/admin_sessions_live.ex:123
 #: lib/premiere_ecoute_web/live/playlists/playlist_live.ex:467
-#: lib/premiere_ecoute_web/live/sessions/components/session_selection_components.ex:192
+#: lib/premiere_ecoute_web/live/sessions/components/entry_form_component.ex:197
+#: lib/premiere_ecoute_web/live/sessions/components/session_selection_components.ex:219
 #: lib/premiere_ecoute_web/live/twitch/history/ads_live.html.heex:16
 #, elixir-autogen, elixir-format
 msgid "Unknown"
@@ -633,29 +642,29 @@ msgid "View and manage listening sessions"
 msgstr "View and manage listening sessions"
 
 #: lib/premiere_ecoute_web/live/sessions/components/premiere_export.ex:219
-#: lib/premiere_ecoute_web/live/sessions/components/session_selection_components.ex:194
-#: lib/premiere_ecoute_web/live/sessions/components/session_selection_components.ex:290
+#: lib/premiere_ecoute_web/live/sessions/components/session_selection_components.ex:221
+#: lib/premiere_ecoute_web/live/sessions/components/session_selection_components.ex:339
 #, elixir-autogen, elixir-format
 msgid "tracks"
 msgstr "tracks"
 
-#: lib/premiere_ecoute_web/live/sessions/session_selection_live.html.heex:88
+#: lib/premiere_ecoute_web/live/sessions/session_selection_live.html.heex:92
 #, elixir-autogen, elixir-format
 msgid "Ready to Start"
 msgstr "Ready to Start"
 
 #: lib/premiere_ecoute_web/live/collections/collection_session_new_live.html.heex:131
-#: lib/premiere_ecoute_web/live/sessions/components/session_selection_components.ex:194
+#: lib/premiere_ecoute_web/live/sessions/components/session_selection_components.ex:221
 #, elixir-autogen, elixir-format
 msgid "min"
 msgstr "min"
 
-#: lib/premiere_ecoute_web/live/sessions/components/session_selection_components.ex:495
+#: lib/premiere_ecoute_web/live/sessions/components/session_selection_components.ex:544
 #, elixir-autogen, elixir-format
 msgid "0-10 Rating"
 msgstr "0-10 Rating"
 
-#: lib/premiere_ecoute_web/live/sessions/components/session_selection_components.ex:496
+#: lib/premiere_ecoute_web/live/sessions/components/session_selection_components.ex:545
 #, elixir-autogen, elixir-format
 msgid "1-5 Rating"
 msgstr "1-5 Rating"
@@ -745,6 +754,9 @@ msgstr "No Albums Found"
 msgid "Please try refreshing the page"
 msgstr "Please try refreshing the page"
 
+#: lib/premiere_ecoute_web/live/sessions/components/entry_form_component.ex:149
+#: lib/premiere_ecoute_web/live/sessions/components/entry_form_component.ex:199
+#: lib/premiere_ecoute_web/live/sessions/planning_live.html.heex:23
 #: lib/premiere_ecoute_web/live/sessions/retrospective/streamer_live.html.heex:15
 #: lib/premiere_ecoute_web/live/sessions/retrospective/tops_live.html.heex:18
 #: lib/premiere_ecoute_web/live/sessions/retrospective/votes_live.html.heex:15
@@ -758,13 +770,15 @@ msgstr "Month"
 msgid "No albums listened during this period"
 msgstr "No albums listened during this period"
 
-#: lib/premiere_ecoute_web/components/navigation/menu.ex:38
+#: lib/premiere_ecoute_web/components/navigation/menu.ex:40
 #: lib/premiere_ecoute_web/live/sessions/retrospective/streamer_live.html.heex:10
 #: lib/premiere_ecoute_web/live/sessions/session_live.html.heex:196
 #, elixir-autogen, elixir-format
 msgid "Retrospective"
 msgstr "Retrospective"
 
+#: lib/premiere_ecoute_web/live/sessions/components/entry_form_component.ex:163
+#: lib/premiere_ecoute_web/live/sessions/components/entry_form_component.ex:201
 #: lib/premiere_ecoute_web/live/sessions/retrospective/streamer_live.html.heex:16
 #: lib/premiere_ecoute_web/live/sessions/retrospective/tops_live.html.heex:16
 #: lib/premiere_ecoute_web/live/sessions/retrospective/votes_live.html.heex:16
@@ -905,8 +919,8 @@ msgstr "Account details and preferences"
 msgid "Associated accounts"
 msgstr "Associated accounts"
 
-#: lib/premiere_ecoute_web/live/sessions/components/session_selection_components.ex:491
-#: lib/premiere_ecoute_web/live/sessions/components/session_selection_components.ex:493
+#: lib/premiere_ecoute_web/live/sessions/components/session_selection_components.ex:540
+#: lib/premiere_ecoute_web/live/sessions/components/session_selection_components.ex:542
 #, elixir-autogen, elixir-format, fuzzy
 msgid "Choose vote format..."
 msgstr "Choose vote format..."
@@ -963,10 +977,10 @@ msgstr "Export Your Data"
 msgid "Export includes:"
 msgstr "Export includes:"
 
-#: lib/premiere_ecoute_web/live/sessions/components/session_selection_components.ex:106
-#: lib/premiere_ecoute_web/live/sessions/components/session_selection_components.ex:107
-#: lib/premiere_ecoute_web/live/sessions/components/session_selection_components.ex:108
 #: lib/premiere_ecoute_web/live/sessions/components/session_selection_components.ex:109
+#: lib/premiere_ecoute_web/live/sessions/components/session_selection_components.ex:110
+#: lib/premiere_ecoute_web/live/sessions/components/session_selection_components.ex:111
+#: lib/premiere_ecoute_web/live/sessions/components/session_selection_components.ex:112
 #, elixir-autogen, elixir-format
 msgid "From Spotify"
 msgstr "From Spotify"
@@ -1007,8 +1021,8 @@ msgid "Permanently remove your account and all associated data from our servers.
 msgstr "Permanently remove your account and all associated data from our servers. This action cannot be undone."
 
 #: lib/premiere_ecoute_web/live/playlists/workflows_live.html.heex:261
-#: lib/premiere_ecoute_web/live/sessions/components/session_selection_components.ex:107
-#: lib/premiere_ecoute_web/live/sessions/sessions_live.ex:220
+#: lib/premiere_ecoute_web/live/sessions/components/session_selection_components.ex:110
+#: lib/premiere_ecoute_web/live/sessions/sessions_live.ex:214
 #, elixir-autogen, elixir-format, fuzzy
 msgid "Playlist"
 msgstr "Playlist"
@@ -1023,7 +1037,7 @@ msgstr "Privacy & Data"
 msgid "Profile"
 msgstr "Profile"
 
-#: lib/premiere_ecoute_web/live/sessions/components/session_selection_components.ex:504
+#: lib/premiere_ecoute_web/live/sessions/components/session_selection_components.ex:553
 #, elixir-autogen, elixir-format
 msgid "Select a format to see options"
 msgstr "Select a format to see options"
@@ -1034,7 +1048,7 @@ msgstr "Select a format to see options"
 msgid "Source"
 msgstr "Source"
 
-#: lib/premiere_ecoute_web/live/sessions/session_selection_live.html.heex:94
+#: lib/premiere_ecoute_web/live/sessions/session_selection_live.html.heex:98
 #, elixir-autogen, elixir-format, fuzzy
 msgid "Start Over"
 msgstr "Start Over"
@@ -1133,7 +1147,7 @@ msgid "Load Playlist"
 msgstr "Load Playlist"
 
 #: lib/premiere_ecoute_web/live/playlists/library_live.html.heex:103
-#: lib/premiere_ecoute_web/live/sessions/components/session_selection_components.ex:270
+#: lib/premiere_ecoute_web/live/sessions/components/session_selection_components.ex:319
 #, elixir-autogen, elixir-format
 msgid "Loading your playlists..."
 msgstr "Loading your playlists..."
@@ -1267,8 +1281,8 @@ msgstr "Read"
 msgid "Welcome to Premiere Ecoute"
 msgstr "Welcome to Premiere Ecoute"
 
-#: lib/premiere_ecoute_web/components/navigation/menu.ex:80
-#: lib/premiere_ecoute_web/components/navigation/menu.ex:81
+#: lib/premiere_ecoute_web/components/navigation/menu.ex:82
+#: lib/premiere_ecoute_web/components/navigation/menu.ex:83
 #: lib/premiere_ecoute_web/live/admin/admin_live.html.heex:60
 #, elixir-autogen, elixir-format
 msgid "Billboards"
@@ -1401,7 +1415,7 @@ msgstr "Billboard title updated successfully"
 #: lib/premiere_ecoute_web/live/billboards/submission_live.html.heex:36
 #: lib/premiere_ecoute_web/live/playlists/playlist_live.html.heex:78
 #: lib/premiere_ecoute_web/live/podcasts/show_live.ex:62
-#: lib/premiere_ecoute_web/live/sessions/album_pick_admin_live.html.heex:72
+#: lib/premiere_ecoute_web/live/sessions/backlog_live.html.heex:151
 #: lib/premiere_ecoute_web/live/sessions/components/youtube_metadata.ex:141
 #: lib/premiere_ecoute_web/live/sessions/components/youtube_metadata.ex:221
 #, elixir-autogen, elixir-format
@@ -1409,7 +1423,7 @@ msgid "Copy"
 msgstr "Copy"
 
 #: lib/premiere_ecoute_web/live/billboards/submission_live.html.heex:34
-#: lib/premiere_ecoute_web/live/sessions/album_pick_admin_live.html.heex:70
+#: lib/premiere_ecoute_web/live/sessions/backlog_live.html.heex:149
 #, elixir-autogen, elixir-format
 msgid "Copy to clipboard"
 msgstr "Copy to clipboard"
@@ -1714,6 +1728,7 @@ msgstr "This playlist has already been submitted"
 #: lib/premiere_ecoute_web/live/playlists/playlist_live.html.heex:229
 #: lib/premiere_ecoute_web/live/podcasts/studio/episode_form_live.ex:130
 #: lib/premiere_ecoute_web/live/podcasts/studio/show_form_live.ex:122
+#: lib/premiere_ecoute_web/live/sessions/components/entry_form_component.ex:137
 #: lib/premiere_ecoute_web/live/sessions/components/youtube_metadata.ex:125
 #, elixir-autogen, elixir-format
 msgid "Title"
@@ -1940,7 +1955,7 @@ msgstr "%{count} tracks removed from playlist"
 #: lib/premiere_ecoute_web/live/admin/admin_sessions_live.ex:121
 #: lib/premiere_ecoute_web/live/admin/admin_sessions_live.html.heex:16
 #: lib/premiere_ecoute_web/live/admin/donations/donations_live.html.heex:99
-#: lib/premiere_ecoute_web/live/sessions/sessions_live.ex:211
+#: lib/premiere_ecoute_web/live/sessions/sessions_live.ex:205
 #, elixir-autogen, elixir-format, fuzzy
 msgid "Active"
 msgstr "Active"
@@ -1958,6 +1973,7 @@ msgstr "Added By"
 
 #: lib/premiere_ecoute_web/live/admin/admin_analytics_live.ex:168
 #: lib/premiere_ecoute_web/live/changelog/changelog_live.ex:93
+#: lib/premiere_ecoute_web/live/sessions/backlog_live.html.heex:50
 #: lib/premiere_ecoute_web/live/sessions/retrospective/tops_live.html.heex:15
 #: lib/premiere_ecoute_web/live/twitch/history/subscriptions_live.html.heex:34
 #: lib/premiere_ecoute_web/live/wrapped/streamer_live.ex:384
@@ -2071,7 +2087,7 @@ msgid "Removing..."
 msgstr "Removing..."
 
 #: lib/premiere_ecoute_web/live/playlists/playlist_live.html.heex:13
-#: lib/premiere_ecoute_web/live/sessions/components/replay_slots.ex:107
+#: lib/premiere_ecoute_web/live/sessions/components/replay_slots.ex:151
 #, elixir-autogen, elixir-format
 msgid "Retry"
 msgstr "Retry"
@@ -2096,7 +2112,7 @@ msgstr "Select all visible tracks"
 #: lib/premiere_ecoute_web/live/admin/admin_billboards_live.html.heex:20
 #: lib/premiere_ecoute_web/live/admin/admin_sessions_live.ex:122
 #: lib/premiere_ecoute_web/live/admin/admin_sessions_live.html.heex:20
-#: lib/premiere_ecoute_web/live/sessions/sessions_live.ex:211
+#: lib/premiere_ecoute_web/live/sessions/sessions_live.ex:205
 #, elixir-autogen, elixir-format
 msgid "Stopped"
 msgstr "Stopped"
@@ -2552,8 +2568,8 @@ msgstr "No billboards found"
 msgid "No billboards have been created yet."
 msgstr "No billboards have been created yet."
 
-#: lib/premiere_ecoute_web/components/navigation/menu.ex:42
-#: lib/premiere_ecoute_web/live/home/streamer.html.heex:131
+#: lib/premiere_ecoute_web/components/navigation/menu.ex:44
+#: lib/premiere_ecoute_web/live/home/streamer.html.heex:141
 #: lib/premiere_ecoute_web/live/sessions/retrospective/streamer_live.html.heex:26
 #: lib/premiere_ecoute_web/live/sessions/retrospective/votes_live.html.heex:26
 #, elixir-autogen, elixir-format, fuzzy
@@ -2563,7 +2579,7 @@ msgstr "Playlists"
 #: lib/premiere_ecoute_web/components/badges/status_badge.ex:66
 #: lib/premiere_ecoute_web/live/admin/admin_sessions_live.ex:120
 #: lib/premiere_ecoute_web/live/admin/admin_sessions_live.html.heex:12
-#: lib/premiere_ecoute_web/live/sessions/sessions_live.ex:211
+#: lib/premiere_ecoute_web/live/sessions/sessions_live.ex:205
 #, elixir-autogen, elixir-format
 msgid "Preparing"
 msgstr "Preparing"
@@ -2574,8 +2590,8 @@ msgid "Pseudo"
 msgstr "Pseudo"
 
 #: lib/premiere_ecoute_web/live/admin/admin_billboards_live.html.heex:203
-#: lib/premiere_ecoute_web/live/sessions/album_pick_admin_live.html.heex:107
-#: lib/premiere_ecoute_web/live/sessions/album_pick_admin_live.html.heex:108
+#: lib/premiere_ecoute_web/live/sessions/components/entry_details_component.ex:106
+#: lib/premiere_ecoute_web/live/sessions/planning_live.html.heex:74
 #: lib/premiere_ecoute_web/live/wantlist/wantlist_live.ex:107
 #: lib/premiere_ecoute_web/live/wantlist/wantlist_live.ex:151
 #: lib/premiere_ecoute_web/live/wantlist/wantlist_live.html.heex:142
@@ -2628,8 +2644,8 @@ msgstr "Total Albums"
 msgid "Total Tracks"
 msgstr "Total Tracks"
 
-#: lib/premiere_ecoute_web/live/sessions/components/session_selection_components.ex:274
-#: lib/premiere_ecoute_web/live/sessions/components/session_selection_components.ex:275
+#: lib/premiere_ecoute_web/live/sessions/components/session_selection_components.ex:323
+#: lib/premiere_ecoute_web/live/sessions/components/session_selection_components.ex:324
 #, elixir-autogen, elixir-format
 msgid "Choose a playlist..."
 msgstr "Choose a playlist..."
@@ -2640,7 +2656,7 @@ msgstr "Choose a playlist..."
 msgid "Owner"
 msgstr "Owner"
 
-#: lib/premiere_ecoute_web/live/sessions/components/session_selection_components.ex:268
+#: lib/premiere_ecoute_web/live/sessions/components/session_selection_components.ex:317
 #, elixir-autogen, elixir-format, fuzzy
 msgid "Playlist Selection"
 msgstr "Playlist Selection"
@@ -2655,7 +2671,7 @@ msgstr "Provider"
 msgid "Yes"
 msgstr "Yes"
 
-#: lib/premiere_ecoute_web/live/sessions/components/session_selection_components.ex:286
+#: lib/premiere_ecoute_web/live/sessions/components/session_selection_components.ex:335
 #, elixir-autogen, elixir-format, fuzzy
 msgid "playlist"
 msgstr "playlist"
@@ -2716,8 +2732,8 @@ msgstr "Festival"
 msgid "Festival poster"
 msgstr "Festival poster"
 
-#: lib/premiere_ecoute_web/components/navigation/menu.ex:83
-#: lib/premiere_ecoute_web/components/navigation/menu.ex:84
+#: lib/premiere_ecoute_web/components/navigation/menu.ex:85
+#: lib/premiere_ecoute_web/components/navigation/menu.ex:86
 #: lib/premiere_ecoute_web/live/festivals/poster_live.html.heex:11
 #, elixir-autogen, elixir-format
 msgid "Festivals"
@@ -2964,6 +2980,7 @@ msgstr "Donor"
 #: lib/premiere_ecoute_web/live/discography/album_live.html.heex:324
 #: lib/premiere_ecoute_web/live/playlists/automations/show_live.html.heex:20
 #: lib/premiere_ecoute_web/live/podcasts/studio/show_dashboard_live.ex:101
+#: lib/premiere_ecoute_web/live/sessions/components/entry_details_component.ex:108
 #: lib/premiere_ecoute_web/live/sessions/session_live.html.heex:532
 #, elixir-autogen, elixir-format
 msgid "Edit"
@@ -3240,8 +3257,8 @@ msgstr "Enable"
 msgid "Features"
 msgstr "Features"
 
-#: lib/premiere_ecoute_web/components/navigation/menu.ex:45
-#: lib/premiere_ecoute_web/components/navigation/menu.ex:46
+#: lib/premiere_ecoute_web/components/navigation/menu.ex:47
+#: lib/premiere_ecoute_web/components/navigation/menu.ex:48
 #: lib/premiere_ecoute_web/live/accounts/account_features_live.html.heex:154
 #: lib/premiere_ecoute_web/live/accounts/user_live.html.heex:28
 #: lib/premiere_ecoute_web/live/homepage_live.html.heex:65
@@ -3267,6 +3284,7 @@ msgstr "Retention"
 #: lib/premiere_ecoute_web/live/accounts/account_features_live.html.heex:534
 #: lib/premiere_ecoute_web/live/discography/album_live.html.heex:585
 #: lib/premiere_ecoute_web/live/playlists/automations/form_live.html.heex:154
+#: lib/premiere_ecoute_web/live/sessions/components/entry_form_component.ex:181
 #: lib/premiere_ecoute_web/live/sessions/session_live.html.heex:685
 #: lib/premiere_ecoute_web/live/sessions/session_live.html.heex:841
 #: lib/premiere_ecoute_web/live/wrapped/pixel_stories.ex:72
@@ -3374,12 +3392,12 @@ msgstr "Cannot start session"
 msgid "Cannot stop session"
 msgstr "Cannot stop session"
 
-#: lib/premiere_ecoute_web/live/sessions/components/session_selection_components.ex:344
+#: lib/premiere_ecoute_web/live/sessions/components/session_selection_components.ex:393
 #, elixir-autogen, elixir-format
 msgid "Currently playing"
 msgstr "Currently playing"
 
-#: lib/premiere_ecoute_web/live/sessions/session_selection_live.ex:543
+#: lib/premiere_ecoute_web/live/sessions/session_selection_live.ex:578
 #, elixir-autogen, elixir-format
 msgid "No track currently playing on Spotify."
 msgstr "No track currently playing on Spotify."
@@ -3404,13 +3422,13 @@ msgstr "Protected"
 msgid "Received event: %{event}"
 msgstr "Received event: %{event}"
 
-#: lib/premiere_ecoute_web/live/sessions/components/session_selection_components.ex:326
+#: lib/premiere_ecoute_web/live/sessions/components/session_selection_components.ex:375
 #, elixir-autogen, elixir-format
 msgid "Search Spotify tracks..."
 msgstr "Search Spotify tracks..."
 
 #: lib/premiere_ecoute_web/live/playlists/submission_live.html.heex:60
-#: lib/premiere_ecoute_web/live/sessions/components/session_selection_components.ex:332
+#: lib/premiere_ecoute_web/live/sessions/components/session_selection_components.ex:381
 #, elixir-autogen, elixir-format
 msgid "Searching tracks..."
 msgstr "Searching tracks..."
@@ -3425,19 +3443,19 @@ msgstr "Session not found or connect to Spotify"
 msgid "Spotify down: %{reason}"
 msgstr "Spotify down: %{reason}"
 
-#: lib/premiere_ecoute_web/live/sessions/components/session_selection_components.ex:108
+#: lib/premiere_ecoute_web/live/sessions/components/session_selection_components.ex:111
 #: lib/premiere_ecoute_web/live/sessions/dashboard_live.html.heex:48
-#: lib/premiere_ecoute_web/live/sessions/sessions_live.ex:221
+#: lib/premiere_ecoute_web/live/sessions/sessions_live.ex:215
 #, elixir-autogen, elixir-format
 msgid "Track"
 msgstr "Track"
 
-#: lib/premiere_ecoute_web/live/sessions/components/session_selection_components.ex:310
+#: lib/premiere_ecoute_web/live/sessions/components/session_selection_components.ex:359
 #, elixir-autogen, elixir-format
 msgid "Track Selection"
 msgstr "Track Selection"
 
-#: lib/premiere_ecoute_web/live/sessions/components/session_selection_components.ex:343
+#: lib/premiere_ecoute_web/live/sessions/components/session_selection_components.ex:392
 #, elixir-autogen, elixir-format
 msgid "Use currently playing"
 msgstr "Use currently playing"
@@ -3467,284 +3485,160 @@ msgstr "No Tracks Found"
 msgid "No tracks listened during this period"
 msgstr "No tracks listened during this period"
 
-#: lib/premiere_ecoute_web/live/sessions/album_pick_submission_live.html.heex:19
+#: lib/premiere_ecoute_web/live/sessions/backlog_submission_live.html.heex:23
 #, elixir-autogen, elixir-format
 msgid "(optional)"
 msgstr "(optional)"
 
 #: lib/premiere_ecoute_web/live/playlists/library_live.html.heex:29
-#: lib/premiere_ecoute_web/live/sessions/album_pick_admin_live.html.heex:55
+#: lib/premiere_ecoute_web/live/sessions/components/entry_form_component.ex:181
 #, elixir-autogen, elixir-format, fuzzy
 msgid "Add"
 msgstr "Add"
 
-#: lib/premiere_ecoute_web/live/sessions/album_pick_admin_live.html.heex:37
-#, elixir-autogen, elixir-format
-msgid "Add a streamer album"
-msgstr "Add a streamer album"
-
-#: lib/premiere_ecoute_web/live/sessions/components/session_selection_components.ex:220
-#, elixir-autogen, elixir-format
-msgid "Add albums from the pick management page."
-msgstr "Add albums from the pick management page."
-
-#: lib/premiere_ecoute_web/live/sessions/album_pick_admin_live.html.heex:11
-#, elixir-autogen, elixir-format, fuzzy
-msgid "Album Picks"
-msgstr "Album Picks"
-
-#: lib/premiere_ecoute_web/live/sessions/album_pick_submission_live.html.heex:11
+#: lib/premiere_ecoute_web/live/sessions/backlog_submission_live.html.heex:11
 #, elixir-autogen, elixir-format
 msgid "Album Submitted!"
 msgstr "Album Submitted!"
 
-#: lib/premiere_ecoute_web/live/sessions/album_pick_admin_live.ex:72
+#: lib/premiere_ecoute_web/live/sessions/components/entry_form_component.ex:302
 #, elixir-autogen, elixir-format, fuzzy
 msgid "Album added"
 msgstr "Album added"
 
-#: lib/premiere_ecoute_web/live/sessions/album_pick_admin_live.ex:94
-#, elixir-autogen, elixir-format
-msgid "Album not found"
-msgstr "Album not found"
-
-#: lib/premiere_ecoute_web/live/sessions/album_pick_admin_live.ex:55
-#, elixir-autogen, elixir-format
-msgid "Album not found in search results"
-msgstr "Album not found in search results"
-
-#: lib/premiere_ecoute_web/live/sessions/album_pick_admin_live.ex:90
+#: lib/premiere_ecoute_web/live/sessions/components/entry_details_component.ex:142
 #, elixir-autogen, elixir-format, fuzzy
 msgid "Album removed"
 msgstr "Album removed"
 
-#: lib/premiere_ecoute_web/live/sessions/album_pick_submission_live.ex:94
+#: lib/premiere_ecoute_web/live/sessions/backlog_submission_live.ex:94
 #, elixir-autogen, elixir-format, fuzzy
 msgid "Album submitted successfully!"
 msgstr "Album submitted successfully!"
 
-#: lib/premiere_ecoute_web/live/sessions/album_pick_admin_live.html.heex:16
-#, elixir-autogen, elixir-format, fuzzy
-msgid "Back to new session"
-msgstr "Back to new session"
-
-#: lib/premiere_ecoute_web/live/sessions/album_pick_admin_live.html.heex:86
-#: lib/premiere_ecoute_web/live/sessions/album_pick_admin_live.html.heex:128
-#, elixir-autogen, elixir-format, fuzzy
-msgid "Clear all"
-msgstr "Clear all"
-
-#: lib/premiere_ecoute_web/live/sessions/album_pick_submission_live.html.heex:74
-#: lib/premiere_ecoute_web/live/sessions/album_pick_submission_live.html.heex:75
+#: lib/premiere_ecoute_web/live/sessions/backlog_submission_live.html.heex:78
+#: lib/premiere_ecoute_web/live/sessions/backlog_submission_live.html.heex:79
 #, elixir-autogen, elixir-format
 msgid "Clear selection"
 msgstr "Clear selection"
 
-#: lib/premiere_ecoute_web/live/sessions/album_pick_admin_live.html.heex:121
-#, elixir-autogen, elixir-format
-msgid "Clear the entire list?"
-msgstr "Clear the entire list?"
-
-#: lib/premiere_ecoute_web/live/sessions/album_pick_admin_live.ex:76
+#: lib/premiere_ecoute_web/live/sessions/components/entry_form_component.ex:305
+#: lib/premiere_ecoute_web/live/sessions/components/entry_match_component.ex:116
 #, elixir-autogen, elixir-format
 msgid "Could not add album"
 msgstr "Could not add album"
 
-#: lib/premiere_ecoute_web/live/sessions/album_pick_submission_live.ex:102
+#: lib/premiere_ecoute_web/live/sessions/backlog_submission_live.ex:105
 #, elixir-autogen, elixir-format, fuzzy
 msgid "Failed to submit album. Please try again."
 msgstr "Failed to submit album. Please try again."
 
-#: lib/premiere_ecoute_web/live/sessions/album_pick_admin_live.ex:114
-#, elixir-autogen, elixir-format
-msgid "List cleared"
-msgstr "List cleared"
-
-#: lib/premiere_ecoute_web/live/sessions/components/session_selection_components.ex:247
-#, elixir-autogen, elixir-format, fuzzy
-msgid "Manage picks"
-msgstr "Manage picks"
-
-#: lib/premiere_ecoute_web/live/sessions/session_selection_live.ex:457
-#, elixir-autogen, elixir-format, fuzzy
-msgid "No album selected"
-msgstr "No album selected"
-
-#: lib/premiere_ecoute_web/live/sessions/album_pick_admin_live.html.heex:80
-#, elixir-autogen, elixir-format
-msgid "No albums in the list yet"
-msgstr "No albums in the list yet"
-
-#: lib/premiere_ecoute_web/live/sessions/session_selection_live.ex:632
+#: lib/premiere_ecoute_web/live/sessions/session_selection_live.ex:667
 #, elixir-autogen, elixir-format
 msgid "No albums in the pick list yet!"
 msgstr "No albums in the pick list yet!"
 
-#: lib/premiere_ecoute_web/live/sessions/components/session_selection_components.ex:161
-#, elixir-autogen, elixir-format
-msgid "Pick a random album"
-msgstr "Pick a random album"
-
-#: lib/premiere_ecoute_web/live/sessions/album_pick_submission_live.ex:76
+#: lib/premiere_ecoute_web/live/sessions/backlog_submission_live.ex:77
 #, elixir-autogen, elixir-format, fuzzy
 msgid "Please select an album first."
 msgstr "Please select a playlist"
 
-#: lib/premiere_ecoute_web/live/sessions/components/session_selection_components.ex:162
+#: lib/premiere_ecoute_web/live/sessions/components/session_selection_components.ex:265
 #, elixir-autogen, elixir-format, fuzzy
 msgid "Random"
 msgstr "Random"
 
-#: lib/premiere_ecoute_web/live/sessions/components/session_selection_components.ex:212
-#, elixir-autogen, elixir-format
-msgid "Random Album Pick"
-msgstr "Random Album Pick"
-
-#: lib/premiere_ecoute_web/live/sessions/album_pick_submission_live.html.heex:31
-#: lib/premiere_ecoute_web/live/sessions/album_pick_submission_live.html.heex:40
+#: lib/premiere_ecoute_web/live/sessions/backlog_submission_live.html.heex:35
+#: lib/premiere_ecoute_web/live/sessions/backlog_submission_live.html.heex:44
 #, elixir-autogen, elixir-format, fuzzy
 msgid "Search an album"
 msgstr "Search an album"
 
 #: lib/premiere_ecoute_web/live/playlists/submission_live.ex:154
 #: lib/premiere_ecoute_web/live/playlists/submission_live.ex:161
-#: lib/premiere_ecoute_web/live/sessions/album_pick_admin_live.ex:136
-#: lib/premiere_ecoute_web/live/sessions/album_pick_admin_live.ex:143
-#: lib/premiere_ecoute_web/live/sessions/album_pick_submission_live.ex:115
-#: lib/premiere_ecoute_web/live/sessions/album_pick_submission_live.ex:122
+#: lib/premiere_ecoute_web/live/sessions/backlog_submission_live.ex:118
+#: lib/premiere_ecoute_web/live/sessions/backlog_submission_live.ex:125
+#: lib/premiere_ecoute_web/live/sessions/components/entry_form_component.ex:91
+#: lib/premiere_ecoute_web/live/sessions/components/entry_match_component.ex:98
 #, elixir-autogen, elixir-format
 msgid "Search failed. Please try again."
 msgstr "Search failed. Please try again."
 
-#: lib/premiere_ecoute_web/live/sessions/album_pick_admin_live.html.heex:81
-#, elixir-autogen, elixir-format
-msgid "Search for albums above to add them."
-msgstr "Search for albums above to add them."
-
-#: lib/premiere_ecoute_web/live/sessions/album_pick_admin_live.html.heex:65
-#, elixir-autogen, elixir-format
-msgid "Share this link so viewers can submit albums to your pick list."
-msgstr "Share this link so viewers can submit albums to your pick list."
-
-#: lib/premiere_ecoute_web/live/sessions/components/session_selection_components.ex:248
-#, elixir-autogen, elixir-format
-msgid "Spin again"
-msgstr "Spin again"
-
-#: lib/premiere_ecoute_web/live/sessions/session_selection_live.ex:646
+#: lib/premiere_ecoute_web/live/sessions/session_selection_live.ex:681
 #, elixir-autogen, elixir-format
 msgid "Spin failed. Please try again."
 msgstr "Spin failed. Please try again."
 
-#: lib/premiere_ecoute_web/live/sessions/components/session_selection_components.ex:213
-#, elixir-autogen, elixir-format
-msgid "Spin to pick a random album from your list"
-msgstr "Spin to pick a random album from your list"
-
-#: lib/premiere_ecoute_web/live/sessions/components/session_selection_components.ex:242
-#, elixir-autogen, elixir-format
-msgid "Spin!"
-msgstr "Spin!"
-
-#: lib/premiere_ecoute_web/live/sessions/components/session_selection_components.ex:238
+#: lib/premiere_ecoute_web/live/sessions/components/session_selection_components.ex:269
 #, elixir-autogen, elixir-format
 msgid "Spinning..."
 msgstr "Spinning..."
 
 #: lib/premiere_ecoute_web/live/accounts/follows_live.ex:73
-#: lib/premiere_ecoute_web/live/sessions/album_pick_submission_live.ex:30
+#: lib/premiere_ecoute_web/live/sessions/backlog_submission_live.ex:31
 #, elixir-autogen, elixir-format, fuzzy
 msgid "Streamer not found"
 msgstr "Streamer not found"
 
-#: lib/premiere_ecoute_web/live/sessions/album_pick_submission_live.html.heex:96
+#: lib/premiere_ecoute_web/live/sessions/backlog_submission_live.html.heex:100
 #, elixir-autogen, elixir-format
 msgid "Submit album"
 msgstr "Submit album"
 
-#: lib/premiere_ecoute_web/live/sessions/album_pick_submission_live.html.heex:6
+#: lib/premiere_ecoute_web/live/sessions/backlog_submission_live.html.heex:6
 #, elixir-autogen, elixir-format
 msgid "Submit an Album"
 msgstr "Submit an Album"
 
-#: lib/premiere_ecoute_web/live/sessions/components/session_selection_components.ex:231
-#: lib/premiere_ecoute_web/live/sessions/components/session_selection_components.ex:657
-#: lib/premiere_ecoute_web/live/sessions/components/session_selection_components.ex:669
+#: lib/premiere_ecoute_web/live/sessions/components/session_selection_components.ex:706
+#: lib/premiere_ecoute_web/live/sessions/components/session_selection_components.ex:718
 #: lib/premiere_ecoute_web/live/sessions/retrospective/streamer_live.html.heex:59
 #, elixir-autogen, elixir-format, fuzzy
 msgid "Submitted by"
 msgstr "Submitted by"
 
-#: lib/premiere_ecoute_web/live/sessions/album_pick_submission_live.html.heex:7
+#: lib/premiere_ecoute_web/live/sessions/backlog_submission_live.html.heex:7
 #, elixir-autogen, elixir-format
 msgid "Suggest an album for the random pick!"
 msgstr "Suggest an album for the random pick!"
 
-#: lib/premiere_ecoute_web/live/sessions/album_pick_submission_live.ex:99
+#: lib/premiere_ecoute_web/live/sessions/backlog_submission_live.ex:102
 #, elixir-autogen, elixir-format
 msgid "This album is already in the list"
 msgstr "This album is already in the list"
 
-#: lib/premiere_ecoute_web/live/sessions/album_pick_admin_live.html.heex:123
-#, elixir-autogen, elixir-format, fuzzy
-msgid "This will permanently remove all"
-msgstr "This will permanently remove all"
-
-#: lib/premiere_ecoute_web/live/sessions/components/session_selection_components.ex:250
+#: lib/premiere_ecoute_web/live/sessions/components/session_selection_components.ex:281
 #, elixir-autogen, elixir-format
 msgid "Use this album"
 msgstr "Use this album"
 
-#: lib/premiere_ecoute_web/live/sessions/album_pick_admin_live.html.heex:64
-#, elixir-autogen, elixir-format
-msgid "Viewer submission link"
-msgstr "Viewer submission link"
-
-#: lib/premiere_ecoute_web/live/sessions/album_pick_submission_live.html.heex:19
+#: lib/premiere_ecoute_web/live/sessions/backlog_submission_live.html.heex:23
 #, elixir-autogen, elixir-format
 msgid "Your name"
 msgstr "Your name"
 
-#: lib/premiere_ecoute_web/live/sessions/album_pick_submission_live.html.heex:25
+#: lib/premiere_ecoute_web/live/sessions/backlog_submission_live.html.heex:29
 #, elixir-autogen, elixir-format
 msgid "Your nickname..."
 msgstr "Your nickname..."
 
-#: lib/premiere_ecoute_web/live/sessions/components/session_selection_components.ex:219
-#, elixir-autogen, elixir-format
-msgid "Your pick list is empty."
-msgstr "Your pick list is empty."
-
-#: lib/premiere_ecoute_web/live/sessions/album_pick_admin_live.html.heex:12
-#, elixir-autogen, elixir-format
-msgid "albums in list"
-msgstr "albums in list"
-
-#: lib/premiere_ecoute_web/live/sessions/album_pick_admin_live.html.heex:124
-#, elixir-autogen, elixir-format
-msgid "albums. This cannot be undone."
-msgstr "albums. This cannot be undone."
-
-#: lib/premiere_ecoute_web/live/sessions/album_pick_submission_live.html.heex:7
+#: lib/premiere_ecoute_web/live/sessions/backlog_submission_live.html.heex:7
 #, elixir-autogen, elixir-format
 msgid "for"
 msgstr "for"
 
 #: lib/premiere_ecoute_web/live/homepage_live.html.heex:20
-#: lib/premiere_ecoute_web/live/sessions/album_pick_admin_live.ex:149
 #: lib/premiere_ecoute_web/live/sessions/session_live.html.heex:427
 #, elixir-autogen, elixir-format, fuzzy
 msgid "streamer"
 msgstr "streamer"
 
 #: lib/premiere_ecoute_web/live/homepage_live.html.heex:26
-#: lib/premiere_ecoute_web/live/sessions/album_pick_admin_live.ex:147
-#: lib/premiere_ecoute_web/live/sessions/album_pick_admin_live.ex:148
 #, elixir-autogen, elixir-format, fuzzy
 msgid "viewer"
 msgstr "viewer"
 
-#: lib/premiere_ecoute_web/live/sessions/components/session_selection_components.ex:529
+#: lib/premiere_ecoute_web/live/sessions/components/session_selection_components.ex:578
 #, elixir-autogen, elixir-format
 msgid "(≤ 5 options only)"
 msgstr ""
@@ -3764,7 +3658,7 @@ msgstr ""
 msgid "Cannot close vote window"
 msgstr ""
 
-#: lib/premiere_ecoute_web/live/sessions/session_selection_live.ex:300
+#: lib/premiere_ecoute_web/live/sessions/session_selection_live.ex:357
 #, elixir-autogen, elixir-format
 msgid "Cannot create the listening session"
 msgstr ""
@@ -3789,7 +3683,7 @@ msgstr ""
 msgid "Captured tracks"
 msgstr ""
 
-#: lib/premiere_ecoute_web/live/sessions/components/session_selection_components.ex:518
+#: lib/premiere_ecoute_web/live/sessions/components/session_selection_components.ex:567
 #, elixir-autogen, elixir-format, fuzzy
 msgid "Chat"
 msgstr "Chapters"
@@ -3804,23 +3698,23 @@ msgstr "Closed votes"
 msgid "Copy URL"
 msgstr "Copy"
 
-#: lib/premiere_ecoute_web/live/home_live.ex:330
+#: lib/premiere_ecoute_web/live/home_live.ex:340
 #, elixir-autogen, elixir-format, fuzzy
 msgid "Failed to start radio"
 msgstr "Failed to deactivate goal"
 
-#: lib/premiere_ecoute_web/live/home_live.ex:338
+#: lib/premiere_ecoute_web/live/home_live.ex:348
 #, elixir-autogen, elixir-format, fuzzy
 msgid "Failed to stop radio"
 msgstr "Failed to stop billboard"
 
-#: lib/premiere_ecoute_web/live/sessions/components/session_selection_components.ex:109
-#: lib/premiere_ecoute_web/live/sessions/sessions_live.ex:223
+#: lib/premiere_ecoute_web/live/sessions/components/session_selection_components.ex:112
+#: lib/premiere_ecoute_web/live/sessions/sessions_live.ex:217
 #, elixir-autogen, elixir-format
 msgid "Free"
 msgstr ""
 
-#: lib/premiere_ecoute_web/live/sessions/sessions_live.ex:299
+#: lib/premiere_ecoute_web/live/sessions/sessions_live.ex:293
 #, elixir-autogen, elixir-format, fuzzy
 msgid "Free session"
 msgstr "Create Session"
@@ -3850,24 +3744,24 @@ msgstr "OBS Overlay"
 msgid "Player"
 msgstr "Play"
 
-#: lib/premiere_ecoute_web/live/sessions/components/session_selection_components.ex:458
+#: lib/premiere_ecoute_web/live/sessions/components/session_selection_components.ex:507
 #, elixir-autogen, elixir-format, fuzzy
 msgid "Session Name"
 msgstr "Session"
 
-#: lib/premiere_ecoute_web/live/sessions/components/session_selection_components.ex:465
+#: lib/premiere_ecoute_web/live/sessions/components/session_selection_components.ex:514
 #, elixir-autogen, elixir-format, fuzzy
 msgid "Session name"
 msgstr "Session"
 
-#: lib/premiere_ecoute_web/live/home/streamer.html.heex:119
-#: lib/premiere_ecoute_web/live/home/streamer.html.heex:120
+#: lib/premiere_ecoute_web/live/home/streamer.html.heex:129
+#: lib/premiere_ecoute_web/live/home/streamer.html.heex:130
 #, elixir-autogen, elixir-format, fuzzy
 msgid "Start radio"
 msgstr "Started"
 
-#: lib/premiere_ecoute_web/live/home/streamer.html.heex:110
-#: lib/premiere_ecoute_web/live/home/streamer.html.heex:111
+#: lib/premiere_ecoute_web/live/home/streamer.html.heex:120
+#: lib/premiere_ecoute_web/live/home/streamer.html.heex:121
 #, elixir-autogen, elixir-format
 msgid "Stop radio"
 msgstr ""
@@ -3877,7 +3771,7 @@ msgstr ""
 msgid "The free session %{name} is over"
 msgstr "The free session %{name} is over"
 
-#: lib/premiere_ecoute_web/live/sessions/components/session_selection_components.ex:528
+#: lib/premiere_ecoute_web/live/sessions/components/session_selection_components.ex:577
 #, elixir-autogen, elixir-format, fuzzy
 msgid "Twitch Poll"
 msgstr "Twitch"
@@ -4005,6 +3899,7 @@ msgstr ""
 msgid "Listened on"
 msgstr ""
 
+#: lib/premiere_ecoute_web/live/sessions/backlog_live.html.heex:57
 #: lib/premiere_ecoute_web/live/sessions/session_live.html.heex:339
 #, elixir-autogen, elixir-format
 msgid "Me"
@@ -4036,6 +3931,8 @@ msgid "Rating"
 msgstr "1-5 Rating"
 
 #: lib/premiere_ecoute_web/live/accounts/account_features_live.html.heex:423
+#: lib/premiere_ecoute_web/live/sessions/components/replay_slots.ex:41
+#: lib/premiere_ecoute_web/live/sessions/components/replay_slots.ex:60
 #: lib/premiere_ecoute_web/live/sessions/session_live.html.heex:54
 #, elixir-autogen, elixir-format
 msgid "Replays"
@@ -4188,7 +4085,7 @@ msgstr[1] ""
 msgid "All tracks reviewed!"
 msgstr ""
 
-#: lib/premiere_ecoute_web/components/navigation/menu.ex:77
+#: lib/premiere_ecoute_web/components/navigation/menu.ex:79
 #: lib/premiere_ecoute_web/live/admin/admin_artists_live.html.heex:5
 #: lib/premiere_ecoute_web/live/admin/admin_artists_live.html.heex:24
 #: lib/premiere_ecoute_web/live/admin/admin_live.html.heex:50
@@ -4240,12 +4137,12 @@ msgstr ""
 msgid "Collection not found"
 msgstr ""
 
-#: lib/premiere_ecoute_web/components/navigation/menu.ex:48
-#: lib/premiere_ecoute_web/components/navigation/menu.ex:49
+#: lib/premiere_ecoute_web/components/navigation/menu.ex:50
+#: lib/premiere_ecoute_web/components/navigation/menu.ex:51
 #: lib/premiere_ecoute_web/live/accounts/account_features_live.html.heex:53
 #: lib/premiere_ecoute_web/live/collections/collection_session_live.html.heex:11
 #: lib/premiere_ecoute_web/live/collections/collection_sessions_live.html.heex:20
-#: lib/premiere_ecoute_web/live/home/streamer.html.heex:154
+#: lib/premiere_ecoute_web/live/home/streamer.html.heex:164
 #: lib/premiere_ecoute_web/live/homepage_live.html.heex:58
 #, elixir-autogen, elixir-format, fuzzy
 msgid "Collections"
@@ -4276,7 +4173,7 @@ msgstr ""
 msgid "Delete the %{count} rejected tracks from %{playlist}"
 msgstr ""
 
-#: lib/premiere_ecoute_web/components/navigation/menu.ex:74
+#: lib/premiere_ecoute_web/components/navigation/menu.ex:76
 #: lib/premiere_ecoute_web/live/admin/admin_analytics_live.html.heex:16
 #: lib/premiere_ecoute_web/live/discography/discography_live.html.heex:10
 #, elixir-autogen, elixir-format
@@ -4344,7 +4241,7 @@ msgstr "Listening sessions"
 msgid "Members"
 msgstr "Members"
 
-#: lib/premiere_ecoute_web/components/navigation/menu.ex:137
+#: lib/premiere_ecoute_web/components/navigation/menu.ex:139
 #: lib/premiere_ecoute_web/live/discography/discography_live.html.heex:26
 #: lib/premiere_ecoute_web/live/discography/discography_live.html.heex:62
 #: lib/premiere_ecoute_web/live/discography/discography_live.html.heex:93
@@ -4490,7 +4387,7 @@ msgstr ""
 msgid "Shuffle"
 msgstr ""
 
-#: lib/premiere_ecoute_web/components/navigation/menu.ex:78
+#: lib/premiere_ecoute_web/components/navigation/menu.ex:80
 #: lib/premiere_ecoute_web/live/discography/artist_live.html.heex:159
 #: lib/premiere_ecoute_web/live/discography/discography_live.html.heex:87
 #: lib/premiere_ecoute_web/live/discography/singles_live.html.heex:10
@@ -4501,9 +4398,9 @@ msgstr ""
 
 #: lib/premiere_ecoute_web/live/collections/collection_session_live.html.heex:288
 #: lib/premiere_ecoute_web/live/collections/components/session_components.ex:257
-#: lib/premiere_ecoute_web/live/sessions/components/replay_slots.ex:106
-#: lib/premiere_ecoute_web/live/sessions/components/replay_slots.ex:107
-#: lib/premiere_ecoute_web/live/sessions/components/replay_slots.ex:108
+#: lib/premiere_ecoute_web/live/sessions/components/replay_slots.ex:150
+#: lib/premiere_ecoute_web/live/sessions/components/replay_slots.ex:151
+#: lib/premiere_ecoute_web/live/sessions/components/replay_slots.ex:152
 #, elixir-autogen, elixir-format
 msgid "Skip"
 msgstr ""
@@ -4873,7 +4770,7 @@ msgstr ""
 
 #: lib/premiere_ecoute_web/live/accounts/account_features_live.html.heex:438
 #: lib/premiere_ecoute_web/live/playlists/automations/form_live.html.heex:22
-#: lib/premiere_ecoute_web/live/sessions/components/session_selection_components.ex:665
+#: lib/premiere_ecoute_web/live/sessions/components/session_selection_components.ex:714
 #: lib/premiere_ecoute_web/live/twitch/history/follows_live.html.heex:25
 #, elixir-autogen, elixir-format
 msgid "Name"
@@ -5294,7 +5191,7 @@ msgstr "Add albums, tracks, or artists from the discography or radio pages."
 msgid "Add to wantlist"
 msgstr "Add to wantlist"
 
-#: lib/premiere_ecoute_web/live/home_live.ex:349
+#: lib/premiere_ecoute_web/live/home_live.ex:359
 #, elixir-autogen, elixir-format
 msgid "Added to wantlist"
 msgstr "Added to wantlist"
@@ -5302,7 +5199,7 @@ msgstr "Added to wantlist"
 #: lib/premiere_ecoute_web/live/discography/album_live.ex:234
 #: lib/premiere_ecoute_web/live/discography/artist_live.ex:57
 #: lib/premiere_ecoute_web/live/discography/single_live.ex:52
-#: lib/premiere_ecoute_web/live/home_live.ex:352
+#: lib/premiere_ecoute_web/live/home_live.ex:362
 #, elixir-autogen, elixir-format
 msgid "Could not add to wantlist"
 msgstr "Could not add to wantlist"
@@ -5372,18 +5269,18 @@ msgstr "Cannot start first track"
 msgid "Start First Track"
 msgstr "Start First Track"
 
-#: lib/premiere_ecoute_web/live/sessions/components/session_selection_components.ex:551
-#: lib/premiere_ecoute_web/live/sessions/components/session_selection_components.ex:554
+#: lib/premiere_ecoute_web/live/sessions/components/session_selection_components.ex:600
+#: lib/premiere_ecoute_web/live/sessions/components/session_selection_components.ex:603
 #, elixir-autogen, elixir-format
 msgid "Auto-start first track"
 msgstr ""
 
-#: lib/premiere_ecoute_web/live/sessions/components/session_selection_components.ex:552
+#: lib/premiere_ecoute_web/live/sessions/components/session_selection_components.ex:601
 #, elixir-autogen, elixir-format
 msgid "Automatically play the first track 1 second after session starts"
 msgstr ""
 
-#: lib/premiere_ecoute_web/live/sessions/components/session_selection_components.ex:488
+#: lib/premiere_ecoute_web/live/sessions/components/session_selection_components.ex:537
 #, elixir-autogen, elixir-format, fuzzy
 msgid "Options"
 msgstr ""
@@ -5586,18 +5483,18 @@ msgstr ""
 msgid "Interlude — no vote for this track"
 msgstr "Interlude — no vote for this track"
 
-#: lib/premiere_ecoute_web/live/sessions/components/session_selection_components.ex:613
-#: lib/premiere_ecoute_web/live/sessions/components/session_selection_components.ex:631
+#: lib/premiere_ecoute_web/live/sessions/components/session_selection_components.ex:662
+#: lib/premiere_ecoute_web/live/sessions/components/session_selection_components.ex:680
 #, elixir-autogen, elixir-format
 msgid "Skip interludes"
 msgstr "Skip interludes"
 
-#: lib/premiere_ecoute_web/live/sessions/components/session_selection_components.ex:614
+#: lib/premiere_ecoute_web/live/sessions/components/session_selection_components.ex:663
 #, elixir-autogen, elixir-format
 msgid "Skip voting for tracks shorter than the specified duration"
 msgstr "Skip voting for tracks shorter than the specified duration"
 
-#: lib/premiere_ecoute_web/live/sessions/components/session_selection_components.ex:629
+#: lib/premiere_ecoute_web/live/sessions/components/session_selection_components.ex:678
 #, elixir-autogen, elixir-format
 msgid "seconds"
 msgstr "seconds"
@@ -6077,9 +5974,10 @@ msgstr ""
 msgid "Send"
 msgstr "Secondary Color"
 
-#: lib/premiere_ecoute_web/live/home_live.ex:262
-#: lib/premiere_ecoute_web/live/home_live.ex:285
-#: lib/premiere_ecoute_web/live/home_live.ex:322
+#: lib/premiere_ecoute_web/live/home_live.ex:272
+#: lib/premiere_ecoute_web/live/home_live.ex:295
+#: lib/premiere_ecoute_web/live/home_live.ex:332
+#: lib/premiere_ecoute_web/live/sessions/backlog_live.ex:109
 #, elixir-autogen, elixir-format, fuzzy
 msgid "Something went wrong. Please try again."
 msgstr "Something went wrong!"
@@ -6098,8 +5996,8 @@ msgstr "Description"
 msgid "Check out the session summary at %{url}"
 msgstr ""
 
-#: lib/premiere_ecoute_web/components/navigation/menu.ex:86
-#: lib/premiere_ecoute_web/components/navigation/menu.ex:87
+#: lib/premiere_ecoute_web/components/navigation/menu.ex:88
+#: lib/premiere_ecoute_web/components/navigation/menu.ex:89
 #: lib/premiere_ecoute_web/live/accounts/user_live.html.heex:11
 #: lib/premiere_ecoute_web/live/accounts/users_live.html.heex:5
 #, elixir-autogen, elixir-format
@@ -6552,7 +6450,7 @@ msgstr ""
 msgid "Delete this show and all its episodes?"
 msgstr ""
 
-#: lib/premiere_ecoute_web/components/navigation/menu.ex:51
+#: lib/premiere_ecoute_web/components/navigation/menu.ex:53
 #: lib/premiere_ecoute_web/live/admin/admin_live.html.heex:65
 #: lib/premiere_ecoute_web/live/podcasts/shows_live.ex:29
 #, elixir-autogen, elixir-format
@@ -6660,9 +6558,11 @@ msgid "Copy this token now — it won't be shown again"
 msgstr ""
 
 #: lib/premiere_ecoute_web/live/accounts/account_live.html.heex:350
-#, elixir-autogen, elixir-format, fuzzy
+#: lib/premiere_ecoute_web/live/sessions/backlog_live.html.heex:53
+#: lib/premiere_ecoute_web/live/sessions/backlog_live.html.heex:82
+#, elixir-autogen, elixir-format
 msgid "Done"
-msgstr "None"
+msgstr ""
 
 #: lib/premiere_ecoute_web/live/accounts/account_live.html.heex:207
 #, elixir-autogen, elixir-format
@@ -6789,23 +6689,23 @@ msgstr ""
 msgid "Widget is not displaying progress"
 msgstr ""
 
-#: lib/premiere_ecoute_web/live/sessions/session_selection_live.html.heex:91
+#: lib/premiere_ecoute_web/live/sessions/session_selection_live.html.heex:95
 #, elixir-autogen, elixir-format
 msgid "Make sure Spotify has played something in the last 10 minutes so the app can control it."
 msgstr ""
 
-#: lib/premiere_ecoute_web/live/sessions/components/session_selection_components.ex:423
+#: lib/premiere_ecoute_web/live/sessions/components/session_selection_components.ex:472
 #, elixir-autogen, elixir-format
 msgid "Checking this video against Spotify..."
 msgstr "Checking this video against Spotify..."
 
-#: lib/premiere_ecoute_web/live/sessions/components/session_selection_components.ex:110
-#: lib/premiere_ecoute_web/live/sessions/sessions_live.ex:222
+#: lib/premiere_ecoute_web/live/sessions/components/session_selection_components.ex:113
+#: lib/premiere_ecoute_web/live/sessions/sessions_live.ex:216
 #, elixir-autogen, elixir-format
 msgid "Clip"
 msgstr "Clip"
 
-#: lib/premiere_ecoute_web/live/sessions/components/session_selection_components.ex:373
+#: lib/premiere_ecoute_web/live/sessions/components/session_selection_components.ex:422
 #, elixir-autogen, elixir-format
 msgid "Clip Selection"
 msgstr "Clip Selection"
@@ -6826,7 +6726,7 @@ msgstr "Clips"
 msgid "Controls the OBS overlay player"
 msgstr "Controls the OBS overlay player"
 
-#: lib/premiere_ecoute_web/live/sessions/components/session_selection_components.ex:110
+#: lib/premiere_ecoute_web/live/sessions/components/session_selection_components.ex:113
 #, elixir-autogen, elixir-format
 msgid "From YouTube"
 msgstr "From YouTube"
@@ -6836,7 +6736,7 @@ msgstr "From YouTube"
 msgid "Hashtag banner"
 msgstr "Hashtag banner"
 
-#: lib/premiere_ecoute_web/live/sessions/components/session_selection_components.ex:434
+#: lib/premiere_ecoute_web/live/sessions/components/session_selection_components.ex:483
 #, elixir-autogen, elixir-format
 msgid "Matched on Spotify"
 msgstr "Matched on Spotify"
@@ -6846,7 +6746,7 @@ msgstr "Matched on Spotify"
 msgid "No Clips Found"
 msgstr "No Clips Found"
 
-#: lib/premiere_ecoute_web/live/sessions/components/session_selection_components.ex:440
+#: lib/premiere_ecoute_web/live/sessions/components/session_selection_components.ex:489
 #, elixir-autogen, elixir-format
 msgid "No Spotify match. Try another video."
 msgstr "No Spotify match. Try another video."
@@ -6856,12 +6756,12 @@ msgstr "No Spotify match. Try another video."
 msgid "No clips listened during this period"
 msgstr "No clips listened during this period"
 
-#: lib/premiere_ecoute_web/live/sessions/components/session_selection_components.ex:389
+#: lib/premiere_ecoute_web/live/sessions/components/session_selection_components.ex:438
 #, elixir-autogen, elixir-format
 msgid "Search YouTube videos..."
 msgstr "Search YouTube videos..."
 
-#: lib/premiere_ecoute_web/live/sessions/components/session_selection_components.ex:395
+#: lib/premiere_ecoute_web/live/sessions/components/session_selection_components.ex:444
 #, elixir-autogen, elixir-format
 msgid "Searching videos..."
 msgstr "Searching videos..."
@@ -6891,7 +6791,7 @@ msgstr "Notes"
 msgid "Português"
 msgstr "Portuguese"
 
-#: lib/premiere_ecoute_web/live/sessions/components/session_selection_components.ex:658
+#: lib/premiere_ecoute_web/live/sessions/components/session_selection_components.ex:707
 #, elixir-autogen, elixir-format
 msgid "Credit who suggested this track"
 msgstr ""
@@ -6901,18 +6801,18 @@ msgstr ""
 msgid "Ranking"
 msgstr ""
 
-#: lib/premiere_ecoute/sessions/listening_session/event_handler.ex:51
+#: lib/premiere_ecoute/sessions/listening_session/event_handler.ex:52
 #, elixir-autogen, elixir-format
 msgid "Spotify playback failed. Please switch the song yourself on Spotify."
 msgstr "Spotify playback failed. Please switch the song yourself on Spotify."
 
-#: lib/premiere_ecoute_web/live/sessions/components/session_selection_components.ex:585
-#: lib/premiere_ecoute_web/live/sessions/components/session_selection_components.ex:594
+#: lib/premiere_ecoute_web/live/sessions/components/session_selection_components.ex:634
+#: lib/premiere_ecoute_web/live/sessions/components/session_selection_components.ex:643
 #, elixir-autogen, elixir-format
 msgid "Degraded mode (no Spotify control)"
 msgstr "Degraded mode (no Spotify control)"
 
-#: lib/premiere_ecoute_web/live/sessions/components/session_selection_components.ex:587
+#: lib/premiere_ecoute_web/live/sessions/components/session_selection_components.ex:636
 #, elixir-autogen, elixir-format
 msgid "Don't send play/pause/next/previous commands to Spotify. Use if Spotify refuses to obey playback commands during your session."
 msgstr "Don't send play/pause/next/previous commands to Spotify. Use if Spotify refuses to obey playback commands during your session."
@@ -6943,7 +6843,7 @@ msgstr "Back to profile"
 msgid "Back to single"
 msgstr "Back to single"
 
-#: lib/premiere_ecoute_web/live/sessions/sessions_live.html.heex:97
+#: lib/premiere_ecoute_web/live/sessions/components/replay_slots.ex:40
 #, elixir-autogen, elixir-format
 msgid "%{count} replay missing"
 msgid_plural "%{count} replays missing"
@@ -6971,12 +6871,12 @@ msgstr "Back to my sessions"
 msgid "Channels"
 msgstr "Channels"
 
-#: lib/premiere_ecoute_web/live/sessions/components/replay_slots.ex:106
+#: lib/premiere_ecoute_web/live/sessions/components/replay_slots.ex:150
 #, elixir-autogen, elixir-format
 msgid "Check now"
 msgstr "Check now"
 
-#: lib/premiere_ecoute_web/live/sessions/components/replay_slots.ex:55
+#: lib/premiere_ecoute_web/live/sessions/components/replay_slots.ex:92
 #, elixir-autogen, elixir-format
 msgid "Checking..."
 msgstr "Checking..."
@@ -6996,7 +6896,7 @@ msgstr "Due after (hours)"
 msgid "Each replay can only be linked once"
 msgstr "Each replay can only be linked once"
 
-#: lib/premiere_ecoute_web/live/sessions/components/replay_slots.ex:89
+#: lib/premiere_ecoute_web/live/sessions/components/replay_slots.ex:133
 #, elixir-autogen, elixir-format
 msgid "Found"
 msgstr "Found"
@@ -7022,10 +6922,10 @@ msgstr "Get reminded when a replay is missing on YouTube. Configure the channels
 msgid "Label"
 msgstr "Label"
 
-#: lib/premiere_ecoute_web/live/sessions/components/replay_slots.ex:70
-#: lib/premiere_ecoute_web/live/sessions/components/replay_slots.ex:106
 #: lib/premiere_ecoute_web/live/sessions/components/replay_slots.ex:107
-#: lib/premiere_ecoute_web/live/sessions/components/replay_slots.ex:108
+#: lib/premiere_ecoute_web/live/sessions/components/replay_slots.ex:150
+#: lib/premiere_ecoute_web/live/sessions/components/replay_slots.ex:151
+#: lib/premiere_ecoute_web/live/sessions/components/replay_slots.ex:152
 #, elixir-autogen, elixir-format
 msgid "Link"
 msgstr "Link"
@@ -7036,9 +6936,9 @@ msgstr "Link"
 msgid "Look for the missing replays"
 msgstr "Look for the missing replays"
 
-#: lib/premiere_ecoute_web/live/sessions/components/replay_slots.ex:91
-#: lib/premiere_ecoute_web/live/sessions/components/replay_slots.ex:96
-#: lib/premiere_ecoute_web/live/sessions/components/replay_slots.ex:101
+#: lib/premiere_ecoute_web/live/sessions/components/replay_slots.ex:135
+#: lib/premiere_ecoute_web/live/sessions/components/replay_slots.ex:140
+#: lib/premiere_ecoute_web/live/sessions/components/replay_slots.ex:145
 #, elixir-autogen, elixir-format
 msgid "Missing"
 msgstr "Missing"
@@ -7058,7 +6958,7 @@ msgstr "No replay is missing"
 msgid "Nothing found yet. Still missing: %{missing}"
 msgstr "Nothing found yet. Still missing: %{missing}"
 
-#: lib/premiere_ecoute_web/live/sessions/sessions_live.html.heex:116
+#: lib/premiere_ecoute_web/live/sessions/sessions_live.html.heex:117
 #, elixir-autogen, elixir-format
 msgid "Open the public session page"
 msgstr "Open the public session page"
@@ -7103,7 +7003,7 @@ msgstr "Replay not found"
 msgid "Replays of a session you upload (raw, edited, ...), and how many hours after the session they are due."
 msgstr "Replays of a session you upload (raw, edited, ...), and how many hours after the session they are due."
 
-#: lib/premiere_ecoute_web/live/sessions/sessions_live.html.heex:118
+#: lib/premiere_ecoute_web/live/sessions/sessions_live.html.heex:119
 #, elixir-autogen, elixir-format
 msgid "Retro"
 msgstr "Retro"
@@ -7113,7 +7013,7 @@ msgstr "Retro"
 msgid "Select a channel"
 msgstr "Select a channel"
 
-#: lib/premiere_ecoute_web/live/sessions/components/replay_slots.ex:103
+#: lib/premiere_ecoute_web/live/sessions/components/replay_slots.ex:147
 #, elixir-autogen, elixir-format
 msgid "Skipped"
 msgstr "Skipped"
@@ -7123,38 +7023,38 @@ msgstr "Skipped"
 msgid "The check did not answer"
 msgstr "The check did not answer"
 
-#: lib/premiere_ecoute_web/live/sessions/sessions_live.ex:273
+#: lib/premiere_ecoute_web/live/sessions/sessions_live.ex:267
 #, elixir-autogen, elixir-format
 msgid "The replay could not be linked"
 msgstr "The replay could not be linked"
 
-#: lib/premiere_ecoute_web/live/sessions/sessions_live.ex:266
+#: lib/premiere_ecoute_web/live/sessions/sessions_live.ex:260
 #, elixir-autogen, elixir-format
 msgid "This is not a YouTube video link"
 msgstr "This is not a YouTube video link"
 
-#: lib/premiere_ecoute_web/live/sessions/sessions_live.ex:247
-#: lib/premiere_ecoute_web/live/sessions/sessions_live.ex:257
+#: lib/premiere_ecoute_web/live/sessions/sessions_live.ex:241
+#: lib/premiere_ecoute_web/live/sessions/sessions_live.ex:251
 #, elixir-autogen, elixir-format
 msgid "This replay changed, nothing was done"
 msgstr "This replay changed, nothing was done"
 
-#: lib/premiere_ecoute_web/live/sessions/sessions_live.ex:272
+#: lib/premiere_ecoute_web/live/sessions/sessions_live.ex:266
 #, elixir-autogen, elixir-format
 msgid "This video is already linked to this session"
 msgstr "This video is already linked to this session"
 
-#: lib/premiere_ecoute_web/live/sessions/sessions_live.ex:270
+#: lib/premiere_ecoute_web/live/sessions/sessions_live.ex:264
 #, elixir-autogen, elixir-format
 msgid "This video is on %{title}, not on the channel of this replay"
 msgstr "This video is on %{title}, not on the channel of this replay"
 
-#: lib/premiere_ecoute_web/live/sessions/components/replay_slots.ex:105
+#: lib/premiere_ecoute_web/live/sessions/components/replay_slots.ex:149
 #, elixir-autogen, elixir-format
 msgid "Unmark"
 msgstr "Unmark"
 
-#: lib/premiere_ecoute_web/live/sessions/components/replay_slots.ex:109
+#: lib/premiere_ecoute_web/live/sessions/components/replay_slots.ex:153
 #, elixir-autogen, elixir-format
 msgid "Unskip"
 msgstr "Unskip"
@@ -7165,7 +7065,7 @@ msgstr "Unskip"
 msgid "Upload reminders"
 msgstr "Upload reminders"
 
-#: lib/premiere_ecoute_web/live/sessions/sessions_live.ex:267
+#: lib/premiere_ecoute_web/live/sessions/sessions_live.ex:261
 #, elixir-autogen, elixir-format
 msgid "Video not found, or not public yet"
 msgstr "Video not found, or not public yet"
@@ -7185,52 +7085,52 @@ msgstr "YouTube could not be reached"
 msgid "YouTube could not be reached for: %{names}"
 msgstr "YouTube could not be reached for: %{names}"
 
-#: lib/premiere_ecoute_web/live/sessions/components/replay_slots.ex:101
+#: lib/premiere_ecoute_web/live/sessions/components/replay_slots.ex:145
 #, elixir-autogen, elixir-format
 msgid "match rejected"
 msgstr "match rejected"
 
-#: lib/premiere_ecoute_web/live/sessions/components/replay_slots.ex:97
+#: lib/premiere_ecoute_web/live/sessions/components/replay_slots.ex:141
 #, elixir-autogen, elixir-format
 msgid "not found after all checks"
 msgstr "not found after all checks"
 
-#: lib/premiere_ecoute_web/live/sessions/sessions_live.html.heex:46
+#: lib/premiere_ecoute_web/live/sessions/sessions_live.html.heex:52
 #, elixir-autogen, elixir-format
 msgid "All sources"
 msgstr ""
 
-#: lib/premiere_ecoute_web/live/sessions/sessions_live.html.heex:56
+#: lib/premiere_ecoute_web/live/sessions/sessions_live.html.heex:62
 #, elixir-autogen, elixir-format
 msgid "All statuses"
 msgstr ""
 
-#: lib/premiere_ecoute_web/live/sessions/sessions_live.html.heex:69
+#: lib/premiere_ecoute_web/live/sessions/sessions_live.html.heex:75
 #, elixir-autogen, elixir-format
 msgid "No session matches"
 msgstr ""
 
-#: lib/premiere_ecoute_web/live/sessions/sessions_live.html.heex:73
+#: lib/premiere_ecoute_web/live/sessions/sessions_live.html.heex:79
 #, elixir-autogen, elixir-format
 msgid "Reset filters"
 msgstr ""
 
-#: lib/premiere_ecoute_web/live/sessions/sessions_live.html.heex:40
+#: lib/premiere_ecoute_web/live/sessions/sessions_live.html.heex:46
 #, elixir-autogen, elixir-format
 msgid "Search by album, artist, playlist or name"
 msgstr ""
 
-#: lib/premiere_ecoute_web/live/sessions/sessions_live.html.heex:70
+#: lib/premiere_ecoute_web/live/sessions/sessions_live.html.heex:76
 #, elixir-autogen, elixir-format
 msgid "Try another search or remove a filter."
 msgstr ""
 
-#: lib/premiere_ecoute_web/live/sessions/sessions_live.html.heex:45
+#: lib/premiere_ecoute_web/live/sessions/sessions_live.html.heex:51
 #, elixir-autogen, elixir-format
 msgid "Filter by source"
 msgstr ""
 
-#: lib/premiere_ecoute_web/live/sessions/sessions_live.html.heex:55
+#: lib/premiere_ecoute_web/live/sessions/sessions_live.html.heex:61
 #, elixir-autogen, elixir-format
 msgid "Filter by status"
 msgstr ""
@@ -7240,13 +7140,13 @@ msgstr ""
 msgid "Rate the whole album with a single vote."
 msgstr "Rate the whole album with a single vote."
 
-#: lib/premiere_ecoute_web/live/sessions/components/session_selection_components.ex:568
+#: lib/premiere_ecoute_web/live/sessions/components/session_selection_components.ex:617
 #, elixir-autogen, elixir-format
 msgid "Viewers cast a single vote for the album, open during the whole session, instead of one vote per track. Their first vote counts."
 msgstr "Viewers cast a single vote for the album, open during the whole session, instead of one vote per track. Their first vote counts."
 
-#: lib/premiere_ecoute_web/live/sessions/components/session_selection_components.ex:566
-#: lib/premiere_ecoute_web/live/sessions/components/session_selection_components.ex:573
+#: lib/premiere_ecoute_web/live/sessions/components/session_selection_components.ex:615
+#: lib/premiere_ecoute_web/live/sessions/components/session_selection_components.ex:622
 #, elixir-autogen, elixir-format
 msgid "Vote for the whole album"
 msgstr "Vote for the whole album"
@@ -7304,6 +7204,7 @@ msgid "See yours"
 msgstr ""
 
 #: lib/premiere_ecoute_web/live/collections/collection_sessions_live.ex:76
+#: lib/premiere_ecoute_web/live/sessions/backlog_live.ex:224
 #: lib/premiere_ecoute_web/live/wrapped/pixel_stories.ex:65
 #: lib/premiere_ecoute_web/live/wrapped/stories.ex:72
 #: lib/premiere_ecoute_web/live/wrapped/streamer_live.ex:86
@@ -7701,11 +7602,12 @@ msgid "Add an artist"
 msgstr ""
 
 #: lib/premiere_ecoute_web/live/agenda/sale_live.html.heex:125
+#: lib/premiere_ecoute_web/live/sessions/backlog_live.html.heex:55
 #, elixir-autogen, elixir-format
 msgid "Added by"
 msgstr ""
 
-#: lib/premiere_ecoute_web/components/navigation/menu.ex:73
+#: lib/premiere_ecoute_web/components/navigation/menu.ex:75
 #: lib/premiere_ecoute_web/live/agenda/sale_form_live.html.heex:12
 #: lib/premiere_ecoute_web/live/agenda/sale_live.html.heex:18
 #, elixir-autogen, elixir-format
@@ -7994,8 +7896,11 @@ msgstr ""
 msgid "Time zone"
 msgstr ""
 
-#: lib/premiere_ecoute_web/live/agenda/agenda_live.ex:85
+#: lib/premiere_ecoute_web/live/agenda/agenda_live.ex:86
 #: lib/premiere_ecoute_web/live/agenda/agenda_live.html.heex:20
+#: lib/premiere_ecoute_web/live/sessions/components/backlog_components.ex:63
+#: lib/premiere_ecoute_web/live/sessions/planning_live.html.heex:24
+#: lib/premiere_ecoute_web/live/sessions/planning_live.html.heex:48
 #, elixir-autogen, elixir-format
 msgid "Today"
 msgstr ""
@@ -8066,6 +7971,7 @@ msgid "All updates"
 msgstr ""
 
 #: lib/premiere_ecoute_web/live/changelog/changelog_live.ex:83
+#: lib/premiere_ecoute_web/live/sessions/backlog_live.html.heex:56
 #, elixir-autogen, elixir-format
 msgid "Everyone"
 msgstr ""
@@ -8211,7 +8117,7 @@ msgstr ""
 msgid "The most attended sessions"
 msgstr ""
 
-#: lib/premiere_ecoute_web/live/sessions/components/session_selection_components.ex:616
+#: lib/premiere_ecoute_web/live/sessions/components/session_selection_components.ex:665
 #, elixir-autogen, elixir-format
 msgid "%{count} track will not be voted on"
 msgid_plural "%{count} tracks will not be voted on"
@@ -8232,7 +8138,7 @@ msgstr ""
 msgid "Your best album tracks"
 msgstr ""
 
-#: lib/premiere_ecoute_web/live/sessions/components/session_selection_components.ex:180
+#: lib/premiere_ecoute_web/live/sessions/components/session_selection_components.ex:186
 #, elixir-autogen, elixir-format
 msgid "no vote"
 msgstr ""
@@ -8323,7 +8229,7 @@ msgid_plural "%{count} artists"
 msgstr[0] "%{count} artist"
 msgstr[1] "%{count} artists"
 
-#: lib/premiere_ecoute_web/live/home/streamer.html.heex:144
+#: lib/premiere_ecoute_web/live/home/streamer.html.heex:154
 #: lib/premiere_ecoute_web/live/wrapped/streamer_live.ex:256
 #, elixir-autogen, elixir-format
 msgid "%{count} playlist"
@@ -8676,25 +8582,25 @@ msgid "Goal"
 msgstr "Goal"
 
 #: lib/premiere_ecoute_web/components/navigation/menu.ex:37
-#: lib/premiere_ecoute_web/live/home/streamer.html.heex:83
+#: lib/premiere_ecoute_web/live/home/streamer.html.heex:93
 #, elixir-autogen, elixir-format
 msgid "All sessions"
 msgstr "All sessions"
 
-#: lib/premiere_ecoute_web/components/navigation/menu.ex:43
+#: lib/premiere_ecoute_web/components/navigation/menu.ex:45
 #, elixir-autogen, elixir-format
 msgid "Library"
 msgstr "Library"
 
-#: lib/premiere_ecoute_web/components/navigation/menu.ex:116
-#: lib/premiere_ecoute_web/components/navigation/menu.ex:125
+#: lib/premiere_ecoute_web/components/navigation/menu.ex:118
+#: lib/premiere_ecoute_web/components/navigation/menu.ex:127
 #, elixir-autogen, elixir-format
 msgid "Main menu"
 msgstr "Main menu"
 
-#: lib/premiere_ecoute_web/components/navigation/menu.ex:39
-#: lib/premiere_ecoute_web/components/navigation/menu.ex:57
+#: lib/premiere_ecoute_web/components/navigation/menu.ex:41
 #: lib/premiere_ecoute_web/components/navigation/menu.ex:59
+#: lib/premiere_ecoute_web/components/navigation/menu.ex:61
 #: lib/premiere_ecoute_web/live/sessions/retrospective/votes_live.html.heex:10
 #, elixir-autogen, elixir-format
 msgid "My votes"
@@ -8703,19 +8609,19 @@ msgstr "My votes"
 #: lib/premiere_ecoute_web/live/home/streamer.html.heex:33
 #: lib/premiere_ecoute_web/live/home/streamer.html.heex:48
 #: lib/premiere_ecoute_web/live/sessions/session_selection_live.html.heex:4
-#: lib/premiere_ecoute_web/live/sessions/sessions_live.html.heex:29
+#: lib/premiere_ecoute_web/live/sessions/sessions_live.html.heex:35
 #, elixir-autogen, elixir-format
 msgid "New session"
 msgstr "New session"
 
-#: lib/premiere_ecoute_web/components/navigation/menu.ex:212
+#: lib/premiere_ecoute_web/components/navigation/menu.ex:214
 #, elixir-autogen, elixir-format
 msgid "Section"
 msgstr "Section"
 
-#: lib/premiere_ecoute_web/components/navigation/menu.ex:40
-#: lib/premiere_ecoute_web/components/navigation/menu.ex:61
-#: lib/premiere_ecoute_web/components/navigation/menu.ex:62
+#: lib/premiere_ecoute_web/components/navigation/menu.ex:42
+#: lib/premiere_ecoute_web/components/navigation/menu.ex:63
+#: lib/premiere_ecoute_web/components/navigation/menu.ex:64
 #: lib/premiere_ecoute_web/live/sessions/retrospective/tops_live.html.heex:10
 #, elixir-autogen, elixir-format
 msgid "Top charts"
@@ -8726,7 +8632,7 @@ msgstr "Top charts"
 msgid "No score"
 msgstr "No score"
 
-#: lib/premiere_ecoute_web/live/home/streamer.html.heex:139
+#: lib/premiere_ecoute_web/live/home/streamer.html.heex:149
 #, elixir-autogen, elixir-format
 msgid "%{count} suggestion this week"
 msgid_plural "%{count} suggestions this week"
@@ -8741,38 +8647,38 @@ msgstr "%{day} %{month}"
 #: lib/premiere_ecoute_web/live/home/viewer.html.heex:39
 #: lib/premiere_ecoute_web/live/home/viewer.html.heex:47
 #: lib/premiere_ecoute_web/live/home/viewer.html.heex:55
-#: lib/premiere_ecoute_web/live/home_live.ex:106
+#: lib/premiere_ecoute_web/live/home_live.ex:116
 #, elixir-autogen, elixir-format
 msgid "Hello"
 msgstr "Hello"
 
-#: lib/premiere_ecoute_web/live/home_live.ex:105
+#: lib/premiere_ecoute_web/live/home_live.ex:115
 #, elixir-autogen, elixir-format
 msgid "Last"
 msgstr "Last"
 
-#: lib/premiere_ecoute_web/live/home_live.ex:114
+#: lib/premiere_ecoute_web/live/home_live.ex:124
 #, elixir-autogen, elixir-format
 msgid "Last track on %{day}"
 msgstr "Last track on %{day}"
 
 #: lib/premiere_ecoute_web/live/home/viewer.html.heex:13
-#: lib/premiere_ecoute_web/live/home_live.ex:104
+#: lib/premiere_ecoute_web/live/home_live.ex:114
 #, elixir-autogen, elixir-format
 msgid "Live"
 msgstr "Live"
 
-#: lib/premiere_ecoute_web/live/home/streamer.html.heex:99
+#: lib/premiere_ecoute_web/live/home/streamer.html.heex:109
 #, elixir-autogen, elixir-format
 msgid "Next at %{time}"
 msgstr "Next at %{time}"
 
-#: lib/premiere_ecoute_web/live/home/streamer.html.heex:145
+#: lib/premiere_ecoute_web/live/home/streamer.html.heex:155
 #, elixir-autogen, elixir-format
 msgid "No new suggestion"
 msgstr "No new suggestion"
 
-#: lib/premiere_ecoute_web/live/home/streamer.html.heex:100
+#: lib/premiere_ecoute_web/live/home/streamer.html.heex:110
 #, elixir-autogen, elixir-format
 msgid "Nothing is recorded"
 msgstr "Nothing is recorded"
@@ -8787,28 +8693,29 @@ msgstr "Open the dashboard"
 msgid "Pick an album and let your chat vote on every track."
 msgstr "Pick an album and let your chat vote on every track."
 
-#: lib/premiere_ecoute_web/live/home/streamer.html.heex:93
+#: lib/premiere_ecoute_web/live/home/streamer.html.heex:103
 #, elixir-autogen, elixir-format
 msgid "Radio off"
 msgstr "Radio off"
 
-#: lib/premiere_ecoute_web/live/home/streamer.html.heex:93
+#: lib/premiere_ecoute_web/live/home/streamer.html.heex:103
 #, elixir-autogen, elixir-format
 msgid "Radio on"
 msgstr "Radio on"
 
 #: lib/premiere_ecoute_web/live/home/streamer.html.heex:64
-#: lib/premiere_ecoute_web/live/home/streamer.html.heex:161
+#: lib/premiere_ecoute_web/live/home/streamer.html.heex:171
 #, elixir-autogen, elixir-format
 msgid "Ready to start"
 msgstr "Ready to start"
 
 #: lib/premiere_ecoute_web/live/home/streamer.html.heex:39
+#: lib/premiere_ecoute_web/live/sessions/components/entry_details_component.ex:119
 #, elixir-autogen, elixir-format
 msgid "Results"
 msgstr "Results"
 
-#: lib/premiere_ecoute_web/live/home_live.ex:110
+#: lib/premiere_ecoute_web/live/home_live.ex:120
 #, elixir-autogen, elixir-format
 msgid "Track %{position} of %{total}"
 msgstr "Track %{position} of %{total}"
@@ -8818,19 +8725,19 @@ msgstr "Track %{position} of %{total}"
 msgid "Your first session"
 msgstr "Your first session"
 
-#: lib/premiere_ecoute_web/live/home/streamer.html.heex:80
+#: lib/premiere_ecoute_web/live/home/streamer.html.heex:90
 #, elixir-autogen, elixir-format
 msgid "session this year"
 msgid_plural "sessions this year"
 msgstr[0] "session this year"
 msgstr[1] "sessions this year"
 
-#: lib/premiere_ecoute_web/live/home_live.ex:181
+#: lib/premiere_ecoute_web/live/home_live.ex:191
 #, elixir-autogen, elixir-format
 msgid "%{name} is listening to it"
 msgstr "%{name} is listening to it"
 
-#: lib/premiere_ecoute_web/live/home_live.ex:178
+#: lib/premiere_ecoute_web/live/home_live.ex:188
 #, elixir-autogen, elixir-format
 msgid "%{name} is on track %{position} of %{total}"
 msgstr "%{name} is on track %{position} of %{total}"
@@ -8897,7 +8804,7 @@ msgstr "New"
 msgid "Nobody is live"
 msgstr "Nobody is live"
 
-#: lib/premiere_ecoute_web/live/home_live.ex:172
+#: lib/premiere_ecoute_web/live/home_live.ex:182
 #, elixir-autogen, elixir-format
 msgid "Playlist by %{name}"
 msgstr "Playlist by %{name}"
@@ -8907,7 +8814,7 @@ msgstr "Playlist by %{name}"
 msgid "Playlists and podcasts"
 msgstr "Playlists and podcasts"
 
-#: lib/premiere_ecoute_web/live/home_live.ex:173
+#: lib/premiere_ecoute_web/live/home_live.ex:183
 #, elixir-autogen, elixir-format
 msgid "Podcast by %{name}"
 msgstr "Podcast by %{name}"
@@ -8942,22 +8849,22 @@ msgstr "Their live sessions, playlists and podcasts will show up here."
 msgid "Your votes in the chat of the streamers will show up here."
 msgstr "Your votes in the chat of the streamers will show up here."
 
-#: lib/premiere_ecoute_web/live/home/streamer.html.heex:166
+#: lib/premiere_ecoute_web/live/home/streamer.html.heex:176
 #, elixir-autogen, elixir-format
 msgid "Sort a playlist"
 msgstr "Sort a playlist"
 
-#: lib/premiere_ecoute_web/live/home/streamer.html.heex:161
+#: lib/premiere_ecoute_web/live/home/streamer.html.heex:171
 #, elixir-autogen, elixir-format
 msgid "Sorting in progress"
 msgstr "Sorting in progress"
 
-#: lib/premiere_ecoute_web/live/home/streamer.html.heex:167
+#: lib/premiere_ecoute_web/live/home/streamer.html.heex:177
 #, elixir-autogen, elixir-format
 msgid "Your chat keeps or drops each track"
 msgstr "Your chat keeps or drops each track"
 
-#: lib/premiere_ecoute_web/components/navigation/menu.ex:75
+#: lib/premiere_ecoute_web/components/navigation/menu.ex:77
 #: lib/premiere_ecoute_web/live/twitch/history/history_components.ex:28
 #, elixir-autogen, elixir-format
 msgid "Overview"
@@ -8988,7 +8895,7 @@ msgstr ""
 msgid "In progress"
 msgstr ""
 
-#: lib/premiere_ecoute_web/components/pixel/board.ex:256
+#: lib/premiere_ecoute_web/components/pixel/board.ex:261
 #, elixir-autogen, elixir-format
 msgid "Next period"
 msgstr ""
@@ -9007,7 +8914,7 @@ msgstr ""
 msgid "Period"
 msgstr ""
 
-#: lib/premiere_ecoute_web/components/pixel/board.ex:252
+#: lib/premiere_ecoute_web/components/pixel/board.ex:257
 #, elixir-autogen, elixir-format
 msgid "Previous period"
 msgstr ""
@@ -9536,6 +9443,8 @@ msgstr ""
 msgid "Cheers"
 msgstr ""
 
+#: lib/premiere_ecoute_web/live/sessions/components/entry_form_component.ex:144
+#: lib/premiere_ecoute_web/live/sessions/components/entry_form_component.ex:198
 #: lib/premiere_ecoute_web/live/twitch/history/history_components.ex:217
 #, elixir-autogen, elixir-format
 msgid "Day"
@@ -10004,3 +9913,384 @@ msgstr ""
 #, elixir-autogen, elixir-format
 msgid "Tracks are never deleted"
 msgstr "Tracks are never deleted"
+
+#: lib/premiere_ecoute_web/live/sessions/backlog_live.html.heex:6
+#, elixir-autogen, elixir-format
+msgid "%{count} album to listen to"
+msgid_plural "%{count} albums to listen to"
+msgstr[0] ""
+msgstr[1] ""
+
+#: lib/premiere_ecoute_web/live/sessions/planning_live.html.heex:82
+#, elixir-autogen, elixir-format
+msgid "Add albums, released or not, then drag them onto a day."
+msgstr ""
+
+#: lib/premiere_ecoute_web/live/sessions/backlog_live.html.heex:20
+#: lib/premiere_ecoute_web/live/sessions/backlog_live.html.heex:31
+#: lib/premiere_ecoute_web/live/sessions/components/entry_form_component.ex:190
+#: lib/premiere_ecoute_web/live/sessions/planning_live.html.heex:14
+#: lib/premiere_ecoute_web/live/sessions/planning_live.html.heex:87
+#: lib/premiere_ecoute_web/live/sessions/planning_live.html.heex:110
+#, elixir-autogen, elixir-format
+msgid "Add an album"
+msgstr ""
+
+#: lib/premiere_ecoute_web/components/pixel/month_grid.ex:60
+#: lib/premiere_ecoute_web/live/sessions/components/entry_form_component.ex:191
+#, elixir-autogen, elixir-format
+msgid "Add an album on %{date}"
+msgstr ""
+
+#: lib/premiere_ecoute_web/live/sessions/components/backlog_components.ex:30
+#: lib/premiere_ecoute_web/live/sessions/components/entry_form_component.ex:193
+#, elixir-autogen, elixir-format
+msgid "Album to come"
+msgstr ""
+
+#: lib/premiere_ecoute_web/live/sessions/components/entry_form_component.ex:133
+#, elixir-autogen, elixir-format
+msgid "Already in your backlog: %{albums}"
+msgstr ""
+
+#: lib/premiere_ecoute_web/live/sessions/components/entry_details_component.ex:86
+#, elixir-autogen, elixir-format
+msgid "Back to backlog"
+msgstr ""
+
+#: lib/premiere_ecoute_web/components/navigation/menu.ex:39
+#: lib/premiere_ecoute_web/live/sessions/backlog_live.html.heex:5
+#: lib/premiere_ecoute_web/live/sessions/components/session_selection_components.ex:169
+#: lib/premiere_ecoute_web/live/sessions/components/session_selection_components.ex:240
+#: lib/premiere_ecoute_web/live/sessions/planning_live.html.heex:11
+#: lib/premiere_ecoute_web/live/sessions/planning_live.html.heex:70
+#: lib/premiere_ecoute_web/live/sessions/sessions_live.html.heex:32
+#, elixir-autogen, elixir-format
+msgid "Backlog"
+msgstr ""
+
+#: lib/premiere_ecoute_web/live/sessions/backlog_live.html.heex:52
+#: lib/premiere_ecoute_web/live/sessions/planning_live.html.heex:78
+#, elixir-autogen, elixir-format
+msgid "Coming"
+msgstr ""
+
+#: lib/premiere_ecoute_web/live/sessions/components/entry_form_component.ex:189
+#, elixir-autogen, elixir-format
+msgid "Edit the album"
+msgstr ""
+
+#: lib/premiere_ecoute_web/live/sessions/components/entry_form_component.ex:173
+#: lib/premiere_ecoute_web/live/sessions/components/entry_form_component.ex:175
+#, elixir-autogen, elixir-format
+msgid "Estimated"
+msgstr ""
+
+#: lib/premiere_ecoute_web/live/sessions/backlog_live.html.heex:49
+#, elixir-autogen, elixir-format
+msgid "Filter"
+msgstr ""
+
+#: lib/premiere_ecoute_web/live/sessions/components/entry_details_component.ex:116
+#, elixir-autogen, elixir-format
+msgid "Find on Spotify"
+msgstr ""
+
+#: lib/premiere_ecoute_web/live/sessions/backlog_live.html.heex:27
+#: lib/premiere_ecoute_web/live/sessions/components/session_selection_components.ex:245
+#, elixir-autogen, elixir-format
+msgid "Keep the albums you want to listen to with your chat, even those that are not released yet."
+msgstr ""
+
+#: lib/premiere_ecoute_web/live/sessions/components/entry_form_component.ex:138
+#, elixir-autogen, elixir-format
+msgid "Leave it empty if it is not known"
+msgstr ""
+
+#: lib/premiere_ecoute_web/live/sessions/components/entry_details_component.ex:44
+#, elixir-autogen, elixir-format
+msgid "Listened to"
+msgstr ""
+
+#: lib/premiere_ecoute_web/live/sessions/backlog_live.ex:226
+#: lib/premiere_ecoute_web/live/sessions/components/entry_details_component.ex:77
+#, elixir-autogen, elixir-format
+msgid "Move"
+msgstr ""
+
+#: lib/premiere_ecoute_web/live/sessions/backlog_live.html.heex:66
+#: lib/premiere_ecoute_web/live/sessions/components/session_selection_components.ex:296
+#, elixir-autogen, elixir-format
+msgid "No album matches."
+msgstr ""
+
+#: lib/premiere_ecoute_web/live/sessions/backlog_live.ex:81
+#: lib/premiere_ecoute_web/live/sessions/components/backlog_components.ex:51
+#, elixir-autogen, elixir-format
+msgid "No date"
+msgstr ""
+
+#: lib/premiere_ecoute_web/live/sessions/components/entry_match_component.ex:42
+#, elixir-autogen, elixir-format
+msgid "Not on Spotify yet, or under another name."
+msgstr ""
+
+#: lib/premiere_ecoute_web/live/sessions/components/entry_form_component.ex:115
+#, elixir-autogen, elixir-format
+msgid "Not released yet?"
+msgstr ""
+
+#: lib/premiere_ecoute_web/live/sessions/planning_live.html.heex:71
+#, elixir-autogen, elixir-format
+msgid "Not streamed"
+msgstr ""
+
+#: lib/premiere_ecoute_web/live/sessions/components/backlog_components.ex:64
+#, elixir-autogen, elixir-format
+msgid "Not streamed on %{date}"
+msgstr ""
+
+#: lib/premiere_ecoute_web/live/sessions/planning_live.html.heex:65
+#, elixir-autogen, elixir-format
+msgid "Nothing planned"
+msgstr ""
+
+#: lib/premiere_ecoute_web/live/sessions/components/entry_details_component.ex:51
+#: lib/premiere_ecoute_web/live/sessions/components/entry_details_component.ex:52
+#, elixir-autogen, elixir-format
+msgid "Open in Spotify"
+msgstr ""
+
+#: lib/premiere_ecoute_web/live/sessions/components/entry_match_component.ex:64
+#, elixir-autogen, elixir-format
+msgid "Or the link of the album on Spotify"
+msgstr ""
+
+#: lib/premiere_ecoute_web/live/sessions/backlog_live.ex:226
+#: lib/premiere_ecoute_web/live/sessions/components/entry_details_component.ex:77
+#: lib/premiere_ecoute_web/live/sessions/planning_live.html.heex:50
+#, elixir-autogen, elixir-format
+msgid "Plan"
+msgstr ""
+
+#: lib/premiere_ecoute_web/live/sessions/planning_live.html.heex:73
+#, elixir-autogen, elixir-format
+msgid "Plan again"
+msgstr ""
+
+#: lib/premiere_ecoute_web/live/sessions/components/backlog_components.ex:86
+#, elixir-autogen, elixir-format
+msgid "Planned before its release"
+msgstr ""
+
+#: lib/premiere_ecoute_web/live/sessions/components/entry_details_component.ex:73
+#, elixir-autogen, elixir-format
+msgid "Planned on"
+msgstr ""
+
+#: lib/premiere_ecoute_web/live/home/streamer.html.heex:74
+#, elixir-autogen, elixir-format
+msgid "Planned today"
+msgstr ""
+
+#: lib/premiere_ecoute_web/components/navigation/menu.ex:38
+#: lib/premiere_ecoute_web/live/sessions/backlog_live.html.heex:18
+#: lib/premiere_ecoute_web/live/sessions/planning_live.html.heex:5
+#: lib/premiere_ecoute_web/live/sessions/sessions_live.html.heex:29
+#, elixir-autogen, elixir-format
+msgid "Planning"
+msgstr ""
+
+#: lib/premiere_ecoute_web/live/sessions/components/entry_form_component.ex:157
+#, elixir-autogen, elixir-format
+msgid "Q%{quarter}"
+msgstr ""
+
+#: lib/premiere_ecoute_web/live/sessions/components/backlog_components.ex:54
+#, elixir-autogen, elixir-format
+msgid "Q%{quarter} %{year}"
+msgstr ""
+
+#: lib/premiere_ecoute_web/live/sessions/components/entry_form_component.ex:156
+#: lib/premiere_ecoute_web/live/sessions/components/entry_form_component.ex:200
+#, elixir-autogen, elixir-format
+msgid "Quarter"
+msgstr ""
+
+#: lib/premiere_ecoute_web/live/sessions/backlog_live.html.heex:51
+#, elixir-autogen, elixir-format
+msgid "Ready"
+msgstr ""
+
+#: lib/premiere_ecoute_web/live/sessions/backlog_live.ex:80
+#: lib/premiere_ecoute_web/live/sessions/components/session_selection_components.ex:293
+#: lib/premiere_ecoute_web/live/sessions/planning_live.html.heex:77
+#, elixir-autogen, elixir-format
+msgid "Ready to play"
+msgstr ""
+
+#: lib/premiere_ecoute_web/live/sessions/components/entry_form_component.ex:143
+#, elixir-autogen, elixir-format
+msgid "Release"
+msgstr ""
+
+#: lib/premiere_ecoute_web/live/sessions/components/backlog_components.ex:88
+#, elixir-autogen, elixir-format
+msgid "Release date to confirm"
+msgstr ""
+
+#: lib/premiere_ecoute_web/live/sessions/components/entry_details_component.ex:104
+#, elixir-autogen, elixir-format
+msgid "Remove this album from your backlog?"
+msgstr ""
+
+#: lib/premiere_ecoute_web/live/sessions/backlog_live.html.heex:42
+#: lib/premiere_ecoute_web/live/sessions/backlog_live.html.heex:43
+#: lib/premiere_ecoute_web/live/sessions/components/session_selection_components.ex:258
+#: lib/premiere_ecoute_web/live/sessions/components/session_selection_components.ex:259
+#, elixir-autogen, elixir-format
+msgid "Search your backlog..."
+msgstr ""
+
+#: lib/premiere_ecoute_web/live/sessions/components/entry_details_component.ex:121
+#, elixir-autogen, elixir-format
+msgid "Start a session"
+msgstr ""
+
+#: lib/premiere_ecoute_web/live/sessions/components/entry_match_component.ex:106
+#, elixir-autogen, elixir-format
+msgid "This album was not found on Spotify."
+msgstr ""
+
+#: lib/premiere_ecoute_web/live/sessions/components/entry_form_component.ex:209
+#, elixir-autogen, elixir-format
+msgid "This date is not valid."
+msgstr ""
+
+#: lib/premiere_ecoute_web/live/sessions/components/entry_match_component.ex:90
+#, elixir-autogen, elixir-format
+msgid "This is not the link of an album on Spotify."
+msgstr ""
+
+#: lib/premiere_ecoute_web/live/sessions/components/backlog_components.ex:87
+#, elixir-autogen, elixir-format
+msgid "To find"
+msgstr ""
+
+#: lib/premiere_ecoute_web/live/sessions/components/session_selection_components.ex:289
+#, elixir-autogen, elixir-format
+msgid "Today's plan"
+msgstr ""
+
+#: lib/premiere_ecoute_web/live/sessions/components/entry_match_component.ex:69
+#, elixir-autogen, elixir-format
+msgid "Use"
+msgstr ""
+
+#: lib/premiere_ecoute_web/live/sessions/components/entry_match_component.ex:35
+#, elixir-autogen, elixir-format
+msgid "Which one is it?"
+msgstr ""
+
+#: lib/premiere_ecoute_web/live/sessions/components/session_selection_components.ex:244
+#: lib/premiere_ecoute_web/live/sessions/planning_live.html.heex:81
+#: lib/premiere_ecoute_web/live/sessions/planning_live.html.heex:97
+#, elixir-autogen, elixir-format
+msgid "Your backlog is empty"
+msgstr ""
+
+#: lib/premiere_ecoute_web/live/sessions/backlog_live.html.heex:26
+#, elixir-autogen, elixir-format
+msgid "Your next albums go here"
+msgstr ""
+
+#: lib/premiere_ecoute_web/live/sessions/components/backlog_components.ex:72
+#, elixir-autogen, elixir-format
+msgid "suggested by %{name}"
+msgstr ""
+
+#: lib/premiere_ecoute_web/live/sessions/components/backlog_components.ex:74
+#, elixir-autogen, elixir-format
+msgid "suggested by a viewer"
+msgstr ""
+
+#: lib/premiere_ecoute_web/live/sessions/backlog_submission_live.html.heex:16
+#, elixir-autogen, elixir-format
+msgid "%{name} is not taking albums at the moment."
+msgstr ""
+
+#: lib/premiere_ecoute_web/live/sessions/components/session_selection_components.ex:300
+#, elixir-autogen, elixir-format
+msgid "Manage the backlog"
+msgstr ""
+
+#: lib/premiere_ecoute_web/live/sessions/backlog_live.html.heex:12
+#: lib/premiere_ecoute_web/live/sessions/backlog_live.html.heex:13
+#: lib/premiere_ecoute_web/live/sessions/backlog_live.html.heex:131
+#: lib/premiere_ecoute_web/live/sessions/backlog_live.html.heex:138
+#, elixir-autogen, elixir-format
+msgid "Viewer submissions"
+msgstr ""
+
+#: lib/premiere_ecoute_web/live/sessions/backlog_live.html.heex:134
+#, elixir-autogen, elixir-format
+msgid "With this link, viewers add albums to your backlog."
+msgstr ""
+
+#: lib/premiere_ecoute_web/live/sessions/backlog_live.html.heex:133
+#, elixir-autogen, elixir-format
+msgid "Closed to viewers"
+msgstr ""
+
+#: lib/premiere_ecoute_web/live/sessions/backlog_live.html.heex:133
+#, elixir-autogen, elixir-format
+msgid "Open to viewers"
+msgstr ""
+
+#: lib/premiere_ecoute_web/live/sessions/planning_live.html.heex:6
+#, elixir-autogen, elixir-format
+msgid "%{count} album planned"
+msgid_plural "%{count} albums planned"
+msgstr[0] ""
+msgstr[1] ""
+
+#: lib/premiere_ecoute_web/live/sessions/backlog_live.ex:138
+#, elixir-autogen, elixir-format
+msgid "%{count} album removed"
+msgid_plural "%{count} albums removed"
+msgstr[0] ""
+msgstr[1] ""
+
+#: lib/premiere_ecoute_web/live/sessions/backlog_live.html.heex:102
+#, elixir-autogen, elixir-format
+msgid "%{count} album selected"
+msgid_plural "%{count} albums selected"
+msgstr[0] ""
+msgstr[1] ""
+
+#: lib/premiere_ecoute_web/live/sessions/backlog_live.html.heex:157
+#, elixir-autogen, elixir-format
+msgid "Delete %{count} album?"
+msgid_plural "Delete %{count} albums?"
+msgstr[0] ""
+msgstr[1] ""
+
+#: lib/premiere_ecoute_web/live/sessions/backlog_live.ex:192
+#, elixir-autogen, elixir-format
+msgid "Select %{name}"
+msgstr ""
+
+#: lib/premiere_ecoute_web/live/sessions/backlog_live.ex:176
+#, elixir-autogen, elixir-format
+msgid "Select all"
+msgstr ""
+
+#: lib/premiere_ecoute_web/live/sessions/backlog_live.html.heex:100
+#, elixir-autogen, elixir-format
+msgid "Selection"
+msgstr ""
+
+#: lib/premiere_ecoute_web/live/sessions/backlog_live.html.heex:158
+#, elixir-autogen, elixir-format
+msgid "They leave your backlog and your planning. It cannot be undone. Your sessions are kept."
+msgstr ""

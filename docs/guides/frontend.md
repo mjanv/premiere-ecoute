@@ -92,6 +92,7 @@ Every LiveView and component module gets these imports for free via `html_helper
 | `Components.Card` | `card` |
 | `Components.EmptyState` | `empty_state` |
 | `Components.MediaCard` | `media_card` |
+| `Components.MonthGrid` | `month_grid`, a month in square days filled by what is on them |
 | `Components.PixelCard` | `pixel_card`, `pixel_caption`, `pixel_tube`, `pixel_picture`, `pixel_text`, `pixel_title`, `pixel_hero`, `lamp_ball` |
 | `Components.PixelIcon` | `pixel_icon` |
 | `Components.ProviderIcon` | `provider_icon` (the content security policy blocks the images of other sites) |
@@ -224,7 +225,7 @@ The content of a page, under its header, is on dark boards with dotted lines. Th
 ```
 
 - The covers of the rows are in their own colours, the two inks are for the pixel cards.
-- `cover={nil}` draws the `icon` of the row, a record by default, no `cover` leaves no room for one. The link of a row covers it all, except its `:tool`.
+- `cover={nil}` draws the `icon` of the row, a record by default, no `cover` leaves no room for one. The link of a row covers it all, except its `:tool` and its `:lead`, a box to tick before the cover.
 - One main button (`variant="primary"`, cream) in a panel or a row, the others `outline` or `ghost`.
 - What something is (`Album`, `Streamer`) is a `<.board_tag palette="lilac">`, a word in a box in the ink of the palette (of the list by default). Never leave it as loose text.
 - A state is a `<.status_badge>`: a square and a word, `success` for what runs, `warning` for what needs the user.
@@ -329,6 +330,7 @@ assets/css/
 │   └── typography.css         # Font stack, weight utilities
 └── components/
     ├── board.css             # Boards: panels, rows, states, filters
+    ├── backlog.css           # Month of the planning, covers to choose from
     ├── backgrounds.css        # .bg-surface-* utilities + gradient classes
     ├── buttons.css            # .btn-primary / .btn-secondary overrides
     ├── effects.css            # .border-surface-*, .text-surface-*, .hover-surface-*

@@ -9,6 +9,7 @@ defmodule PremiereEcoute.Apis.MusicProvider.SpotifyApi.Search do
   alias PremiereEcoute.Apis.MusicProvider.SpotifyApi.Parser
   alias PremiereEcoute.Discography.Album
   alias PremiereEcoute.Discography.Album.Track
+  alias PremiereEcoute.Discography.Artist
   alias PremiereEcoute.Discography.Single
 
   @doc """
@@ -49,6 +50,16 @@ defmodule PremiereEcoute.Apis.MusicProvider.SpotifyApi.Search do
       %{"artists" => %{"items" => [%{"uri" => "spotify:artist:" <> id}]}} -> %{id: id}
       _ -> nil
     end)
+  end
+
+  @doc """
+  Searches Spotify catalog for artists, with their pictures.
+  """
+  @spec search_artists(String.t()) :: {:ok, [Artist.t()]} | {:error, term()}
+  def search_artists(query) when is_binary(query) do
+    SpotifyApi.api()
+    |> SpotifyApi.get(url: "/search", params: [q: query, type: "artist", limit: 5])
+    |> SpotifyApi.handle(200, fn %{"artists" => %{"items" => items}} -> Parser.parse_artists(items) end)
   end
 
   @doc """

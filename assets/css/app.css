@@ -6,6 +6,7 @@
 @import "./components/agenda.css";
 @import "./components/api_docs.css";
 @import "./components/backgrounds.css";
+@import "./components/backlog.css" layer(components);
 @import "./components/board.css" layer(components);
 @import "./components/buttons.css";
 @import "./components/changelog.css";

@@ -12,7 +12,11 @@
           <p>{@success_message}</p>
         </.board_panel>
 
-        <.board_panel>
+        <.board_panel :if={!@open} id="submissions-closed">
+          <p>{gettext("%{name} is not taking albums at the moment.", name: @streamer.username)}</p>
+        </.board_panel>
+
+        <.board_panel :if={@open}>
           <!-- phx-update="ignore" prevents LiveView from patching the name on re-renders -->
           <div id="pseudo-wrapper" phx-update="ignore" class="mb-5">
             <label for="pseudo-input" class="block mb-2">

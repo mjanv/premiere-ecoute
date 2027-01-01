@@ -24,6 +24,15 @@ node tour.mjs <username> /sessions /wantlist   # screenshot + ARIA text per page
 
 Read the `*.png` with `Read`. Navigate with the `*.aria.txt` snapshot (cheaper than HTML). For custom flows, write a script that imports `launch`/`statePath` from `browser.mjs` and `installCursor`/`glideClick` from `cursor.mjs`.
 
+## Checked flows
+
+`backlog/flow.mjs` plays the backlog and the planning as users made for it (`backlog_e2e_*`), checks each step and films it. The dev node is pointed at a fake Spotify until it restarts, and no session is created.
+
+```bash
+node backlog/fake-spotify.mjs &                # answers from backlog/albums.json, port 4779
+PW_NODE=dev@$(hostname -s) node backlog/flow.mjs <folder>   # screenshots and videos, exit 1 if a step fails
+```
+
 ## How login works
 
 `login-token.exs` calls `Accounts.deliver_login_instructions/2` on the running dev node over Erlang RPC. The app never emails the magic link; it stores a hashed token and returns the raw one, so `/mailbox` stays empty. `login.mjs` opens `/users/log-in/<token>` and clicks "Log in". Works for any existing user, no password. It aborts unless the node reports `Mix.env() == :dev` and `PW_BASE` is local. Each login inserts one `user_tokens` row.

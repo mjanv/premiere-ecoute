@@ -7,17 +7,19 @@ defmodule PremiereEcouteWeb.Sessions.SessionSelectionLive do
 
   use PremiereEcouteWeb, :live_view
 
+  import PremiereEcouteWeb.Sessions.Components.BacklogComponents, only: [pick_matches?: 2, timezone: 1, today: 1]
   import PremiereEcouteWeb.Sessions.Components.SessionSelectionComponents
 
   alias Phoenix.LiveView.AsyncResult
   alias PremiereEcoute.Apis.Players.PlaybackState
   alias PremiereEcoute.Discography.Services.EnrichClip
-  alias PremiereEcoute.Sessions.AlbumPicks
+  alias PremiereEcoute.Sessions.Backlog
+  alias PremiereEcoute.Sessions.Backlog.Entry
   alias PremiereEcoute.Sessions.ListeningSession
   alias PremiereEcoute.Sessions.ListeningSession.Commands.PrepareListeningSession
 
   @impl true
-  def mount(_params, _session, socket) do
+  def mount(params, _session, socket) do
     socket
     |> assign(:source_type, nil)
     |> assign(:search_form, to_form(%{"query" => ""}))
@@ -34,8 +36,8 @@ defmodule PremiereEcouteWeb.Sessions.SessionSelectionLive do
     |> assign(:current_scope, socket.assigns[:current_scope] || %{})
     |> assign(:vote_options_preset, nil)
     |> assign(:vote_options_configured, false)
-    |> assign(:show_random_modal, false)
-    |> assign(:picks_empty, true)
+    |> assign(:show_backlog, false)
+    |> assign(:backlog_query, "")
     |> assign(:random_pick, nil)
     |> assign(:pick_spinning, false)
     |> assign(:free_session_name, "")
@@ -47,9 +49,58 @@ defmodule PremiereEcouteWeb.Sessions.SessionSelectionLive do
     |> assign(:album_vote, false)
     |> assign(:interlude_skip, true)
     |> assign(:interlude_threshold_s, 45)
+    |> assign(:pick_to_match, nil)
+    |> assign(:today, socket |> timezone() |> today())
+    |> assign_backlog()
+    |> choose_pick(params["entry"])
     |> update_state()
     |> then(fn socket -> {:ok, socket} end)
   end
+
+  # What can be listened to: what is planned today apart, then the rest, the next planned first
+  defp assign_backlog(socket) do
+    {planned_today, others} =
+      socket
+      |> get_user_id()
+      |> Backlog.list_for_user()
+      |> Enum.reject(&(Backlog.state(&1) == :done))
+      |> Enum.split_with(&(&1.planned_on == socket.assigns.today))
+
+    ready = Enum.filter(others, &(Backlog.state(&1) == :ready))
+
+    assign(socket,
+      planned_today: Enum.sort_by(planned_today, &{&1.position, &1.id}),
+      backlog: Enum.sort_by(ready, &(&1.planned_on || ~D[9999-12-31]), Date)
+    )
+  end
+
+  defp found(picks, query), do: Enum.filter(picks, &pick_matches?(&1, query))
+
+  # An entry without an album first asks which one it is
+  defp choose_pick(%{assigns: %{planned_today: planned, backlog: backlog}} = socket, id) when is_binary(id) do
+    with nil <- Enum.find(planned ++ backlog, &(to_string(&1.id) == id)),
+         {number, ""} <- Integer.parse(id),
+         {:ok, pick} <- Backlog.get_entry(get_user_id(socket), number) do
+      choose(socket, pick)
+    else
+      %Entry{} = pick -> choose(socket, pick)
+      _ -> socket
+    end
+  end
+
+  defp choose_pick(socket, _id), do: socket
+
+  defp choose(socket, %Entry{album_id: nil} = pick),
+    do: assign(socket, source_type: "album", pick_to_match: pick, selected_album: AsyncResult.ok(nil))
+
+  defp choose(socket, %Entry{album_id: album_id}) do
+    socket
+    |> assign(source_type: "album", pick_to_match: nil, selected_album: AsyncResult.loading())
+    |> select_album(album_id)
+  end
+
+  defp select_album(socket, album_id),
+    do: start_async(socket, :select, fn -> PremiereEcoute.Apis.spotify().get_album(album_id) end)
 
   @impl true
   def handle_event("search_albums", %{"query" => query}, socket) when byte_size(query) > 2 do
@@ -165,8 +216,13 @@ defmodule PremiereEcouteWeb.Sessions.SessionSelectionLive do
     |> then(fn socket -> {:noreply, socket} end)
   end
 
+  def handle_event("choose_pick", %{"id" => id}, socket) do
+    {:noreply, socket |> assign(:show_backlog, false) |> choose_pick(id) |> update_state()}
+  end
+
   def handle_event("select_source", %{"source" => source}, socket) do
     socket
+    |> assign(:pick_to_match, nil)
     |> assign(:source_type, source)
     # Clear previous searches
     |> assign(:search_albums, AsyncResult.ok([]))
@@ -202,8 +258,9 @@ defmodule PremiereEcouteWeb.Sessions.SessionSelectionLive do
   def handle_event("select_album", %{"album_id" => album_id}, socket) do
     socket
     |> assign(:search_albums, AsyncResult.ok([]))
+    |> assign(:pick_to_match, nil)
     |> assign(:selected_album, AsyncResult.loading())
-    |> start_async(:select, fn -> PremiereEcoute.Apis.spotify().get_album(album_id) end)
+    |> select_album(album_id)
     |> then(fn socket -> {:noreply, socket} end)
   end
 
@@ -419,24 +476,15 @@ defmodule PremiereEcouteWeb.Sessions.SessionSelectionLive do
     {:noreply, socket |> assign(:submitter_enabled, enabled) |> assign(:track_submitter, submitter)}
   end
 
-  def handle_event("open_random_modal", _params, socket) do
-    user_id = get_user_id(socket)
-
+  def handle_event("open_backlog", _params, socket) do
     socket
-    |> assign(:show_random_modal, true)
-    |> assign(:random_pick, nil)
-    |> assign(:pick_spinning, false)
-    |> assign(:picks_empty, AlbumPicks.count_for_user(user_id) == 0)
+    |> assign_backlog()
+    |> assign(show_backlog: true, backlog_query: "", random_pick: nil, pick_spinning: false)
     |> then(fn socket -> {:noreply, socket} end)
   end
 
-  def handle_event("close_random_modal", _params, socket) do
-    socket
-    |> assign(:show_random_modal, false)
-    |> assign(:random_pick, nil)
-    |> assign(:pick_spinning, false)
-    |> then(fn socket -> {:noreply, socket} end)
-  end
+  def handle_event("close_backlog", _params, socket), do: {:noreply, assign(socket, :show_backlog, false)}
+  def handle_event("search_backlog", %{"query" => query}, socket), do: {:noreply, assign(socket, :backlog_query, query)}
 
   def handle_event("spin_wheel", _params, socket) do
     user_id = get_user_id(socket)
@@ -446,26 +494,13 @@ defmodule PremiereEcouteWeb.Sessions.SessionSelectionLive do
     |> assign(:random_pick, nil)
     |> start_async(:spin_wheel, fn ->
       Process.sleep(2000)
-      AlbumPicks.random_entry(user_id)
+      Backlog.random_entry(user_id)
     end)
     |> then(fn socket -> {:noreply, socket} end)
   end
 
-  def handle_event("use_random_album", _params, socket) do
-    case socket.assigns.random_pick do
-      nil ->
-        {:noreply, put_flash(socket, :error, gettext("No album selected"))}
-
-      pick ->
-        socket
-        |> assign(:show_random_modal, false)
-        |> assign(:random_pick, nil)
-        |> assign(:pick_spinning, false)
-        |> assign(:selected_album, AsyncResult.loading())
-        |> start_async(:select, fn -> PremiereEcoute.Apis.spotify().get_album(pick.album_id) end)
-        |> then(fn socket -> {:noreply, socket} end)
-    end
-  end
+  @impl true
+  def handle_info({:pick_linked, pick}, socket), do: {:noreply, socket |> assign_backlog() |> choose(pick) |> update_state()}
 
   @impl true
   def handle_async(:search, {:ok, result}, %{assigns: assigns} = socket) do

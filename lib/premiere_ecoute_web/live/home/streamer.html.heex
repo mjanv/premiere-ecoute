@@ -65,6 +65,16 @@
             </span>
             <span class="home-strip-play"><.icon name="hero-play" class="w-6 h-6" /></span>
           </.link>
+          <.link :if={@planned_pick} id="home-ready" href={start_path(@planned_pick)} class="home-strip">
+            <span class="home-strip-picture pixel-plum">
+              <.pixel_picture id="home-ready-picture" src={@planned_pick.cover_url} dot={2} />
+            </span>
+            <span class="min-w-0 flex-1">
+              <b class="block truncate">{pick_title(@planned_pick)}</b>
+              <span class="block truncate">{gettext("Planned today")} · {pick_subtitle(@planned_pick)}</span>
+            </span>
+            <span class="home-strip-play"><.icon name="hero-play" class="w-6 h-6" /></span>
+          </.link>
         </:strip>
       </.first_card>
 

@@ -1,16 +1,16 @@
-defmodule PremiereEcouteWeb.Sessions.AlbumPickSubmissionLive do
+defmodule PremiereEcouteWeb.Sessions.BacklogSubmissionLive do
   @moduledoc """
-  Public LiveView for submitting albums to a streamer's random pick list.
+  Public LiveView for submitting albums to a streamer's backlog.
 
   Accessible to unauthenticated users. Searches Spotify albums and stores
-  the selected one as a viewer-sourced album pick entry.
+  the selected one as an entry added by a viewer.
   """
 
   use PremiereEcouteWeb, :live_view
 
   alias Phoenix.LiveView.AsyncResult
   alias PremiereEcoute.Accounts
-  alias PremiereEcoute.Sessions.AlbumPicks
+  alias PremiereEcoute.Sessions.Backlog
 
   @impl true
   def mount(%{"username" => username}, _session, socket) do
@@ -18,6 +18,7 @@ defmodule PremiereEcouteWeb.Sessions.AlbumPickSubmissionLive do
          true <- streamer.role in [:streamer, :admin] do
       socket
       |> assign(:streamer, streamer)
+      |> assign(:open, Backlog.submissions_open?(streamer))
       |> assign(:search_form, to_form(%{"query" => ""}))
       |> assign(:search_albums, AsyncResult.ok([]))
       |> assign(:selected_album, nil)
@@ -80,13 +81,12 @@ defmodule PremiereEcouteWeb.Sessions.AlbumPickSubmissionLive do
           album_id: Map.get(album.provider_ids, :spotify),
           name: album.name,
           artist: album.artist.name,
-          cover_url: album.cover_url
+          cover_url: album.cover_url,
+          release_date: album.release_date
         }
 
-        case AlbumPicks.add_viewer_entry(streamer.id, attrs, pseudo) do
-          {:ok, pick} ->
-            PremiereEcoute.PubSub.broadcast("album_picks:#{streamer.id}", {:pick_added, pick})
-
+        case Backlog.add_viewer_entry(streamer.id, attrs, pseudo) do
+          {:ok, _pick} ->
             socket
             |> assign(:search_form, to_form(%{"query" => ""}))
             |> assign(:search_albums, AsyncResult.ok([]))
@@ -94,6 +94,9 @@ defmodule PremiereEcouteWeb.Sessions.AlbumPickSubmissionLive do
             |> assign(:success_message, gettext("Album submitted successfully!"))
             |> assign(:error_message, nil)
             |> then(fn socket -> {:noreply, socket} end)
+
+          {:error, :closed} ->
+            {:noreply, assign(socket, :open, false)}
 
           {:error, :already_exists} ->
             {:noreply, assign(socket, error_message: gettext("This album is already in the list"))}

@@ -1,0 +1,164 @@
+<Layouts.app flash={@flash} banners={assigns[:banners] || []} current_scope={@current_scope} current_page="backlog">
+  <div class="synthwave-bg min-h-screen text-white">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-10">
+      <.page_header
+        title={gettext("Backlog")}
+        subtitle={ngettext("%{count} album to listen to", "%{count} albums to listen to", @waiting_count)}
+        palette="sky"
+      >
+        <:action>
+          <.button
+            patch={@path <> "?viewers"}
+            title={gettext("Viewer submissions")}
+            aria-label={gettext("Viewer submissions")}
+          >
+            <.icon name="hero-user-group" class="w-5 h-5" />
+          </.button>
+          <.button navigate={~p"/sessions/backlog/planning"}>
+            <.icon name="hero-calendar-days" class="w-5 h-5" /> {gettext("Planning")}
+          </.button>
+          <.button patch={@path <> "?add"} variant="pixel"><.icon name="hero-plus" class="w-4 h-4" /> {gettext("Add an album")}</.button>
+        </:action>
+      </.page_header>
+
+      <.empty_state
+        :if={@picks == []}
+        title={gettext("Your next albums go here")}
+        description={gettext("Keep the albums you want to listen to with your chat, even those that are not released yet.")}
+        palette="sky"
+        class="mb-8"
+      >
+        <:action><.button patch={@path <> "?add"} variant="primary">{gettext("Add an album")}</.button></:action>
+      </.empty_state>
+
+      <.board_bar :if={@picks != []} class="flex-wrap">
+        <form id="backlog-search" phx-change="search" phx-submit="search" class="flex flex-1 basis-64">
+          <label class="board-search">
+            <.icon name="hero-magnifying-glass" class="w-5 h-5" />
+            <input
+              type="text"
+              name="query"
+              value={@query}
+              placeholder={gettext("Search your backlog...")}
+              aria-label={gettext("Search your backlog...")}
+              autocomplete="off"
+              phx-debounce="150"
+            />
+          </label>
+        </form>
+        <.board_choices label={gettext("Filter")}>
+          <:choice selected={@filter == :all} event="filter" value={%{filter: "all"}}>{gettext("All")}</:choice>
+          <:choice selected={@filter == :ready} event="filter" value={%{filter: "ready"}}>{gettext("Ready")}</:choice>
+          <:choice selected={@filter == :coming} event="filter" value={%{filter: "coming"}}>{gettext("Coming")}</:choice>
+          <:choice selected={@filter == :done} event="filter" value={%{filter: "done"}}>{gettext("Done")}</:choice>
+        </.board_choices>
+        <.board_choices label={gettext("Added by")}>
+          <:choice selected={@source == :all} event="filter_source" value={%{source: "all"}}>{gettext("Everyone")}</:choice>
+          <:choice selected={@source == :streamer} event="filter_source" value={%{source: "streamer"}}>{gettext("Me")}</:choice>
+          <:choice selected={@source == :viewer} event="filter_source" value={%{source: "viewer"}}>{gettext("Viewers")}</:choice>
+        </.board_choices>
+      </.board_bar>
+
+      <p
+        :if={@picks != [] && @groups == [] && @done == []}
+        class="board board-panel mb-8"
+      >
+        {gettext("No album matches.")}
+      </p>
+
+      <.pick_group
+        :for={{group, index} <- Enum.with_index(@groups)}
+        id={group.id}
+        title={group.title}
+        picks={group.picks}
+        today={@today}
+        selected={@selected}
+      >
+        <:action :if={index == 0}><.select_all /></:action>
+      </.pick_group>
+
+      <details :if={@done != []} id="group-done" open={@done_open} class="mb-8">
+        <summary class="board-title cursor-pointer" phx-click="toggle_done">
+          {gettext("Done")} <span class="board-title-count">{length(@done)}</span>
+          <span :if={@groups == [] && @done_open} class="board-title-actions"><.select_all /></span>
+        </summary>
+        <.board_list palette="sky">
+          <.board_row
+            :for={pick <- @done}
+            id={"pick-#{pick.id}"}
+            title={pick_title(pick)}
+            subtitle={subtitle_with_year(pick)}
+            cover={pick.cover_url}
+            navigate={~p"/sessions/#{@user.username}/#{pick.session.share_token}"}
+          >
+            <:lead><.tick pick={pick} selected={pick.id in @selected} /></:lead>
+            <:fact><span class="board-soft">{Dates.date(pick.session.started_at)}</span></:fact>
+          </.board_row>
+        </.board_list>
+      </details>
+
+      <div :if={MapSet.size(@selected) > 0} id="selection" class="board-selection" role="region" aria-label={gettext("Selection")}>
+        <b class="basis-full md:flex-1 whitespace-nowrap">
+          {ngettext("%{count} album selected", "%{count} albums selected", MapSet.size(@selected))}
+        </b>
+        <.button type="button" size="sm" variant="ghost" phx-click="unselect_all">{gettext("Cancel")}</.button>
+        <.button type="button" size="sm" variant="danger" phx-click="open_remove_modal">{gettext("Delete")}</.button>
+      </div>
+    </div>
+  </div>
+
+  <.live_component
+    :if={@adding || (@entry && @editing && is_nil(@entry.album_id))}
+    module={EntryFormComponent}
+    id={"form-#{@entry && @entry.id}"}
+    pick={@entry}
+    date={nil}
+    user_id={@user.id}
+    back={if @entry, do: entry_path(@entry), else: @path}
+  />
+  <.live_component
+    :if={@entry && !@editing}
+    module={EntryDetailsComponent}
+    id={"details-#{@entry.id}"}
+    pick={@entry}
+    username={@user.username}
+    today={@today}
+    back={@path}
+    edit={entry_path(@entry) <> "&edit"}
+  />
+
+  <.modal :if={@managing_viewers} id="viewer-submissions" size="lg" show on_cancel={JS.patch(@path)}>
+    <:header>{gettext("Viewer submissions")}</:header>
+    <.board_setting
+      title={if Backlog.submissions_open?(@user), do: gettext("Open to viewers"), else: gettext("Closed to viewers")}
+      description={if Backlog.submissions_open?(@user), do: gettext("With this link, viewers add albums to your backlog.")}
+    >
+      <.board_switch
+        checked={Backlog.submissions_open?(@user)}
+        label={gettext("Viewer submissions")}
+        phx-click="toggle_submissions"
+      />
+    </.board_setting>
+    <div :if={Backlog.submissions_open?(@user)} class="board-line flex items-center gap-4 pt-4">
+      <code id="viewer-submit-url" class="block min-w-0 flex-1 break-all">{@viewer_submit_url}</code>
+      <.button
+        id="copy-submit-url"
+        type="button"
+        variant="outline"
+        onclick={"navigator.clipboard.writeText('#{@viewer_submit_url}')"}
+        title={gettext("Copy to clipboard")}
+      >
+        {gettext("Copy")}
+      </.button>
+    </div>
+  </.modal>
+
+  <.modal :if={@show_remove_modal && MapSet.size(@selected) > 0} id="remove-modal" show on_cancel="close_remove_modal" size="sm">
+    <:header>{ngettext("Delete %{count} album?", "Delete %{count} albums?", MapSet.size(@selected))}</:header>
+    <p>{gettext("They leave your backlog and your planning. It cannot be undone. Your sessions are kept.")}</p>
+    <:footer>
+      <.button phx-click="close_remove_modal">{gettext("Cancel")}</.button>
+      <.button phx-click="remove_selected" variant="danger">{gettext("Delete")}</.button>
+    </:footer>
+  </.modal>
+</Layouts.app>

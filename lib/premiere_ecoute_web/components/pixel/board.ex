@@ -51,7 +51,7 @@ defmodule PremiereEcouteWeb.Components.Board do
   @doc """
   Renders a row: a cover, a title and a subtitle, what is known of it and its buttons.
 
-  With a link, the whole row opens it, except its buttons.
+  With a link, the whole row opens it, except its buttons and what leads it.
 
   ## Examples
 
@@ -67,9 +67,11 @@ defmodule PremiereEcouteWeb.Components.Board do
   attr :cover, :any, default: false, doc: "URL of the cover. The icon is drawn when it is nil, nothing when it is false"
   attr :icon, :string, default: "sessions", doc: "name of the `pixel_icon/1` drawn without a cover, a record by default"
   attr :navigate, :string, default: nil
+  attr :patch, :string, default: nil
   attr :href, :string, default: nil
   attr :class, :any, default: nil
   attr :rest, :global
+  slot :lead, doc: "a box to tick, before the cover"
   slot :fact, doc: "states, lamps, dates"
   slot :tool, doc: "buttons"
   slot :inner_block, doc: "more lines, under the row"
@@ -78,13 +80,16 @@ defmodule PremiereEcouteWeb.Components.Board do
     ~H"""
     <div id={@id} class={["board-row", @class]} {@rest}>
       <div class="board-row-main">
+        <div :if={@lead != []} class="board-lead">{render_slot(@lead)}</div>
         <div :if={@cover != false} class="board-cover">
           <.pixel_icon name={@icon} class="w-9 h-9" />
           <.cover :if={@cover} src={@cover} />
         </div>
         <div class="board-text">
-          <.link :if={@navigate || @href} navigate={@navigate} href={@href} class="board-link"><b>{@title}</b></.link>
-          <b :if={!(@navigate || @href)}>{@title}</b>
+          <.link :if={@navigate || @patch || @href} navigate={@navigate} patch={@patch} href={@href} class="board-link">
+            <b>{@title}</b>
+          </.link>
+          <b :if={!(@navigate || @patch || @href)}>{@title}</b>
           <span :if={@subtitle not in [nil, ""]} class="board-soft">{@subtitle}</span>
         </div>
         <div :if={@fact != []} class="board-facts">{render_slot(@fact)}</div>

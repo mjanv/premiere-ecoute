@@ -1,0 +1,211 @@
+/*
+  The backlog of a streamer and its planning. The month is the one of the streamer Wrapped: square days, where the covers of the day share the
+  room, and dots on the days without any.
+*/
+
+/* Covers to choose from */
+.pick-wall {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(6.5rem, 1fr));
+  gap: 1rem 0.9rem;
+}
+
+.pick-wall-large {
+  grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
+}
+
+.pick-cover {
+  min-width: 0;
+  color: var(--pixel-paper);
+  text-align: left;
+  line-height: 1.35;
+  cursor: pointer;
+}
+
+.pick-cover .board-cover {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  margin-bottom: 0.4rem;
+}
+
+.pick-cover > :not(.board-cover) {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pick-cover:hover b {
+  color: var(--color-purple-400);
+}
+
+.pick-cover:focus-visible {
+  outline: 3px solid var(--pixel-pink);
+  outline-offset: -3px;
+}
+
+/* A month */
+.month-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 0.375rem;
+}
+
+.month-weekday {
+  color: var(--pixel-paper);
+  font-weight: 700;
+  line-height: 1.75;
+  text-align: center;
+  opacity: 0.6;
+}
+
+.month-day {
+  position: relative;
+  aspect-ratio: 1;
+  background: rgb(13 6 12 / 0.8);
+  color: var(--pixel-paper);
+}
+
+.month-day-empty {
+  background-image: radial-gradient(rgb(255 240 251 / 0.2) 1px, transparent 1.5px);
+  background-size: 6px 6px;
+}
+
+.month-number {
+  position: absolute;
+  top: 0;
+  left: 0;
+  min-width: 1.5rem;
+  padding: 0 0.3rem;
+  background: var(--pixel-night);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  line-height: 1.5rem;
+  text-align: center;
+  pointer-events: none;
+}
+
+.month-items {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
+  grid-auto-rows: calc((100% - (var(--columns) - 1) * 2px) / var(--columns));
+  gap: 2px;
+}
+
+/* On the diagonal */
+.month-items-pair > :nth-child(2) {
+  grid-area: 2 / 2;
+}
+
+.month-day:not(.month-day-empty) .month-number {
+  z-index: 2;
+}
+
+.month-day-today {
+  outline: 3px solid var(--pixel-pink);
+  outline-offset: 1px;
+}
+
+.month-day-past > * {
+  opacity: 0.5;
+}
+
+/* All of an empty day, the corner of another one */
+.month-day-link {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  opacity: 0;
+}
+
+.month-day:not(.month-day-empty) .month-day-link {
+  inset: 0 0 auto auto;
+  z-index: 2;
+  width: 1.5rem;
+  height: 1.5rem;
+  background: var(--pixel-night);
+}
+
+.month-day:hover .month-day-link,
+.month-day-link:focus-visible {
+  opacity: 1;
+}
+
+.month-day-link:hover {
+  color: var(--color-purple-400);
+}
+
+.month-day-link:focus-visible {
+  outline: 3px solid var(--pixel-pink);
+  outline-offset: -3px;
+}
+
+/* An album on its day */
+.month-item {
+  position: relative;
+  display: block;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.month-item:is(:hover, :focus-visible) {
+  z-index: 1;
+  outline: 3px solid var(--pixel-cream);
+  outline-offset: -3px;
+}
+
+.month-item[draggable="true"] {
+  cursor: grab;
+}
+
+.month-item-warning::after {
+  content: "";
+  position: absolute;
+  right: 0.25rem;
+  bottom: 0.25rem;
+  width: 0.75rem;
+  height: 0.75rem;
+  background: #ffc46b;
+  box-shadow: 0 0 0 2px var(--pixel-night);
+}
+
+/* The month and what can go on it */
+.planning {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2rem;
+  align-items: start;
+}
+
+.planning-side {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.5rem;
+}
+
+@media (min-width: 1024px) {
+  .planning { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); }
+
+  .planning-side {
+    max-height: calc(100vh - 2rem);
+    overflow-y: auto;
+  }
+}
+
+.planning-side .board-rows { padding: 0 0.9rem; }
+.planning-side .board-row-main { min-height: 4.25rem; gap: 0.9rem; }
+.planning-side .board-cover { width: 3rem; height: 3rem; }
+.planning-side [draggable="true"] { cursor: grab; }
+
+/* The place of an album while it is dragged */
+.is-dragging .month-day:not(.month-day-past) { box-shadow: inset 0 0 0 2px rgb(255 240 251 / 0.3); }
+.is-dragging .month-day.is-early { background-color: rgb(255 196 107 / 0.3); box-shadow: inset 0 0 0 2px #ffc46b; }
+.is-dragging .month-day.is-over { box-shadow: inset 0 0 0 4px var(--pixel-pink); }
+.is-dragging .month-items { opacity: 0.6; }
+.is-dragging .planning-side.is-over { outline: 3px solid var(--pixel-pink); outline-offset: 4px; }
+.is-dragged { opacity: 0.35; }

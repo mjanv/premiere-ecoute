@@ -24,7 +24,8 @@ defmodule PremiereEcoute.Accounts.User.Profile do
           widget_settings: map() | nil,
           radio_settings: map() | nil,
           chat_settings: map() | nil,
-          video_settings: map() | nil
+          video_settings: map() | nil,
+          backlog_settings: map() | nil
         }
 
   embedded_schema do
@@ -109,6 +110,14 @@ defmodule PremiereEcoute.Accounts.User.Profile do
         field :delay_hours, :integer, default: 24
       end
     end
+
+    embeds_one :backlog_settings, BacklogSettings, on_replace: :update, primary_key: false do
+      @moduledoc "Settings of the backlog of albums."
+
+      @type t :: %__MODULE__{viewer_submissions: boolean()}
+
+      field :viewer_submissions, :boolean, default: true
+    end
   end
 
   @doc """
@@ -136,12 +145,14 @@ defmodule PremiereEcoute.Accounts.User.Profile do
     |> Map.put(:widget_settings, Map.get(profile, :widget_settings) || %__MODULE__.WidgetSettings{})
     |> Map.put(:chat_settings, Map.get(profile, :chat_settings) || %__MODULE__.ChatSettings{})
     |> Map.put(:video_settings, Map.get(profile, :video_settings) || %__MODULE__.VideoSettings{})
+    |> Map.put(:backlog_settings, Map.get(profile, :backlog_settings) || %__MODULE__.BacklogSettings{})
     |> cast(attrs, [:color_scheme, :language, :timezone, :session_reminder, :sound_effects_enabled])
     |> validate_length(:session_reminder, max: 2000)
     |> cast_embed(:widget_settings, with: &widget_settings_changeset/2)
     |> cast_embed(:radio_settings, with: &radio_settings_changeset/2)
     |> cast_embed(:chat_settings, with: &chat_settings_changeset/2)
     |> cast_embed(:video_settings, with: &video_settings_changeset/2)
+    |> cast_embed(:backlog_settings, with: &backlog_settings_changeset/2)
     |> validate_required([:color_scheme, :language])
     |> validate_inclusion(:color_scheme, @schemes)
     |> validate_inclusion(:language, @languages)
@@ -164,6 +175,8 @@ defmodule PremiereEcoute.Accounts.User.Profile do
   defp chat_settings_changeset(settings, attrs) do
     cast(settings, attrs, [:save_wantlist, :vote_enabled])
   end
+
+  defp backlog_settings_changeset(settings, attrs), do: cast(settings, attrs, [:viewer_submissions])
 
   defp video_settings_changeset(settings, attrs) do
     settings
@@ -255,6 +268,7 @@ defimpl Jason.Encoder, for: PremiereEcoute.Accounts.User.Profile do
     |> Map.update!(:radio_settings, &(&1 || %PremiereEcoute.Accounts.User.Profile.RadioSettings{}))
     |> Map.update!(:chat_settings, &(&1 || %PremiereEcoute.Accounts.User.Profile.ChatSettings{}))
     |> Map.update!(:video_settings, &(&1 || %PremiereEcoute.Accounts.User.Profile.VideoSettings{}))
+    |> Map.update!(:backlog_settings, &(&1 || %PremiereEcoute.Accounts.User.Profile.BacklogSettings{}))
     |> Map.take([
       :color_scheme,
       :language,
@@ -264,7 +278,8 @@ defimpl Jason.Encoder, for: PremiereEcoute.Accounts.User.Profile do
       :widget_settings,
       :radio_settings,
       :chat_settings,
-      :video_settings
+      :video_settings,
+      :backlog_settings
     ])
     |> Jason.Encode.map(opts)
   end
@@ -285,6 +300,12 @@ end
 defimpl Jason.Encoder, for: PremiereEcoute.Accounts.User.Profile.ChatSettings do
   def encode(settings, opts) do
     Jason.Encode.map(Map.take(settings, [:save_wantlist, :vote_enabled]), opts)
+  end
+end
+
+defimpl Jason.Encoder, for: PremiereEcoute.Accounts.User.Profile.BacklogSettings do
+  def encode(settings, opts) do
+    Jason.Encode.map(Map.take(settings, [:viewer_submissions]), opts)
   end
 end
 

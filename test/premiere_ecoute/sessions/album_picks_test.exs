@@ -1,8 +1,8 @@
 defmodule PremiereEcoute.Sessions.AlbumPicksTest do
   use PremiereEcoute.DataCase, async: true
 
-  alias PremiereEcoute.Sessions.AlbumPick
-  alias PremiereEcoute.Sessions.AlbumPicks
+  alias PremiereEcoute.Sessions.Backlog, as: AlbumPicks
+  alias PremiereEcoute.Sessions.Backlog.Entry, as: AlbumPick
 
   defp pick_attrs(overrides \\ %{}) do
     Map.merge(
@@ -159,26 +159,6 @@ defmodule PremiereEcoute.Sessions.AlbumPicksTest do
       user = user_fixture()
 
       assert AlbumPicks.count_for_user(user.id) == 0
-    end
-  end
-
-  describe "clear_all/1" do
-    test "removes all picks for the user and returns the deleted count" do
-      user = user_fixture()
-      {:ok, _} = AlbumPicks.add_entry(user.id, pick_attrs())
-      {:ok, _} = AlbumPicks.add_entry(user.id, pick_attrs())
-
-      assert AlbumPicks.clear_all(user.id) == 2
-      assert AlbumPicks.list_for_user(user.id) == []
-    end
-
-    test "does not remove another user's picks" do
-      user = user_fixture()
-      other = user_fixture()
-      {:ok, _} = AlbumPicks.add_entry(other.id, pick_attrs())
-
-      assert AlbumPicks.clear_all(user.id) == 0
-      assert AlbumPicks.count_for_user(other.id) == 1
     end
   end
 

@@ -11,6 +11,7 @@ defmodule PremiereEcouteWeb.Agenda.AgendaLive do
 
   alias PremiereEcoute.Agenda
   alias PremiereEcouteCore.FeatureFlag
+  alias PremiereEcouteWeb.Months
 
   @fallback_zone "Europe/Paris"
 
@@ -33,7 +34,7 @@ defmodule PremiereEcouteWeb.Agenda.AgendaLive do
   def handle_params(params, _url, socket) do
     zone = socket.assigns.timezone || @fallback_zone
     today = DateTime.now!(zone, Tzdata.TimeZoneDatabase) |> DateTime.to_date()
-    month = parse_month(params["month"]) || Date.beginning_of_month(today)
+    month = Months.parse(params["month"]) || Date.beginning_of_month(today)
 
     grid_start = Date.beginning_of_week(month, :monday)
     grid_end = month |> Date.end_of_month() |> Date.end_of_week(:monday)
@@ -54,7 +55,7 @@ defmodule PremiereEcouteWeb.Agenda.AgendaLive do
      |> assign(:announced, Agenda.announced())}
   end
 
-  defp agenda_path(month), do: ~p"/agenda?#{[month: Calendar.strftime(month, "%Y-%m")]}"
+  defp agenda_path(month), do: ~p"/agenda?#{[month: Months.to_param(month)]}"
 
   # Days of the month that have openings, in order, with their openings, optionally narrowed to some sales.
   defp month_days(weeks, month, openings, keep \\ fn _ -> true end) do
@@ -98,17 +99,4 @@ defmodule PremiereEcouteWeb.Agenda.AgendaLive do
     </ol>
     """
   end
-
-  defp parse_month(<<year::binary-size(4), "-", month::binary-size(2)>>) do
-    with {y, ""} <- Integer.parse(year), {m, ""} <- Integer.parse(month), {:ok, date} <- Date.new(y, m, 1) do
-      date
-    else
-      _ -> nil
-    end
-  end
-
-  defp parse_month(_), do: nil
-
-  defp next_month(month), do: month |> Date.end_of_month() |> Date.add(1)
-  defp previous_month(month), do: month |> Date.add(-1) |> Date.beginning_of_month()
 end

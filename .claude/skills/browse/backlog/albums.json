@@ -1,0 +1,570 @@
+[
+  {
+    "id": "2TLKicTW4h5Xpky6AinYq5",
+    "name": "on s'en rappellera pas",
+    "artist": "disiz",
+    "release_date": "2025-11-21",
+    "total_tracks": 20,
+    "cover_url": "https://i.scdn.co/image/ab67616d00001e02690365cf88e5be15e0f91652"
+  },
+  {
+    "id": "0RdSN1LHK5602mFafwYu4i",
+    "name": "industry plant",
+    "artist": "miki",
+    "release_date": "2025-10-03",
+    "total_tracks": 14,
+    "cover_url": "https://i.scdn.co/image/ab67616d00001e02ba8be36b58e5d17d9fe621d9"
+  },
+  {
+    "id": "055CZXcGINxmZKxwQ9hroP",
+    "name": "petal rock black",
+    "artist": "WILLOW",
+    "release_date": "2026-02-17",
+    "total_tracks": 12,
+    "cover_url": "https://i.scdn.co/image/ab67616d00001e02e6f7c005aa11694c544ab52e"
+  },
+  {
+    "id": "7aJuG4TFXa2hmE4z1yxc3n",
+    "name": "HIT ME HARD AND SOFT",
+    "artist": "Billie Eilish",
+    "release_date": "2024-05-17",
+    "total_tracks": 10,
+    "cover_url": "https://i.scdn.co/image/ab67616d00001e0271d62ea7ea8a5be92d3c1f62"
+  },
+  {
+    "id": "2ouSVI0YALXE1GjD1pHoot",
+    "name": "Millénium",
+    "artist": "Suzane",
+    "release_date": "2025-09-26",
+    "total_tracks": 13,
+    "cover_url": "https://i.scdn.co/image/ab67616d00001e02ad2c57bcfd0ff5dd5a15c3c9"
+  },
+  {
+    "id": "4d5hGgqJZ7bRwefGGbYyF4",
+    "name": "Thérapie",
+    "artist": "Tioma",
+    "release_date": "2026-02-13",
+    "total_tracks": 15,
+    "cover_url": "https://i.scdn.co/image/ab67616d00001e02b78e7b2c0da852512a71db5d"
+  },
+  {
+    "id": "24fqwAm0nowH23cSfkKW0I",
+    "name": "終わってないまま – Still Not Over",
+    "artist": "YUI",
+    "release_date": "2026-02-27",
+    "total_tracks": 12,
+    "cover_url": "https://i.scdn.co/image/ab67616d00001e02ca9243b36fc44d119780f61a"
+  },
+  {
+    "id": "10v912xgTZbjAtYfyKWJCS",
+    "name": "Highway to Hell",
+    "artist": "AC/DC",
+    "release_date": "1979-07-27",
+    "total_tracks": 10,
+    "cover_url": "https://i.scdn.co/image/ab67616d00001e0243058ea096fa35ac33c43587"
+  },
+  {
+    "id": "3iEQ2tOH4QK0ydnMVXJHF5",
+    "name": "Nevermore (Live)",
+    "artist": "Mylène Farmer",
+    "release_date": "2024-09-27",
+    "total_tracks": 22,
+    "cover_url": "https://i.scdn.co/image/ab67616d00001e029302f46bb43334a16575dcb5"
+  },
+  {
+    "id": "1RvJmGd47lKS4XMXs9j8hD",
+    "name": "The Mountain",
+    "artist": "Gorillaz",
+    "release_date": "2026-02-27",
+    "total_tracks": 15,
+    "cover_url": "https://i.scdn.co/image/ab67616d00001e02eeb01b41f48210d032d1b6a4"
+  },
+  {
+    "id": "5r36AJ6VOJtp00oxSkBZ5h",
+    "name": "Harry's House",
+    "artist": "Harry Styles",
+    "release_date": "2022-05-20",
+    "total_tracks": 13,
+    "cover_url": "https://i.scdn.co/image/ab67616d00001e0282ce362511fb3d9dda6578ee"
+  },
+  {
+    "id": "6pWHaxvJmknxpUnWh6TcaJ",
+    "name": "JVLIVS III : Ad Finem",
+    "artist": "SCH",
+    "release_date": "2024-12-06",
+    "total_tracks": 18,
+    "cover_url": "https://i.scdn.co/image/ab67616d00001e021b7a1d70401c8db1c542e700"
+  },
+  {
+    "id": "6GScLwWbFYN6gDpUERhuxi",
+    "name": "Pinguïndans",
+    "artist": "Schiffie & Co",
+    "release_date": "2009-10-29",
+    "total_tracks": 6,
+    "cover_url": "https://i.scdn.co/image/ab67616d00001e029706bd419d06dd952cae026f"
+  },
+  {
+    "id": "0DdTKXdgMLcSqccdyj6D9p",
+    "name": "D'Eux",
+    "artist": "Céline Dion",
+    "release_date": "1995-03-27",
+    "total_tracks": 12,
+    "cover_url": "https://i.scdn.co/image/ab67616d00001e02a33e2b9d221b420f2ab1d29f"
+  },
+  {
+    "id": "3ukkRHDHbN8tNRPKsGZR1h",
+    "name": "ARIRANG",
+    "artist": "BTS",
+    "release_date": "2026-03-20",
+    "total_tracks": 14,
+    "cover_url": "https://i.scdn.co/image/ab67616d00001e02dfa17fad7f190c901603270e"
+  },
+  {
+    "id": "1FZKIm3JVDCxTchXDo5jOV",
+    "name": "Harry Styles",
+    "artist": "Harry Styles",
+    "release_date": "2017-05-12",
+    "total_tracks": 10,
+    "cover_url": "https://i.scdn.co/image/ab67616d00001e023f8b8a9c71b2bd2f3019940b"
+  },
+  {
+    "id": "7xV2TzoaVc0ycW7fwBwAml",
+    "name": "Fine Line",
+    "artist": "Harry Styles",
+    "release_date": "2019-12-13",
+    "total_tracks": 12,
+    "cover_url": "https://i.scdn.co/image/ab67616d00001e0225180571abce9472f61bd722"
+  },
+  {
+    "id": "69BqE1V8Bzb9GCyeP1fFeR",
+    "name": "Kiss All The Time. Disco, Occasionally.",
+    "artist": "Harry Styles",
+    "release_date": "2026-03-06",
+    "total_tracks": 12,
+    "cover_url": "https://i.scdn.co/image/ab67616d00001e0274959140f550b11049c18a38"
+  },
+  {
+    "id": "2B47X1C0veGcTya5mtmOEp",
+    "name": "Passio",
+    "artist": "Tioma",
+    "release_date": "2023-10-13",
+    "total_tracks": 8,
+    "cover_url": "https://i.scdn.co/image/ab67616d00001e02eb09231a046b26ed84855965"
+  },
+  {
+    "id": "466GvFP3vI1cezJk5r9Fe3",
+    "name": "Douce Escale",
+    "artist": "Tioma",
+    "release_date": "2022-03-11",
+    "total_tracks": 8,
+    "cover_url": "https://i.scdn.co/image/ab67616d00001e02814920c78777825d337f741c"
+  },
+  {
+    "id": "6a8XsU8uihpbyDUF75RzH9",
+    "name": "Douce Escale (Lofi Version)",
+    "artist": "Tioma",
+    "release_date": "2022-06-17",
+    "total_tracks": 8,
+    "cover_url": "https://i.scdn.co/image/ab67616d00001e0206de5c5b7d01e49a5e5948ec"
+  },
+  {
+    "id": "3ZN01xzenGMhWHdC5kfAe9",
+    "name": "THIS MUSIC MAY CONTAIN HOPE.",
+    "artist": "RAYE",
+    "release_date": "2026-03-27",
+    "total_tracks": 17,
+    "cover_url": "https://i.scdn.co/image/ab67616d00001e0297c0928704e5a2bd8d4c5b90"
+  },
+  {
+    "id": "1wNDlgfrrLKInAgz5W4b2n",
+    "name": "Greatest Hits",
+    "artist": "The Police",
+    "release_date": "1992-01-01",
+    "total_tracks": 16,
+    "cover_url": "https://i.scdn.co/image/ab67616d00001e022c43e73e7d34cae022f53daa"
+  },
+  {
+    "id": "4DkVTJfU9qyNWKbjLoTENL",
+    "name": "Distracted",
+    "artist": "Thundercat",
+    "release_date": "2026-04-03",
+    "total_tracks": 15,
+    "cover_url": "https://i.scdn.co/image/ab67616d00001e025d6505356d39c9ec421d489b"
+  },
+  {
+    "id": "0xd0GqZYWh9wEA3TuqMy5h",
+    "name": "Givin' It Back",
+    "artist": "The Isley Brothers",
+    "release_date": "1971-08-21",
+    "total_tracks": 11,
+    "cover_url": "https://i.scdn.co/image/ab67616d00001e02556a169bc1a53626f4e48786"
+  },
+  {
+    "id": "5C40IE0VAEHNZJcpwUxoNY",
+    "name": "COME CLOSER",
+    "artist": "TOMORA",
+    "release_date": "2026-04-17",
+    "total_tracks": 12,
+    "cover_url": "https://i.scdn.co/image/ab67616d00001e02145a96295a51811e8b96a380"
+  },
+  {
+    "id": "0FZK97MXMm5mUQ8mtudjuK",
+    "name": "The Black Parade",
+    "artist": "My Chemical Romance",
+    "release_date": "2006-10-20",
+    "total_tracks": 14,
+    "cover_url": "https://i.scdn.co/image/ab67616d00001e0217f77fab7e8f18d5f9fee4a1"
+  },
+  {
+    "id": "13ATdv2odgiqFMaaqmfejZ",
+    "name": "MENELIK",
+    "artist": "Ebony",
+    "release_date": "2026-04-24",
+    "total_tracks": 14,
+    "cover_url": "https://i.scdn.co/image/ab67616d00001e02c8d31320cd6d86cfeef4b451"
+  },
+  {
+    "id": "2FhaKkA9dXJN2leXPPitA2",
+    "name": "Mémoire électrique",
+    "artist": "Debout Sur Le Zinc",
+    "release_date": "2025-09-19",
+    "total_tracks": 12,
+    "cover_url": "https://i.scdn.co/image/ab67616d00001e0274791bddd31f92c898ddf954"
+  },
+  {
+    "id": "0tIQhEWxcTvNlKT2QePbJ5",
+    "name": "Récréations",
+    "artist": "Debout Sur Le Zinc",
+    "release_date": "2007-10-22",
+    "total_tracks": 10,
+    "cover_url": "https://i.scdn.co/image/ab67616d00001e02f4f8f84ea7b9b412595aba6a"
+  },
+  {
+    "id": "1fAZBz00cBEiA07emc3A9D",
+    "name": "Vian par Debout sur le Zinc",
+    "artist": "Debout Sur Le Zinc",
+    "release_date": "2019-09-13",
+    "total_tracks": 15,
+    "cover_url": "https://i.scdn.co/image/ab67616d00001e0269d270e19d7b484a0cd513fb"
+  },
+  {
+    "id": "2WouVr7JRDC9wtpUP8XRz7",
+    "name": "L'Abécédaire de Boris Vian et Lucienne Vernay",
+    "artist": "Debout Sur Le Zinc",
+    "release_date": "2023-09-21",
+    "total_tracks": 27,
+    "cover_url": "https://i.scdn.co/image/ab67616d00001e025dc68f047e01840cfbf172b7"
+  },
+  {
+    "id": "6UOmCb9z0ZkOX30Oa71caD",
+    "name": "3 jours debout (Live)",
+    "artist": "Debout Sur Le Zinc",
+    "release_date": "2017-09-29",
+    "total_tracks": 21,
+    "cover_url": "https://i.scdn.co/image/ab67616d00001e023125c5c23563dcefe725eae2"
+  },
+  {
+    "id": "4t8WnTTyust4wrFTvSx0la",
+    "name": "Des singes et des moutons",
+    "artist": "Debout Sur Le Zinc",
+    "release_date": "2004-01-23",
+    "total_tracks": 12,
+    "cover_url": "https://i.scdn.co/image/ab67616d00001e0295dc414d3980797e760ce18d"
+  },
+  {
+    "id": "5r4XPqLv2rruQvMZpbJRQ6",
+    "name": "L'importance de l'hiver",
+    "artist": "Debout Sur Le Zinc",
+    "release_date": "2021-09-24",
+    "total_tracks": 14,
+    "cover_url": "https://i.scdn.co/image/ab67616d00001e02e8e4db1a837e5674563409f9"
+  },
+  {
+    "id": "4dcpSKKW3TycPUtgLShQSf",
+    "name": "Eldorado(s)",
+    "artist": "Debout Sur Le Zinc",
+    "release_date": "2015-09-25",
+    "total_tracks": 11,
+    "cover_url": "https://i.scdn.co/image/ab67616d00001e02c6e818d82672d92683b52056"
+  },
+  {
+    "id": "55JjkgvExXllUboYgY7Oox",
+    "name": "De Charybde en Scylla",
+    "artist": "Debout Sur Le Zinc",
+    "release_date": "2008-01-25",
+    "total_tracks": 12,
+    "cover_url": "https://i.scdn.co/image/ab67616d00001e02a05c454462ff4d6499ed55df"
+  },
+  {
+    "id": "02SmMr2jx0CK9vWbxZ7a4I",
+    "name": "De Scy de Lla (Live)",
+    "artist": "Debout Sur Le Zinc",
+    "release_date": "2010-11-22",
+    "total_tracks": 20,
+    "cover_url": "https://i.scdn.co/image/ab67616d00001e02a0290d295f63cab6f1549099"
+  },
+  {
+    "id": "0rvkHjqVwGGgKwzBDvWEW4",
+    "name": "Debout sur le Zinc",
+    "artist": "Debout Sur Le Zinc",
+    "release_date": "2012-06-15",
+    "total_tracks": 12,
+    "cover_url": "https://i.scdn.co/image/ab67616d00001e021b0df57e6961f32a989ae81b"
+  },
+  {
+    "id": "7CLB2i9a50m6CyN2lvUSsK",
+    "name": "L'homme à tue-tête",
+    "artist": "Debout Sur Le Zinc",
+    "release_date": "2005-03-21",
+    "total_tracks": 16,
+    "cover_url": "https://i.scdn.co/image/ab67616d00001e02db3ecefe64e966152a058550"
+  },
+  {
+    "id": "5AcVrPhhrMyFAgQNRkhK9B",
+    "name": "Les promesses",
+    "artist": "Debout Sur Le Zinc",
+    "release_date": "2006-04-01",
+    "total_tracks": 14,
+    "cover_url": "https://i.scdn.co/image/ab67616d00001e0207b6f9d220e0fa7e56b90bae"
+  },
+  {
+    "id": "70PsaJHkAh9pwLRofTAQeF",
+    "name": "La fuite en avant",
+    "artist": "Debout Sur Le Zinc",
+    "release_date": "2011-10-03",
+    "total_tracks": 12,
+    "cover_url": "https://i.scdn.co/image/ab67616d00001e02ec9749f16cc2f9ed556a0535"
+  },
+  {
+    "id": "6ooBxhsOVedpX4zPTCyL86",
+    "name": "Hyperdrama",
+    "artist": "Justice",
+    "release_date": "2024-04-26",
+    "total_tracks": 13,
+    "cover_url": "https://i.scdn.co/image/ab67616d00001e02730e327760fe592ad69bf18e"
+  },
+  {
+    "id": "2DlvDiYx2Nd5VQAmNqUDJu",
+    "name": "Escapades",
+    "artist": "Gaspard Augé",
+    "release_date": "2021-06-25",
+    "total_tracks": 12,
+    "cover_url": "https://i.scdn.co/image/ab67616d00001e0231c469bafacbe77490dd6ba9"
+  },
+  {
+    "id": "7E3c9dmZ1KnZOQLZTgRqWx",
+    "name": "Woman Worldwide",
+    "artist": "Justice",
+    "release_date": "2018-08-24",
+    "total_tracks": 15,
+    "cover_url": "https://i.scdn.co/image/ab67616d00001e0214a99b6cf89499f1c4ca200c"
+  },
+  {
+    "id": "3ZJErwtxUtDkPlhrrSAw0R",
+    "name": "Access All Arenas",
+    "artist": "Justice",
+    "release_date": "2013-05-06",
+    "total_tracks": 14,
+    "cover_url": "https://i.scdn.co/image/ab67616d00001e02ad204ee072a9c368f92a1a45"
+  },
+  {
+    "id": "23EaoI8dXfDGfxF54sd1DP",
+    "name": "Woman",
+    "artist": "Justice",
+    "release_date": "2016-11-18",
+    "total_tracks": 10,
+    "cover_url": "https://i.scdn.co/image/ab67616d00001e02d4a2f9a24620e329d2db7078"
+  },
+  {
+    "id": "0dLnnm4PjeyqM4CoHqo6DI",
+    "name": "Audio, Video, Disco.",
+    "artist": "Justice",
+    "release_date": "2011-10-24",
+    "total_tracks": 12,
+    "cover_url": "https://i.scdn.co/image/ab67616d00001e02f9171c2b7bab0956cdfbd1fa"
+  },
+  {
+    "id": "6moXrbUfTHYc0aJcuGwIgR",
+    "name": "† (Anniversary Edition)",
+    "artist": "Justice",
+    "release_date": "2022-12-16",
+    "total_tracks": 18,
+    "cover_url": "https://i.scdn.co/image/ab67616d00001e027dd568cee992457bca91cc8d"
+  },
+  {
+    "id": "5dGWwsZ9iB2Xc3UKR0gif2",
+    "name": "Justice",
+    "artist": "Justice",
+    "release_date": "2007-06-11",
+    "total_tracks": 12,
+    "cover_url": "https://i.scdn.co/image/ab67616d00001e021c0bcf8b536295438d26c70d"
+  },
+  {
+    "id": "41solTO3bJJh1OTzBF1GUo",
+    "name": "A Cross The Universe",
+    "artist": "Justice",
+    "release_date": "2008-11-24",
+    "total_tracks": 18,
+    "cover_url": "https://i.scdn.co/image/ab67616d00001e02609c6159deccae5151b7dafa"
+  },
+  {
+    "id": "0iAbMGXKXGfmtmneJrsNcl",
+    "name": "KAYTRAMINÉ",
+    "artist": "KAYTRAMINÉ",
+    "release_date": "2023-05-19",
+    "total_tracks": 11,
+    "cover_url": "https://i.scdn.co/image/ab67616d00001e0259a76b58fa95e166986866e7"
+  },
+  {
+    "id": "5tmIsxwRSJ9e179f6YwVr6",
+    "name": "KAYTRAMINÉ (Instrumentals)",
+    "artist": "KAYTRAMINÉ",
+    "release_date": "2023-09-15",
+    "total_tracks": 11,
+    "cover_url": "https://i.scdn.co/image/ab67616d00001e02b184eb919c614f1313c9f41b"
+  },
+  {
+    "id": "04ujSnhw3iG2pdXbFsQIXK",
+    "name": "Kaytra to Do",
+    "artist": "KAYTRANADA",
+    "release_date": "2013-02-25",
+    "total_tracks": 8,
+    "cover_url": "https://i.scdn.co/image/ab67616d00001e025bd326ae4160c6890a52f46a"
+  },
+  {
+    "id": "6JD4Qerb8IcaAzFgpFw0sa",
+    "name": "99.9%",
+    "artist": "KAYTRANADA",
+    "release_date": "2016-05-06",
+    "total_tracks": 15,
+    "cover_url": "https://i.scdn.co/image/ab67616d00001e02b2f893f4215f2930e7320355"
+  },
+  {
+    "id": "2gBFkq8qwXIle8gPcfGPtZ",
+    "name": "TIMELESS Instrumentals",
+    "artist": "KAYTRANADA",
+    "release_date": "2025-02-03",
+    "total_tracks": 15,
+    "cover_url": "https://i.scdn.co/image/ab67616d00001e02dbf350abe14d9df374c874ab"
+  },
+  {
+    "id": "2ThDVXsGeZahogahzHAIw6",
+    "name": "AIN'T NO DAMN WAY!",
+    "artist": "KAYTRANADA",
+    "release_date": "2025-08-15",
+    "total_tracks": 12,
+    "cover_url": "https://i.scdn.co/image/ab67616d00001e02d0aeaebbc5d0dd13a9193fbb"
+  },
+  {
+    "id": "3C3t2bKhwEL3wdKioqWUDh",
+    "name": "TIMELESS",
+    "artist": "KAYTRANADA",
+    "release_date": "2024-06-07",
+    "total_tracks": 21,
+    "cover_url": "https://i.scdn.co/image/ab67616d00001e02b31eed6a2a5bbb6a88ed14e2"
+  },
+  {
+    "id": "2OKXfIrdweRkrZmgD0Ikaz",
+    "name": "BUBBA (Instrumental Version)",
+    "artist": "KAYTRANADA",
+    "release_date": "2020-09-04",
+    "total_tracks": 13,
+    "cover_url": "https://i.scdn.co/image/ab67616d00001e02996fab76b59a5c53d29b06d1"
+  },
+  {
+    "id": "5FQ4sOGqRWUA5wO20AwPcO",
+    "name": "BUBBA",
+    "artist": "KAYTRANADA",
+    "release_date": "2019-12-13",
+    "total_tracks": 17,
+    "cover_url": "https://i.scdn.co/image/ab67616d00001e022b9aca3204e667980ce6a939"
+  },
+  {
+    "id": "7t1h5yn1S2JBCGrX0vUkTl",
+    "name": "DISCO INFERNO",
+    "artist": "LinLin",
+    "release_date": "2026-05-29",
+    "total_tracks": 12,
+    "cover_url": "https://i.scdn.co/image/ab67616d00001e02b06eb392eb2d5b8f93bedc3f"
+  },
+  {
+    "id": "5IwuJEt22vrqQQl8Zgr5RJ",
+    "name": "Philippe Katerine",
+    "artist": "Philippe Katerine",
+    "release_date": "2010-01-01",
+    "total_tracks": 24,
+    "cover_url": "https://i.scdn.co/image/ab67616d00001e02e00f02a767457543c709ae0d"
+  },
+  {
+    "id": "16tV8wTfqPyA6Cu5dwJJPc",
+    "name": "Trying Times",
+    "artist": "James Blake",
+    "release_date": "2026-03-13",
+    "total_tracks": 13,
+    "cover_url": "https://i.scdn.co/image/ab67616d00001e02884dd01508605dca727d8993"
+  },
+  {
+    "id": "6KSvWFf4g4PrIldtchJsTC",
+    "name": "Brol",
+    "artist": "Angèle",
+    "release_date": "2018-10-05",
+    "total_tracks": 12,
+    "cover_url": "https://i.scdn.co/image/ab67616d00001e022433cb43f0f2f0f23b7c8b82"
+  },
+  {
+    "id": "1CWY6mfnuLlF4BKRLFcUDQ",
+    "name": "CONFESSIONS II",
+    "artist": "Madonna",
+    "release_date": "2026-07-03",
+    "total_tracks": 16,
+    "cover_url": "https://i.scdn.co/image/ab67616d00001e022e45924aa55275c64280cada"
+  },
+  {
+    "id": "6x7zk5GeCgqRn0Yujq135L",
+    "name": "Bass Persuades",
+    "artist": "Miley Cyrus",
+    "release_date": "2026-09-18",
+    "total_tracks": 10,
+    "cover_url": "https://i.scdn.co/image/ab67616d00001e021bababe27a46e73f16d7b619"
+  },
+  {
+    "id": "3SUEJULSGgBDG1j4GQhfYY",
+    "name": "LUX",
+    "artist": "ROSALÍA",
+    "release_date": "2025-11-07",
+    "total_tracks": 15,
+    "cover_url": "https://i.scdn.co/image/ab67616d00001e0293ee2e2f2dfb7de9befcc164"
+  },
+  {
+    "id": "0S0KGZnfBGSIssfF54WSJh",
+    "name": "WHEN WE ALL FALL ASLEEP, WHERE DO WE GO?",
+    "artist": "Billie Eilish",
+    "release_date": "2019-03-29",
+    "total_tracks": 14,
+    "cover_url": "https://i.scdn.co/image/ab67616d00001e0250a3147b4edd7701a876c6ce"
+  },
+  {
+    "id": "6mUdeDZCsExyJLMdAfDuwh",
+    "name": "Back In Black",
+    "artist": "AC/DC",
+    "release_date": "1980-07-25",
+    "total_tracks": 10,
+    "cover_url": "https://i.scdn.co/image/ab67616d00001e02ff191d7fbdb5a13eaf84132b"
+  },
+  {
+    "id": "2noRn2Aes5aoNVsU6iWThc",
+    "name": "Discovery",
+    "artist": "Daft Punk",
+    "release_date": "2001-03-12",
+    "total_tracks": 14,
+    "cover_url": "https://i.scdn.co/image/ab67616d00001e021e81bff9807a9e629fce5ade"
+  },
+  {
+    "id": "5BYKG4MHfySZthe2W6r7n4",
+    "name": "Grand Theft Auto VI: The Album",
+    "artist": "Grand Theft Auto VI",
+    "release_date": "2026-11-20",
+    "total_tracks": 34,
+    "cover_url": "https://i.scdn.co/image/ab67616d00001e02b6a36f9f6b443ea9590de20c"
+  }
+]

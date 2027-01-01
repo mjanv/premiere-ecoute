@@ -4,12 +4,15 @@ defmodule PremiereEcouteWeb.Sessions.Components.SessionSelectionComponents do
 
   Provides step-by-step UI components for configuring a new listening session:
   source buttons, content selection (album/playlist/track/free), vote options,
-  and the random album pick modal.
+  and the backlog to choose an album from.
   """
 
   use PremiereEcouteWeb, :html
 
+  import PremiereEcouteWeb.Sessions.Components.BacklogComponents
+
   alias PremiereEcoute.Sessions.ListeningSession
+  alias PremiereEcouteWeb.Sessions.Components.EntryMatchComponent
 
   # ---------------------------------------------------------------------------
   # What is chosen in a step
@@ -119,6 +122,7 @@ defmodule PremiereEcouteWeb.Sessions.Components.SessionSelectionComponents do
   attr :selected_album, :any, required: true
   attr :search_albums, :any, required: true
   attr :search_form, :any, required: true
+  attr :pick_to_match, :any, default: nil, doc: "the chosen entry, when its album is not known yet"
   attr :interlude_skip, :boolean, default: false
   attr :interlude_threshold_s, :integer, default: 45
 
@@ -126,6 +130,10 @@ defmodule PremiereEcouteWeb.Sessions.Components.SessionSelectionComponents do
   def album_step(assigns) do
     ~H"""
     <.board_step number={2} title={gettext("Album Selection")}>
+      <div :if={@pick_to_match} class="board board-panel mb-5">
+        <p class="font-bold">{pick_title(@pick_to_match)} <span class="board-soft">{pick_subtitle(@pick_to_match)}</span></p>
+        <.live_component module={EntryMatchComponent} id={"match-#{@pick_to_match.id}"} pick={@pick_to_match} />
+      </div>
       <div class="board-bar mb-0">
         <div class="relative flex-1" phx-hook="ClickOutside" id="search-container" data-event="clear_search_results">
           <.form
@@ -158,9 +166,7 @@ defmodule PremiereEcouteWeb.Sessions.Components.SessionSelectionComponents do
             />
           </.results>
         </div>
-        <button type="button" phx-click="open_random_modal" class="board-choice" title={gettext("Pick a random album")}>
-          {gettext("Random")}
-        </button>
+        <button type="button" phx-click="open_backlog" class="board-choice">{gettext("Backlog")}</button>
       </div>
 
       <.chosen
@@ -187,6 +193,27 @@ defmodule PremiereEcouteWeb.Sessions.Components.SessionSelectionComponents do
     """
   end
 
+  attr :pick, :any, required: true
+
+  defp pick_cover(assigns) do
+    ~H"""
+    <button
+      id={"choose-#{@pick.id}"}
+      type="button"
+      class="pick-cover"
+      phx-click="choose_pick"
+      phx-value-id={@pick.id}
+    >
+      <span class="board-cover">
+        <.pixel_icon name="sessions" class="w-9 h-9" />
+        <.cover :if={@pick.cover_url} src={@pick.cover_url} />
+      </span>
+      <b>{pick_title(@pick)}</b>
+      <span class="board-soft">{pick_subtitle(@pick)}</span>
+    </button>
+    """
+  end
+
   defp album_facts(album) do
     minutes = album.tracks |> Enum.sum_by(&(&1.duration_ms || 0)) |> div(60_000)
     year = if album.release_date, do: to_string(album.release_date.year), else: gettext("Unknown")
@@ -195,60 +222,82 @@ defmodule PremiereEcouteWeb.Sessions.Components.SessionSelectionComponents do
   end
 
   # ---------------------------------------------------------------------------
-  # Random album pick modal
+  # Backlog modal
   # ---------------------------------------------------------------------------
 
-  @doc "Renders the full-screen modal for picking a random album from the pool."
-  attr :picks_empty, :boolean, required: true
+  @doc "Renders the backlog to choose an album from: the plan of the day, then the rest, or one at random."
+  attr :planned_today, :list, required: true, doc: "entries planned today"
+  attr :backlog, :list, required: true, doc: "the other entries that can be listened to"
+  attr :empty, :boolean, required: true, doc: "whether there is nothing to choose from, whatever is searched"
+  attr :query, :string, required: true
   attr :pick_spinning, :boolean, required: true
   attr :random_pick, :any, default: nil
 
-  @spec random_album_modal(map()) :: Phoenix.LiveView.Rendered.t()
-  def random_album_modal(assigns) do
+  @spec backlog_modal(map()) :: Phoenix.LiveView.Rendered.t()
+  def backlog_modal(assigns) do
     ~H"""
-    <.modal id="random-album-modal" show on_cancel="close_random_modal" size="lg">
-      <:header>
-        <div>
-          <div>{gettext("Random Album Pick")}</div>
-          <div class="text-sm text-base-content/50 font-normal">{gettext("Spin to pick a random album from your list")}</div>
-        </div>
-      </:header>
-      <%= cond do %>
-        <% @picks_empty -> %>
-          <.empty_state
-            title={gettext("Your pick list is empty.")}
-            description={gettext("Add albums from the pick management page.")}
-          />
-        <% @random_pick != nil -> %>
-          <.board_list>
-            <.board_row
-              id="random-pick"
-              title={@random_pick.name}
-              subtitle={@random_pick.artist}
-              cover={@random_pick.cover_url}
-            >
-              <:fact :if={@random_pick.source == :viewer && @random_pick.submitter not in [nil, ""]}>
-                <span class="board-soft">{gettext("Submitted by")} {@random_pick.submitter}</span>
-              </:fact>
-            </.board_row>
-          </.board_list>
-        <% @pick_spinning -> %>
-          <div class="flex flex-col items-center justify-center py-10 space-y-4">
-            <.loading_spinner size="lg" />
-            <p>{gettext("Spinning...")}</p>
-          </div>
-        <% true -> %>
-          <div class="text-center py-10">
-            <.button type="button" phx-click="spin_wheel" variant="primary">{gettext("Spin!")}</.button>
-          </div>
-      <% end %>
+    <.modal id="backlog-modal" show on_cancel="close_backlog" size="xl">
+      <:header>{gettext("Backlog")}</:header>
+
+      <.empty_state
+        :if={@empty}
+        title={gettext("Your backlog is empty")}
+        description={gettext("Keep the albums you want to listen to with your chat, even those that are not released yet.")}
+        palette="sky"
+        size="sm"
+      />
+
+      <.board_bar :if={!@empty} class="mb-5">
+        <form id="backlog-search" phx-change="search_backlog" phx-submit="search_backlog" class="flex flex-1">
+          <label class="board-search">
+            <.icon name="hero-magnifying-glass" class="w-5 h-5" />
+            <input
+              type="text"
+              name="query"
+              value={@query}
+              placeholder={gettext("Search your backlog...")}
+              aria-label={gettext("Search your backlog...")}
+              autocomplete="off"
+              phx-debounce="150"
+            />
+          </label>
+        </form>
+        <button type="button" phx-click="spin_wheel" class="board-choice" disabled={@pick_spinning}>{gettext("Random")}</button>
+      </.board_bar>
+
+      <div :if={@pick_spinning} class="board board-panel mb-5 flex items-center gap-3">
+        <.loading_spinner size="sm" />{gettext("Spinning...")}
+      </div>
+      <.board_list :if={@random_pick} palette="sky" class="mb-5">
+        <.board_row
+          id="random-pick"
+          title={pick_title(@random_pick)}
+          subtitle={pick_subtitle(@random_pick)}
+          cover={@random_pick.cover_url}
+        >
+          <:fact :if={suggested_by(@random_pick)}><span class="board-soft">{suggested_by(@random_pick)}</span></:fact>
+          <:tool>
+            <.button type="button" phx-click="choose_pick" phx-value-id={@random_pick.id} variant="primary">
+              {gettext("Use this album")}
+            </.button>
+          </:tool>
+        </.board_row>
+      </.board_list>
+
+      <div class="max-h-[55vh] overflow-y-auto">
+        <section :if={@planned_today != []} id="today-plan" class="mb-5">
+          <h3 class="board-title board-title-small">{gettext("Today's plan")}</h3>
+          <div class="pick-wall pick-wall-large"><.pick_cover :for={pick <- @planned_today} pick={pick} /></div>
+        </section>
+        <section :if={@backlog != []} id="from-backlog">
+          <h3 class="board-title board-title-small">{gettext("Ready to play")}</h3>
+          <div class="pick-wall"><.pick_cover :for={pick <- @backlog} pick={pick} /></div>
+        </section>
+        <p :if={!@empty && @planned_today == [] && @backlog == []}>{gettext("No album matches.")}</p>
+      </div>
 
       <:footer>
-        <.button navigate={~p"/sessions/pick/albums"} variant="ghost">{gettext("Manage picks")}</.button>
-        <.button :if={@random_pick} type="button" phx-click="spin_wheel" variant="outline">{gettext("Spin again")}</.button>
-        <.button :if={@random_pick} type="button" phx-click="use_random_album" variant="primary">
-          {gettext("Use this album")}
-        </.button>
+        <.button navigate={~p"/sessions/backlog"} variant="ghost">{gettext("Manage the backlog")}</.button>
       </:footer>
     </.modal>
     """

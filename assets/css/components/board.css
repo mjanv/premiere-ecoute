@@ -176,6 +176,35 @@
   white-space: nowrap;
 }
 
+/* Over the link of the row. The space around a box to tick is part of it */
+.board-lead {
+  position: relative;
+  z-index: 1;
+  flex: none;
+}
+
+.board-lead label {
+  display: grid;
+  place-items: center;
+  margin: -0.75rem;
+  padding: 0.75rem;
+  cursor: pointer;
+}
+
+/* What is done with the ticked rows, in sight as long as some are */
+.board-selection {
+  position: sticky;
+  bottom: 1rem;
+  z-index: 20;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  padding: 0.75rem 1.25rem;
+  background: var(--pixel-night);
+  border: 2px solid var(--pixel-pink);
+}
+
 /* Over the link of the row */
 .board-tools {
   position: relative;
@@ -751,6 +780,15 @@ input[type="file"]::file-selector-button:hover {
 
   .board-row-main > .board-cover + .board-text {
     flex-basis: calc(100% - 4.75rem);
+  }
+
+  .board-row-main > .board-lead + .board-cover + .board-text {
+    flex-basis: calc(100% - 7.125rem);
+  }
+
+  .board-selection {
+    bottom: calc(var(--menu-bar) + env(safe-area-inset-bottom) + 0.5rem);
+    justify-content: space-between;
   }
 
   .board-facts {

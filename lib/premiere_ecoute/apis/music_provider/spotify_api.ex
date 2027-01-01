@@ -93,6 +93,7 @@ defmodule PremiereEcoute.Apis.MusicProvider.SpotifyApi do
     # Search
     @callback search_albums(query :: String.t()) :: {:ok, [Album.t()]} | {:error, term()}
     @callback search_artist(query :: String.t()) :: {:ok, map()} | {:error, term()}
+    @callback search_artists(query :: String.t()) :: {:ok, [Artist.t()]} | {:error, term()}
     @callback search_singles(query :: String.t()) :: {:ok, [Single.t()]} | {:error, term()}
     @callback search_any_track(query :: String.t()) :: {:ok, [Single.t()]} | {:error, term()}
 
@@ -207,6 +208,7 @@ defmodule PremiereEcoute.Apis.MusicProvider.SpotifyApi do
   # Search
   defdelegate search_albums(query), to: __MODULE__.Search
   defdelegate search_artist(query), to: __MODULE__.Search
+  defdelegate search_artists(query), to: __MODULE__.Search
   defdelegate search_tracks(query), to: __MODULE__.Search
   defdelegate search_singles(query), to: __MODULE__.Search
   defdelegate search_any_track(query), to: __MODULE__.Search
