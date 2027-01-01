@@ -4,72 +4,67 @@ This document covers backing up and restoring the production PostgreSQL database
 (`premiere_ecoute_prod`) on the Digital Ocean droplet (`68.183.219.251`). See the
 [deployment guide](deployment.md) for general deployment/infrastructure context.
 
-## Automated Daily Backup (GitHub Actions)
+## Automated Daily Backup (homelab)
 
-`.github/workflows/backup-db.yml` runs daily at 03:00 UTC (and on manual `workflow_dispatch`),
-storing the dump as a GitHub Actions artifact — free and unlimited in size on this public repo.
-No new accounts or secrets beyond what the deploy workflow already uses.
+> **Never upload a dump as a GitHub Actions artifact.** This repository is public: any signed-in
+> GitHub user can download them.
 
-Steps:
+A private machine outside Digital Ocean pulls the database every night:
 
-1. SSHes into the droplet (reuses `DO_SSH_PRIVATE_KEY` + `DO_HOST` from the deploy workflow)
-2. Runs `pg_dump -Fc` (custom format, for use with `pg_restore`) on the droplet
-3. Copies the dump back to the runner and uploads it as the `postgres-backup` artifact
-4. Cleans up the temporary dump on both the droplet and the runner
-5. Only once the new artifact is confirmed uploaded, deletes any older `postgres-backup`
-   artifacts — so the previous backup is never removed before a new one safely exists
+1. It connects over SSH as `pebackup`, a droplet user whose key can only run
+   `pg_dump -Fc premiere_ecoute_prod` and whose Postgres role is read-only.
+2. It pipes the dump into [`age`](https://github.com/FiloSottile/age), so the plaintext never
+   touches a disk. Only the public key is on that machine.
+3. It keeps 30 days of `premiere_ecoute_YYYYMMDD_HHMMSS.dump.age` files.
 
-The artifact's `retention-days` is set low (2 days) as a safety net only — it's not the primary
-cleanup mechanism, since the workflow deletes older artifacts explicitly after each successful
-run. Only the latest daily dump is ever retained.
+The script, its systemd timer and its alert live in the private `homelab` repository. To allow a
+new machine, copy `apps/digital_ocean/setup-backup-user.sh` to the droplet and run it as root with
+the SSH public key of that machine. It replaces the previous key.
 
-### Manual trigger
+Keep these outside both the droplet and the homelab, in two places:
 
-Run on demand from **Actions → Backup Production Database → Run workflow**, or:
+- the `age` private key: without it, no backup can be read;
+- `POSTGRES_ENCRYPTION_KEY`: without it, the Twitch and Spotify tokens of a restored database are
+  unreadable.
+
+Podcast audio and covers are in SeaweedFS and are not included: see
+`apps/digital_ocean/seaweedfs-backup.sh`.
+
+## Testing a backup
+
+Restore it in a scratch database, on a machine with the same major version of Postgres as
+production and the `age` private key:
 
 ```bash
-gh workflow run backup-db.yml --repo mjanv/premiere-ecoute
+createdb pe_restore_test
+age -d -i age-private-key.txt premiere_ecoute_*.dump.age | pg_restore --no-owner --no-acl --exit-on-error -d pe_restore_test
+psql pe_restore_test -c 'SELECT count(*) FROM users'
+dropdb pe_restore_test
 ```
 
-## Restoring from the automated backup
+## Restoring production from the automated backup
 
 > **Destructive operation.** This drops and recreates the entire production database before
 > restoring. Only run this deliberately, when you actually need to restore.
 
-**1. Download the backup artifact** (requires the `gh` CLI, authenticated):
+**1. Decrypt the dump and copy it to the droplet:**
 
 ```bash
-gh run download --repo mjanv/premiere-ecoute --name postgres-backup
+age -d -i age-private-key.txt premiere_ecoute_YYYYMMDD_HHMMSS.dump.age \
+  | ssh root@68.183.219.251 'umask 077; cat > /tmp/restore.dump'
 ```
 
-This pulls the most recent `postgres-backup` artifact into your current directory as
-`premiere_ecoute_prod_YYYYMMDD_HHMMSS.dump`. Only the latest is kept — the workflow deletes
-older ones after each successful run (see above) — so this always gives you the most recent
-daily backup, not an older point in time. If you need a specific past run before it's rotated
-out, list runs first:
-
-```bash
-gh run list --repo mjanv/premiere-ecoute --workflow=backup-db.yml
-gh run download <run-id> --repo mjanv/premiere-ecoute --name postgres-backup
-```
-
-**2. Copy the dump to the droplet:**
-
-```bash
-scp premiere_ecoute_prod_*.dump root@68.183.219.251:/tmp/restore.dump
-```
-
-**3. Stop the app, drop/recreate the database, restore, restart:**
+**2. Stop the app, drop/recreate the database, restore, restart:**
 
 ```bash
 ssh root@68.183.219.251 'systemctl stop premiere-ecoute && \
   sudo -u postgres dropdb premiere_ecoute_prod && \
   sudo -u postgres createdb premiere_ecoute_prod && \
-  sudo -u postgres pg_restore -d premiere_ecoute_prod /tmp/restore.dump && \
+  sudo -u postgres pg_restore -d premiere_ecoute_prod < /tmp/restore.dump && \
   systemctl start premiere-ecoute'
 ```
 
-**4. Clean up the remote temp file and verify:**
+**3. Clean up the remote temp file and verify:**
 
 ```bash
 ssh root@68.183.219.251 'rm -f /tmp/restore.dump'

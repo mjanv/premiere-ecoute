@@ -23,6 +23,7 @@ apps/digital_ocean/
 ├── install-alloy.sh             # Install Grafana Alloy
 ├── deploy.sh                    # Deploy application updates
 ├── backup.sh                    # Database backup
+├── setup-backup-user.sh         # SSH key that can only dump the database
 ├── restore.sh                   # Database restoration
 ├── seaweedfs-backup.sh          # SeaweedFS (podcast storage) backup
 ├── seaweedfs-restore.sh         # SeaweedFS (podcast storage) restoration
