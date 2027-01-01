@@ -90,12 +90,7 @@
             class={attention_count(session) > 0 && "-ml-4 border-l-4 border-amber-500/50 pl-3 lg:-ml-5 lg:pl-4"}
           >
             <:fact>
-              <.status_badge
-                :if={missing_count(session) > 0}
-                variant={if attention_count(session) > 0, do: "warning", else: "info"}
-              >
-                {ngettext("%{count} replay missing", "%{count} replays missing", missing_count(session))}
-              </.status_badge>
+              <.replays_button session={session} />
               <.status_badge :if={session.status != :stopped} status={session.status} />
               <.board_tag palette={source_palette(session.source)}>{source_label(session.source)}</.board_tag>
               <span class="board-soft">{Dates.date(session.started_at || session.inserted_at)}</span>
@@ -120,6 +115,7 @@
             </:tool>
             <.replay_slots
               session={session}
+              title={session_title(session)}
               pasting={pasting_for(@pasting, session)}
               checking={checking_for(@checking, session)}
               error={@paste_error}

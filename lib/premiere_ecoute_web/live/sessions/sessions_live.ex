@@ -168,12 +168,6 @@ defmodule PremiereEcouteWeb.Sessions.SessionsLive do
   end
 
   @doc """
-  Returns how many replays of `session` are missing.
-  """
-  @spec missing_count(ListeningSession.t()) :: non_neg_integer()
-  def missing_count(session), do: ReplayVideo.missing_count(session)
-
-  @doc """
   Returns how many replays of `session` need the streamer.
   """
   @spec attention_count(ListeningSession.t()) :: non_neg_integer()
