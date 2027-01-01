@@ -464,6 +464,15 @@ defmodule PremiereEcouteWeb.Router do
     delete "/items/:id", ItemController, :delete
   end
 
+  scope "/api/backlog", PremiereEcouteWeb.Api.Backlog do
+    pipe_through :api_auth
+
+    get "/", ItemController, :index
+    post "/", ItemController, :create
+    patch "/:id", ItemController, :update
+    delete "/:id", ItemController, :delete
+  end
+
   scope "/api/extension", PremiereEcouteWeb.Api.Extension do
     pipe_through :extension_api
 

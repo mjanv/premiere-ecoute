@@ -28,6 +28,10 @@ defmodule PremiereEcouteWeb.Mcp.Server do
   component(Components.Sessions.Active)
   component(Components.Sessions.Search, name: "search_sessions")
   component(Components.Sessions.Get, name: "get_session")
+  component(Components.Backlog.List, name: "list_backlog")
+  component(Components.Backlog.Add, name: "add_backlog_item")
+  component(Components.Backlog.Update, name: "update_backlog_item")
+  component(Components.Backlog.Remove, name: "remove_backlog_item")
   component(Components.Radio.GetTracks, name: "get_radio_tracks")
   component(Components.Radio.SaveTracks, name: "save_radio_tracks")
 

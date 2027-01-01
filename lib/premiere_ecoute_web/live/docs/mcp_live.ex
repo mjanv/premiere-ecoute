@@ -11,19 +11,28 @@ defmodule PremiereEcouteWeb.Docs.McpLive do
 
   alias PremiereEcouteWeb.Mcp.Server
 
-  @domains ~w(Discography Wantlist Radio Sessions)
+  @domains ~w(Discography Wantlist Radio Sessions Backlog)
 
   # Values of the example calls, by name of field
   @examples %{
     "album_id" => 42,
+    "artist" => "Daft Punk",
     "artist_id" => 7,
     "artist_name" => "Daft Punk",
     "broadcaster_twitch_id" => "123456789",
     "item_id" => 12,
     "limit" => 10,
     "name" => "Discovery",
+    "planned_from" => "2027-05-01",
+    "planned_on" => "2027-05-14",
+    "planned_to" => "2027-05-31",
     "record_id" => 42,
+    "release" => "2027-Q2",
+    "release_estimated" => false,
     "session_id" => 128,
+    "spotify_album" => "https://open.spotify.com/album/2noRn2Aes5aoNVsU6iWThc",
+    "state" => "ready",
+    "title" => "Discovery",
     "type" => "album",
     "username" => "some_streamer"
   }
